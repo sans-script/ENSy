@@ -37,6 +37,7 @@ const LABEL_FONT = '"Times New Roman", Times, Georgia, serif';
 const LABEL_SIZE = 13; // px at scale 1
 const LABEL_SIZE_AIMED = 18;
 const LABEL_HALO = 3; // px, white stroke width
+const LABEL_SPRITE_MAX = 4000; // cached word bitmaps before the cache is cleared
 const MAX_TOKEN_LABELS = 450; // upper bound; in practice set by screen-space collisions (plan 8.2)
 
 // Layer 2 (plan 9.7): behaviour map. A fixed scale (same value, same colour in every
@@ -201,6 +202,7 @@ export const SpaceVisualizer: React.FC<SpaceVisualizerProps> = ({
   // screen boxes (CSS px) of the words drawn in the last frame, for click-to-pin
   const placedBoxesRef = useRef<{ id: number; x0: number; y0: number; x1: number; y1: number }[]>([]);
   const labelWidthRef = useRef<Map<string, number>>(new Map());
+  const labelSpriteCacheRef = useRef<Map<string, { canvas: HTMLCanvasElement; w: number; h: number; padX: number }>>(new Map());
   const gridNumbersContainerRef = useRef<HTMLDivElement>(null);
   const minimapCanvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -2235,6 +2237,43 @@ export const SpaceVisualizer: React.FC<SpaceVisualizerProps> = ({
     onNodeHovered(bestNode);
   };
 
+  /**
+   * A word with its white halo, rasterised once and reused every frame
+   * (strokeText + fillText for every visible word on every frame was the most
+   * expensive JavaScript in the render loop). Sizes are rounded to 0.5 px so a
+   * word that slowly grows while the camera approaches reuses a few bitmaps.
+   * The cache is cleared when it grows past LABEL_SPRITE_MAX entries.
+   */
+  const labelSprite = (text: string, aimed: boolean, color: string, size: number, dpr: number) => {
+    const q = Math.max(1, Math.round(size * 2) / 2);
+    const key = `${aimed ? "b" : "r"}|${color}|${q}|${dpr}|${text}`;
+    const cache = labelSpriteCacheRef.current;
+    let sprite = cache.get(key);
+    if (sprite) return sprite;
+    if (cache.size >= LABEL_SPRITE_MAX) cache.clear();
+    const font = `italic ${aimed ? "bold " : ""}${q}px ${LABEL_FONT}`;
+    const c = document.createElement("canvas");
+    const g = c.getContext("2d")!;
+    g.font = font;
+    const padX = LABEL_HALO;
+    const w = Math.ceil(g.measureText(text).width + 2 * padX + 2);
+    const h = Math.ceil(q * 1.5 + 2 * LABEL_HALO);
+    c.width = Math.ceil(w * dpr);
+    c.height = Math.ceil(h * dpr);
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.font = font;
+    g.textBaseline = "middle";
+    g.lineJoin = "round";
+    g.strokeStyle = "#ffffff";
+    g.lineWidth = LABEL_HALO;
+    g.strokeText(text, padX, h / 2);
+    g.fillStyle = color;
+    g.fillText(text, padX, h / 2);
+    sprite = { canvas: c, w, h, padX };
+    cache.set(key, sprite);
+    return sprite;
+  };
+
   const updateOverlayLabels = () => {
     const activeCamera = activeCameraRef.current;
     if (!activeCamera || !containerRef.current) return;
@@ -2409,17 +2448,12 @@ export const SpaceVisualizer: React.FC<SpaceVisualizerProps> = ({
           || b.dist - a.dist);
       for (const p of drawn) {
         const aimed = p.dom.classList.contains("highlighted-acad");
-        const size = sizeOf(p);
         const text = p.dom.textContent!;
-        const x = p.x + LABEL_GAP;
-        ctx.font = fontOf(aimed, size);
-        ctx.globalAlpha = aimed ? 1 : p.fade;
-        ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = LABEL_HALO;
-        ctx.strokeText(text, x, p.y);
         // the aimed word is bold and dark so it never matches its dot
-        ctx.fillStyle = aimed ? "#111111" : p.dom.style.color || "#111111";
-        ctx.fillText(text, x, p.y);
+        const color = aimed ? "#111111" : p.dom.style.color || "#111111";
+        const sprite = labelSprite(text, aimed, color, sizeOf(p), dpr);
+        ctx.globalAlpha = aimed ? 1 : p.fade;
+        ctx.drawImage(sprite.canvas, p.x + LABEL_GAP - sprite.padX, p.y - sprite.h / 2, sprite.w, sprite.h);
       }
       ctx.globalAlpha = 1;
     }
