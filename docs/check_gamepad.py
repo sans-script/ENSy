@@ -48,11 +48,21 @@ def main(argv=None) -> int:
         print(f"[{'PASS' if ok else 'FAIL'}] {name}{' -- ' + detail if detail else ''}", flush=True)
 
     with sync_playwright() as p:
-        browser = p.chromium.launch(args=["--use-gl=angle", "--use-angle=gl-egl"])
+        # same flags as bench_frontend.py: without --ignore-gpu-blocklist a software
+        # GL driver is blocklisted and WebGL (hence the scene) never starts
+        browser = p.chromium.launch(args=["--use-gl=angle", "--use-angle=gl-egl", "--ignore-gpu-blocklist",
+                                          "--enable-gpu"])
         page = browser.new_page(viewport={"width": 1400, "height": 850})
+        console: list[str] = []
+        page.on("console", lambda m: console.append(f"{m.type}: {m.text}") if m.type in ("error", "warning") else None)
+        page.on("pageerror", lambda e: console.append(f"pageerror: {e}"))
         page.add_init_script(INIT)
         page.goto(args.url, wait_until="domcontentloaded")
-        page.wait_for_function("typeof window.__focusCamera === 'function'", timeout=180_000)
+        try:
+            page.wait_for_function("typeof window.__focusCamera === 'function'", timeout=180_000)
+        except Exception:
+            print("viewer did not start; console:\n  " + "\n  ".join(console[-15:]))
+            raise
         page.wait_for_timeout(2500)
 
         panel = page.locator('[data-hud="presentation-remote"]')
