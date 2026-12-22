@@ -1,525 +1,384 @@
-# ENSy — Embedding Navigation System
+# ENSy: Embedding Navigation System
 
-**Design, Implementation, and Application of an Interactive Embedding Navigation System for Large Language Models**
+**An interactive instrument for measuring how dimensionality reduction distorts the input-embedding geometry of language models**
 
-Undergraduate thesis (TCC) · B.Sc. in Science and Technology – Computer Engineering · Federal University of Maranhão (UFMA), 2026
-Author: Alexandre da Silva Santos
+Undergraduate thesis (TCC), B.Sc. in Science and Technology, Computer Engineering track, Federal University of Maranhão (UFMA), 2026.
+Author: Alexandre da Silva Santos. Research line: *Representação Geométrica do Conhecimento* (geometric representation of knowledge).
 
-![ENSy 3D Workspace](docs/screenshots/fig01_workspace.png)
+![ENSy workspace](docs/screenshots/fig01_workspace.png)
 
-The full manuscript with results is in [docs/DOCS.pdf](docs/DOCS.pdf) (LaTeX source: [docs/DOCS.tex](docs/DOCS.tex)).
-
----
-
-## Overview
-
-**ENSy** is a browser-based research instrument for navigating and quantitatively analyzing the geometry of large language model embedding spaces. It extracts the **static input embedding matrices** of three architectures, projects them onto a navigable 3D manifold with four dimensionality reduction algorithms, and measures how much each projection distorts the original neighborhood structure using the **rank-based co-ranking framework** of Lee & Verleysen (2009).
-
-The research question is not just "what do embeddings look like", but *how each dimensionality reduction algorithm transforms the geometry of the embedding space, for each model architecture* — and how to make those distortions inspectable, token by token.
-
-> ENSy is the instrument that produces the thesis evidence; it is not the object of study itself. It is a local laboratory tool (browser + local FastAPI), not a distributed application.
-
-### Research objectives
-
-<table align="center">
-  <thead>
-    <tr>
-      <th></th>
-      <th>Objective</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><strong>O1</strong></td>
-      <td>Full-stack rendering of LLM embeddings as navigable 3D manifold approximations</td>
-    </tr>
-    <tr>
-      <td><strong>O2</strong></td>
-      <td>Comparative analysis across 4 algorithms × 3 models = <strong>12 experimental configurations</strong></td>
-    </tr>
-    <tr>
-      <td><strong>O3</strong></td>
-      <td>Quantitative projection quality via co-ranking: $M_T(K)$, $M_C(K)$, $B_{NX}(K)$, $Q_{NX}(K)$, plus Silhouette</td>
-    </tr>
-    <tr>
-      <td><strong>O4</strong></td>
-      <td>Topological neighborhood inspection through a three-layer color system</td>
-    </tr>
-    <tr>
-      <td><strong>O5</strong></td>
-      <td>Reproducible protocol: frozen Penn Treebank–derived dataset, frozen hyperparameters, fixed seeds</td>
-    </tr>
-  </tbody>
-</table>
-
+The thesis is written as a scientific article: [`docs/DOCS.pdf`](docs/DOCS.pdf) (source [`docs/DOCS.tex`](docs/DOCS.tex)). This README is the technical documentation of the software. ENSy was called *Semantic Manifold Vector Visualizer* in the scope document; it is the same platform.
 
 ---
 
-## Models
+## Contents
 
-Only the input embedding matrix is extracted (`get_input_embeddings().weight` for decoder-only models, `word_embeddings.weight` for BERT) — the token-to-vector lookup before any attention layer, which keeps the three architectures directly comparable. All vectors are cast to `float32` and **L2-normalized**, so cosine similarity and Euclidean distance on the unit hypersphere are equivalent.
-
-<table align="center">
-  <thead>
-    <tr>
-      <th>Model</th>
-      <th>Architecture</th>
-      <th>Embedding dim $d$</th>
-      <th>Vocabulary size</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Qwen 2.5 0.5B-Instruct</td>
-      <td>Decoder-only</td>
-      <td>896</td>
-      <td>151,936</td>
-    </tr>
-    <tr>
-      <td>Gemma 2B</td>
-      <td>Decoder-only</td>
-      <td>2,048</td>
-      <td>256,000</td>
-    </tr>
-    <tr>
-      <td>BERT base uncased</td>
-      <td>Encoder-only</td>
-      <td>768</td>
-      <td>30,522</td>
-    </tr>
-  </tbody>
-</table>
-
-
-> Because the models differ in architecture, dimension, tokenizer, corpus and training recipe at once, ENSy observes whether distortion patterns *hold or vary* across models — it does not attribute causality to architecture alone.
+1. [Problem](#1-problem)
+2. [Objectives](#2-objectives)
+3. [Scope and delimitations](#3-scope-and-delimitations)
+4. [What ENSy does](#4-what-ensy-does)
+5. [Architecture](#5-architecture)
+6. [Data flow](#6-data-flow)
+7. [Dimensionality reduction algorithms](#7-dimensionality-reduction-algorithms)
+8. [Quality measures](#8-quality-measures)
+9. [Visualisation and interaction](#9-visualisation-and-interaction)
+10. [Gamepad (DualShock 4)](#10-gamepad-dualshock-4)
+11. [Installation and running](#11-installation-and-running)
+12. [Reproducing the results](#12-reproducing-the-results)
+13. [Repository layout](#13-repository-layout)
+14. [Validation and tests](#14-validation-and-tests)
+15. [Known limitations](#15-known-limitations)
+16. [References](#16-references)
 
 ---
 
-## Dimensionality Reduction
+## 1. Problem
 
-![UMAP projection of Gemma 2 2B](docs/screenshots/fig02_umap.png)
+The embedding spaces of language models have hundreds or thousands of dimensions, so they are usually inspected through two- or three-dimensional projections. No projection can keep every neighbourhood: points far apart can be drawn together (**intrusions**, false neighbours) and true neighbours can be pulled apart (**extrusions**, missing neighbours). Without measuring this, a reader cannot tell which clusters in a picture belong to the model and which were created by the projection.
 
-*PCA (linear, maximum variance), t-SNE at perplexity 5 and 30 (local neighbourhoods, not global distances), UMAP (fuzzy topological graph) and Isomap (geodesic distances over a k-NN graph), all on Gemma 2 2B from the same camera (UMAP shown; the paper has all five).*
+ENSy projects the **static input-embedding matrices** of four language models with **PCA, t-SNE, UMAP and Isomap**, measures how faithful each projection is, and shows the distortions token by token in a navigable 3D viewer. ENSy is the instrument that produces the thesis evidence; it is not itself the object of study.
 
-### Frozen parameter table
+**Research question** (scope document): how do PCA, t-SNE, UMAP and Isomap reveal or distort the geometric structure of the semantic space of language models?
 
-All parameters are fixed before data collection. Library defaults are used where possible, so hyperparameters cannot be accused of being tuned after the fact to favor a result.
+**Hypothesis** (scope document): no technique is universally superior; neighbourhood-based methods (t-SNE, UMAP) reveal more consistent semantic groupings than linear PCA, and UMAP is expected to balance the preservation of global structure better than t-SNE. The paper tests each part against the measures of Section 8.
 
-<table align="center">
-  <thead>
-    <tr>
-      <th>Algorithm</th>
-      <th>Parameter</th>
-      <th>Value</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>PCA</td>
-      <td>n_components / centering</td>
-      <td>3 / yes — <strong>PCA-NC</strong> (non-centered) is an explicit ablation only</td>
-    </tr>
-    <tr>
-      <td>t-SNE</td>
-      <td>perplexity / random_state / metric</td>
-      <td>5 (small sample) / 42 / cosine</td>
-    </tr>
-    <tr>
-      <td>UMAP</td>
-      <td>n_neighbors / min_dist / metric / random_state</td>
-      <td>15 / 0.1 / cosine / 42</td>
-    </tr>
-    <tr>
-      <td>Isomap</td>
-      <td>n_neighbors / metric</td>
-      <td>15 (comparable to UMAP) / cosine</td>
-    </tr>
-  </tbody>
-</table>
+## 2. Objectives
 
+**General.** Analyse, quantitatively and qualitatively, how the main projection techniques shape the geometric interpretation of the semantic spaces of modern language models.
 
-High-dimensional neighborhoods use $D_X = D_{\cos}(X)$; evaluation in the projected space uses $D_Y = D_{\text{euclidean}}(Y)$.
+| | Specific objective (scope document) | Where it is met |
+|---|---|---|
+| **O1** | Build a visual-analytics platform for inspecting and diagnosing embeddings | the whole repository; Sections 4, 9 |
+| **O2** | Compare PCA, t-SNE, UMAP and Isomap with trustworthiness and continuity | `ensy/coranking.py`; Section 8.1 |
+| **O3** | Evaluate how well each projection preserves the semantic groups | `ensy/experiment.py` (Silhouette), `ensy/quality.py` (Davies-Bouldin); Section 8.2 |
+| **O4** | Show where a projection is reliable, by diagnosing false and missing neighbours | neighbourhood probing and behaviour map; Section 9 |
 
----
+Supporting requirements derived from the scope's measurement table and methodology:
 
-## Projection Quality — Co-ranking Framework
+| | Requirement | Where |
+|---|---|---|
+| R1 | One established measure per concept: neighbourhood, cluster separation, local density, global structure | Section 8 |
+| R2 | Isomap: disconnected components of the neighbourhood graph are filtered out | `ensy/projection.py` |
+| R3 | Reproducible protocol: frozen dataset with hash, pinned models and libraries, fixed parameters and seeds | Sections 6, 12 |
 
-Given the rank $r_{ij}$ of point $j$ relative to $i$ in high dimension and $\hat r_{ij}$ in the projection, the co-ranking matrix $Q = [q_{kl}]$ counts pairs with $r_{ij}=k$ and $\hat r_{ij}=l$. All metrics are computed as **curves over $K \in \{5, 10, 15, 20\}$** (primary $K = 10$):
+The full traceability matrix (objective → requirement → feature → algorithm → code → state → test) is in [`docs/AUDIT.md`](docs/AUDIT.md).
 
-<table align="center">
-  <thead>
-    <tr>
-      <th>Metric</th>
-      <th>Meaning</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><strong>Trustworthiness</strong> $M_T(K)$</td>
-      <td>Penalizes false neighbors (severe intrusions)</td>
-    </tr>
-    <tr>
-      <td><strong>Continuity</strong> $M_C(K)$</td>
-      <td>Penalizes lost neighbors (severe extrusions)</td>
-    </tr>
-    <tr>
-      <td><strong>Behavior</strong> $B_{NX}(K) = U_X(K) - U_N(K)$</td>
-      <td>$> 0$ intrusive (crowding) · $< 0$ extrusive (tearing) · $\approx 0$ balanced</td>
-    </tr>
-    <tr>
-      <td><strong>Preservation</strong> $Q_{NX}(K)$</td>
-      <td>Overall K-ary neighborhood preservation</td>
-    </tr>
-    <tr>
-      <td><strong>Silhouette</strong></td>
-      <td>Separation of the reference linguistic partition in the projected space</td>
-    </tr>
-  </tbody>
-</table>
+## 3. Scope and delimitations
 
+- **Static input embeddings only.** The token-to-vector lookup before any attention layer (`get_input_embeddings().weight`, `word_embeddings.weight` for BERT). Contextual hidden states would require choosing layer, context and pooling; they are future work.
+- **Four models, compared descriptively.** The models differ in architecture, dimension, tokenizer, corpus and training recipe at once, so ENSy observes whether distortion patterns hold or vary; it does not attribute causes to architecture.
+- **A frozen lexical sample**, not the full vocabulary: N = 438 English word types (Section 6).
+- **A local laboratory tool**: a browser client and a local FastAPI server on one machine, not a hosted multi-user service.
+- **Theoretical only:** the scope's discussion of quantum (complex Hilbert) representations is a section of the paper, with no implementation.
 
-The sign convention of $B_{NX}$ follows the primary source (Lee & Verleysen, 2009, Eq. 22–23). A **per-token decomposition** $B_{NX,i}(K)$ drives the behaviour map, and satisfies the consistency property $B_{NX}(K) = \frac{1}{N}\sum_i B_{NX,i}(K)$, which is checked as an automated test.
+## 4. What ENSy does
 
----
+| Feature | Description |
+|---|---|
+| Embedding extraction | Reads only the needed rows of each model's input-embedding matrix from the checkpoint's safetensors file (HTTP range requests); bit-identical to the full matrix |
+| Lexical dataset | Penn Treebank sample → 438 single-token word types, balanced across nouns, verbs and function words, frozen with a SHA-256 hash |
+| Projections | PCA, PCA without centring (ablation), t-SNE at perplexity 5 and 30, UMAP, Isomap, all to 3D |
+| Quality measures | Co-ranking curves (trustworthiness, continuity, Q_NX, B_NX, B_TC, LCMC, R_NX) for K = 1…50; Silhouette and Davies-Bouldin; scale-normalised stress and distance correlation; density preservation |
+| 3D viewer | WebGL point cloud, flight camera, camera presets, perspective/parallel/two-point cameras, octant filter, minimap |
+| Diagnosis layers | Reference partition colours; behaviour map (per-token B_NX,i); neighbourhood probing (true, false, missing neighbours of the aimed token) |
+| Inspector | Coordinates, category, B_NX,i, neighbour lists with cosine similarity, CSV export |
+| Interoperability | Export to and import from the TensorFlow Embedding Projector, with exact layouts as bookmarks |
+| Presentation | Gamepad flight and a presentation remote that steps through saved views |
+| Deep links | URL parameters reopen a model, algorithm, K, token or exact camera pose |
 
-## Lexical Dataset
+The frontend never shows placeholder data: if the server is unreachable or a projection fails, it says so.
 
-The vocabulary is a **lexical dataset derived from the Penn Treebank** (types, not occurrences), with a **reference linguistic partition**: `content_noun` / `content_verb` / `function_word`.
-
-1. Extract PTB tokens → lexical types; normalize case and punctuation
-2. Assign reference category; resolve homographs by highest corpus frequency (ambiguous forms are excluded)
-3. Tokenize independently with the Qwen, Gemma and BERT tokenizers
-4. Keep only forms that map to **exactly one token ID in all three** tokenizers
-5. Deduplicate, balance categories, freeze `dataset.json` with its **SHA-256 hash**
-
-The final $N$ is reported as it comes out of the pipeline — it is not inflated to a target (expected range: 150–200 tokens).
-
----
-
-## Interface
-
-### Three-layer color system
-
-Precedence: **Probing (3) > Behaviour Map (2) > Reference Partition (1)**.
-
-<table align="center">
-  <thead>
-    <tr>
-      <th>Layer</th>
-      <th>Colors</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><strong>1 — Reference partition</strong> (default)</td>
-      <td>Indigo = noun · Ochre = verb · Magenta = function word</td>
-    </tr>
-    <tr>
-      <td><strong>2 — Behaviour map</strong>, local contribution to $B_{NX}(K)$</td>
-      <td>Seven fixed steps (nearest 0.1, capped at ±0.3): blue = extrusive · mid-grey = neutral · red = intrusive; larger dots for larger $\lvert B_{NX,i}\rvert$</td>
-    </tr>
-    <tr>
-      <td><strong>3 — Neighborhood probing</strong> (selected token only)</td>
-      <td>Green = true neighbors $T_K$ · Red = false $F_K$ · Translucent blue = missing $M_K$</td>
-    </tr>
-  </tbody>
-</table>
-
-
-### Navigation and inspection
-
-- **6-DOF flight camera** using pointer lock; LERP/SLERP transitions to Front, Top, Side and Isometric presets
-- **Perspective, orthographic and two-point perspective** camera modes; adaptive grid, minimap and a fog depth cue
-- **Neighbourhood $K$ slider** from 1 to 50 (snaps to the reported 5, 10, 15, 20): every quantity is precomputed, so the behaviour map, the probe and the metrics panel follow while dragging
-- **Central reticle selection**: the token nearest the screen center (25 px radius) is selected and inspected in the right sidebar — coordinates, category, $B_{NX,i}(K)$, true/false/missing neighbors with cosine similarity, CSV export
-- **Comparative metrics panel**: the 4 models × 5 projection configurations with co-ranking curves
-- Rendering uses a single `BufferGeometry` (one draw call) and Projector-style labels: every token is a dot, and words are drawn on one 2D canvas beside their dots, with a white outline, wherever they do not overlap (click a word to pin it); settings persist to `localStorage`
-- **TensorFlow Embedding Projector interoperability**: *Export to TF Projector* downloads vectors, metadata, a bookmark per projection with ENSy's exact layout, and `projector_config.json`; *Import from TF Embedding Projector* loads vectors and metadata TSV (and the Projector's bookmark file) and measures the bookmarked layouts as given. Details: [docs/notes/projector_review.md](docs/notes/projector_review.md)
-- **Gamepad navigation and presentation remote**: with a gamepad connected, the left stick moves, the right stick looks and the triggers ascend/descend, without pointer lock. The floating *Presentation Remote* panel saves the current view (token, $K$, zoom) as a step; `Y`/Triangle toggles presentation mode, where `L1`/`R1` step back and forward through the saved views. Steps persist in `localStorage`
-- **Deep links**: URL parameters open the app on a given state and override the stored session — `?model=` (`qwen`, `gemma2`, `gpt2`, `bert`, `ext-…`), `?algorithm=` (`umap`, `tsne`, `tsne_p30`, `pca`, `isomap`, `pca_nc`), `?k=`, `?focus=<token or id>` with `&zoom=` (<1 closer) and `&animate=false`, or an exact camera pose with all six of `camX camY camZ camRX camRY camRZ` (takes priority over `focus`)
-
-<table align="center">
-  <thead>
-    <tr>
-      <th><strong>Front (XY)</strong></th>
-      <th><strong>Top (XZ)</strong></th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><img src="docs/screenshots/fig11_front.png" alt="Front View" /></td>
-      <td><img src="docs/screenshots/fig12_top.png" alt="Top View" /></td>
-    </tr>
-  </tbody>
-</table>
-
-
-### Controls
-
-<table align="center">
-  <thead>
-    <tr>
-      <th>Input</th>
-      <th>Action</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><strong>Click viewport</strong></td>
-      <td>Engage pointer lock (flight mode)</td>
-    </tr>
-    <tr>
-      <td><strong><code>W</code> / <code>S</code></strong></td>
-      <td>Forward / backward</td>
-    </tr>
-    <tr>
-      <td><strong><code>A</code> / <code>D</code></strong></td>
-      <td>Strafe left / right</td>
-    </tr>
-    <tr>
-      <td><strong><code>R</code> / <code>F</code></strong></td>
-      <td>Ascend / descend</td>
-    </tr>
-    <tr>
-      <td><strong>Mouse</strong></td>
-      <td>Pitch / yaw</td>
-    </tr>
-    <tr>
-      <td><strong>Scroll</strong></td>
-      <td>Zoom</td>
-    </tr>
-    <tr>
-      <td><strong><code>T</code></strong></td>
-      <td>Toggle behaviour map layer *(planned)*</td>
-    </tr>
-    <tr>
-      <td><strong><code>H</code></strong></td>
-      <td>Toggle navigation HUD</td>
-    </tr>
-    <tr>
-      <td><strong><code>P</code></strong></td>
-      <td>Dump diagnostics to the console</td>
-    </tr>
-    <tr>
-      <td><strong><code>Esc</code></strong></td>
-      <td>Release pointer lock</td>
-    </tr>
-    <tr>
-      <td><strong>Gamepad left / right stick</strong></td>
-      <td>Move / look</td>
-    </tr>
-    <tr>
-      <td><strong>Gamepad triggers</strong></td>
-      <td>Ascend / descend</td>
-    </tr>
-    <tr>
-      <td><strong>Gamepad <code>Y</code> / Triangle</strong></td>
-      <td>Toggle presentation mode</td>
-    </tr>
-    <tr>
-      <td><strong>Gamepad <code>L1</code> / <code>R1</code></strong></td>
-      <td>Previous / next saved view (presentation mode)</td>
-    </tr>
-  </tbody>
-</table>
-
-
----
-
-## Architecture
+## 5. Architecture
 
 ```
-React 19 + TypeScript + Three.js  ──HTTP──▶  FastAPI + Uvicorn (port 3000)
-  App.tsx (state orchestration)                 embedding extraction (PyTorch / Transformers)
-  SpaceVisualizer.tsx (WebGL, camera, colors)   in-memory embedding cache
-  SidebarLeft / SidebarRight / BottomHUD        PCA · t-SNE · UMAP · Isomap
-                                                co-ranking metrics
+Browser (React 19 + TypeScript + Three.js)            Local server (FastAPI + Uvicorn, port 3000)
+───────────────────────────────────────────           ─────────────────────────────────────────────
+App.tsx            state, URL deep links,     HTTP     app.py         API, caches, warm-up
+                   settings persistence      ◀──────▶ ensy/dataset    Penn Treebank → frozen dataset
+SpaceVisualizer    WebGL scene, camera,       JSON     ensy/models    tokenizers, row extraction, L2
+                   colour layers, labels               ensy/projection PCA · t-SNE · UMAP · Isomap
+SidebarLeft/Right  controls, inspector                 ensy/coranking  co-ranking matrix and metrics
+MetricsPanel       curves and measures                 ensy/quality    DB, stress, distance corr., density
+PresentationRemote gamepad walkthrough                 ensy/projector  TF Projector import/export
+src/gamepad.ts     gamepad mapping                     ensy/experiment batch runs → results/*.json
 ```
 
-- **Frontend:** React 19, TypeScript, Vite, Three.js, Tailwind CSS, Motion, Lucide React, MathJax 3
-- **Backend:** FastAPI, Uvicorn, PyTorch, Transformers, scikit-learn, umap-learn, NumPy, SciPy
-- **Testing:** Pytest, Playwright (API contract tests)
-- **Docs:** LaTeX paper (`docs/DOCS.tex`, IEEEtran) compiled by Tectonic via `docs/build_pdf.py`; tables and plots generated by `docs/update_results.py`, screenshots by `docs/capture_screenshots.py`
+- **Frontend:** React 19, TypeScript, Vite 6, Three.js, Tailwind CSS 4, Lucide icons, MathJax 3 (formulas).
+- **Backend:** Python 3.12, FastAPI, Uvicorn, NumPy, SciPy, scikit-learn, umap-learn, Transformers (tokenizers), huggingface_hub, safetensors, NLTK.
+- **Tests:** Pytest; Playwright (frontend benchmark). **Paper:** LaTeX (IEEEtran), built with Tectonic.
 
-Models load in a background thread at startup. The frontend never shows placeholder data: if the backend is unreachable or a projection fails, it says so.
+The server keeps the extracted rows on disk (`.cache/embeddings/`) and every computed projection in memory. At start-up a background thread loads the embeddings and computes the default projection. Each projection response carries every K from 1 to 50, so the K slider never waits for the server.
 
 ### API
 
+| Endpoint | Description |
+|---|---|
+| `GET /api/health` | dataset path, N, frozen flag, load error |
+| `GET /api/models` | models, gating, whether the dataset covers them |
+| `GET /api/dataset` · `POST /api/dataset` | dataset metadata · rebuild (refuses to overwrite a frozen one without `force`) |
+| `GET /api/projection/{model}/{algorithm}` | 3D coordinates, co-ranking curves (K = 1…50), B_NX,i(K), 50 neighbours per token in both spaces, Silhouette, scope measures (`meta.quality`); `?silhouette_2d=true` adds the 2D Silhouette |
+| `GET /api/compare` | curves and measures of every configuration of the main matrix |
+| `GET /api/export/projector?model=…` | zip for the TF Embedding Projector |
+| `POST /api/import/projector` · `GET /api/external` | import Projector files as a non-frozen dataset · list imports |
+
+`model` ∈ `qwen`, `gemma2`, `gpt2`, `bert` (or an imported `ext-…`); `algorithm` ∈ `pca`, `pca_nc`, `tsne`, `tsne_p30`, `umap`, `isomap` (or a bookmark `bm0`, `bm1`, … of an import).
+
+## 6. Data flow
+
+1. **Dataset** (`ensy/dataset.py`, run once and frozen). NLTK's Penn Treebank sample (100,676 tokens) → lower-cased alphabetic types, proper nouns removed → tags mapped to a *reference linguistic partition* (`content_noun`, `content_verb`, `function_word`; auxiliaries of *be/have/do* count as function words) → two fixed artefact rules (clitic stems, name-internal forms) → majority category per form, ties excluded → kept only if the form is **exactly one valid token in all four tokenizers** → balanced to the smallest category, most frequent first. Result: `data/dataset.json`, N = 438 (146 per category), with rules, model revisions and SHA-256 hash.
+2. **Extraction** (`ensy/models.py`). Word-initial surface form (`" " + word` for Qwen, GPT-2 and Gemma, `word` for BERT) → token id → that row of the input-embedding matrix, fetched with HTTP range requests → `float32` → **L2 normalisation**. On the unit sphere, Euclidean distance is a monotone function of cosine distance, so both give the same neighbour ranks.
+3. **Projection** (`ensy/projection.py`) to 3D with the frozen parameters of Section 7.
+4. **Evaluation**: ranks in the original space with the cosine distance, in the projection with the Euclidean distance → co-ranking matrix → curves and per-token values (`ensy/coranking.py`); the remaining scope measures (`ensy/quality.py`).
+5. **Rendering**: one similarity transform (median centre, one isotropic scale), so the cloud on screen keeps every ratio of distances of the projection.
+
+| Model | Hugging Face id | Type | d | Vocabulary |
+|---|---|---|---|---|
+| Qwen 2.5 0.5B-Instruct | `Qwen/Qwen2.5-0.5B-Instruct` | decoder | 896 | 151,665 tokens (151,936 matrix rows) |
+| Gemma 2 2B (gated) | `google/gemma-2-2b` | decoder | 2,304 | 256,000 |
+| GPT-2 (124M) | `openai-community/gpt2` | decoder | 768 | 50,257 |
+| BERT base uncased | `bert-base-uncased` | encoder | 768 | 30,522 |
+
+## 7. Dimensionality reduction algorithms
+
+All algorithms receive the L2-normalised N × d matrix and return N × 3 coordinates. Every parameter is written out in `ensy/projection.py` (`PARAMS`), including library defaults, so results do not depend on an installed version's defaults. Parameters were fixed before the results were collected.
+
+| Algorithm | Idea | Parameters | What it preserves / known limits |
+|---|---|---|---|
+| **PCA** (Pearson, 1901; Hotelling, 1933) | Linear projection onto the 3 directions of maximum variance: SVD of the centred data, X_c = UΣVᵀ, Y = X_c V₁:₃ | centred; full SVD; sign of each component fixed so its largest loading is positive | Global linear structure; 3 components keep only ~8–11% of the variance here, so local neighbourhoods suffer |
+| **PCA-NC** | As PCA, without centring | ablation only, never in the main matrix | Shows the effect of the mean vector of anisotropic embedding spaces |
+| **t-SNE** (van der Maaten & Hinton, 2008) | Matches neighbour probabilities: Gaussian kernel in the original space, Student-t in the projection, minimising KL(P‖Q) | perplexity **5** and **30**; cosine; PCA init; learning rate "auto"; 1000 iterations; early exaggeration 12; Barnes-Hut, θ = 0.5; seed 42 | Local neighbourhoods; global distances and cluster sizes are not meaningful; the sign of B_NX depends on perplexity, so both are reported |
+| **UMAP** (McInnes et al., 2018) | Fuzzy k-NN graph in the original space, layout optimised by cross-entropy | 15 neighbours; min. distance 0.1; cosine; seed 42 | Local structure with more global arrangement than t-SNE; stochastic and platform-dependent like t-SNE |
+| **Isomap** (Tenenbaum et al., 2000) | Geodesic distances as shortest paths in a k-NN graph, embedded by classical MDS | 15 neighbours; cosine | Points outside the graph's giant component have no finite geodesic distance and are **removed** (the authors' note 19), never bridged; removed words are reported |
+
+Stochastic methods (t-SNE, UMAP) are reproducible only on a fixed software and hardware stack; the paper's canonical numbers come from the GitHub Actions run, and a seed-and-perplexity sensitivity analysis is reported separately.
+
+## 8. Quality measures
+
+Each concept of the scope document's measurement table has its measure. K is the neighbourhood size; curves use K ∈ {5, 10, 15, 20}, with K = 10 as the reference value (Venna & Kaski, 2006).
+
+### 8.1 Neighbourhood: co-ranking framework (`ensy/coranking.py`)
+
+ρ_ij is the rank of j among the neighbours of i in the original space and r_ij its rank in the projection (self = 0, ties broken by index). The co-ranking matrix Q (Lee & Verleysen, 2009) counts pairs with ρ_ij = k and r_ij = l.
+
+| Measure | Definition | Reading |
+|---|---|---|
+| Trustworthiness M_T(K) (Venna & Kaski, 2001) | 1 − 2/G_K · Σ_{LL_K} (k − K) q_kl | penalises false neighbours (hard intrusions) |
+| Continuity M_C(K) | 1 − 2/G_K · Σ_{UR_K} (l − K) q_kl | penalises missing neighbours (hard extrusions) |
+| Q_NX(K) | (1/KN) Σ_{UL_K} q_kl | average fraction of shared K-neighbours |
+| B_NX(K) | U_X(K) − U_N(K) (Lee & Verleysen, 2009, Eqs. 22–23) | > 0 intrusive, < 0 extrusive, ≈ 0 balanced |
+| B_TC(K) | M_C(K) − M_T(K) (Eq. 27) | second behaviour indicator, weighting hard events |
+| B_NX,i(K) | the same masks applied to the counts of one point | per-token contribution; mean_i B_NX,i = B_NX exactly |
+| LCMC, R_NX | LCMC = Q_NX − K/(N−1) (Chen & Buja, 2009); R_NX = ((N−1) Q_NX − K)/(N−1−K), Q_NX rescaled against a random layout | served by the API, not used in the paper |
+
+with G_K = NK(2N − 3K − 1) for K < N/2.
+
+### 8.2 Cluster separation (reference partition)
+
+| Measure | Definition | Reading |
+|---|---|---|
+| Silhouette s (Rousseeuw, 1987) | mean of (b(i) − a(i)) / max(a(i), b(i)); cosine in the original space, Euclidean in the projection | higher = categories better separated; also reported on a genuine 2D projection |
+| Davies-Bouldin DB (Davies & Bouldin, 1979) | mean over categories of max_j (S_i + S_j) / M_ij | lower = better separated; in the projection and in the original space |
+
+Both measure separation, not its cause; the original-space values are the reference against which the projected ones are read.
+
+### 8.3 Global structure (`ensy/quality.py`)
+
+| Measure | Definition | Reading |
+|---|---|---|
+| Scale-normalised stress SNS (Smelser, Miller & Kobourov, 2024) | min over α of √(Σ (d_ij − α δ_ij)² / Σ d_ij²), with α* = Σ d δ / Σ δ² | 0 = scaled isometry; 1 = no linear information about distances. Plain normalised stress changes with the projection's arbitrary scale; SNS does not |
+| Distance correlation ρ_D | Spearman correlation of all N(N−1)/2 original and projected distances (ZADU's `srho`, Jeon et al., 2023) | 1 = the order of all distances is kept |
+
+d_ij is the Euclidean distance between L2-normalised vectors (monotone in cosine) and δ_ij the projected distance. Both are dominated by large distances: they describe the arrangement of the whole cloud.
+
+### 8.4 Local density (`ensy/quality.py`)
+
+Local radius R_K(i) = mean squared distance from i to its K nearest neighbours, in each space. Density preservation r_dens(K) = Pearson correlation of log R_K in the original space and in the projection (Narayan, Berger & Cho, 2021, the densMAP evaluation). ENSy uses uniform weights on the K nearest neighbours instead of the paper's t-SNE/UMAP kernel weights, so the same number is comparable across all four algorithms. 1 = relative densities kept.
+
+## 9. Visualisation and interaction
+
+**Colour layers** (precedence: probing > behaviour map > reference partition; they never mix on one token):
+
+| Layer | Colours |
+|---|---|
+| Reference partition (default) | indigo = noun · ochre = verb · magenta = function word |
+| Behaviour map: B_NX,i(K) | seven fixed steps (nearest 0.1, capped at ±0.3) on a colour-blind-safe diverging scale: blue = extrusive · grey = neutral · red = intrusive; larger dots for larger \|B_NX,i\|. The scale is fixed, never normalised per frame |
+| Neighbourhood probing (aimed token) | green = true neighbours N_K ∩ n_K · red = false n_K \ N_K · translucent blue = missing N_K \ n_K |
+
+**Navigation and inspection**
+
+- Flight camera: click the viewport for pointer lock, then W/A/S/D, R/F, mouse; or the gamepad (Section 10), which needs no pointer lock.
+- Camera presets Front, Top, Side, Isometric with smooth transitions; perspective, parallel and two-point cameras; adaptive grid, minimap, depth fog; octant filter (all, positive, negative).
+- **Reticle selection**: the token nearest the screen centre (within 25 px) is inspected in the right sidebar.
+- **K slider** 1–50, snapping to 5, 10, 15, 20; layers, probe and panel follow while dragging.
+- Labels follow the TF Embedding Projector strategy: every token is a dot; words are placed nearest first wherever they do not overlap, each with a white halo. Click a word to pin it.
+- Settings and the last camera pose persist in `localStorage`.
+- **Deep links**: `?model=`, `?algorithm=`, `?k=`, `?focus=<word or id>` with `&zoom=` and `&animate=false`, or an exact pose with all six of `camX camY camZ camRX camRY camRZ` (takes priority over `focus`). The address bar is kept in sync once the camera stops.
+
+| Key | Action |
+|---|---|
+| Click viewport | engage pointer lock (flight) |
+| `W` / `S` | forward / backward along the aim |
+| `A` / `D` | strafe left / right |
+| `R` / `F` | up / down |
+| Mouse | look (pitch clamped) |
+| Wheel | zoom |
+| `H` | toggle the navigation HUD |
+| `P` | print point-cloud diagnostics to the console |
+| `Esc` | release pointer lock |
+
 <table align="center">
-  <thead>
-    <tr>
-      <th>Endpoint</th>
-      <th>Description</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><code>GET /api/projection/{model_id}/{engine_type}</code></td>
-      <td><code>model_id</code> ∈ <code>qwen</code>, <code>gemma2</code>, <code>gpt2</code>, <code>bert</code> (or an imported <code>ext-…</code>); <code>engine_type</code> ∈ <code>umap</code>, <code>pca</code>, <code>pca_nc</code>, <code>tsne</code>, <code>tsne_p30</code>, <code>isomap</code> (or a bookmark <code>bm0</code>, <code>bm1</code>, … of an imported dataset). Returns 3D coordinates, the co-ranking curves and $B_{NX,i}(K)$ for $K = 1 \ldots 50$, and 50 neighbours per token in both spaces</td>
-    </tr>
-    <tr>
-      <td><code>GET /api/export/projector?model=…</code></td>
-      <td>Zip for the TF Embedding Projector: <code>vectors.tsv</code>, <code>metadata.tsv</code>, <code>state.txt</code> (one bookmark per projection), <code>projector_config.json</code></td>
-    </tr>
-    <tr>
-      <td><code>POST /api/import/projector</code></td>
-      <td>JSON with the text of the Projector's vectors TSV, metadata TSV and optional bookmark file; returns the new <code>ext-…</code> dataset and its bookmarks</td>
-    </tr>
-    <tr>
-      <td><code>GET /api/external</code></td>
-      <td>Imported datasets (kept in memory until the server restarts)</td>
-    </tr>
-    <tr>
-      <td><code>POST /api/dataset</code></td>
-      <td>Runs the Penn Treebank dataset pipeline; returns <code>dataset.json</code> and its SHA-256 hash</td>
-    </tr>
-  </tbody>
+  <thead><tr><th>Front (XY)</th><th>Top (XZ)</th></tr></thead>
+  <tbody><tr>
+    <td><img src="docs/screenshots/fig11_front.png" alt="Front view" /></td>
+    <td><img src="docs/screenshots/fig12_top.png" alt="Top view" /></td>
+  </tr></tbody>
 </table>
 
+## 10. Gamepad (DualShock 4)
 
-The full response schema is in [Appendix C of the paper](docs/DOCS.pdf).
+Reference device: Sony DualShock 4, over **USB or Bluetooth**, in Chrome or Edge, which apply the W3C *standard* gamepad layout to it on both connections. A controller the browser does not remap (e.g. Firefox on Windows) is shown as "controle sem mapeamento padrão" and ignored rather than guessed. Code: `src/gamepad.ts`.
 
----
+| DualShock 4 | Standard index | Action |
+|---|---|---|
+| Left stick | axes 0, 1 | move (speed proportional to deflection) |
+| Right stick | axes 2, 3 | look (pitch clamped) |
+| R2 | button 7 (analog) | ascend |
+| L2 | button 6 (analog) | descend |
+| Triangle | button 3 | enter / leave presentation mode |
+| L1 / R1 | buttons 4 / 5 | previous / next saved view (presentation mode) |
 
-## Quick Start
+- Radial dead zone of 0.18 on both sticks, rescaled so movement starts smoothly; triggers below 0.1 count as released.
+- Gamepad and keyboard flight are independent and add up; an idle controller never blocks W/A/S/D.
+- Buttons act on the press only: holding R1 advances one view.
+- Only one controller is read, so the same DualShock 4 seen twice (e.g. with DS4Windows) never doubles a command.
+- On disconnect, movement stops at once; on reconnect, control resumes without reloading.
+- **Presentation remote** (bottom right): *Salvar vista atual* stores the aimed token and K as a step; in presentation mode the sticks stop moving the camera and L1/R1 step through the saved views. Steps persist in `localStorage`.
 
-Requires Node.js and Python 3.12. The npm scripts expect a virtual environment at `.venv/` (Windows paths).
+The browser does not report whether a controller uses USB or Bluetooth, so both modes are verified by the manual procedure in [`docs/TEST_PLAN.md`](docs/TEST_PLAN.md#6-controle-por-gamepad-dualshock-4). **Physical tests are pending** (see `docs/AUDIT.md`).
+
+## 11. Installation and running
+
+Requirements: Python 3.12, Node.js 20 or newer, about 2 GB of disk for the Python packages. A GPU is not needed.
 
 ```bash
-# Frontend
+git clone https://github.com/sans-script/ENSy.git
+cd ENSy
 npm install
 
-# Backend
 python -m venv .venv
+# Windows
 .venv\Scripts\pip install -r requirements.txt
+# Linux / macOS
+.venv/bin/pip install -r requirements.txt
 ```
 
-> **Gemma 2 is a gated model.** Accept its licence at
-> [huggingface.co/google/gemma-2-2b](https://huggingface.co/google/gemma-2-2b), copy `.env.example`
-> to `.env` (git-ignored) and set `HF_TOKEN=hf_...` there.
+**Gemma 2 is a gated model.** Accept its licence at [huggingface.co/google/gemma-2-2b](https://huggingface.co/google/gemma-2-2b), copy `.env.example` to `.env` (git-ignored) and set `HF_TOKEN=hf_...`. Without a token the other three models still work.
 
 ```bash
-# Backend (FastAPI, http://localhost:3000) + frontend (Vite, http://localhost:5173)
-python start.py            # or: npm start
-python start.py --backend-only   # the backend alone also serves the built frontend (npm run build)
+python start.py                  # backend (http://localhost:3000) + frontend (http://localhost:5173)
+python start.py --backend-only   # backend only; it also serves the built frontend (npm run build)
 ```
 
-`start.py` loads `.env`, checks that ports 3000 and 5173 are free, waits for the backend to be
-healthy before starting Vite, prefixes each server's log with `[backend]` / `[frontend]`, and stops
-both (child processes included) on Ctrl+C. Separately: `npm run dev:backend` and `npm run dev`.
+`start.py` loads `.env`, checks that ports 3000 and 5173 are free, waits for the backend before starting Vite, prefixes each log with `[backend]` / `[frontend]`, and stops both on Ctrl+C. The first start downloads the embedding rows (a few MB per model) into `.cache/embeddings/`.
 
-<table align="center">
-  <thead>
-    <tr>
-      <th>Script</th>
-      <th>Purpose</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><code>npm run lint</code></td>
-      <td>TypeScript type check</td>
-    </tr>
-    <tr>
-      <td><code>npm test</code></td>
-      <td>Full Pytest suite</td>
-    </tr>
-    <tr>
-      <td><code>npm run test:api</code></td>
-      <td>API contract tests</td>
-    </tr>
-    <tr>
-      <td><code>npm start</code></td>
-      <td>Start the backend and the frontend (<code>start.py</code>)</td>
-    </tr>
-    <tr>
-      <td><code>npm run docs:pdf</code></td>
-      <td>Rebuild <code>docs/DOCS.pdf</code> from <code>docs/DOCS.tex</code></td>
-    </tr>
-  </tbody>
-</table>
+| npm script (Windows paths) | Purpose |
+|---|---|
+| `npm start` | `start.py` |
+| `npm run dev` · `npm run dev:backend` | frontend only · backend only |
+| `npm run build` | production frontend in `dist/` |
+| `npm run lint` | TypeScript type check |
+| `npm test` | Pytest suite except the API contract tests |
+| `npm run test:api` | API contract tests (server running) |
+| `npm run dataset` · `npm run experiment` | rebuild the dataset · run the main matrix |
+| `npm run docs:results` · `npm run docs:pdf` · `npm run docs:figures` · `npm run docs:claims` | paper tables · PDF · screenshots · check numbers quoted in the text |
 
+## 12. Reproducing the results
 
----
+The canonical run is the GitHub Actions workflow [`.github/workflows/experiment.yml`](.github/workflows/experiment.yml) (*ENSy Experiment*, run manually or on pushes to `ensy-*` branches): clean checkout, pinned dependencies, CPU-only PyTorch. It runs the validation suite, rebuilds the dataset and checks its hash, runs the main matrix, the PCA-NC ablation and the sensitivity analysis, and compares the numbers with the committed `results/`.
 
-## Implementation Status
+```bash
+python -m ensy.dataset                       # rebuild data/dataset.json; the hash must match
+python -m ensy.experiment                    # main matrix → results/main_<hash>.json
+python -m ensy.experiment --ablation         # PCA-NC → results/ablation_<hash>.json
+python -m ensy.experiment --sensitivity      # seeds {0,1,2,3,42} → results/sensitivity_<hash>.json
+python -m ensy.compare A.json B.json --markdown   # compare two runs
+python docs/update_results.py                # regenerate the paper's tables and plots
+python docs/build_pdf.py                     # build docs/DOCS.pdf
+```
 
-The thesis specification is ENSy v2 (see the [implementation plan](docs/ENSy_v2.1.2_plano_implementacao.md)). The current codebase is still partway through the migration from the v1 prototype:
+PCA, PCA-NC and Isomap reproduce exactly across platforms. t-SNE and UMAP depend on the platform even with a fixed seed, by amounts comparable to their seed-to-seed spread; the paper reports the canonical Linux run and the seed distribution.
 
-<table align="center">
-  <thead>
-    <tr>
-      <th>Phase</th>
-      <th>Item</th>
-      <th>Status</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>0</td>
-      <td>Single-model (Qwen 2.5) pipeline, 4 projection engines, 3D navigation, reticle selection</td>
-      <td>✅ Implemented (<code>GET /api/projection/{engine_type}</code>)</td>
-    </tr>
-    <tr>
-      <td>0</td>
-      <td>Remove hard-coded <code>CLUSTER_MAP</code>; model abstraction layer for Qwen / Gemma / BERT</td>
-      <td>⏳ Pending</td>
-    </tr>
-    <tr>
-      <td>0</td>
-      <td>Penn Treebank dataset pipeline (<code>dataset_builder.py</code>, <code>POST /api/dataset</code>)</td>
-      <td>⏳ Pending</td>
-    </tr>
-    <tr>
-      <td>0</td>
-      <td>Single <code>BufferGeometry</code> and canvas-sprite labels</td>
-      <td>⏳ Pending</td>
-    </tr>
-    <tr>
-      <td>1</td>
-      <td>Co-ranking matrix, Trustworthiness/Continuity (<code>metrics.py</code>)</td>
-      <td>⏳ Pending</td>
-    </tr>
-    <tr>
-      <td>1</td>
-      <td>Synthetic validation of $B_{NX}(K)$ and $B_{NX,i}(K)$ (blocks the behaviour map)</td>
-      <td>⏳ Pending</td>
-    </tr>
-    <tr>
-      <td>2</td>
-      <td>Behaviour map and neighborhood probing</td>
-      <td>⏳ Pending</td>
-    </tr>
-    <tr>
-      <td>3</td>
-      <td>Silhouette and 12-configuration comparison panel</td>
-      <td>⏳ Pending</td>
-    </tr>
-  </tbody>
-</table>
+## 13. Repository layout
 
+```
+app.py                  FastAPI server
+start.py                starts backend + frontend
+ensy/                   scientific pipeline (no web code)
+  dataset.py            Penn Treebank → frozen lexical dataset
+  models.py             model specs, tokenizers, row extraction, L2
+  projection.py         PCA, PCA-NC, t-SNE, UMAP, Isomap with frozen parameters
+  coranking.py          co-ranking matrix, M_T, M_C, Q_NX, B_NX, B_TC, B_NX,i, probing
+  quality.py            Davies-Bouldin, scale-normalised stress, distance correlation, density
+  experiment.py         batch runs (main, ablation, sensitivity) → results/*.json
+  compare.py            compare two result files
+  projector.py          TensorFlow Embedding Projector formats
+src/                    React + Three.js client
+  App.tsx               state, data loading, URL sync, settings
+  gamepad.ts            DualShock 4 / standard-gamepad mapping
+  components/           SpaceVisualizer (WebGL), sidebars, MetricsPanel, PresentationRemote, …
+data/dataset.json       frozen dataset (hash-checked on load)
+results/                canonical results of the CI run
+tests/                  Pytest suites
+docs/
+  DOCS.tex / DOCS.pdf   the thesis article
+  TEST_PLAN.md          verifiable criteria and procedures
+  AUDIT.md              audit report and traceability matrix
+  update_results.py     tables and plots from results/*.json
+  check_claims.py       checks the numbers quoted in the prose
+  capture_screenshots.py, build_pdf.py, bench_frontend.py
+  notes/                development plans and the scientific review (Portuguese, historical)
+notebooks/              Colab notebook
+.github/workflows/      canonical experiment run
+```
 
----
+## 14. Validation and tests
 
-## Limitations
+| Suite | Checks |
+|---|---|
+| `tests/test_coranking.py` | M_T, M_C equal to `sklearn.manifold.trustworthiness` to 1e-12; row/column sums of Q; synthetic rank permutations with exact B_NX,i values; sign anchors (crushed sphere intrusive, torn sphere extrusive); mean of B_NX,i equals B_NX |
+| `tests/test_quality.py` | isometry scores perfectly; stress, distance correlation and density are scale-invariant; the stress scale α* is the numerical minimiser; local radius by brute force; Davies-Bouldin by its definition |
+| `tests/test_dataset.py`, `tests/test_models.py` | dataset rules and hash; single-token criterion; range-request rows bit-identical to the full matrix; PCA, Isomap policy (some need network) |
+| `tests/test_projector.py`, `tests/test_interop_api.py` | Projector formats; export → import reproduces the metrics to 1e-9 |
+| `tests/test_api.py` | REST contract (server running) |
+| `docs/bench_frontend.py` | frame rate and main-thread time while the camera moves |
 
-- **Context-free embeddings** by design — contextual hidden states are future work
-- **No causal attribution** across models (they differ in many factors at once)
-- **Small $N$** — co-ranking indicators may vary more than with larger samples
-- **Single-machine** local deployment; tuned for $N$ ≈ 150–200 tokens
+[`docs/TEST_PLAN.md`](docs/TEST_PLAN.md) lists every verification criterion, marked as code inspection, automated, manual or hardware.
 
----
+## 15. Known limitations
 
-## Documentation
+- Static, context-free embeddings only; no causal attribution across models.
+- 438 frequent English word types: the single-token filter favours short, frequent words, whose embeddings are typically better trained; the 146 function words bound the sample.
+- Descriptive statistics: one seed per configuration in the main matrix, variability from the sensitivity analysis, no hypothesis tests.
+- t-SNE and UMAP results are platform-dependent (Section 12).
+- Local radius uses uniform kNN weights, a simplification of densMAP's kernel weights (Section 8.4).
+- Gamepad support is verified by code and synthetic input only; tests with a physical DualShock 4 over USB and Bluetooth are pending.
+- The npm scripts use Windows paths; on Linux/macOS use `python start.py` and `.venv/bin/…` directly.
 
-- [`docs/DOCS.tex`](docs/DOCS.tex) / [`docs/DOCS.pdf`](docs/DOCS.pdf) — full thesis document: theory, architecture, implementation, appendices
-- [`docs/ENSy_v2.1.2_plano_implementacao.md`](docs/ENSy_v2.1.2_plano_implementacao.md) — consolidated development plan (Portuguese)
+## 16. References
 
-## Key References
+- Davies, D. L.; Bouldin, D. W. A cluster separation measure. *IEEE TPAMI*, 1(2):224–227, 1979. doi:[10.1109/TPAMI.1979.4766909](https://doi.org/10.1109/TPAMI.1979.4766909)
+- Hotelling, H. Analysis of a complex of statistical variables into principal components. *J. Educ. Psychol.*, 24, 1933.
+- Jeon, H. et al. ZADU: a Python library for evaluating the reliability of dimensionality reduction embeddings. *IEEE VIS*, 2023. [arXiv:2308.00282](https://arxiv.org/abs/2308.00282)
+- Lee, J. A.; Verleysen, M. Quality assessment of dimensionality reduction: rank-based criteria. *Neurocomputing*, 72(7–9):1431–1443, 2009.
+- McInnes, L.; Healy, J.; Melville, J. UMAP. [arXiv:1802.03426](https://arxiv.org/abs/1802.03426), 2018.
+- Narayan, A.; Berger, B.; Cho, H. Assessing single-cell transcriptomic variability through density-preserving data visualization. *Nature Biotechnology*, 39:765–774, 2021. doi:[10.1038/s41587-020-00801-7](https://doi.org/10.1038/s41587-020-00801-7)
+- Pearson, K. On lines and planes of closest fit to systems of points in space. *Philos. Mag.*, 2(11), 1901.
+- Rousseeuw, P. J. Silhouettes. *J. Comput. Appl. Math.*, 20:53–65, 1987.
+- Smelser, K.; Miller, J.; Kobourov, S. "Normalized stress" is not normalized: how to interpret stress correctly. *IEEE BELIV*, 2024. [arXiv:2408.07724](https://arxiv.org/abs/2408.07724)
+- Tenenbaum, J. B.; de Silva, V.; Langford, J. C. A global geometric framework for nonlinear dimensionality reduction. *Science*, 290(5500):2319–2323, 2000.
+- van der Maaten, L.; Hinton, G. Visualizing data using t-SNE. *JMLR*, 9:2579–2605, 2008.
+- Venna, J.; Kaski, S. Neighborhood preservation in nonlinear projection methods. *ICANN*, LNCS 2130, 2001.
+- Venna, J.; Kaski, S. Local multidimensional scaling. *Neural Networks*, 19(6–7):889–899, 2006.
+- W3C. Gamepad, standard gamepad layout. [w3.org/TR/gamepad](https://www.w3.org/TR/gamepad/#remapping)
 
-- Lee, J. A.; Verleysen, M. *Quality assessment of dimensionality reduction: Rank-based criteria.* Neurocomputing, 72, 2009.
-- McInnes, L. et al. *UMAP: Uniform Manifold Approximation and Projection for Dimension Reduction.* arXiv, 2018.
-- van der Maaten, L.; Hinton, G. *Visualizing data using t-SNE.* JMLR, 2008.
-- Tenenbaum, J. B. et al. *A global geometric framework for nonlinear dimensionality reduction.* Science, 2000.
-- Venna, J.; Kaski, S. *Local multidimensional scaling.* Neural Networks, 2006.
-- Rousseeuw, P. J. *Silhouettes.* J. Comput. Appl. Math., 1987.
+The full bibliography is in the paper.
