@@ -50,7 +50,7 @@ def at_k(curves, k):
 def provenance(r: dict) -> str:
     env = r["environment"]
     clean = "clean" if env["working_tree_dirty"] is False else "modified"
-    return (f"Source: {tt('results/' + r['kind'] + '_' + r['dataset_hash'][:12] + '.json')} --- commit "
+    return (f"Source: {tt('results/' + r['kind'] + '_' + r['dataset_hash'][:12] + '.json')}, commit "
             f"{tt((env['commit_sha'] or '?')[:8])} ({clean} working tree), Python {env['python']}, "
             f"scikit-learn {env['scikit_learn']}, umap-learn {env['umap_learn']}, seed {r['seed']}, "
             f"extraction: {r['extraction']}"

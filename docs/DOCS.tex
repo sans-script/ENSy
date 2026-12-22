@@ -1,4 +1,4 @@
-% ENSy manuscript — IEEEtran conference, A4.
+% ENSy manuscript: IEEEtran conference, A4.
 % Build:   python docs/build_pdf.py          (Tectonic; writes docs/DOCS.pdf)
 % Results: python docs/update_results.py     (rewrites every % BEGIN:<name> ... % END:<name> region
 %          from results/*.json; never edit those regions by hand)
@@ -119,7 +119,7 @@ than t-SNE. Each part is tested against a measure fixed in advance
 \def\labelenumi{\arabic{enumi}.}
 \tightlist
 \item
-  \textbf{A validated co-ranking implementation} ---
+  \textbf{A validated co-ranking implementation}:
   trustworthiness/continuity identical to an independent implementation,
   the behaviour indicator \(B_{NX}(K)\) checked against the primary
   source and anchored empirically, and an exact per-token decomposition
@@ -128,12 +128,12 @@ than t-SNE. Each part is tested against a measure fixed in advance
   the evaluation: cluster separation, global structure and local
   density (Section~\ref{sec:scope-measures}).
 \item
-  \textbf{A frozen experimental protocol} --- a hashed
+  \textbf{A frozen experimental protocol}: a hashed
   Penn-Treebank-derived lexical dataset, pinned model revisions, a fully
   explicit parameter table and a continuous-integration run that
   rebuilds the dataset and reproduces the results (Section~\ref{sec:materials-methods}).
 \item
-  \textbf{An interactive instrument} --- a WebGL viewer with a
+  \textbf{An interactive instrument}: a WebGL viewer with a
   reference-partition colouring, a behaviour map of \(B_{NX,i}(K)\) and
   neighbourhood probing (Section~\ref{sec:ensy-instrument}).
 \item
@@ -216,8 +216,8 @@ with rows indexed by the original rank. For a neighbourhood size \(K\),
 \(UL_K\) into its diagonal \(D_K\) and lower/upper triangles \(LT_K\),
 \(UT_K\). \emph{Mild} \(K\)-intrusions (items promoted inside the
 neighbourhood) fall in \(LT_K\), mild \(K\)-extrusions (items demoted
-inside it) in \(UT_K\), and \emph{hard} intrusions and extrusions ---
-pairs that cross the \(K\) boundary --- in \(LL_K\) and \(UR_K\).
+inside it) in \(UT_K\), and \emph{hard} intrusions and extrusions
+(pairs that cross the \(K\) boundary) in \(LL_K\) and \(UR_K\).
 
 \textbf{Trustworthiness and continuity} \cite{r11} penalise hard
 intrusions and hard extrusions, weighted by how far they cross the
@@ -293,7 +293,7 @@ DB = \frac{1}{C}\sum_{c=1}^{C} \max_{c' \neq c} \frac{S_c + S_{c'}}{\|\mu_c - \m
 with \(S_c\) the mean distance of category \(c\)'s points to their
 centroid \(\mu_c\), compares within-category scatter with the distance
 between centroids; lower is better. Both are computed in the
-three-dimensional projected space and --- as a reference --- in the
+three-dimensional projected space and, as a reference, in the
 original space (Silhouette with the cosine metric, DB with the Euclidean
 distance on the unit sphere). They measure separation, not its cause.
 
@@ -346,8 +346,8 @@ means that the relative densities of the original space are kept.
 
 \subsection{Models}\label{sec:models}
 
-Four pre-trained checkpoints are used --- Qwen 2.5 \cite{r15}, Gemma 2
-\cite{r16}, GPT-2 \cite{r17} and BERT \cite{r18} --- pinned to the
+Four pre-trained checkpoints are used (Qwen 2.5 \cite{r15}, Gemma 2
+\cite{r16}, GPT-2 \cite{r17} and BERT \cite{r18}), pinned to the
 Hugging Face revisions recorded in the dataset file; tokenizers are
 loaded with the Transformers library \cite{r19}:
 
@@ -378,7 +378,7 @@ across models, not attributing them to architecture.
 \subsection{Extraction protocol}\label{sec:extraction-protocol}
 
 For each word \(w\), the token looked up is the word-initial surface
-form --- \texttt{"\ "\ +\ w} for the byte-level BPE (Qwen, GPT-2) and
+form: \texttt{"\ "\ +\ w} for the byte-level BPE (Qwen, GPT-2) and
 SentencePiece (Gemma) tokenizers, \(w\) for WordPiece (BERT). The
 distinction matters: in Qwen, \texttt{run} and \texttt{\vs run} are
 different rows (ids 6108 and 1598). A word is included only if, in every
@@ -583,9 +583,9 @@ and flying closer spreads the points so that more words fit.
 
 \subsection{Colour layers and probing}\label{sec:colour-layers-probing}
 
-Three layers share the colour channel with a fixed precedence ---
-probing \textgreater{} behaviour map \textgreater{} reference partition
---- and never mix on one token. The \textbf{reference partition} colours
+Three layers share the colour channel with a fixed precedence
+(probing \textgreater{} behaviour map \textgreater{} reference partition)
+and never mix on one token. The \textbf{reference partition} colours
 nouns, verbs and function words. The \textbf{behaviour map} rounds
 \(B_{NX,i}(K)\) to the nearest multiple of 0.1, capped at \(\pm 0.3\),
 and draws each of the seven steps in a colour-blind-safe diverging
@@ -702,7 +702,7 @@ BERT base & UMAP & 0.895 & 0.903 & 0.425 & $+0.014$ & $+0.008$ & $+0.261$ \\
 BERT base & Isomap & 0.794 & 0.860 & 0.201 & $+0.012$ & $+0.066$ & $+0.166$ \\
 \bottomrule
 \end{tabular*}
-\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Source: \texttt{results/main\_c2416895b599.json} --- commit \texttt{62263974} (clean working tree), Python 3.12.14, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, AMD EPYC 7763 64-Core Processor, OpenBLAS kernels Haswell.}}
+\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Source: \texttt{results/main\_c2416895b599.json}, commit \texttt{62263974} (clean working tree), Python 3.12.14, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, AMD EPYC 7763 64-Core Processor, OpenBLAS kernels Haswell.}}
 \end{table*}
 % END:main
 
@@ -765,7 +765,7 @@ BERT base & UMAP & 1.324 & 0.412 & $+0.544$ & $+0.292$ \\
 BERT base & Isomap & 1.416 & 0.490 & $+0.692$ & $+0.257$ \\
 \bottomrule
 \end{tabular*}
-\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Source: \texttt{results/main\_c2416895b599.json} --- commit \texttt{62263974} (clean working tree), Python 3.12.14, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, AMD EPYC 7763 64-Core Processor, OpenBLAS kernels Haswell.}}
+\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Source: \texttt{results/main\_c2416895b599.json}, commit \texttt{62263974} (clean working tree), Python 3.12.14, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, AMD EPYC 7763 64-Core Processor, OpenBLAS kernels Haswell.}}
 \end{table*}
 % END:scope
 
@@ -849,7 +849,7 @@ BERT base & t-SNE $p=30$ & 0.871 $\pm$ 0.005 & $-0.043$ $\pm$ 0.003 & $+0.146$ $
 BERT base & UMAP & 0.891 $\pm$ 0.004 & $+0.017$ $\pm$ 0.006 & $+0.255$ $\pm$ 0.011 & $+0.544$ $\pm$ 0.008 \\
 \bottomrule
 \end{tabular*}
-\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Mean $\pm$ sample standard deviation over seeds \{0, 1, 2, 3, 42\}. Source: \texttt{results/sensitivity\_c2416895b599.json} --- commit \texttt{62263974} (clean working tree), Python 3.12.14, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, AMD EPYC 7763 64-Core Processor, OpenBLAS kernels Haswell.}}
+\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Mean $\pm$ sample standard deviation over seeds \{0, 1, 2, 3, 42\}. Source: \texttt{results/sensitivity\_c2416895b599.json}, commit \texttt{62263974} (clean working tree), Python 3.12.14, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, AMD EPYC 7763 64-Core Processor, OpenBLAS kernels Haswell.}}
 \end{table*}
 % END:sensitivity
 
@@ -898,14 +898,14 @@ appropriate check.
 
 \textbf{Neighbourhood preservation depends on the algorithm.} UMAP
 reaches the highest trustworthiness in every model. Isomap has the
-lowest or near-lowest trustworthiness --- below PCA, whose three
+lowest or near-lowest trustworthiness (below PCA, whose three
 components capture only 8--11\% of the variance, in three of the four
-models --- but continuity well above it in every model, which \(B_{TC}\)
+models) but continuity well above it in every model, which \(B_{TC}\)
 reports as clearly intrusive (\(+0.057\) to \(+0.117\)).
 
 \textbf{Faithfulness differs between models, independently of
-dimension.} Under both t-SNE settings and UMAP, GPT-2 --- the oldest and
-smallest of the four models, trained on a different corpus --- has the
+dimension.} Under both t-SNE settings and UMAP, GPT-2, the oldest and
+smallest of the four models, trained on a different corpus, has the
 highest trustworthiness, and BERT the lowest, although both embed tokens
 in 768 dimensions; under PCA, Gemma 2 is highest. Whatever makes an
 input-embedding space easier to project faithfully, it is not its
@@ -1025,13 +1025,13 @@ measurement. Its co-ranking implementation is validated against an
 independent library, synthetic permutations and the primary source, and
 its results are regenerated from a frozen dataset by a pinned pipeline.
 Applied to four language models, it shows that the visual impressions
-most often drawn from such projections --- whether a method crowds or
-tears the space, and whether linguistic categories form clusters ---
+most often drawn from such projections (whether a method crowds or
+tears the space, and whether linguistic categories form clusters)
 depend strongly on the projection and its hyperparameters. Projections
 of embedding spaces should therefore be reported with their
 neighbourhood-preservation metrics and their hyperparameters, never
 alone; and since the best technique changes with the property measured
---- neighbourhoods, separation, global arrangement or density --- the
+(neighbourhoods, separation, global arrangement or density), the
 property must be named before a technique is chosen. Natural extensions are contextual representations, larger and
 multilingual samples, and inferential statistics over seeds and samples.
 
@@ -1042,24 +1042,24 @@ multilingual samples, and inferential statistics over seeds and samples.
 Every step runs from the repository root; \texttt{<hash>} is the dataset
 hash prefix.
 \begin{enumerate}
-\item \texttt{pip install -r requirements.txt} --- pinned versions.
-\item \texttt{export HF\_TOKEN=...} --- a token whose account accepted the
+\item \texttt{pip install -r requirements.txt}: pinned versions.
+\item \texttt{export HF\_TOKEN=...}: a token whose account accepted the
   licence of \texttt{google/gemma-2-2b}.
-\item \texttt{python -m ensy.dataset} --- rebuilds \texttt{data/dataset.json};
+\item \texttt{python -m ensy.dataset}: rebuilds \texttt{data/dataset.json};
   the hash must match.
-\item \texttt{python -m ensy.experiment} --- the main matrix, written to
+\item \texttt{python -m ensy.experiment}: the main matrix, written to
   \texttt{results/main\_\textless{}hash\textgreater{}.json}.
-\item \texttt{python -m ensy.experiment -{}-ablation} --- PCA-NC, written to
+\item \texttt{python -m ensy.experiment -{}-ablation}: PCA-NC, written to
   \texttt{results/ablation\_\textless{}hash\textgreater{}.json}.
-\item \texttt{python -m ensy.experiment -{}-sensitivity} --- seeds and
+\item \texttt{python -m ensy.experiment -{}-sensitivity}: seeds and
   perplexity, written to \texttt{results/sensitivity\_\textless{}hash\textgreater{}.json}.
-\item \texttt{python -m ensy.compare A.json B.json -{}-markdown} --- compares
+\item \texttt{python -m ensy.compare A.json B.json -{}-markdown}: compares
   two runs of the main matrix.
-\item \texttt{python docs/update\_results.py} --- regenerates the tables and
+\item \texttt{python docs/update\_results.py}: regenerates the tables and
   plots of Section~\ref{sec:results}.
-\item \texttt{python docs/capture\_screenshots.py} --- regenerates the
+\item \texttt{python docs/capture\_screenshots.py}: regenerates the
   screenshots (server running).
-\item \texttt{python docs/build\_pdf.py} --- builds this PDF from
+\item \texttt{python docs/build\_pdf.py}: builds this PDF from
   \texttt{docs/DOCS.tex}.
 \end{enumerate}
 

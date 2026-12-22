@@ -1,4 +1,4 @@
-# Relatório de auditoria e consolidação — ENSy v2.2.0
+# Relatório de auditoria e consolidação: ENSy v2.2.0
 
 Auditoria técnica, científica e documental feita em 22 de dezembro de 2026, na
 branch `dev`. Compara o projeto com o **documento de escopo aprovado**
@@ -45,8 +45,8 @@ espaços semânticos de modelos de linguagem.
 | R1c Densidade local (escopo: "Local Density Estimation", UMAP) | r_dens(K) por projeção | Raio local de Narayan, Berger & Cho (2021), pesos uniformes nos K vizinhos; correlação de Pearson dos logaritmos | `quality.local_radius`, `quality.local_density` | **NOVO** | AUT-2 (`test_density_*`) |
 | R1d Estrutura global (escopo: "Stress / correlação de distâncias", Isomap, PCA) | SNS e ρ_D por projeção | Stress normalizado por escala (Smelser, Miller & Kobourov, 2024); Spearman das distâncias (ZADU) | `quality.scale_normalised_stress`, `quality.global_structure` | **NOVO** | AUT-2 (`test_optimal_alpha_*`, `test_isometry_is_perfect`) |
 | R2 Isomap: filtrar componentes desconexas | Só a componente gigante é projetada; palavras removidas listadas | Tenenbaum et al. (2000), nota 19 | `projection.project` (ramo `isomap`) | OK; mensagem da interface **CORRIGIDA** (dizia que o scikit-learn "ligava" componentes) | `test_isomap_keeps_only_giant_component` |
-| R3 Protocolo reprodutível | Dataset com hash, revisões fixadas, parâmetros explícitos, sementes, CI | — | `ensy/dataset.py`, `projection.PARAMS`, `.github/workflows/experiment.yml` | **CORRIGIDO** (fixação do runner e das dependências transitivas) | AUT-8; seção 4 |
-| Hipótese H1–H3 | — | Critérios fixados no protocolo do artigo | `docs/DOCS.tex`, `docs/check_claims.py` | **NOVO** | `check_claims.py` |
+| R3 Protocolo reprodutível | Dataset com hash, revisões fixadas, parâmetros explícitos, sementes, CI | n/a | `ensy/dataset.py`, `projection.PARAMS`, `.github/workflows/experiment.yml` | **CORRIGIDO** (fixação do runner e das dependências transitivas) | AUT-8; seção 4 |
+| Hipótese H1–H3 | n/a | Critérios fixados no protocolo do artigo | `docs/DOCS.tex`, `docs/check_claims.py` | **NOVO** | `check_claims.py` |
 | Controle por gamepad (requisito de interação do projeto) | Voo e modo apresentação | API Gamepad, layout padrão W3C | `src/gamepad.ts`, `SpaceVisualizer`, `PresentationRemote` | **CORRIGIDO**; físico **PENDENTE** | `docs/check_gamepad.py`; TEST_PLAN GP-1…GP-13 |
 
 Itens do escopo explicitamente fora do experimento, e assim declarados no
@@ -129,11 +129,11 @@ Investigação, uma variável por vez (execuções do workflow *ENSy Experiment*
 
 | Execução | O que mudou | Diferença para outubro | Diferença para a anterior |
 |---|---|---|---|
-| 51193247770 | nada (só código novo) | 0,05 | — |
-| 51195030433 | imagem `ubuntu-24.04`, Python 3.12.14 | 0,05 | — |
+| 51193247770 | nada (só código novo) | 0,05 | n/a |
+| 51195030433 | imagem `ubuntu-24.04`, Python 3.12.14 | 0,05 | n/a |
 | 51197014634 | + dependências transitivas fixadas nas versões de outubro (`pynndescent` 0.6.0, `numba` 0.68.0, `threadpoolctl` 3.7.0); registro de CPU | 0,05 | 1,3·10⁻⁶ |
-| 51198503602 | + kernels OpenBLAS fixos (`OPENBLAS_CORETYPE=Haswell`) | 0,05 | — |
-| 51200246207 | repetição da anterior | — | **1,1·10⁻⁶** |
+| 51198503602 | + kernels OpenBLAS fixos (`OPENBLAS_CORETYPE=Haswell`) | 0,05 | n/a |
+| 51200246207 | repetição da anterior | n/a | **1,1·10⁻⁶** |
 
 Conclusão: as dependências não eram a causa. Duas execuções na mesma CPU
 concordam a 10⁻⁶ mesmo com versões transitivas diferentes; a diferença vem

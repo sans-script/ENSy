@@ -63,7 +63,7 @@ com o token do usuário, como hoje.
 
 ## 6. Tela de abertura
 
-16:9 pequena, fundo branco, nome "ENSy — Embedding Navigation System", versão,
+16:9 pequena, fundo branco, nome "ENSy: Embedding Navigation System", versão,
 UFMA e autor, com um gráfico da própria pesquisa (por exemplo, a nuvem do UMAP
 de `docs/figures/umap_models.png` em miniatura) e uma linha de progresso
 ("carregando embeddings…", "pronto"), fechando quando o servidor responde em

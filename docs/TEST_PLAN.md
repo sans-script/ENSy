@@ -122,11 +122,11 @@ como soltos.
 | ID | O que | Procedimento | Resultado esperado | Falhas possíveis |
 |---|---|---|---|---|
 | GP-1 | Detecção | Conectar o DS4 e apertar qualquer botão (o navegador só expõe o controle após um botão) | Painel *Modo Apresentação* mostra "controle conectado" e "DualShock 4 (054c:05c4)" ou "(054c:09cc)" | "controle sem mapeamento padrão": navegador sem suporte (ex.: Firefox no Windows); usar Chrome/Edge |
-| GP-2 | Sem controle | Abrir sem controle | "sem controle"; teclado e mouse funcionam normalmente | — |
+| GP-2 | Sem controle | Abrir sem controle | "sem controle"; teclado e mouse funcionam normalmente | n/a |
 | GP-3 | Repouso | Soltar tudo por 10 s | A câmera fica parada (sem deriva) | Deriva: aumentar `STICK_DEADZONE` |
 | GP-4 | Mover | Analógico esquerdo em 8 direções, meio curso e curso total | Move na direção esperada; meio curso ≈ metade da velocidade | Direção invertida no eixo Y |
 | GP-5 | Olhar | Analógico direito | Gira; arfagem para antes da vertical | Rápido ou lento demais: ajustar `GAMEPAD_LOOK_SPEED` |
-| GP-6 | Subir e descer | R2 e L2 | Sobe e desce no eixo vertical do mundo | — |
+| GP-6 | Subir e descer | R2 e L2 | Sobe e desce no eixo vertical do mundo | n/a |
 | GP-7 | Teclado e controle juntos | Com o DS4 conectado e parado, voar com W/A/S/D | O teclado move a câmera normalmente | Teclado travado (era o defeito corrigido nesta etapa) |
 | GP-8 | Modo apresentação | Salvar 3 vistas no painel; Triângulo; R1, R1, L1; Triângulo | Entra, avança 2, volta 1, sai; no modo apresentação os analógicos não movem a câmera | Passo pulado: comando duplicado |
 | GP-9 | Botão segurado | Segurar R1 por 3 s | Avança **uma** vista só | Avanço repetido |
