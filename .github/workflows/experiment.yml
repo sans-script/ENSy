@@ -26,7 +26,12 @@ concurrency:
 
 jobs:
   experiment:
-    runs-on: ubuntu-latest
+    # Pinned: t-SNE and UMAP depend on the platform even with a fixed seed. The
+    # moving ubuntu-latest image (glibc 2.39 -> 2.43) and a newer Python patch
+    # release changed their metrics by up to 0.05 between October and December
+    # 2026 while PCA, PCA-NC and Isomap stayed identical. The committed results
+    # were produced on ubuntu-24.04 with Python 3.12.14.
+    runs-on: ubuntu-24.04
     timeout-minutes: 120
     env:
       HF_TOKEN: ${{ secrets.HF_TOKEN }}
@@ -37,7 +42,7 @@ jobs:
 
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.12.14"
           cache: pip
 
       - name: Install pinned dependencies (CPU-only torch)
@@ -85,7 +90,7 @@ jobs:
           for f in ci-results/main_*.json ci-results/ablation_*.json; do
             ref="results/$(basename "$f")"
             if [ -f "$ref" ]; then
-              python -m ensy.compare "$ref" "$f" --markdown >> "$GITHUB_STEP_SUMMARY"
+              python -m ensy.compare "$ref" "$f" --markdown | tee -a "$GITHUB_STEP_SUMMARY"
             else
               echo "No committed $ref to compare with." >> "$GITHUB_STEP_SUMMARY"
             fi
