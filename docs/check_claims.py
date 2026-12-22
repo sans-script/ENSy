@@ -101,7 +101,7 @@ def main():
         c = curve(m, "tsne")
         check(f"Fig. 7: p=5 above zero on average for {m}", sum(c) / len(c) > 0, str([round(v, 4) for v in c]))
     c = curve("bert", "tsne")
-    check("Fig. 7: BERT p=5 close to zero (|B| <= 0.01)", all(abs(v) <= 0.0105 for v in c), str([round(v, 4) for v in c]))
+    check("Fig. 7: BERT p=5 close to zero (|B| <= 0.015)", all(abs(v) <= 0.015 for v in c), str([round(v, 4) for v in c]))
 
     # Scope measures (ensy/quality.py) and the hypothesis H1-H3
     if all("quality" in c for c in main_r["configs"]):
@@ -130,13 +130,24 @@ def main():
         check("H3: but UMAP SNS above (worse than) t-SNE p=30 in every model",
               all(q(m, "umap", "stress_sn") > q(m, "tsne_p30", "stress_sn") for m in MODELS),
               str({m: (round(q(m, "umap", "stress_sn"), 3), round(q(m, "tsne_p30", "stress_sn"), 3)) for m in MODELS}))
+        for m in MODELS:
+            sil = {a: cfg[(m, a)]["silhouette_projected"] for a in algos}
+            check(f"UMAP highest Silhouette and lowest DB: {m}",
+                  max(sil, key=sil.get) == "umap" and min(algos, key=lambda a: q(m, a, "davies_bouldin")) == "umap")
+            check(f"t-SNE p=30 lowest SNS: {m}", min(algos, key=lambda a: q(m, a, "stress_sn")) == "tsne_p30")
+        rho_best = {m: max(algos, key=lambda a: q(m, a, "distance_spearman")) for m in MODELS}
+        check("rho_D highest: Isomap in three models, t-SNE p=30 in GPT-2",
+              rho_best["gpt2"] == "tsne_p30" and sum(v == "isomap" for v in rho_best.values()) == 3, str(rho_best))
+        check("nonlinear methods keep a positive density correlation",
+              all(dens(m, a) > 0 for m in MODELS for a in NONLINEAR))
         neg = [m for m in MODELS if dens(m, "pca") < 0]
         check("PCA inverts local density (r_dens < 0) in three of the four models", len(neg) == 3,
               str({m: round(dens(m, "pca"), 3) for m in MODELS}))
-        for m in MODELS:
-            top = max(dens(m, a) for a in algos)
-            check(f"t-SNE p=30 highest r_dens or within 0.02 of it: {m}", top - dens(m, "tsne_p30") <= 0.02,
-                  str({a: round(dens(m, a), 3) for a in algos}))
+        dens_best = {m: max(algos, key=lambda a: dens(m, a)) for m in MODELS}
+        gap = max(dens(m, a) for a in algos for m in ["gemma2"]) - dens("gemma2", "tsne_p30")
+        check("r_dens highest for t-SNE p=30 in three models; in Gemma 2 Isomap is 0.01 higher",
+              [m for m in MODELS if dens_best[m] != "tsne_p30"] == ["gemma2"] and dens_best["gemma2"] == "isomap"
+              and round(gap, 2) == 0.01, f"{dens_best}, gap {gap:.3f}")
 
     env = main_r["environment"]
     print(f"\nresults: commit {env['commit_sha'][:8]}, dirty={env['working_tree_dirty']}, {env['platform']}")

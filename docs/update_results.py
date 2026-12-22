@@ -53,7 +53,10 @@ def provenance(r: dict) -> str:
     return (f"Source: {tt('results/' + r['kind'] + '_' + r['dataset_hash'][:12] + '.json')} --- commit "
             f"{tt((env['commit_sha'] or '?')[:8])} ({clean} working tree), Python {env['python']}, "
             f"scikit-learn {env['scikit_learn']}, umap-learn {env['umap_learn']}, seed {r['seed']}, "
-            f"extraction: {r['extraction']}.")
+            f"extraction: {r['extraction']}"
+            + (f", {env['processor']}, OpenBLAS kernels "
+               f"{'/'.join(sorted({t['architecture'] for t in env['threadpools'] if t.get('architecture')}))}"
+               if env.get("threadpools") else "") + ".")
 
 
 def table(name: str, caption: str, header: list[str], rows: list[list[str]], note: str | None = None) -> str:
@@ -230,7 +233,7 @@ def main():
         "curves_bnx": figure_curves(main_r, "B_NX", "$B_{NX}(K)$", "curves_bnx",
                                     r"Behaviour indicator $B_{NX}(K)$ over $K$ (positive: intrusive; negative: extrusive). "
                                     r"With perplexity 30, t-SNE is below zero at every $K$ in all four models; with perplexity 5 it is "
-                                    r"above zero for Qwen, Gemma 2 and GPT-2 and close to zero for BERT."),
+                                    r"above zero for Qwen, Gemma 2 and GPT-2 and close to zero for BERT ($|B_{NX}| \le 0.015$)."),
         "sensitivity": table_sensitivity(sens),
         "ablation": table_ablation(main_r, abl),
     }.items():

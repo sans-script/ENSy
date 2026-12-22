@@ -69,14 +69,18 @@ models, by margins well beyond the seed-to-seed variation. Second, every
 projection inflates the separation of the linguistic categories relative
 to the original space. Third, faithfulness differs between models
 independently of dimension: GPT-2 has the most faithful t-SNE and UMAP
-projections and BERT, with the same 768 dimensions, the least. The
-findings are descriptive and do not attribute causes to model
-architecture.
+projections and BERT, with the same 768 dimensions, the least. Measures
+of cluster separation, global structure and local density show that no
+technique is best on every measure: UMAP separates the categories best
+and keeps the rank order of distances better than t-SNE in three of the
+four models, but not their proportions, and PCA inverts the relative
+density of the space. The findings are descriptive and do not attribute
+causes to model architecture.
 \end{abstract}
 \begin{IEEEkeywords}
 word embeddings, dimensionality reduction, co-ranking matrix,
 trustworthiness, continuity, \(B_{NX}\), t-SNE perplexity, UMAP, Isomap,
-PCA, visual analytics, reproducibility
+PCA, stress, density preservation, visual analytics, reproducibility
 \end{IEEEkeywords}
 
 \section{Introduction}\label{sec:introduction}
@@ -591,7 +595,7 @@ normalised per frame, so equal values receive equal colours across
 projections; it covers \(\pm 0.3\) rather than the theoretical range
 \(\pm 1\) because the local values concentrate there: over the 20
 configurations and \(K \in \{5, 10, 15, 20\}\), a median of 98\% of the
-tokens (at least 86\%, at \(K = 5\)) have \(|B_{NX,i}(K)| \le 0.3\), and
+tokens (at least 85\%, at \(K = 5\)) have \(|B_{NX,i}(K)| \le 0.3\), and
 a continuous ramp over \(\pm 1\) left almost every token pale. In this layer the colour is carried by the dot and the word
 stays dark for legibility. \textbf{Probing} colours, for the token under the
 reticle, its true (\(N_K \cap n_K\), green), false
@@ -628,7 +632,12 @@ isometric presets, an octant filter and a minimap. A central reticle
 selects the nearest token in screen space within 25 px; the selected
 word is drawn larger, in bold dark type, so it stays legible whatever
 the colour of its dot. The minimap is
-omitted from the figures of this paper.
+omitted from the figures of this paper. A gamepad gives the same flight
+without pointer lock, and a presentation mode steps through saved views
+(token, \(K\)) with the shoulder buttons, for live demonstrations
+(Appendix~\ref{sec:app-gamepad}). Every state is reachable by URL
+(model, algorithm, \(K\), token or exact camera pose), so a view cited in
+a discussion can be reopened exactly.
 
 \textbf{Interoperability with the TensorFlow Embedding Projector.} ENSy
 exports, for any model, the vectors and metadata in the Projector's TSV
@@ -672,28 +681,28 @@ order Qwen, GPT-2, Gemma 2, BERT.
 Model & Algorithm & $M_T$ & $M_C$ & $Q_{NX}$ & $B_{NX}$ & $B_{TC}$ & $s$ \\
 \midrule
 Qwen 2.5 0.5B & PCA & 0.830 & 0.828 & 0.205 & $-0.007$ & $-0.001$ & $+0.161$ \\
-Qwen 2.5 0.5B & t-SNE ($p=5$) & 0.875 & 0.891 & 0.477 & $+0.016$ & $+0.016$ & $+0.243$ \\
-Qwen 2.5 0.5B & t-SNE ($p=30$) & 0.890 & 0.883 & 0.479 & $-0.041$ & $-0.008$ & $+0.153$ \\
+Qwen 2.5 0.5B & t-SNE ($p=5$) & 0.880 & 0.894 & 0.481 & $+0.013$ & $+0.014$ & $+0.247$ \\
+Qwen 2.5 0.5B & t-SNE ($p=30$) & 0.885 & 0.890 & 0.472 & $-0.036$ & $+0.005$ & $+0.203$ \\
 Qwen 2.5 0.5B & UMAP & 0.899 & 0.923 & 0.486 & $+0.032$ & $+0.025$ & $+0.370$ \\
 Qwen 2.5 0.5B & Isomap & 0.792 & 0.910 & 0.248 & $+0.028$ & $+0.117$ & $+0.281$ \\
 GPT-2 & PCA & 0.827 & 0.846 & 0.216 & $-0.015$ & $+0.019$ & $+0.236$ \\
-GPT-2 & t-SNE ($p=5$) & 0.896 & 0.914 & 0.457 & $+0.027$ & $+0.017$ & $+0.254$ \\
-GPT-2 & t-SNE ($p=30$) & 0.912 & 0.912 & 0.495 & $-0.024$ & $+0.000$ & $+0.205$ \\
+GPT-2 & t-SNE ($p=5$) & 0.896 & 0.898 & 0.444 & $+0.015$ & $+0.002$ & $+0.237$ \\
+GPT-2 & t-SNE ($p=30$) & 0.912 & 0.913 & 0.491 & $-0.032$ & $+0.001$ & $+0.205$ \\
 GPT-2 & UMAP & 0.917 & 0.938 & 0.474 & $+0.012$ & $+0.021$ & $+0.363$ \\
 GPT-2 & Isomap & 0.829 & 0.927 & 0.266 & $+0.008$ & $+0.098$ & $+0.315$ \\
 Gemma 2 2B & PCA & 0.867 & 0.802 & 0.189 & $-0.010$ & $-0.065$ & $+0.240$ \\
-Gemma 2 2B & t-SNE ($p=5$) & 0.884 & 0.879 & 0.438 & $+0.013$ & $-0.005$ & $+0.234$ \\
-Gemma 2 2B & t-SNE ($p=30$) & 0.901 & 0.909 & 0.432 & $-0.027$ & $+0.008$ & $+0.238$ \\
+Gemma 2 2B & t-SNE ($p=5$) & 0.885 & 0.907 & 0.438 & $+0.024$ & $+0.023$ & $+0.244$ \\
+Gemma 2 2B & t-SNE ($p=30$) & 0.899 & 0.909 & 0.426 & $-0.039$ & $+0.010$ & $+0.244$ \\
 Gemma 2 2B & UMAP & 0.911 & 0.934 & 0.428 & $+0.005$ & $+0.022$ & $+0.345$ \\
 Gemma 2 2B & Isomap & 0.864 & 0.920 & 0.238 & $+0.012$ & $+0.057$ & $+0.298$ \\
 BERT base & PCA & 0.819 & 0.810 & 0.182 & $-0.005$ & $-0.008$ & $+0.159$ \\
-BERT base & t-SNE ($p=5$) & 0.876 & 0.853 & 0.429 & $+0.001$ & $-0.023$ & $+0.201$ \\
-BERT base & t-SNE ($p=30$) & 0.874 & 0.847 & 0.405 & $-0.039$ & $-0.027$ & $+0.181$ \\
+BERT base & t-SNE ($p=5$) & 0.877 & 0.833 & 0.433 & $-0.006$ & $-0.044$ & $+0.194$ \\
+BERT base & t-SNE ($p=30$) & 0.876 & 0.851 & 0.416 & $-0.046$ & $-0.025$ & $+0.167$ \\
 BERT base & UMAP & 0.895 & 0.903 & 0.425 & $+0.014$ & $+0.008$ & $+0.261$ \\
 BERT base & Isomap & 0.794 & 0.860 & 0.201 & $+0.012$ & $+0.066$ & $+0.166$ \\
 \bottomrule
 \end{tabular*}
-\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Source: \texttt{results/main\_c2416895b599.json} --- commit \texttt{e7f5a91f} (clean working tree), Python 3.12.14, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows.}}
+\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Source: \texttt{results/main\_c2416895b599.json} --- commit \texttt{62263974} (clean working tree), Python 3.12.14, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, AMD EPYC 7763 64-Core Processor, OpenBLAS kernels Haswell.}}
 \end{table*}
 % END:main
 
@@ -704,20 +713,61 @@ captured by three principal components:
 % BEGIN:highdim
 \begin{table*}[tp]
 \centering
-\caption{Original-Space Silhouette and PCA Variance}\label{tab:highdim}
+\caption{Original-Space Separation of the Reference Partition and PCA Variance}\label{tab:highdim}
 \footnotesize
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llll@{}}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lllll@{}}
 \toprule
-Model & $d$ & $s$ in $\mathbb{R}^d$ (cosine) & PCA variance, 3 components \\
+Model & $d$ & $s$ in $\mathbb{R}^d$ (cosine) & $DB$ in $\mathbb{R}^d$ & PCA variance, 3 components \\
 \midrule
-Qwen 2.5 0.5B & 896 & $+0.031$ & 7.8\% \\
-GPT-2 & 768 & $+0.048$ & 10.7\% \\
-Gemma 2 2B & 2304 & $+0.044$ & 10.9\% \\
-BERT base & 768 & $+0.025$ & 11.0\% \\
+Qwen 2.5 0.5B & 896 & $+0.031$ & 7.158 & 7.8\% \\
+GPT-2 & 768 & $+0.048$ & 5.488 & 10.7\% \\
+Gemma 2 2B & 2304 & $+0.044$ & 5.959 & 10.9\% \\
+BERT base & 768 & $+0.025$ & 6.384 & 11.0\% \\
 \bottomrule
 \end{tabular*}
 \end{table*}
 % END:highdim
+
+\subsection{Cluster separation, global structure and local density}\label{sec:results-scope}
+
+Table~\ref{tab:scope} gives, for every configuration, the measures of
+Section~\ref{sec:scope-measures}; Table~\ref{tab:highdim} the
+original-space Davies--Bouldin index for reference.
+
+% BEGIN:scope
+\begin{table*}[tp]
+\centering
+\caption{Cluster Separation, Global Structure and Local Density for Every Model and Projection}\label{tab:scope}
+\footnotesize
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llllll@{}}
+\toprule
+Model & Algorithm & $DB$ & $\mathrm{SNS}$ & $\rho_D$ & $r_{\mathrm{dens}}(K{=}10)$ \\
+\midrule
+Qwen 2.5 0.5B & PCA & 1.600 & 0.432 & $+0.495$ & $-0.470$ \\
+Qwen 2.5 0.5B & t-SNE ($p=5$) & 1.342 & 0.378 & $+0.317$ & $+0.442$ \\
+Qwen 2.5 0.5B & t-SNE ($p=30$) & 1.719 & 0.345 & $+0.387$ & $+0.564$ \\
+Qwen 2.5 0.5B & UMAP & 1.006 & 0.455 & $+0.432$ & $+0.441$ \\
+Qwen 2.5 0.5B & Isomap & 1.190 & 0.375 & $+0.511$ & $+0.169$ \\
+GPT-2 & PCA & 1.476 & 0.390 & $+0.251$ & $-0.549$ \\
+GPT-2 & t-SNE ($p=5$) & 1.335 & 0.455 & $+0.337$ & $+0.282$ \\
+GPT-2 & t-SNE ($p=30$) & 1.846 & 0.349 & $+0.493$ & $+0.732$ \\
+GPT-2 & UMAP & 0.965 & 0.472 & $+0.350$ & $+0.407$ \\
+GPT-2 & Isomap & 1.086 & 0.387 & $+0.472$ & $+0.419$ \\
+Gemma 2 2B & PCA & 1.409 & 0.401 & $+0.542$ & $-0.391$ \\
+Gemma 2 2B & t-SNE ($p=5$) & 1.284 & 0.370 & $+0.465$ & $+0.491$ \\
+Gemma 2 2B & t-SNE ($p=30$) & 1.345 & 0.334 & $+0.535$ & $+0.597$ \\
+Gemma 2 2B & UMAP & 1.015 & 0.404 & $+0.640$ & $+0.338$ \\
+Gemma 2 2B & Isomap & 1.127 & 0.396 & $+0.761$ & $+0.607$ \\
+BERT base & PCA & 1.748 & 0.397 & $+0.664$ & $+0.143$ \\
+BERT base & t-SNE ($p=5$) & 1.715 & 0.469 & $+0.322$ & $+0.145$ \\
+BERT base & t-SNE ($p=30$) & 1.922 & 0.332 & $+0.414$ & $+0.622$ \\
+BERT base & UMAP & 1.324 & 0.412 & $+0.544$ & $+0.292$ \\
+BERT base & Isomap & 1.416 & 0.490 & $+0.692$ & $+0.257$ \\
+\bottomrule
+\end{tabular*}
+\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Source: \texttt{results/main\_c2416895b599.json} --- commit \texttt{62263974} (clean working tree), Python 3.12.14, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, AMD EPYC 7763 64-Core Processor, OpenBLAS kernels Haswell.}}
+\end{table*}
+% END:scope
 
 % BEGIN:curves_mt
 \begin{figure*}[tp]
@@ -731,7 +781,7 @@ BERT base & 768 & $+0.025$ & 11.0\% \\
 \begin{figure*}[tp]
 \centering
 \includegraphics[width=\dimexpr\textwidth-2\fboxrule\relax,frame]{figures/curves_bnx.png}
-\caption{Behaviour indicator $B_{NX}(K)$ over $K$ (positive: intrusive; negative: extrusive). With perplexity 30, t-SNE is below zero at every $K$ in all four models; with perplexity 5 it is above zero for Qwen, Gemma 2 and GPT-2 and close to zero for BERT.}\label{fig:curves-bnx}
+\caption{Behaviour indicator $B_{NX}(K)$ over $K$ (positive: intrusive; negative: extrusive). With perplexity 30, t-SNE is below zero at every $K$ in all four models; with perplexity 5 it is above zero for Qwen, Gemma 2 and GPT-2 and close to zero for BERT ($|B_{NX}| \le 0.015$).}\label{fig:curves-bnx}
 \end{figure*}
 % END:curves_bnx
 
@@ -781,25 +831,25 @@ overlap the most.}
 \centering
 \caption{Sensitivity to Seed and Perplexity at $K = 10$}\label{tab:sensitivity}
 \footnotesize
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lllll@{}}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llllll@{}}
 \toprule
-Model & Configuration & $M_T(10)$ & $B_{NX}(10)$ & $s$ \\
+Model & Configuration & $M_T(10)$ & $B_{NX}(10)$ & $s$ & $\rho_D$ \\
 \midrule
-Qwen 2.5 0.5B & t-SNE $p=5$ & 0.878 $\pm$ 0.002 & $+0.012$ $\pm$ 0.003 & $+0.249$ $\pm$ 0.004 \\
-Qwen 2.5 0.5B & t-SNE $p=30$ & 0.889 $\pm$ 0.005 & $-0.031$ $\pm$ 0.007 & $+0.185$ $\pm$ 0.028 \\
-Qwen 2.5 0.5B & UMAP & 0.904 $\pm$ 0.004 & $+0.028$ $\pm$ 0.005 & $+0.366$ $\pm$ 0.008 \\
-GPT-2 & t-SNE $p=5$ & 0.896 $\pm$ 0.002 & $+0.022$ $\pm$ 0.005 & $+0.243$ $\pm$ 0.009 \\
-GPT-2 & t-SNE $p=30$ & 0.910 $\pm$ 0.004 & $-0.039$ $\pm$ 0.009 & $+0.207$ $\pm$ 0.022 \\
-GPT-2 & UMAP & 0.917 $\pm$ 0.003 & $+0.006$ $\pm$ 0.009 & $+0.365$ $\pm$ 0.009 \\
-Gemma 2 2B & t-SNE $p=5$ & 0.883 $\pm$ 0.004 & $+0.018$ $\pm$ 0.006 & $+0.228$ $\pm$ 0.019 \\
-Gemma 2 2B & t-SNE $p=30$ & 0.897 $\pm$ 0.003 & $-0.037$ $\pm$ 0.006 & $+0.221$ $\pm$ 0.015 \\
-Gemma 2 2B & UMAP & 0.914 $\pm$ 0.002 & $+0.004$ $\pm$ 0.011 & $+0.356$ $\pm$ 0.007 \\
-BERT base & t-SNE $p=5$ & 0.879 $\pm$ 0.001 & $-0.002$ $\pm$ 0.003 & $+0.203$ $\pm$ 0.009 \\
-BERT base & t-SNE $p=30$ & 0.874 $\pm$ 0.004 & $-0.039$ $\pm$ 0.005 & $+0.181$ $\pm$ 0.019 \\
-BERT base & UMAP & 0.891 $\pm$ 0.004 & $+0.017$ $\pm$ 0.006 & $+0.255$ $\pm$ 0.011 \\
+Qwen 2.5 0.5B & t-SNE $p=5$ & 0.879 $\pm$ 0.001 & $+0.013$ $\pm$ 0.004 & $+0.250$ $\pm$ 0.007 & $+0.313$ $\pm$ 0.006 \\
+Qwen 2.5 0.5B & t-SNE $p=30$ & 0.888 $\pm$ 0.004 & $-0.032$ $\pm$ 0.005 & $+0.194$ $\pm$ 0.006 & $+0.403$ $\pm$ 0.015 \\
+Qwen 2.5 0.5B & UMAP & 0.904 $\pm$ 0.004 & $+0.028$ $\pm$ 0.005 & $+0.366$ $\pm$ 0.008 & $+0.429$ $\pm$ 0.004 \\
+GPT-2 & t-SNE $p=5$ & 0.897 $\pm$ 0.003 & $+0.024$ $\pm$ 0.007 & $+0.238$ $\pm$ 0.014 & $+0.354$ $\pm$ 0.021 \\
+GPT-2 & t-SNE $p=30$ & 0.915 $\pm$ 0.003 & $-0.040$ $\pm$ 0.006 & $+0.211$ $\pm$ 0.009 & $+0.487$ $\pm$ 0.011 \\
+GPT-2 & UMAP & 0.917 $\pm$ 0.003 & $+0.006$ $\pm$ 0.009 & $+0.365$ $\pm$ 0.009 & $+0.347$ $\pm$ 0.031 \\
+Gemma 2 2B & t-SNE $p=5$ & 0.883 $\pm$ 0.002 & $+0.021$ $\pm$ 0.007 & $+0.237$ $\pm$ 0.009 & $+0.452$ $\pm$ 0.016 \\
+Gemma 2 2B & t-SNE $p=30$ & 0.897 $\pm$ 0.002 & $-0.040$ $\pm$ 0.006 & $+0.232$ $\pm$ 0.013 & $+0.532$ $\pm$ 0.012 \\
+Gemma 2 2B & UMAP & 0.914 $\pm$ 0.002 & $+0.004$ $\pm$ 0.011 & $+0.356$ $\pm$ 0.007 & $+0.637$ $\pm$ 0.004 \\
+BERT base & t-SNE $p=5$ & 0.876 $\pm$ 0.002 & $-0.006$ $\pm$ 0.004 & $+0.200$ $\pm$ 0.006 & $+0.333$ $\pm$ 0.023 \\
+BERT base & t-SNE $p=30$ & 0.871 $\pm$ 0.005 & $-0.043$ $\pm$ 0.003 & $+0.146$ $\pm$ 0.024 & $+0.411$ $\pm$ 0.008 \\
+BERT base & UMAP & 0.891 $\pm$ 0.004 & $+0.017$ $\pm$ 0.006 & $+0.255$ $\pm$ 0.011 & $+0.544$ $\pm$ 0.008 \\
 \bottomrule
 \end{tabular*}
-\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Mean $\pm$ sample standard deviation over seeds \{0, 1, 2, 3, 42\}. Source: \texttt{results/sensitivity\_c2416895b599.json} --- commit \texttt{e7f5a91f} (clean working tree), Python 3.12.14, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows.}}
+\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Mean $\pm$ sample standard deviation over seeds \{0, 1, 2, 3, 42\}. Source: \texttt{results/sensitivity\_c2416895b599.json} --- commit \texttt{62263974} (clean working tree), Python 3.12.14, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, AMD EPYC 7763 64-Core Processor, OpenBLAS kernels Haswell.}}
 \end{table*}
 % END:sensitivity
 
@@ -864,9 +914,41 @@ isolate which property of training is responsible.
 
 \textbf{Two behaviour indicators, two views.} \(B_{NX}\) counts mild
 events only; \(B_{TC}\) weights hard events by their rank error. They
-can disagree: with perplexity 30, \(B_{NX}\) is negative for t-SNE in
-all four models, while the sign of \(B_{TC}\) differs between models.
-Reporting both avoids over-reading either.
+can disagree: with perplexity 30, \(B_{NX}\) is clearly negative for
+t-SNE in all four models, while \(B_{TC}\) stays close to zero
+(\(|B_{TC}| \le 0.03\)) and its sign is not stable across platforms
+(Section~\ref{sec:limitations}). Reporting both avoids over-reading
+either.
+
+\textbf{The hypothesis, part by part.} \emph{H1 holds}: in every model
+the best configuration changes with the measure. UMAP has the highest
+trustworthiness and the best separation of the categories; t-SNE at
+perplexity 30 has the lowest stress in every model and the highest
+density correlation in three (in Gemma 2, Isomap's is 0.01 higher);
+the distance correlation \(\rho_D\) is highest for Isomap in three models
+and for t-SNE at perplexity 30 in GPT-2. \emph{H2 holds for UMAP and only
+partly for t-SNE}: UMAP separates the categories better than PCA in every
+model by both the Silhouette and \(DB\), but t-SNE at perplexity 30 has a
+higher (worse) \(DB\) than PCA in three of the four models, so whether
+t-SNE ``reveals more consistent groupings'' depends on its perplexity.
+Moreover, every projection lowers \(DB\) far below its original-space
+value, as it raises the Silhouette: the separation H2 refers to is
+largely produced by the projection. \emph{H3 is not supported as stated}:
+UMAP keeps the rank order of the distances better than t-SNE at
+perplexity 30 in three models (not in GPT-2), but its scale-normalised
+stress is higher than t-SNE's in all four. UMAP preserves the order of
+large distances somewhat better, not their proportions; ``global
+structure'' needs to say which of the two it means.
+
+\textbf{PCA inverts local density.} The density correlation of PCA is
+negative in three models: regions that are dense in the original space
+are sparse in the PCA projection and the reverse. In Qwen, function words
+form the densest region of the original space and nouns the sparsest; the
+three leading components spread the function words into the long tail
+visible in Fig.~\ref{fig:projections-gemma} and compress the nouns into a
+tight core. The nonlinear methods all keep a positive density
+correlation. A dense cluster in a PCA picture of an embedding space is
+therefore not evidence of a dense region in the space.
 
 \subsection{A theoretical note: real and complex Hilbert spaces}\label{sec:hilbert}
 
@@ -935,7 +1017,9 @@ tears the space, and whether linguistic categories form clusters ---
 depend strongly on the projection and its hyperparameters. Projections
 of embedding spaces should therefore be reported with their
 neighbourhood-preservation metrics and their hyperparameters, never
-alone. Natural extensions are contextual representations, larger and
+alone; and since the best technique changes with the property measured
+--- neighbourhoods, separation, global arrangement or density --- the
+property must be named before a technique is chosen. Natural extensions are contextual representations, larger and
 multilingual samples, and inferential statistics over seeds and samples.
 
 \appendices
@@ -1007,10 +1091,11 @@ Endpoint & Description \\
 \path|POST /api/dataset| & rebuild the dataset (refuses to overwrite a frozen one without
 \path|force|) \\
 \path|GET /api/projection/{model}/{algorithm}| & coordinates, metric curves, \(B_{NX,i}(K)\), neighbour lists, Silhouette
-(3D; a 2D value is also served) \\
+(3D; a 2D value on request), \(DB\), \(\mathrm{SNS}\), \(\rho_D\), \(r_{\mathrm{dens}}\) \\
 \path|GET /api/compare| & metric curves of every configuration of the main matrix \\
 \path|GET /api/export/projector| & zip for the TF Embedding Projector: vectors, metadata, one bookmark per projection, config \\
 \path|POST /api/import/projector| & import the Projector's vectors, metadata and bookmarks as a non-frozen dataset \\
+\path|GET /api/external| & imported datasets (kept until the server restarts) \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -1036,7 +1121,33 @@ R / F & move up / down \\
 Mouse & look (pitch clamped) \\
 Wheel & zoom \\
 H & toggle the navigation HUD \\
+P & print point-cloud diagnostics to the browser console \\
 Esc & release pointer lock \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Gamepad controls}\label{sec:app-gamepad}
+
+The viewer reads the W3C \emph{standard} gamepad layout, which Chromium-based
+browsers apply to the Sony DualShock 4 over USB and Bluetooth; a controller
+without it is reported and ignored. Stick dead zone: 0.18 (radial,
+rescaled); triggers below 0.1 count as released; buttons act on the press
+only. Gamepad and keyboard flight are independent and add up.
+
+\begin{table}[tp]
+\centering
+\caption{Gamepad Controls (DualShock 4 Labels)}\label{tab:gamepad-controls}
+\footnotesize
+\begin{tabularx}{\columnwidth}{l>{\raggedright\arraybackslash}X}
+\toprule
+Input (standard index) & Action \\
+\midrule
+Left stick (axes 0, 1) & move; speed proportional to deflection \\
+Right stick (axes 2, 3) & look (pitch clamped) \\
+R2 / L2 (buttons 7 / 6) & up / down \\
+Triangle (button 3) & enter or leave presentation mode \\
+R1 / L1 (buttons 5 / 4) & next / previous saved view (presentation mode) \\
 \bottomrule
 \end{tabularx}
 \end{table}
