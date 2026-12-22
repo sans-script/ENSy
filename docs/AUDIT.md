@@ -125,14 +125,26 @@ dataset, deu:
 | PCA, PCA-NC, Isomap (determinísticos) | 0 (exato) |
 | t-SNE e UMAP | até 0,05 em M_T, Q_NX, B_NX |
 
-Causas identificadas: o runner `ubuntu-latest` tinha mudado de imagem, e
-dependências transitivas sem versão fixa tinham mudado (`pynndescent` 0.6.0 →
-0.8.2, `numba` 0.68.0 → 0.68.1, `threadpoolctl` 3.7.0 → 3.8.0). Fixar só a
-imagem e o Python não bastou. Correções: imagem `ubuntu-24.04`, Python
-3.12.14, dependências transitivas fixadas nas versões de outubro, e cada
-arquivo de resultado passa a registrar o modelo da CPU, o número de núcleos,
-os kernels BLAS escolhidos em tempo de execução e as versões de numba e
-pynndescent. O resultado da reexecução com tudo fixado está na seção 8.
+Investigação, uma variável por vez (execuções do workflow *ENSy Experiment*):
+
+| Execução | O que mudou | Diferença para outubro | Diferença para a anterior |
+|---|---|---|---|
+| 51193247770 | nada (só código novo) | 0,05 | — |
+| 51195030433 | imagem `ubuntu-24.04`, Python 3.12.14 | 0,05 | — |
+| 51197014634 | + dependências transitivas fixadas nas versões de outubro (`pynndescent` 0.6.0, `numba` 0.68.0, `threadpoolctl` 3.7.0); registro de CPU | 0,05 | 1,3·10⁻⁶ |
+| 51198503602 | + kernels OpenBLAS fixos (`OPENBLAS_CORETYPE=Haswell`) | 0,05 | — |
+| 51200246207 | repetição da anterior | — | **1,1·10⁻⁶** |
+
+Conclusão: as dependências não eram a causa. Duas execuções na mesma CPU
+concordam a 10⁻⁶ mesmo com versões transitivas diferentes; a diferença vem
+do **processador**, pelos kernels de álgebra linear que o OpenBLAS escolhe
+para ele (a execução 51197014634 caiu num AMD EPYC 9V74 com AVX-512, kernels
+"SkylakeX"). O resultado de outubro não registrava a CPU e não pode ser
+recriado. Ficaram no workflow: imagem e Python fixos, dependências transitivas
+fixas, kernel Haswell forçado e CPU/kernels registrados em cada resultado.
+As duas execuções com Haswell caíram no mesmo modelo de CPU (EPYC 7763), então
+a independência do processador é **esperada, não demonstrada**. Os números
+canônicos do artigo passam a ser os da execução 51198503602.
 
 Conclusão para o artigo: todas as afirmações quantitativas, exceto uma (item 4
 da seção 3), continuaram valendo com os números de dezembro
@@ -160,7 +172,7 @@ Alterações:
 - Apêndices: API completa, tecla `P`, tabela do gamepad.
 - Referências r24–r32 (todas verificadas, com DOI ou arXiv).
 
-Compilação: ver seção 8.
+Compilação: 16 páginas, sem referências ou citações indefinidas (seção 8).
 
 ---
 
@@ -228,10 +240,11 @@ fontes primárias listadas acima.
 | `npm run lint` (tsc) | AUT | nuvem | zero erros |
 | `vite build` | AUT | nuvem e workstation | ok |
 | Reprodução local a partir das linhas extraídas | AUT | nuvem | PCA, PCA-NC, Isomap idênticos aos versionados |
-| Workflow canônico (CI) | AUT | GitHub Actions | ver seção 4 e o final desta seção |
+| Workflow canônico (CI), 5 execuções | AUT | GitHub Actions | todas verdes (validação, hash do dataset, matriz, ablação, sensibilidade); diferenças na seção 4 |
 | `docs/check_gamepad.py` (DualShock 4 simulado) | AUT | workstation | 16/16 |
 | `docs/bench_frontend.py` | AUT | workstation | seção 6 |
-| `docs/check_claims.py` | AUT | nuvem | ver final desta seção |
+| `docs/check_claims.py` (todas as afirmações numéricas do texto, inclusive H1–H3) | AUT | nuvem | 0 falhas com os números canônicos |
+| Compilação do artigo (Tectonic) | AUT | workstation | 16 páginas; sem referências indefinidas nem caixas estouradas; só avisos *underfull* cosméticos |
 
 **Não executados nesta etapa:** `tests/test_dataset.py` e `tests/test_models.py`
 no ambiente local (precisam de acesso ao Hugging Face, que o proxy daqui

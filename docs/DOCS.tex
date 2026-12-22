@@ -993,15 +993,28 @@ per configuration; variability is reported by the sensitivity analysis,
 and no hypothesis tests are performed. \textbf{Reproducibility across
 platforms.} All numbers in Section~\ref{sec:results} come from the
 continuous-integration run (Linux, clean checkout of the recorded
-commit); two such runs on different commits with unchanged pipeline code
-agreed to within \(10^{-6}\). A local re-run on Windows reproduced the
-dataset hash and the deterministic projections (PCA, PCA-NC, Isomap)
-exactly, but not t-SNE and UMAP: with the same seed, their metrics
-differed across the two platforms by amounts comparable to the
-seed-to-seed spread of Section~\ref{sec:sensitivity-seed-perplexity}. A fixed seed therefore
-guarantees reproducibility only on a fixed software and hardware stack,
-and the seed distribution, not a single seed, is the appropriate report
-for stochastic projections. \textbf{Single-tokenisation bias.}
+commit). PCA, PCA-NC and Isomap reproduce exactly everywhere: on a local
+Windows machine and in every CI run. t-SNE and UMAP do not: the
+earlier version of this paper reported a CI run of October 2026, and
+re-running the same code on the same dataset in December changed their
+metrics by up to 0.05, an amount comparable to the seed-to-seed spread
+of Section~\ref{sec:sensitivity-seed-perplexity}. Pinning the runner
+image, the Python release and every transitive dependency did not remove
+the difference, while two runs on the same processor model agreed to
+\(10^{-6}\): the cause is the processor, through the matrix kernels
+that OpenBLAS selects for it (AVX-512 kernels on one runner, AVX2 on
+another). The canonical run now fixes the kernel family (Haswell) and
+records the processor and kernels with every result; two such runs
+agreed to \(10^{-6}\) but on the same processor model, so independence
+from the processor is expected, not demonstrated. Every quantitative
+statement of the earlier version still holds with the December numbers,
+checked automatically, except two: the sign of \(B_{TC}\) at perplexity
+30, which is no longer claimed, and the bound on BERT's \(B_{NX}\) at
+perplexity 5 in the caption of Fig.~\ref{fig:curves-bnx}, widened from
+0.01 to 0.015. A
+fixed seed therefore guarantees reproducibility only on a fixed software
+and hardware stack, and the seed distribution, not a single seed, is the
+appropriate report for stochastic projections. \textbf{Single-tokenisation bias.}
 Restricting to single-token words favours frequent, short words, whose
 embeddings are typically better trained.
 

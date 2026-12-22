@@ -319,7 +319,7 @@ python docs/update_results.py                # regenerate the paper's tables and
 python docs/build_pdf.py                     # build docs/DOCS.pdf
 ```
 
-PCA, PCA-NC and Isomap reproduce exactly across platforms. t-SNE and UMAP depend on the platform even with a fixed seed, by amounts comparable to their seed-to-seed spread; the paper reports the canonical Linux run and the seed distribution.
+PCA, PCA-NC and Isomap reproduce exactly across platforms. t-SNE and UMAP depend on the processor even with a fixed seed (through the BLAS kernels OpenBLAS selects for it), by amounts comparable to their seed-to-seed spread. The workflow therefore pins the runner image, Python and every transitive dependency, forces OpenBLAS's Haswell kernels, and records the processor and kernels in every result file; the paper reports this canonical run and the seed distribution. See [`docs/AUDIT.md`](docs/AUDIT.md#4-reprodutibilidade-o-que-foi-encontrado).
 
 ## 13. Repository layout
 
