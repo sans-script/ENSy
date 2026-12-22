@@ -32,6 +32,11 @@ The thesis is written as a scientific article: [`docs/DOCS.pdf`](docs/DOCS.pdf) 
 
 ---
 
+<p align="center">
+  <img src="docs/figures/projections_qwen.gif" alt="The 438 tokens of Qwen 2.5 moving from PCA to t-SNE (perplexity 5 and 30), UMAP and Isomap" width="100%" />
+</p>
+<p align="center"><em>The same 438 Qwen 2.5 input embeddings under each projection. Every token moves from its place in one layout to its place in the next; colours are the reference partition. The camera orbits a 3D layout; layouts are aligned to PCA by orthogonal Procrustes (rotation only), so the triad's axes are the model's first three principal components. The numbers are computed in 3D on the layout shown (<code>docs/make_projection_gif.py</code>); ↑ higher is better, ↓ lower is better.</em></p>
+
 ## 1. Problem
 
 The embedding spaces of language models have hundreds or thousands of dimensions, so they are usually inspected through two- or three-dimensional projections. No projection can keep every neighbourhood: points far apart can be drawn together (**intrusions**, false neighbours) and true neighbours can be pulled apart (**extrusions**, missing neighbours). Without measuring this, a reader cannot tell which clusters in a picture belong to the model and which were created by the projection.
@@ -149,6 +154,14 @@ All algorithms receive the L2-normalised N × d matrix and return N × 3 coordin
 | **t-SNE** (van der Maaten & Hinton, 2008) | Matches neighbour probabilities: Gaussian kernel in the original space, Student-t in the projection, minimising KL(P‖Q) | perplexity **5** and **30**; cosine; PCA init; learning rate "auto"; 1000 iterations; early exaggeration 12; Barnes-Hut, θ = 0.5; seed 42 | Local neighbourhoods; global distances and cluster sizes are not meaningful; the sign of B_NX depends on perplexity, so both are reported |
 | **UMAP** (McInnes et al., 2018) | Fuzzy k-NN graph in the original space, layout optimised by cross-entropy | 15 neighbours; min. distance 0.1; cosine; seed 42 | Local structure with more global arrangement than t-SNE; stochastic and platform-dependent like t-SNE |
 | **Isomap** (Tenenbaum et al., 2000) | Geodesic distances as shortest paths in a k-NN graph, embedded by classical MDS | 15 neighbours; cosine | Points outside the graph's giant component have no finite geodesic distance and are **removed** (the authors' note 19), never bridged; removed words are reported |
+
+![The five projections of Gemma 2 2B](docs/figures/projections_gemma2.png)
+
+*Gemma 2 2B under the five projection configurations, from the same camera (one view of each 3D layout). PCA keeps a long tail of function words; t-SNE at perplexity 5 forms tight groups and at perplexity 30 an evenly filled ball; UMAP forms dense blocks; Isomap packs the function words into one dense region. The same figure for every model: [Qwen](docs/figures/projections_qwen.png) · [GPT-2](docs/figures/projections_gpt2.png) · [BERT](docs/figures/projections_bert.png).*
+
+![UMAP across the four models](docs/figures/umap_models.png)
+
+*The same algorithm (UMAP, same parameters) on the four models. In GPT-2 the function words form a separate island; in BERT nouns and verbs overlap the most.*
 
 Stochastic methods (t-SNE, UMAP) are reproducible only on a fixed software and hardware stack; the paper's canonical numbers come from the GitHub Actions run, and a seed-and-perplexity sensitivity analysis is reported separately.
 

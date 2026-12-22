@@ -21,6 +21,7 @@
 \setlength{\fboxrule}{0.5pt}
 \setlength{\fboxsep}{0pt}
 \usepackage{newunicodechar}
+\newcommand{\vs}{\textvisiblespace}
 % ∈ is missing from TeX Gyre Termes text; unicode-math's \setminus (U+29F5) from Termes Math
 \newunicodechar{∈}{\ensuremath{\in}}
 \AtBeginDocument{\let\setminus\smallsetminus}
@@ -42,7 +43,7 @@ Reduction Distorts the Input-Embedding Geometry of Language Models}
 \IEEEauthorblockA{B.Sc. in Science and Technology -- Computer
 Engineering\\
 Federal University of Maranhão\\
-October 2026 · Version 2.1.3}}
+December 2026 · Version 2.2.0}}
 \maketitle
 
 \begin{abstract}
@@ -101,8 +102,14 @@ neighbourhoods, together with an interactive 3D viewer in which those
 distortions can be inspected token by token.
 
 The guiding question is: \emph{how do PCA, t-SNE, UMAP and Isomap
-preserve or distort the neighbourhood structure of the input-embedding
-spaces of language models?} The contributions are:
+preserve or distort the geometric structure of the input-embedding
+spaces of language models?} The working hypothesis, fixed in the
+research proposal before any measurement, has three parts: (H1) no
+technique is best on every measure; (H2) the neighbourhood-based methods
+(t-SNE, UMAP) separate the linguistic categories more clearly than linear
+PCA; and (H3) UMAP preserves the global arrangement of the space better
+than t-SNE. Each part is tested against a measure fixed in advance
+(Section~\ref{sec:evaluation-protocol}). The contributions are:
 
 \begin{enumerate}
 \def\labelenumi{\arabic{enumi}.}
@@ -112,7 +119,10 @@ spaces of language models?} The contributions are:
   trustworthiness/continuity identical to an independent implementation,
   the behaviour indicator \(B_{NX}(K)\) checked against the primary
   source and anchored empirically, and an exact per-token decomposition
-  \(B_{NX,i}(K)\) (Section~\ref{sec:validation-implementation}).
+  \(B_{NX,i}(K)\) (Section~\ref{sec:validation-implementation}),
+  complemented by one established measure for each remaining concept of
+  the evaluation: cluster separation, global structure and local
+  density (Section~\ref{sec:scope-measures}).
 \item
   \textbf{A frozen experimental protocol} --- a hashed
   Penn-Treebank-derived lexical dataset, pinned model revisions, a fully
@@ -265,14 +275,68 @@ with \(|B_{NX,i}(K)| \le \frac{K-1}{K}\). ENSy's behaviour map displays
 this quantity, which is the token's net contribution to intrusive or
 extrusive behaviour, not a general ``local distortion''.
 
-\subsection{Silhouette}\label{sec:silhouette}
+\subsection{Cluster separation}\label{sec:silhouette}
 
 For the reference partition (Section~\ref{sec:lexical-dataset-derived}), the Silhouette
 \(s(i) = \frac{b(i)-a(i)}{\max(a(i),b(i))}\) \cite{r14} measures how
-well the categories are separated. It is computed in the
+well the categories are separated; higher is better. The Davies--Bouldin
+index \cite{r24},
+
+\begin{equation}
+DB = \frac{1}{C}\sum_{c=1}^{C} \max_{c' \neq c} \frac{S_c + S_{c'}}{\|\mu_c - \mu_{c'}\|},
+\end{equation}
+
+with \(S_c\) the mean distance of category \(c\)'s points to their
+centroid \(\mu_c\), compares within-category scatter with the distance
+between centroids; lower is better. Both are computed in the
 three-dimensional projected space and --- as a reference --- in the
-original space with the cosine metric. It measures separation, not its
-cause.
+original space (Silhouette with the cosine metric, DB with the Euclidean
+distance on the unit sphere). They measure separation, not its cause.
+
+\subsection{Global structure and local density}\label{sec:scope-measures}
+
+The co-ranking measures look at \(K\)-neighbourhoods. Two further
+properties named in the evaluation plan are measured over the whole
+cloud. Let \(d_{ij}\) be the Euclidean distance between the
+\(L_2\)-normalised vectors (a monotone function of the cosine
+distance) and \(\delta_{ij}\) the distance in the projection.
+
+\textbf{Global structure.} Normalised (Kruskal) stress
+\(\sqrt{\sum (d_{ij} - \delta_{ij})^2 / \sum d_{ij}^2}\) changes when the
+projection is uniformly rescaled, which does not change the projection
+itself; t-SNE and UMAP coordinates have an arbitrary scale, and
+comparing techniques by unscaled stress can produce any desired ordering
+\cite{r25}. ENSy therefore reports the scale-normalised stress
+\cite{r25},
+
+\begin{equation}
+\mathrm{SNS} = \min_{\alpha>0}\sqrt{\frac{\sum_{i<j}(d_{ij}-\alpha\,\delta_{ij})^2}{\sum_{i<j} d_{ij}^2}},\qquad
+\alpha^* = \frac{\sum d_{ij}\,\delta_{ij}}{\sum \delta_{ij}^2},
+\end{equation}
+
+which lies in \([0,1]\) (0 for a scaled isometry), and the Spearman
+correlation \(\rho_D\) between all \(N(N-1)/2\) original and projected
+distances, the ``Spearman's rho'' of the ZADU library \cite{r26}. The
+closed form of \(\alpha^*\) is the minimiser of the squared residual;
+the preprint of \cite{r25} prints \(\sum d_{ij}^2\) in its denominator,
+which does not minimise it (checked numerically in the test suite). Both
+measures are dominated by large distances and describe the arrangement of
+the whole cloud, not small neighbourhoods.
+
+\textbf{Local density.} Following densMAP \cite{r27}, the local radius
+of point \(i\) is the weighted mean squared distance to its neighbours,
+and density preservation is the Pearson correlation between the
+logarithms of the local radii in the original space and in the
+projection. ENSy uses uniform weights on the \(K\) nearest neighbours,
+
+\begin{equation}
+R_K(i) = \frac{1}{K}\sum_{j \in N_K(i)} d_{ij}^2,\qquad
+r_{\mathrm{dens}}(K) = \operatorname{corr}\big(\log R_K^{X},\, \log R_K^{Y}\big),
+\end{equation}
+
+instead of the t-SNE or UMAP kernel weights of the original, so that the
+same quantity is comparable across all four algorithms. A value of 1
+means that the relative densities of the original space are kept.
 
 \section{Materials and methods}\label{sec:materials-methods}
 
@@ -312,7 +376,7 @@ across models, not attributing them to architecture.
 For each word \(w\), the token looked up is the word-initial surface
 form --- \texttt{"\ "\ +\ w} for the byte-level BPE (Qwen, GPT-2) and
 SentencePiece (Gemma) tokenizers, \(w\) for WordPiece (BERT). The
-distinction matters: in Qwen, \texttt{run} and \texttt{run} are
+distinction matters: in Qwen, \texttt{run} and \texttt{\vs run} are
 different rows (ids 6108 and 1598). A word is included only if, in every
 tokenizer, it encodes to exactly one id without special tokens, the id
 is not the unknown or a special token, the id is a valid row of the
@@ -414,7 +478,16 @@ and presented as curves; \(K=10\) is the reference value, following the
 observation that ``a human analyst usually looks at a handful (say 10)
 data points around'' a point of interest \cite[p. 894]{r23}. Ranks in
 the original space use the cosine distance; ranks in the projection use
-the Euclidean distance. Two analyses are kept separate from the main
+the Euclidean distance. For the same configurations, the Silhouette and
+the Davies--Bouldin index of the reference partition, the
+scale-normalised stress \(\mathrm{SNS}\), the distance correlation
+\(\rho_D\) and the density correlation \(r_{\mathrm{dens}}(K)\) are
+computed (Section~\ref{sec:scope-measures}). The three parts of the
+hypothesis are read as follows: H1 holds if no configuration is best on
+every measure; H2 compares the Silhouette and \(DB\) of t-SNE and UMAP
+with those of PCA; H3 compares \(\mathrm{SNS}\) and \(\rho_D\) of UMAP
+with those of t-SNE at both perplexities, model by model, against the
+seed-to-seed spread. Two analyses are kept separate from the main
 matrix: a \textbf{sensitivity analysis} (seeds 0, 1, 2, 3 and 42 for
 t-SNE at both perplexities and for UMAP) and a \textbf{PCA-NC ablation}.
 
@@ -664,73 +737,41 @@ BERT base & 768 & $+0.025$ & 11.0\% \\
 
 \subsection{Visual comparison}\label{sec:visual-comparison}
 
-Figs.~\ref{fig:pca}--\ref{fig:isomap} show the five projection configurations of the same model,
-and Figs.~\ref{fig:qwen}--\ref{fig:bert} the same algorithm (UMAP) across the four models. All
-are seen from the same camera (isometric preset, then a one-second
-forward flight along the aim), with the grid planes switched off.
-Colours: indigo nouns, ochre verbs, magenta function words.
+Fig.~\ref{fig:projections-gemma} shows the five projection
+configurations of one model and Fig.~\ref{fig:umap-models} the same
+algorithm across the four models. To make shapes comparable, each layout
+is centred on its median, given one isotropic scale (no per-axis
+stretching) and rotated onto the model's PCA layout by orthogonal
+Procrustes, then drawn from the same camera; this changes neither the
+neighbour ranks nor any measure. Each panel is a single view of a
+three-dimensional layout, so points that look close may be apart in
+depth; every measure is computed in three dimensions. The axis triad
+gives the orientation: the axes are the model's first three principal
+components, onto which the other layouts are rotated. No ground plane
+is drawn, since projected coordinates have none. Colours: indigo nouns, ochre verbs,
+magenta function words. An animated version that moves each token from
+one projection to the next is in the repository
+(\path|docs/figures/projections_qwen.gif|).
 
 \begin{figure*}[tp]
 \centering
-\includegraphics[width=\dimexpr\textwidth-2\fboxrule\relax,frame]{screenshots/fig02_pca.png}
-\caption{Gemma 2 2B --- PCA (centred).}
-\label{fig:pca}
+\includegraphics[width=\dimexpr\textwidth-2\fboxrule\relax,frame]{figures/projections_gemma2_print.png}
+\caption{Gemma 2 2B under the five projection configurations, from the
+same camera. PCA spreads the function words in a long tail; t-SNE forms
+compact groups at perplexity 5 and an evenly filled ball at perplexity
+30; UMAP forms dense blocks; Isomap packs the function words into one
+dense region. The values of every configuration are in
+Tables~\ref{tab:main} and~\ref{tab:scope}.}
+\label{fig:projections-gemma}
 \end{figure*}
 
 \begin{figure*}[tp]
 \centering
-\includegraphics[width=\dimexpr\textwidth-2\fboxrule\relax,frame]{screenshots/fig02_tsne.png}
-\caption{Gemma 2 2B --- t-SNE, perplexity 5.}
-\label{fig:tsne}
-\end{figure*}
-
-\begin{figure*}[tp]
-\centering
-\includegraphics[width=\dimexpr\textwidth-2\fboxrule\relax,frame]{screenshots/fig02_tsne_p30.png}
-\caption{Gemma 2 2B --- t-SNE, perplexity 30.}
-\label{fig:tsne-p30}
-\end{figure*}
-
-\begin{figure*}[tp]
-\centering
-\includegraphics[width=\dimexpr\textwidth-2\fboxrule\relax,frame]{screenshots/fig02_umap.png}
-\caption{Gemma 2 2B --- UMAP.}
-\label{fig:umap}
-\end{figure*}
-
-\begin{figure*}[tp]
-\centering
-\includegraphics[width=\dimexpr\textwidth-2\fboxrule\relax,frame]{screenshots/fig02_isomap.png}
-\caption{Gemma 2 2B --- Isomap.}
-\label{fig:isomap}
-\end{figure*}
-
-\begin{figure*}[tp]
-\centering
-\includegraphics[width=\dimexpr\textwidth-2\fboxrule\relax,frame]{screenshots/fig03_qwen.png}
-\caption{Qwen 2.5 0.5B-Instruct --- UMAP.}
-\label{fig:qwen}
-\end{figure*}
-
-\begin{figure*}[tp]
-\centering
-\includegraphics[width=\dimexpr\textwidth-2\fboxrule\relax,frame]{screenshots/fig03_gemma2.png}
-\caption{Gemma 2 2B --- UMAP.}
-\label{fig:gemma2}
-\end{figure*}
-
-\begin{figure*}[tp]
-\centering
-\includegraphics[width=\dimexpr\textwidth-2\fboxrule\relax,frame]{screenshots/fig03_gpt2.png}
-\caption{GPT-2 --- UMAP.}
-\label{fig:gpt2}
-\end{figure*}
-
-\begin{figure*}[tp]
-\centering
-\includegraphics[width=\dimexpr\textwidth-2\fboxrule\relax,frame]{screenshots/fig03_bert.png}
-\caption{BERT base uncased --- UMAP.}
-\label{fig:bert}
+\includegraphics[width=\dimexpr\textwidth-2\fboxrule\relax,frame]{figures/umap_models_print.png}
+\caption{UMAP, with the same parameters, on the four models. In GPT-2
+the function words form a separate island; in BERT nouns and verbs
+overlap the most.}
+\label{fig:umap-models}
 \end{figure*}
 
 \subsection{Sensitivity to seed and perplexity}\label{sec:sensitivity-seed-perplexity}
@@ -826,6 +867,36 @@ events only; \(B_{TC}\) weights hard events by their rank error. They
 can disagree: with perplexity 30, \(B_{NX}\) is negative for t-SNE in
 all four models, while the sign of \(B_{TC}\) differs between models.
 Reporting both avoids over-reading either.
+
+\subsection{A theoretical note: real and complex Hilbert spaces}\label{sec:hilbert}
+
+This subsection is a theoretical discussion; nothing in it was
+implemented or measured. An embedding space \(\mathbb{R}^d\) with the
+dot product is a finite-dimensional real Hilbert space, and the geometry
+measured in this work is the geometry of its unit sphere. Quantum-inspired
+models of language replace it with a complex Hilbert space: the Semantic
+Hilbert Space of Wang et al.\ \cite{r28} represents words by
+complex-valued vectors, whose phases allow non-linear composition of
+meaning. Encoding embeddings as actual quantum states raises four costs
+documented in the primary literature. First, overlaps between encoded
+states are not read off directly but estimated from repeated
+measurements, as in the quantum kernel estimator of Havlíček et al.\
+\cite{r29}, so every similarity carries sampling error. Second,
+trainable parameterised circuits suffer from barren plateaus: for a wide
+class of such circuits, the probability of a non-negligible gradient
+shrinks exponentially with the number of qubits \cite{r30}. Third, on
+current noisy intermediate-scale devices, gate noise limits the size of
+the circuits that can be run reliably \cite{r31}. Fourth, an unknown
+quantum state cannot be copied \cite{r32}, so, unlike a matrix of
+floats, an encoded embedding cannot be duplicated to be compared with
+many others; it must be prepared again for each use. One consequence for
+the geometry studied here follows directly from the encoding: with
+\(L_2\)-normalised real amplitudes, the measurable fidelity between two
+states is \(|\langle u, v\rangle|^2 = \cos^2\theta\), so a vector and
+its opposite become the same state and the sign of the cosine is lost.
+Neighbourhoods built from fidelities would therefore differ from the
+cosine neighbourhoods analysed in this paper. A controlled comparison on
+a quantum simulator is left as future work.
 
 \subsection{Limitations}\label{sec:limitations}
 
@@ -1036,6 +1107,35 @@ Python}. Sebastopol, CA, USA: O'Reilly Media, 2009.
 Python,'' \emph{J. Mach. Learn. Res.}, vol.~12, pp.~2825--2830, 2011.
 \bibitem{r23} J. Venna and S. Kaski, ``Local multidimensional scaling,'' \emph{Neural
 Netw.}, vol.~19, no. 6--7, pp.~889--899, 2006.
+\bibitem{r24} D. L. Davies and D. W. Bouldin, ``A cluster separation measure,''
+\emph{IEEE Trans. Pattern Anal. Mach. Intell.}, vol.~PAMI-1, no.~2,
+pp.~224--227, 1979, doi:10.1109/TPAMI.1979.4766909.
+\bibitem{r25} K. Smelser, J. Miller, and S. Kobourov, ```Normalized stress' is not
+normalized: How to interpret stress correctly,'' in \emph{Proc. IEEE
+Evaluation and Beyond -- Methodological Approaches for Visualization
+(BELIV)}, 2024, arXiv:2408.07724.
+\bibitem{r26} H. Jeon \emph{et al.}, ``ZADU: A Python library for evaluating the
+reliability of dimensionality reduction embeddings,'' in \emph{Proc.
+IEEE Visualization and Visual Analytics (VIS)}, 2023, arXiv:2308.00282.
+\bibitem{r27} A. Narayan, B. Berger, and H. Cho, ``Assessing single-cell
+transcriptomic variability through density-preserving data
+visualization,'' \emph{Nat. Biotechnol.}, vol.~39, pp.~765--774, 2021,
+doi:10.1038/s41587-020-00801-7.
+\bibitem{r28} B. Wang, Q. Li, M. Melucci, and D. Song, ``Semantic Hilbert space for
+text representation learning,'' in \emph{Proc. World Wide Web Conf.
+(WWW)}, San Francisco, CA, USA, 2019, pp.~3293--3299,
+doi:10.1145/3308558.3313516.
+\bibitem{r29} V. Havlíček \emph{et al.}, ``Supervised learning with quantum-enhanced
+feature spaces,'' \emph{Nature}, vol.~567, pp.~209--212, 2019,
+doi:10.1038/s41586-019-0980-2.
+\bibitem{r30} J. R. McClean, S. Boixo, V. N. Smelyanskiy, R. Babbush, and H. Neven,
+``Barren plateaus in quantum neural network training landscapes,''
+\emph{Nat. Commun.}, vol.~9, art.~4812, 2018,
+doi:10.1038/s41467-018-07090-4.
+\bibitem{r31} J. Preskill, ``Quantum computing in the NISQ era and beyond,''
+\emph{Quantum}, vol.~2, p.~79, 2018, doi:10.22331/q-2018-08-06-79.
+\bibitem{r32} W. K. Wootters and W. H. Zurek, ``A single quantum cannot be cloned,''
+\emph{Nature}, vol.~299, pp.~802--803, 1982, doi:10.1038/299802a0.
 \end{thebibliography}
 
 \end{document}

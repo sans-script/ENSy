@@ -117,24 +117,9 @@ def render_frame(ctx, W, H, P3, alpha_info, words, cats, label_ids, yaw, info, m
     sx = W * 0.5 + f * xr / depth
     syy = H * 0.55 - f * yr / depth
 
-    # faint ground grid for depth
-    ctx.set_line_width(1)
-    ctx.set_source_rgba(0.82, 0.84, 0.88, 0.7)
-    for g in np.linspace(-1.1, 1.1, 9):
-        for a, b in (((g, -1.1), (g, 1.1)), ((-1.1, g), (1.1, g))):
-            pts = []
-            for (gx, gz) in (a, b):
-                gy = -1.05
-                gxr = cy_ * gx + sy_ * gz
-                gzr = -sy_ * gx + cy_ * gz
-                gyr = cp * gy - sp * gzr
-                gzr2 = sp * gy + cp * gzr
-                dd = dist - gzr2
-                pts.append((W * 0.5 + f * gxr / dd, H * 0.55 - f * gyr / dd))
-            ctx.move_to(*pts[0])
-            ctx.line_to(*pts[1])
-            ctx.stroke()
-
+    # No ground plane: projected coordinates have no floor, and a single plane
+    # would suggest a reference that does not exist. Orientation is given by an
+    # axis triad instead (see below).
     order = np.argsort(-depth)  # far first
     for i in order:
         r, g, b = COLORS[cats[i]]
@@ -184,7 +169,7 @@ def render_frame(ctx, W, H, P3, alpha_info, words, cats, label_ids, yaw, info, m
     # metrics card (alpha fades it during transitions)
     if info.get("metrics") and alpha_info > 0:
         rows = info["metrics"]
-        x0, y0, w, h = W - 330, 26, 300, 30 + 27 * len(rows)
+        x0, y0, w, h = W - 370, 26, 340, 30 + 27 * len(rows)
         ctx.set_source_rgba(1, 1, 1, 0.94 * alpha_info)
         ctx.rectangle(x0, y0, w, h)
         ctx.fill_preserve()
@@ -200,11 +185,30 @@ def render_frame(ctx, W, H, P3, alpha_info, words, cats, label_ids, yaw, info, m
             ctx.move_to(x0 + w - 14 - ext[4], yy)
             ctx.show_text(val)
 
+    # Axis triad (bottom left), rotated with the camera: every layout is aligned
+    # onto the PCA layout, so the axes are the first three principal components
+    # of that model (for the other algorithms, only the reference of the alignment).
+    ox, oy, L = 70 * scale, H - (70 if decorations else 40) * scale, 38 * scale
+    for vec, name in (((1, 0, 0), "PC1"), ((0, 1, 0), "PC2"), ((0, 0, 1), "PC3")):
+        vx, vy, vz = vec
+        txr = cy_ * vx + sy_ * vz
+        tzr = -sy_ * vx + cy_ * vz
+        tyr = cp * vy - sp * tzr
+        ex, ey = ox + L * txr, oy - L * tyr
+        ctx.set_source_rgb(0.35, 0.35, 0.35)
+        ctx.set_line_width(1.6 * scale)
+        ctx.move_to(ox, oy)
+        ctx.line_to(ex, ey)
+        ctx.stroke()
+        ctx.select_font_face(FONT, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL)
+        ctx.set_font_size(14 * scale)
+        ctx.move_to(ex + (4 if txr >= 0 else -26) * scale, ey + (4 if tyr <= 0 else -2) * scale)
+        ctx.show_text(name)
     if not decorations:
         return
     # legend
     ctx.set_font_size(18)
-    lx = 36
+    lx = 150
     for cat, (r, g, b) in COLORS.items():
         ctx.arc(lx + 7, H - 34, 7, 0, 2 * math.pi)
         ctx.set_source_rgb(r / 255, g / 255, b / 255)
@@ -213,12 +217,13 @@ def render_frame(ctx, W, H, P3, alpha_info, words, cats, label_ids, yaw, info, m
         ctx.move_to(lx + 20, H - 28)
         ctx.show_text(CAT_LABEL[cat])
         lx += 30 + ctx.text_extents(CAT_LABEL[cat])[4] + 22
-    ctx.set_font_size(15)
+    ctx.set_font_size(14)
     ctx.set_source_rgb(0.45, 0.45, 0.45)
-    note = "Layouts aligned to PCA by orthogonal Procrustes for comparison; values computed on the layout shown."
-    ext = ctx.text_extents(note)
-    ctx.move_to(W - 30 - ext[4], H - 28)
-    ctx.show_text(note)
+    for k, note in enumerate(("One view of a 3D layout, aligned to PCA by orthogonal Procrustes;",
+                              "values computed in 3D on the layout shown. ↑ higher is better, ↓ lower is better.")):
+        ext = ctx.text_extents(note)
+        ctx.move_to(W - 30 - ext[4], H - 46 + 19 * k)
+        ctx.show_text(note)
 
 
 def main(argv=None):
@@ -260,9 +265,9 @@ def main(argv=None):
 
     def metrics(alg):
         d = L[alg]
-        return [("Trustworthiness  M_T(10)", f"{d['M_T']:.3f}"), ("Continuity  M_C(10)", f"{d['M_C']:.3f}"),
-                ("Behaviour  B_NX(10)", sgn(d["B_NX"])), ("Stress (scale-normalised)", f"{d['SNS']:.3f}"),
-                ("Distance corr. (Spearman)", sgn(d["rho"])), ("Davies–Bouldin", f"{d['DB']:.3f}")]
+        return [("Trustworthiness  M_T(10)  ↑", f"{d['M_T']:.3f}"), ("Continuity  M_C(10)  ↑", f"{d['M_C']:.3f}"),
+                ("Behaviour  B_NX(10)  +intr./−extr.", sgn(d["B_NX"])), ("Stress, scale-normalised  ↓", f"{d['SNS']:.3f}"),
+                ("Distance corr., Spearman  ↑", sgn(d["rho"])), ("Davies–Bouldin  ↓", f"{d['DB']:.3f}")]
 
     tmp = Path(tempfile.mkdtemp())
     surface = cairo.ImageSurface(cairo.FORMAT_RGB24, W, H)
@@ -296,9 +301,9 @@ def main(argv=None):
 
 
 def _metric_rows(d):
-    return [("Trustworthiness  M_T(10)", f"{d['M_T']:.3f}"), ("Continuity  M_C(10)", f"{d['M_C']:.3f}"),
-            ("Behaviour  B_NX(10)", sgn(d["B_NX"])), ("Stress (scale-normalised)", f"{d['SNS']:.3f}"),
-            ("Distance corr. (Spearman)", sgn(d["rho"])), ("Davies–Bouldin", f"{d['DB']:.3f}")]
+    return [("Trustworthiness  M_T(10)  ↑", f"{d['M_T']:.3f}"), ("Continuity  M_C(10)  ↑", f"{d['M_C']:.3f}"),
+            ("Behaviour  B_NX(10)  +intr./−extr.", sgn(d["B_NX"])), ("Stress, scale-normalised  ↓", f"{d['SNS']:.3f}"),
+            ("Distance corr., Spearman  ↑", sgn(d["rho"])), ("Davies–Bouldin  ↓", f"{d['DB']:.3f}")]
 
 
 def _panel_png(L_alg, words, cats, label_ids, title, subtitle, W=1200, yaw=-0.6, scale=1.0, card=True, zoom=1.0):
