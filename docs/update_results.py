@@ -90,10 +90,25 @@ def table_highdim(r: dict) -> str:
             continue
         seen.add(c["model"])
         evr = sum(c["diagnostics"]["explained_variance_ratio"])
+        db = c.get("davies_bouldin_high_dim")
         rows.append([MODELS[c["model"]], str(c["embedding_dim"]), num(c["silhouette_high_dim_cosine"], True),
-                     f"{100 * evr:.1f}\\%"])
-    return table("highdim", "Original-Space Silhouette and PCA Variance",
-                 ["Model", "$d$", r"$s$ in $\mathbb{R}^d$ (cosine)", "PCA variance, 3 components"], rows)
+                     num(db) if db is not None else "--", f"{100 * evr:.1f}\\%"])
+    return table("highdim", "Original-Space Separation of the Reference Partition and PCA Variance",
+                 ["Model", "$d$", r"$s$ in $\mathbb{R}^d$ (cosine)", r"$DB$ in $\mathbb{R}^d$",
+                  "PCA variance, 3 components"], rows)
+
+
+def table_scope(r: dict) -> str:
+    """Scope measures beyond co-ranking (ensy/quality.py) for the main matrix."""
+    rows = []
+    for c in r["configs"]:
+        q = c["quality"]
+        dens = next(d["density_pearson"] for d in q["density"] if d["K"] == K_MAIN)
+        rows.append([MODELS[c["model"]], ALGOS[c["algorithm"]], num(q["davies_bouldin"]),
+                     num(q["stress_sn"]), num(q["distance_spearman"], True), num(dens, True)])
+    return table("scope", "Cluster Separation, Global Structure and Local Density for Every Model and Projection",
+                 ["Model", "Algorithm", "$DB$", r"$\mathrm{SNS}$", r"$\rho_D$", rf"$r_{{\mathrm{{dens}}}}(K{{=}}{K_MAIN})$"],
+                 rows, provenance(r))
 
 
 COLORS = {"pca": "#2b5797", "tsne": "#d73a49", "tsne_p30": "#22863a", "umap": "#e36209", "isomap": "#6f42c1"}
@@ -149,10 +164,15 @@ def table_sensitivity(s: dict) -> str:
         rows.append([MODELS[c["model"]], label[(c["algorithm"], json.dumps(c["overrides"], sort_keys=True))],
                      num(m["trustworthiness"]["mean"]) + pm + num(m["trustworthiness"]["sd"]),
                      num(m["B_NX"]["mean"], True) + pm + num(m["B_NX"]["sd"]),
-                     num(c["silhouette_projected"]["mean"], True) + pm + num(c["silhouette_projected"]["sd"])])
+                     num(c["silhouette_projected"]["mean"], True) + pm + num(c["silhouette_projected"]["sd"])]
+                    + ([num(c["quality"]["distance_spearman"]["mean"], True) + pm
+                        + num(c["quality"]["distance_spearman"]["sd"])] if "quality" in c else []))
     seeds = ", ".join(map(str, s["seeds"]))
+    header = ["Model", "Configuration", "$M_T(10)$", "$B_{NX}(10)$", "$s$"]
+    if all("quality" in c for c in s["configs"]):
+        header.append(r"$\rho_D$")
     return table("sensitivity", "Sensitivity to Seed and Perplexity at $K = 10$",
-                 ["Model", "Configuration", "$M_T(10)$", "$B_{NX}(10)$", "$s$"], rows,
+                 header, rows,
                  rf"Mean $\pm$ sample standard deviation over seeds \{{{seeds}\}}. " + provenance(s))
 
 
@@ -204,6 +224,7 @@ def main():
         "dataset": table_dataset(ds),
         "main": table_main(main_r),
         "highdim": table_highdim(main_r),
+        "scope": table_scope(main_r),
         "curves_mt": figure_curves(main_r, "trustworthiness", "$M_T(K)$", "curves_trustworthiness",
                                    r"Trustworthiness $M_T(K)$ over $K$ for every model and projection configuration."),
         "curves_bnx": figure_curves(main_r, "B_NX", "$B_{NX}(K)$", "curves_bnx",
