@@ -33,7 +33,7 @@ def _metrics(cdp) -> dict:
     return {m["name"]: m["value"] for m in cdp.send("Performance.getMetrics")["metrics"]}
 
 
-def run(url: str, seconds: float, headless: bool, gpu: bool) -> dict:
+def run(url: str, seconds: float, headless: bool, gpu: bool, profile: bool = False) -> dict:
     from playwright.sync_api import sync_playwright
 
     args = ["--enable-gpu", "--ignore-gpu-blocklist", "--use-angle=gl"] if gpu else []
@@ -55,6 +55,10 @@ def run(url: str, seconds: float, headless: bool, gpu: bool) -> dict:
         }""")
         cdp = page.context.new_cdp_session(page)
         cdp.send("Performance.enable")
+        if profile:
+            cdp.send("Profiler.enable")
+            cdp.send("Profiler.setSamplingInterval", {"interval": 200})
+            cdp.send("Profiler.start")
         m0 = _metrics(cdp)
         f0 = page.evaluate("window.__benchFrames")
         r0 = page.evaluate("window.__ensyRenderCount ?? null")
@@ -69,6 +73,7 @@ def run(url: str, seconds: float, headless: bool, gpu: bool) -> dict:
         m1 = _metrics(cdp)
         f1 = page.evaluate("window.__benchFrames")
         r1 = page.evaluate("window.__ensyRenderCount ?? null")
+        hot = _hot_functions(cdp.send("Profiler.stop")["profile"]) if profile else None
         browser.close()
 
     def per_s(name: str) -> float:
@@ -84,8 +89,21 @@ def run(url: str, seconds: float, headless: bool, gpu: bool) -> dict:
         "layout_ms_per_s": round(1000 * per_s("LayoutDuration"), 1),
         "style_recalc_ms_per_s": round(1000 * per_s("RecalcStyleDuration"), 1),
         "layouts_per_s": round(per_s("LayoutCount"), 1),
-        "react_commits_per_s": None if r0 is None or r1 is None else round((r1 - r0) / elapsed, 1),
+        "app_renders_per_s": None if r0 is None or r1 is None else round((r1 - r0) / elapsed, 1),
+        **({"hot_functions_self_ms_per_s": {k: round(v / elapsed, 1) for k, v in hot}} if hot else {}),
     }
+
+
+def _hot_functions(profile: dict, top: int = 15) -> list[tuple[str, float]]:
+    """Self time per function (ms) from a CDP CPU profile, largest first."""
+    nodes = {n["id"]: n for n in profile["nodes"]}
+    dt = profile.get("timeDeltas", [])
+    self_ms: dict[str, float] = {}
+    for sid, d in zip(profile.get("samples", []), dt):
+        cf = nodes[sid]["callFrame"]
+        key = f"{cf['functionName'] or '(anonymous)'} {cf['url'].rsplit('/', 1)[-1]}:{cf['lineNumber'] + 1}"
+        self_ms[key] = self_ms.get(key, 0.0) + d / 1000.0
+    return sorted(self_ms.items(), key=lambda kv: -kv[1])[:top]
 
 
 def main(argv=None):
@@ -96,10 +114,11 @@ def main(argv=None):
     ap.add_argument("--headed", action="store_true", help="show the browser window")
     ap.add_argument("--no-gpu", action="store_true", help="do not ask Chromium for GPU rasterisation")
     ap.add_argument("--json", default=None, help="write the runs to this file")
+    ap.add_argument("--profile", action="store_true", help="also report the hottest JS functions (self time)")
     args = ap.parse_args(argv)
     runs = []
     for k in range(args.repeat):
-        r = run(args.url, args.seconds, headless=not args.headed, gpu=not args.no_gpu)
+        r = run(args.url, args.seconds, headless=not args.headed, gpu=not args.no_gpu, profile=args.profile)
         print(json.dumps(r), flush=True)
         runs.append(r)
     if args.json:

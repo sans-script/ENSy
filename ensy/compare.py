@@ -13,6 +13,7 @@ import json
 from pathlib import Path
 
 METRICS = ("trustworthiness", "continuity", "Q_NX", "B_NX")
+QUALITY = ("stress_sn", "distance_spearman", "davies_bouldin")
 
 
 def _index(result: dict) -> dict:
@@ -30,6 +31,13 @@ def compare(a: dict, b: dict) -> list[dict]:
         for m in METRICS:
             row[m] = max(abs(x[m] - y[m]) for x, y in zip(ca["curves"], cb["curves"]))
         row["silhouette"] = abs(ca["silhouette_projected"] - cb["silhouette_projected"])
+        # scope measures (ensy/quality.py); absent from results produced before they existed
+        qa, qb = ca.get("quality"), cb.get("quality")
+        if qa and qb:
+            diffs = [abs(qa[m] - qb[m]) for m in QUALITY if qa.get(m) is not None and qb.get(m) is not None]
+            diffs += [abs(x["density_pearson"] - y["density_pearson"])
+                      for x, y in zip(qa["density"], qb["density"])]
+            row["scope_measures"] = max(diffs) if diffs else 0.0
         rows.append(row)
     return rows
 
@@ -45,7 +53,7 @@ def main(argv=None):
     a = json.loads(args.a.read_text(encoding="utf-8"))
     b = json.loads(args.b.read_text(encoding="utf-8"))
     rows = compare(a, b)
-    cols = (*METRICS, "silhouette")
+    cols = (*METRICS, "silhouette") + (("scope_measures",) if all("scope_measures" in r for r in rows) and rows else ())
     worst = max((r[c] for r in rows for c in cols), default=0.0)
     env = lambda r: f"{r['environment']['platform']} | sklearn {r['environment']['scikit_learn']} | umap {r['environment']['umap_learn']}"
     if args.markdown:

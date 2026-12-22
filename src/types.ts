@@ -94,7 +94,21 @@ export interface SemanticMeta {
   metrics_all?: CorankingCurvePoint[];
   silhouette_projected?: number;
   silhouette_projected_2d?: number;
+  /** Scope measures beyond co-ranking (ensy/quality.py). */
+  quality?: ProjectionQuality;
   category_colors?: Record<string, string>;
+}
+
+export interface ProjectionQuality {
+  /** Scale-normalised stress (lower is better, 0..1). */
+  stress_sn: number;
+  stress_alpha: number;
+  /** Spearman correlation of all pairwise distances (higher is better). */
+  distance_spearman: number;
+  /** Davies-Bouldin index of the reference partition (lower is better); null without a partition. */
+  davies_bouldin: number | null;
+  /** Pearson correlation of log local radius, original vs projection, per K. */
+  density: { K: number; density_pearson: number }[];
 }
 
 export interface SemanticSpace {

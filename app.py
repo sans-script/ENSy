@@ -20,7 +20,7 @@ from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from ensy import coranking, dataset as D, models as M, projection as P, projector as TP
+from ensy import coranking, dataset as D, models as M, projection as P, projector as TP, quality as QM
 from ensy.experiment import CATEGORY_INDEX, K_CURVE, K_MAIN, silhouette
 
 ROOT = Path(__file__).resolve().parent
@@ -186,6 +186,9 @@ def _compute(model: str, algorithm: str, ds: dict) -> dict:
             "hd_order": kept[np.argsort(rho, axis=1)[:, 1:len(ks) + 1]],
             "ld_order": kept[np.argsort(r, axis=1)[:, 1:len(ks) + 1]],
             "silhouette": _silhouette_or_none(Y, labels[kept]),
+            # scope measures beyond co-ranking (ensy/quality.py), on the reported K values
+            "quality": QM.evaluate(X[kept], Y, labels[kept] if len(set(labels.tolist())) > 1 else None,
+                                   [k for k in K_CURVE if k in ks] or [ks[-1]]),
         }
         _projections[key] = out
         return out
@@ -238,6 +241,7 @@ def _payload(model: str, algorithm: str, ds: dict, silhouette_2d: bool = False) 
             "metrics_all": res["curves_all"],
             "silhouette_projected": res["silhouette"],
             "silhouette_projected_2d": sil_2d,
+            "quality": res["quality"],
             "category_colors": colors,
         },
         "nodes": nodes,
@@ -438,7 +442,7 @@ def compare(models: str = Query(None), silhouette_2d: bool = Query(False)):
             _check(mk, alg, ds)
             res = _compute(mk, alg, ds)
             rows.append({"model": mk, "algorithm": alg, "curves": res["curves"],
-                         "silhouette_projected": res["silhouette"],
+                         "silhouette_projected": res["silhouette"], "quality": res["quality"],
                          "silhouette_projected_2d": _with_silhouette_2d(res, alg, ds) if silhouette_2d else None})
     return {"dataset_hash": ds["dataset_hash"], "frozen": ds["frozen"], "N": ds["N"], "rows": rows}
 

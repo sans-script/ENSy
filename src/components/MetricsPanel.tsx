@@ -75,6 +75,10 @@ export const MetricsPanel: React.FC<MetricsPanelProps> = ({ meta, metricK, color
   }
 
   const isomapComponents = meta.diagnostics?.knn_graph_components as number | undefined;
+  const isomapRemoved = (meta.diagnostics?.removed_words as string[] | undefined) ?? [];
+  const q = meta.quality;
+  const kDensity = meta.K_main ?? 10;
+  const density = q?.density.find((d) => d.K === kDensity) ?? q?.density[0];
 
   return (
     <div className={`${CARD} w-[360px] px-4 py-2.5 text-[12px] pointer-events-auto`}>
@@ -130,9 +134,35 @@ export const MetricsPanel: React.FC<MetricsPanelProps> = ({ meta, metricK, color
           <span className="font-times-numbers">{typeof value === 'number' ? fmt(value, true) : '—'}</span>
         </div>
       ))}
+      {q && (
+        <div className="mt-1.5 pt-1 border-t border-dashed border-[#cccccc] text-[11px] grid grid-cols-[1fr_auto] gap-x-2">
+          <span title="Davies & Bouldin (1979): within-category scatter over between-centroid distance; lower is better separated">
+            Davies–Bouldin, reference partition
+          </span>
+          <span className="font-times-numbers">{q.davies_bouldin === null ? '—' : fmt(q.davies_bouldin)}</span>
+          <span title="Scale-normalised stress over all pairs (Smelser, Miller & Kobourov, 2024); 0 = scaled isometry, lower is better">
+            Stress (scale-normalised)
+          </span>
+          <span className="font-times-numbers">{fmt(q.stress_sn)}</span>
+          <span title="Spearman correlation between original and projected pairwise distances; higher keeps the global arrangement">
+            Distance correlation (Spearman)
+          </span>
+          <span className="font-times-numbers">{fmt(q.distance_spearman, true)}</span>
+          {density && (
+            <>
+              <span title="Pearson correlation of log local radius (mean squared distance to the K nearest neighbours), original vs projection (Narayan, Berger & Cho, 2021)">
+                Density preservation <Tex tex={`(K = ${density.K})`} />
+              </span>
+              <span className="font-times-numbers">{fmt(density.density_pearson, true)}</span>
+            </>
+          )}
+        </div>
+      )}
       {isomapComponents !== undefined && isomapComponents > 1 && (
         <div className="mt-1 text-[11px] text-[#78350f]">
-          Isomap k-NN graph has {isomapComponents} components; scikit-learn bridged them.
+          Isomap k-NN graph has {isomapComponents} components; {isomapRemoved.length} point(s) outside the
+          giant component were left out of this projection and its metrics (Tenenbaum et al., 2000, note 19)
+          {isomapRemoved.length > 0 ? `: ${isomapRemoved.slice(0, 8).join(', ')}${isomapRemoved.length > 8 ? ', …' : ''}` : ''}.
         </div>
       )}
 

@@ -1,9 +1,14 @@
-"""Experiment runner: 3 models x 4 algorithms (plan Section 10).
+"""Experiment runner: 4 models x 5 projection configurations (plan Section 10).
 
 Run:  python -m ensy.experiment [--dataset data/dataset.json] [--models qwen,gemma2,gpt2,bert]
                                 [--ablation] [--out results/]
 
 Main results and ablations (PCA-NC) are written to separate files and never mixed.
+
+Each configuration records the co-ranking curves (``coranking.py``), the
+Silhouette of the reference partition (3D and 2D), and the remaining measures of
+the scope document (``quality.py``): Davies-Bouldin index, scale-normalised
+stress, Spearman correlation of distances and density preservation over K.
 """
 from __future__ import annotations
 
@@ -17,7 +22,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import coranking, dataset as D, models as M, projection as P
+from . import coranking, dataset as D, models as M, projection as P, quality as QM
 
 K_MAIN = 10
 K_CURVE = (5, 10, 15, 20)
@@ -86,6 +91,7 @@ def run_config(X: np.ndarray, labels: np.ndarray, algorithm: str, Ks=K_CURVE,
         "curves": ev["curves"],
         "silhouette_projected": silhouette(Y, labels[kept]),
         "silhouette_projected_2d": silhouette(Y2, labels[kept2]),
+        "quality": QM.evaluate(X[kept], Y, labels[kept], Ks),
         "Y": Y,
         "kept": kept,
         "local_b_nx": ev["local_b_nx"],
@@ -99,6 +105,7 @@ def run(ds: dict, model_keys, algorithms, cache: M.EmbeddingCache | None = None)
     for mk in model_keys:
         X = cache.get(mk, ds)
         sil_high = silhouette(X, labels, metric="cosine")
+        db_high = QM.davies_bouldin(X, labels)  # Euclidean on the unit sphere
         for alg in algorithms:
             res = run_config(X, labels, alg)
             for k in ("Y", "local_b_nx", "kept"):
@@ -111,6 +118,7 @@ def run(ds: dict, model_keys, algorithms, cache: M.EmbeddingCache | None = None)
                 "hf_id": M.MODELS[mk].hf_id,
                 "embedding_dim": int(X.shape[1]),
                 "silhouette_high_dim_cosine": sil_high,
+                "davies_bouldin_high_dim": db_high,
                 **res,
             })
             print(f"  {mk:6s} {alg:7s} " + " ".join(
@@ -138,10 +146,18 @@ def run_sensitivity(ds: dict, model_keys, cache: M.EmbeddingCache | None = None)
                     row[m] = {"mean": float(vals.mean()), "sd": float(vals.std(ddof=1)),
                               "min": float(vals.min()), "max": float(vals.max())}
                 summary.append(row)
+            quality = {}
+            for qk in ("stress_sn", "distance_spearman", "davies_bouldin"):
+                v = np.array([r["quality"][qk] for r in runs])
+                quality[qk] = {"mean": float(v.mean()), "sd": float(v.std(ddof=1))}
+            dens = np.array([[row["density_pearson"] for row in r["quality"]["density"]] for r in runs])
+            quality["density"] = [{"K": K, "density_pearson": {"mean": float(dens[:, i].mean()),
+                                                               "sd": float(dens[:, i].std(ddof=1))}}
+                                  for i, K in enumerate(K_CURVE)]
             sil = np.array([r["silhouette_projected"] for r in runs])
             sil2 = np.array([r["silhouette_projected_2d"] for r in runs])
             out["configs"].append({
-                "model": mk, "algorithm": alg, "overrides": extra, "curves": summary,
+                "model": mk, "algorithm": alg, "overrides": extra, "curves": summary, "quality": quality,
                 "silhouette_projected": {"mean": float(sil.mean()), "sd": float(sil.std(ddof=1))},
                 "silhouette_projected_2d": {"mean": float(sil2.mean()), "sd": float(sil2.std(ddof=1))},
             })
