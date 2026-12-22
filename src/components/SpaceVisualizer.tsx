@@ -1614,18 +1614,56 @@ export const SpaceVisualizer: React.FC<SpaceVisualizerProps> = ({
   };
 
   // Re-build standard grid lines on domain filter adjustments
+  /**
+   * The grid is rebuilt whenever the camera crosses a zoom-resolution threshold,
+   * which happens constantly while flying. Disposing its materials made three.js
+   * release their shader programs and compile them again on the next frame (and
+   * new materials started with fog on, which updateFogPrivate then switched off,
+   * forcing one more compile). Each grid material is therefore replaced by a
+   * canonical, fog-free instance kept for the component's lifetime: rebuilds
+   * reuse compiled programs.
+   */
+  const gridMaterialCacheRef = useRef<Map<string, THREE.Material>>(new Map());
+  const shareGridMaterialsPrivate = (group: THREE.Group) => {
+    const cache = gridMaterialCacheRef.current;
+    group.traverse((o) => {
+      const obj = o as THREE.Mesh;
+      const m = obj.material as THREE.Material | undefined;
+      if (!m || Array.isArray(m)) return;
+      const mm = m as THREE.Material & { color?: THREE.Color; vertexColors?: boolean; linewidth?: number };
+      const key = [mm.type, mm.color?.getHexString() ?? "", mm.vertexColors ? 1 : 0, mm.opacity, mm.transparent ? 1 : 0,
+        mm.depthWrite ? 1 : 0, mm.depthTest ? 1 : 0, mm.side, mm.polygonOffset ? 1 : 0, mm.polygonOffsetFactor,
+        mm.polygonOffsetUnits, mm.linewidth ?? "", mm.toneMapped ? 1 : 0].join("|");
+      let shared = cache.get(key);
+      if (!shared) {
+        shared = m;
+        (shared as THREE.Material & { fog?: boolean }).fog = false;
+        cache.set(key, shared);
+        return;
+      }
+      if (shared !== m) {
+        m.dispose(); // never compiled: it is replaced before its first render
+        obj.material = shared;
+      }
+    });
+  };
+
   const rebuildGridPrivate = () => {
     const gridGroup = gridGroupRef.current;
     if (!gridGroup) return;
+    rebuildGridInnerPrivate(gridGroup);
+    shareGridMaterialsPrivate(gridGroup);
+  };
 
-    // Dispose previous grid line segments
+  const rebuildGridInnerPrivate = (gridGroup: THREE.Group) => {
+    // Dispose previous grid geometry; shared materials stay alive (see above)
+    const cached = new Set(gridMaterialCacheRef.current.values());
     while (gridGroup.children.length > 0) {
       const child = gridGroup.children[0] as any;
       if (child.geometry) child.geometry.dispose();
       if (child.material) {
-        if (Array.isArray(child.material))
-          child.material.forEach((m: THREE.Material) => m.dispose());
-        else child.material.dispose();
+        const mats: THREE.Material[] = Array.isArray(child.material) ? child.material : [child.material];
+        mats.forEach((m) => { if (!cached.has(m)) m.dispose(); });
       }
       gridGroup.remove(child);
     }
