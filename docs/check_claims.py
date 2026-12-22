@@ -79,9 +79,9 @@ def main():
     # Perplexity 30: B_NX vs B_TC
     for m in MODELS:
         check(f"main p=30 B_NX < 0: {m}", k10(m, "tsne_p30", "B_NX") < 0, f"{k10(m, 'tsne_p30', 'B_NX'):+.4f}")
-    signs = {k10(m, "tsne_p30", "B_TC") > 0 for m in MODELS}
-    check("p=30 B_TC sign differs between models", len(signs) == 2,
-          str({m: round(k10(m, "tsne_p30", "B_TC"), 4) for m in MODELS}))
+    btc30 = {m: k10(m, "tsne_p30", "B_TC") for m in MODELS}
+    check("p=30 B_TC close to zero in every model (|B_TC| <= 0.03)", all(abs(v) <= 0.03 for v in btc30.values()),
+          str({m: round(v, 4) for m, v in btc30.items()}))
 
     # GPT-2: highest M_T under the neighbour-based methods; BERT (same d = 768) lowest there
     for a in ("tsne", "tsne_p30", "umap"):
@@ -102,6 +102,41 @@ def main():
         check(f"Fig. 7: p=5 above zero on average for {m}", sum(c) / len(c) > 0, str([round(v, 4) for v in c]))
     c = curve("bert", "tsne")
     check("Fig. 7: BERT p=5 close to zero (|B| <= 0.01)", all(abs(v) <= 0.0105 for v in c), str([round(v, 4) for v in c]))
+
+    # Scope measures (ensy/quality.py) and the hypothesis H1-H3
+    if all("quality" in c for c in main_r["configs"]):
+        q = lambda m, a, key: cfg[(m, a)]["quality"][key]
+        dens = lambda m, a: next(d["density_pearson"] for d in cfg[(m, a)]["quality"]["density"] if d["K"] == 10)
+        algos = ("pca", *NONLINEAR)
+        for m in MODELS:
+            best = {"M_T": max(algos, key=lambda a: k10(m, a, "trustworthiness")),
+                    "DB": min(algos, key=lambda a: q(m, a, "davies_bouldin")),
+                    "SNS": min(algos, key=lambda a: q(m, a, "stress_sn")),
+                    "rho_D": max(algos, key=lambda a: q(m, a, "distance_spearman")),
+                    "r_dens": max(algos, key=lambda a: dens(m, a))}
+            check(f"H1: no configuration best on every measure: {m}", len(set(best.values())) > 1, str(best))
+        for m in MODELS:
+            check(f"H2: UMAP separates better than PCA (s higher, DB lower): {m}",
+                  cfg[(m, "umap")]["silhouette_projected"] > cfg[(m, "pca")]["silhouette_projected"]
+                  and q(m, "umap", "davies_bouldin") < q(m, "pca", "davies_bouldin"))
+        worse = [m for m in MODELS if q(m, "tsne_p30", "davies_bouldin") > q(m, "pca", "davies_bouldin")]
+        check("H2: t-SNE p=30 has a higher DB than PCA in three of the four models", len(worse) == 3, str(worse))
+        db_hi = {m: cfg[(m, "pca")]["davies_bouldin_high_dim"] for m in MODELS}
+        check("every projection lowers DB below its original-space value",
+              all(q(m, a, "davies_bouldin") < db_hi[m] for m in MODELS for a in algos),
+              f"original {min(db_hi.values()):.2f}-{max(db_hi.values()):.2f}")
+        rho_win = [m for m in MODELS if q(m, "umap", "distance_spearman") > q(m, "tsne_p30", "distance_spearman")]
+        check("H3: UMAP rho_D above t-SNE p=30 in three of the four models", len(rho_win) == 3, str(rho_win))
+        check("H3: but UMAP SNS above (worse than) t-SNE p=30 in every model",
+              all(q(m, "umap", "stress_sn") > q(m, "tsne_p30", "stress_sn") for m in MODELS),
+              str({m: (round(q(m, "umap", "stress_sn"), 3), round(q(m, "tsne_p30", "stress_sn"), 3)) for m in MODELS}))
+        neg = [m for m in MODELS if dens(m, "pca") < 0]
+        check("PCA inverts local density (r_dens < 0) in three of the four models", len(neg) == 3,
+              str({m: round(dens(m, "pca"), 3) for m in MODELS}))
+        for m in MODELS:
+            top = max(dens(m, a) for a in algos)
+            check(f"t-SNE p=30 highest r_dens or within 0.02 of it: {m}", top - dens(m, "tsne_p30") <= 0.02,
+                  str({a: round(dens(m, a), 3) for a in algos}))
 
     env = main_r["environment"]
     print(f"\nresults: commit {env['commit_sha'][:8]}, dirty={env['working_tree_dirty']}, {env['platform']}")

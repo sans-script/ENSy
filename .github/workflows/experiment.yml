@@ -37,6 +37,11 @@ jobs:
       HF_TOKEN: ${{ secrets.HF_TOKEN }}
       PYTHONIOENCODING: utf-8
       HF_HUB_DISABLE_PROGRESS_BARS: "1"
+      # t-SNE and UMAP depend on the BLAS kernels OpenBLAS picks for the CPU
+      # (an AVX-512 runner selects "SkylakeX" kernels and changes their metrics by
+      # up to 0.05). Fixing the kernel family makes the run independent of the
+      # runner's CPU model; Haswell (AVX2) runs on every x86-64 runner.
+      OPENBLAS_CORETYPE: Haswell
     steps:
       - uses: actions/checkout@v4
 
