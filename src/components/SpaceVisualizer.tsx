@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { Algorithm, ColorLayer, SemanticNode, SemanticSpace, probeSets } from "../types";
+import { AXIS, BUTTON, TRIGGER_THRESHOLD, activePad, buttonValue, radialDeadzone } from "../gamepad";
 
 const EMPTY_NODES: SemanticNode[] = [];
 
@@ -237,6 +238,10 @@ export const SpaceVisualizer: React.FC<SpaceVisualizerProps> = ({
     U: false,
     D: false,
   });
+  // Gamepad flight input, kept apart from the keyboard flags above so that an
+  // idle connected controller never cancels W/A/S/D (both are summed in
+  // applyFlightPrivate). Values are analog, in [-1, 1].
+  const padFlyRef = useRef({ forward: 0, strafe: 0, vertical: 0 });
   const targetLerpStateRef = useRef<{
     active: boolean;
     position: THREE.Vector3;
@@ -956,75 +961,49 @@ export const SpaceVisualizer: React.FC<SpaceVisualizerProps> = ({
       right.normalize();
     }
 
-    if (fly.F) activeCamera.position.addScaledVector(dir, vel);
-    if (fly.B) activeCamera.position.addScaledVector(dir, -vel);
-    if (fly.R) activeCamera.position.addScaledVector(right, vel);
-    if (fly.L) activeCamera.position.addScaledVector(right, -vel);
-    if (fly.U) activeCamera.position.y += vel;
-    if (fly.D) activeCamera.position.y -= vel;
+    // Keyboard flags and gamepad axes are summed, then clamped, so each source
+    // works whether or not the other is in use.
+    const pad = padFlyRef.current;
+    const clamp1 = (v: number) => Math.max(-1, Math.min(1, v));
+    const forward = clamp1((fly.F ? 1 : 0) - (fly.B ? 1 : 0) + pad.forward);
+    const strafe = clamp1((fly.R ? 1 : 0) - (fly.L ? 1 : 0) + pad.strafe);
+    const vertical = clamp1((fly.U ? 1 : 0) - (fly.D ? 1 : 0) + pad.vertical);
+    if (forward) activeCamera.position.addScaledVector(dir, forward * vel);
+    if (strafe) activeCamera.position.addScaledVector(right, strafe * vel);
+    if (vertical) activeCamera.position.y += vertical * vel;
   };
 
-  // Gamepad free flight: left stick drives flyRef (same booleans WASD sets, so
-  // applyFlightPrivate's movement code is shared unchanged), right stick drives
-  // look directly on the camera (mirrors onMouseMove's yaw/pitch + clamp). Unlike
-  // Pointer Lock, the Gamepad API needs no trusted gesture and isn't blocked by
-  // remote-debugging Permissions Policy (see the critical report's "Nota adicional"),
-  // so this also works as a practical substitute for flight during a live demo.
-  // Disabled while a presentation walkthrough (PresentationRemote) owns the camera
-  // via gamepadFreeFlyEnabled=false, so the two controls don't fight.
-  // NOTE: tuned by eye from the implementation only, not yet tried against a real
-  // physical controller -- GAMEPAD_LOOK_SPEED below is the first constant to adjust
-  // if look feels too fast/slow on actual hardware.
-  const GAMEPAD_DEADZONE = 0.18;
+  // Gamepad free flight (mapping in src/gamepad.ts): the left stick moves (analog
+  // speed), the right stick looks (mirrors onMouseMove's yaw/pitch and clamp),
+  // R2/L2 ascend/descend. The Gamepad API needs no Pointer Lock, so flight works
+  // without clicking the viewport. Disabled while the presentation remote owns
+  // the camera (gamepadFreeFlyEnabled = false), so the two controls never fight.
+  // GAMEPAD_LOOK_SPEED was tuned without a physical controller; it is the first
+  // constant to adjust after the hardware test (docs/TEST_PLAN.md).
   const GAMEPAD_LOOK_SPEED = 2.2; // radians/sec at full stick deflection, before mouseSensitivity scaling
   const applyGamepadInputPrivate = (dt: number) => {
+    const padFly = padFlyRef.current;
     const camera = activeCameraRef.current;
-    if (!camera) return;
-
-    const pads = typeof navigator !== "undefined" && navigator.getGamepads
-      ? navigator.getGamepads()
-      : [];
-    const pad = Array.from(pads ?? []).find((p) => p && p.connected);
-
-    if (!pad) return;
-
-    if (!gamepadFreeFlyRef.current) {
-      // Presentation mode just took over the camera (or just started): make sure a
-      // stick that was deflected the moment control switched doesn't leave movement
-      // stuck on.
-      const fly = flyRef.current;
-      fly.F = fly.B = fly.L = fly.R = fly.U = fly.D = false;
+    const { pad } = activePad();
+    if (!camera || !pad || !gamepadFreeFlyRef.current) {
+      // no controller, a disconnect, or the presentation remote took over:
+      // never leave movement stuck on
+      padFly.forward = padFly.strafe = padFly.vertical = 0;
       return;
     }
 
-    const axis = (i: number) => {
-      const v = pad.axes[i] ?? 0;
-      return Math.abs(v) < GAMEPAD_DEADZONE ? 0 : v;
-    };
-    const buttonValue = (i: number) => {
-      const b = pad.buttons[i];
-      if (!b) return 0;
-      return typeof b.value === "number" ? b.value : (b.pressed ? 1 : 0);
-    };
+    const [moveX, moveY] = radialDeadzone(pad.axes[AXIS.LEFT_X] ?? 0, pad.axes[AXIS.LEFT_Y] ?? 0);
+    const [lookX, lookY] = radialDeadzone(pad.axes[AXIS.RIGHT_X] ?? 0, pad.axes[AXIS.RIGHT_Y] ?? 0);
+    const r2 = buttonValue(pad, BUTTON.R2);
+    const l2 = buttonValue(pad, BUTTON.L2);
+    const ascend = r2 > TRIGGER_THRESHOLD ? r2 : 0;
+    const descend = l2 > TRIGGER_THRESHOLD ? l2 : 0;
 
-    const moveX = axis(0); // left stick X: strafe
-    const moveY = axis(1); // left stick Y: forward (-1) / back (+1)
-    const lookX = axis(2); // right stick X: yaw
-    const lookY = axis(3); // right stick Y: pitch
-    const ascend = buttonValue(7); // right trigger (R2/RT)
-    const descend = buttonValue(6); // left trigger (L2/LT)
+    padFly.forward = -moveY; // stick up is -1
+    padFly.strafe = moveX;
+    padFly.vertical = ascend - descend;
 
-    const hasInput =
-      moveX !== 0 || moveY !== 0 || lookX !== 0 || lookY !== 0 || ascend > 0.1 || descend > 0.1;
-
-    const fly = flyRef.current;
-    fly.F = moveY < 0;
-    fly.B = moveY > 0;
-    fly.R = moveX > 0;
-    fly.L = moveX < 0;
-    fly.U = ascend > 0.1;
-    fly.D = descend > 0.1;
-
+    const hasInput = moveX !== 0 || moveY !== 0 || lookX !== 0 || lookY !== 0 || ascend > 0 || descend > 0;
     if (!hasInput) return;
 
     targetLerpStateRef.current = null; // Interrupt lerp on gamepad input, like keyboard/mouse
@@ -1034,8 +1013,9 @@ export const SpaceVisualizer: React.FC<SpaceVisualizerProps> = ({
       // stick deflection is treated as a steady turn rate, scaled by dt instead.
       const turnScale = GAMEPAD_LOOK_SPEED * (mouseSensitivityRef.current / 0.002);
       camera.rotation.order = "YXZ";
-      camera.rotation.y -= lookX * turnScale * dt;
-      camera.rotation.x -= lookY * turnScale * dt;
+      const lookDt = Math.min(dt, 0.033); // same cap as flight: no jump after a stalled frame
+      camera.rotation.y -= lookX * turnScale * lookDt;
+      camera.rotation.x -= lookY * turnScale * lookDt;
       camera.rotation.x = Math.max(
         -Math.PI / 2 + 0.05,
         Math.min(Math.PI / 2 - 0.05, camera.rotation.x),

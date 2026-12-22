@@ -66,6 +66,8 @@ const urlCameraState: { x: number; y: number; z: number; rx: number; ry: number;
 })();
 
 export default function App() {
+  // Render counter read by docs/bench_frontend.py (engineering telemetry, plan Sec. 8.4).
+  (window as any).__ensyRenderCount = ((window as any).__ensyRenderCount ?? 0) + 1;
   const [activeNode, setActiveNode] = useState<SemanticNode | null>(null);
   const [cameraCoords, setCameraCoords] = useState({ x: 22, y: 16, z: 32 });
   const [initialCameraState, setInitialCameraState] = useState<{ x: number; y: number; z: number; rx: number; ry: number; rz: number } | undefined>(urlCameraState);
@@ -93,6 +95,20 @@ export default function App() {
   const [mouseSensitivity, setMouseSensitivity] = useState(0.0015); // Default to 1.5
   const [showBottomHud, setShowBottomHud] = useState(true);
   const [isReady, setIsReady] = useState(false);
+  // Settings persisted to localStorage. The camera pose is read from a ref so
+  // that saving never depends on per-frame state (see handleCameraCoordsChange).
+  const settingsRef = useRef<Record<string, unknown>>({});
+  const latestCameraRef = useRef<{ x: number; y: number; z: number; rx: number; ry: number; rz: number } | null>(null);
+  const persistSettings = useCallback(() => {
+    try {
+      localStorage.setItem('visualizerSettings', JSON.stringify({
+        ...settingsRef.current,
+        ...(latestCameraRef.current ? { cameraCoords: latestCameraRef.current } : {}),
+      }));
+    } catch {
+      // storage full or disabled: settings simply are not restored next time
+    }
+  }, []);
   const [semanticSpace, setSemanticSpace] = useState<SemanticSpace | null>(null);
   const [status, setStatus] = useState<'STABLE' | 'COMPUTING' | 'LOADING' | 'OFFLINE'>('STABLE');
   // datasets imported from the TF Embedding Projector (kept by the server until it restarts)
@@ -232,46 +248,26 @@ export default function App() {
       showPlaneBackground,
       mouseSensitivity,
       showBottomHud,
-      // Will be saved whenever it changes because we don't save periodically, but we'll include it.
-      // Wait, let's use a ref or just save when cameraCoords updates.
     };
-    
-    localStorage.setItem('visualizerSettings', JSON.stringify(saveState));
+    settingsRef.current = saveState;
+    persistSettings();
   }, [
     isReady, currentFilter, cameraMode, fov, showXAxis, showYAxis, showZAxis,
     showGridPlanes, showPlaneBackground, mouseSensitivity, showBottomHud,
     projectionType, modelKey, colorLayer, metricK, probeEnabled
   ]);
 
-  // Automatic interval-based typesetting triggers to ensure newly rendered LaTeX elements are processed
+  // 'H' toggles the bottom HUD (not while typing). Formulas are typeset by the
+  // <Tex> component itself; there is no document-wide MathJax polling.
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      // Toggle HUD with 'H' key if not typing in an input
       if (e.key.toLowerCase() === 'h' && document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'TEXTAREA') {
         setShowBottomHud(prev => !prev);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
-
-    const runTypeset = () => {
-      const mj = (window as any).MathJax;
-      if (mj && mj.typesetPromise) {
-        mj.typesetPromise().catch((err: any) => {
-          // Silent catch for internal race conditions
-        });
-      }
-    };
-
-    // Fast initial scan, then poll slightly slower to keep processing cost near-zero
-    const initialTimer = setTimeout(runTypeset, 350);
-    const intervalId = setInterval(runTypeset, 1200);
-
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-      clearTimeout(initialTimer);
-      clearInterval(intervalId);
-    };
-  }, [activeNode, currentFilter]);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   const handleNodeHovered = useCallback((node: SemanticNode | null) => {
     // Keep reference and re-trigger state only on actual node selection changes
@@ -299,6 +295,8 @@ export default function App() {
 
   const lastCameraCoordsRef = useRef<{ x: number; y: number; z: number; rx: number; ry: number; rz: number } | null>(null);
   const cameraSettleTimerRef = useRef<number | undefined>(undefined);
+  const shownCameraRef = useRef<{ x: number; y: number; z: number } | null>(null);
+  const lastDisplayRef = useRef(0);
 
   // Keep the address bar in sync with where navigation (WASD, gamepad, presentation
   // steps, clicking a word) has actually landed, so the current view is always a
@@ -317,10 +315,25 @@ export default function App() {
   // URL only commits once motion has actually paused, rather than thrashing at
   // 60fps. Uses replaceState (not pushState), so this never grows browser history
   // or wires up the Back button; it only ever updates the current entry in place.
+  const DISPLAY_INTERVAL_MS = 100;
   const POS_EPSILON = 0.01;
   const ROT_EPSILON = 0.001;
   const handleCameraCoordsChange = useCallback((coords: { x: number; y: number; z: number; rx: number; ry: number; rz: number }) => {
-    setCameraCoords(coords);
+    // Called by SpaceVisualizer on every rendered frame. The pose goes to a ref;
+    // React state (only the X/Y/Z readout in the left sidebar uses it) is updated
+    // at most DISPLAY_INTERVAL_MS apart and only when the readout would change.
+    // Setting state here on every frame re-rendered the whole App tree 60 times a
+    // second, which was the main cause of the viewer's sluggishness.
+    latestCameraRef.current = coords;
+    const now = performance.now();
+    const shown = shownCameraRef.current;
+    if (now - lastDisplayRef.current >= DISPLAY_INTERVAL_MS &&
+        (!shown || Math.abs(coords.x - shown.x) >= 0.005 || Math.abs(coords.y - shown.y) >= 0.005 ||
+         Math.abs(coords.z - shown.z) >= 0.005)) {
+      lastDisplayRef.current = now;
+      shownCameraRef.current = { x: coords.x, y: coords.y, z: coords.z };
+      setCameraCoords(shownCameraRef.current);
+    }
 
     const last = lastCameraCoordsRef.current;
     const changed =
@@ -357,40 +370,9 @@ export default function App() {
       if (newSearch !== window.location.search) {
         window.history.replaceState(null, '', `${window.location.pathname}${newSearch}`);
       }
+      persistSettings(); // the settled pose is restored on the next visit
     }, 500);
   }, []);
-
-  // Save settings on an interval to avoid performance hits during 60fps renders
-  useEffect(() => {
-    if (!isReady) return;
-    const interval = setInterval(() => {
-      const saveState = {
-        projectionType,
-        modelKey,
-        colorLayer,
-        metricK,
-        probeEnabled,
-        currentFilter,
-        cameraMode,
-        fov,
-        showXAxis,
-        showYAxis,
-        showZAxis,
-        showGridPlanes,
-        showPlaneBackground,
-        mouseSensitivity,
-        showBottomHud,
-        cameraCoords, // Saving current coords
-      };
-      localStorage.setItem('visualizerSettings', JSON.stringify(saveState));
-    }, 1000); // Save once a second
-    
-    return () => clearInterval(interval);
-  }, [
-    isReady, currentFilter, cameraMode, fov, showXAxis, showYAxis, showZAxis,
-    showGridPlanes, showPlaneBackground, mouseSensitivity, showBottomHud, cameraCoords,
-    projectionType, modelKey, colorLayer, metricK, probeEnabled
-  ]);
 
   const handleFPSUpdate = useCallback((newFps: number) => {
     setFps(newFps);

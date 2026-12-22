@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { PresentationStep, SemanticNode, SemanticSpace } from '../types';
+import { BUTTON, PadStatus, activePad, describePad } from '../gamepad';
 
 const STORAGE_KEY = 'ensyPresentationSteps';
 
@@ -39,6 +40,9 @@ interface PresentationRemoteProps {
  * depend on Pointer Lock, which browser automation can't engage but a presenter's
  * own hands can use fine; this panel adds a *scripted* second mode on top of that.
  *
+ * Button and axis indices are the W3C "standard" layout (src/gamepad.ts); a
+ * controller the browser does not remap is reported and ignored.
+ *
  * Two modes, both gamepad-driven (Y/Triangle, gamepad button index 3, toggles
  * between them):
  *  - Free flight (default): left stick = move, right stick = look, triggers =
@@ -65,7 +69,8 @@ export const PresentationRemote: React.FC<PresentationRemoteProps> = ({
   const [steps, setSteps] = useState<PresentationStep[]>(() => loadSteps());
   const [index, setIndex] = useState(0);
   const [expanded, setExpanded] = useState(false);
-  const [gamepadConnected, setGamepadConnected] = useState(false);
+  const [padStatus, setPadStatus] = useState<PadStatus>('none');
+  const [padName, setPadName] = useState<string | null>(null);
 
   const stepsRef = useRef(steps);
   const indexRef = useRef(index);
@@ -160,25 +165,30 @@ export const PresentationRemote: React.FC<PresentationRemoteProps> = ({
   useEffect(() => {
     let raf = 0;
     const prevPressed = { l1: false, r1: false, y: false };
-
-    const refreshConnected = () => {
-      const pads = navigator.getGamepads ? navigator.getGamepads() : [];
-      setGamepadConnected(Array.from(pads ?? []).some((p) => p && p.connected));
-    };
-    window.addEventListener('gamepadconnected', refreshConnected);
-    window.addEventListener('gamepaddisconnected', refreshConnected);
-    refreshConnected();
+    let lastStatus: PadStatus | null = null;
+    let lastName: string | null = null;
 
     const poll = () => {
       raf = requestAnimationFrame(poll);
-      const pads = navigator.getGamepads ? navigator.getGamepads() : [];
-      const pad = Array.from(pads ?? []).find((p) => p && p.connected);
-      if (!pad) return;
+      const { pad, status } = activePad();
+      const name = pad ? describePad(pad) : null;
+      if (status !== lastStatus || name !== lastName) {
+        lastStatus = status;
+        lastName = name;
+        setPadStatus(status);
+        setPadName(name);
+      }
+      if (!pad) {
+        // disconnected: a button held at that moment must not fire on reconnect
+        prevPressed.l1 = prevPressed.r1 = prevPressed.y = false;
+        return;
+      }
 
-      const l1 = pad.buttons[4]?.pressed ?? false;
-      const r1 = pad.buttons[5]?.pressed ?? false;
-      const y = pad.buttons[3]?.pressed ?? false;
+      const l1 = pad.buttons[BUTTON.L1]?.pressed ?? false;
+      const r1 = pad.buttons[BUTTON.R1]?.pressed ?? false;
+      const y = pad.buttons[BUTTON.TRIANGLE]?.pressed ?? false;
 
+      // rising edges only: holding a button never repeats the command
       if (y && !prevPressed.y) {
         onPresentationModeChange(!presentationModeRef.current);
       }
@@ -193,11 +203,7 @@ export const PresentationRemote: React.FC<PresentationRemoteProps> = ({
     };
     raf = requestAnimationFrame(poll);
 
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener('gamepadconnected', refreshConnected);
-      window.removeEventListener('gamepaddisconnected', refreshConnected);
-    };
+    return () => cancelAnimationFrame(raf);
   }, [next, prev, onPresentationModeChange]);
 
   const currentStep = steps[index];
@@ -210,11 +216,18 @@ export const PresentationRemote: React.FC<PresentationRemoteProps> = ({
       <div className="bg-white/95 border border-[#111111] px-3 py-2 shadow-[3px_3px_0px_rgba(0,0,0,1)] rounded-[4px] w-64">
         <div className="flex items-center justify-between mb-1.5">
           <span className="font-bold">Modo Apresentação</span>
-          <span className={gamepadConnected ? 'text-green-700' : 'text-gray-400'}>
-            {gamepadConnected ? 'controle conectado' : 'sem controle'}
+          <span
+            className={padStatus === 'standard' ? 'text-green-700' : padStatus === 'nonstandard' ? 'text-red-700' : 'text-gray-400'}
+            title={padStatus === 'nonstandard'
+              ? 'O navegador não aplicou o mapeamento padrão a este controle. Use Chrome ou Edge.'
+              : padName ?? undefined}
+          >
+            {padStatus === 'standard' ? 'controle conectado' : padStatus === 'nonstandard' ? 'controle sem mapeamento padrão' : 'sem controle'}
           </span>
         </div>
-
+        {padStatus === 'standard' && padName && (
+          <div className="text-[10px] text-gray-500 -mt-1 mb-1.5 truncate">{padName}</div>
+        )}
         <div className="flex gap-1.5 mb-1.5">
           <button
             onClick={() => onPresentationModeChange(!presentationMode)}
