@@ -50,12 +50,28 @@ def environment() -> dict:
              ":(exclude)results", ":(exclude)ci-results", ":(exclude)colab-results"], text=True).strip())
     except Exception:
         sha, dirty = None, None
+    import numba
+    import pynndescent
+    from threadpoolctl import threadpool_info
+
+    cpu = platform.processor()
+    try:  # the CPU model matters: BLAS picks its kernels at run time from it
+        with open("/proc/cpuinfo", encoding="utf-8") as f:
+            cpu = next((l.split(":", 1)[1].strip() for l in f if l.startswith("model name")), cpu)
+    except OSError:
+        pass
+    blas = [{k: p.get(k) for k in ("internal_api", "version", "architecture", "num_threads")}
+            for p in threadpool_info()]
     return {
         "commit_sha": sha,
         "working_tree_dirty": dirty,
         "python": platform.python_version(),
         "platform": platform.platform(),
-        "processor": platform.processor(),
+        "processor": cpu,
+        "cpu_count": os.cpu_count(),
+        "threadpools": blas,
+        "numba": numba.__version__,
+        "pynndescent": pynndescent.__version__,
         "numpy": np.__version__,
         "scipy": scipy.__version__,
         "scikit_learn": sklearn.__version__,

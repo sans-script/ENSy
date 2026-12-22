@@ -12,6 +12,14 @@ nltk==3.9.1
 huggingface_hub==0.36.2
 safetensors==0.8.0
 tokenizers==0.21.4
+# Transitive dependencies of umap-learn / scikit-learn, pinned to the versions of
+# the canonical October 2026 run: unpinned, they changed between CI runs
+# (pynndescent 0.6.0 -> 0.8.2, numba 0.68.0 -> 0.68.1) and UMAP with them.
+numba==0.68.0
+llvmlite==0.50.0
+pynndescent==0.6.0
+threadpoolctl==3.7.0
+joblib==1.6.0
 
 # ─── Testing & Quality Assurance ─────────────────────────────
 pytest==8.3.5
