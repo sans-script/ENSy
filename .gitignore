@@ -25,3 +25,6 @@ notebooks/manifold/
 # Tectonic, downloaded by docs/build_pdf.py
 .tools/
 docs/.tex-build/
+
+# Local agent settings
+.claude/
