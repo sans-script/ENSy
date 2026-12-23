@@ -1,9 +1,12 @@
 """ENSy: Embedding Navigation System.
 
 Importing the package pins every CPU-dependent numerical kernel to one x86-64
-target, so that the projections are bit-identical on any processor with AVX2
-and FMA (an AVX-512 Xeon and an AVX2 Core i9 give the same layouts; see
-docs/AUDIT.md, section 4). Three libraries choose kernels by processor:
+target, so that the projections are bit-identical across x86-64 Linux machines
+with AVX2 and FMA (an AVX-512 Xeon and an AVX2 Core i9 give the same layouts;
+see docs/AUDIT.md, section 4). Windows is not covered: with the same pins and
+package versions, PCA differs from Linux in the last bits (about 2e-15) and
+t-SNE and UMAP, which amplify such differences, give different layouts
+(README, "Reproducibility across machines"). Three libraries choose kernels by processor:
 
 * OpenBLAS (matrix products): ``OPENBLAS_CORETYPE=Haswell``.
 * NumPy's own SIMD loops (``exp``, ``power``, ``log``...), which have AVX-512
