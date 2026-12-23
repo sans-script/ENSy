@@ -169,17 +169,23 @@ def _ranged_get(session, url: str, start: int, end: int) -> bytes:
     token = hf_token()
     if token:
         headers["Authorization"] = f"Bearer {token}"
-    for attempt in range(4):
+    attempts = 8
+    for attempt in range(attempts):
         try:
             r = session.get(url, headers=headers, timeout=60)
             if r.status_code == 206 and len(r.content) == end - start + 1:
                 return r.content
+            if r.status_code == 429:  # rate limited: wait as the Hub asks, then retry
+                wait = float(r.headers.get("Retry-After", 0) or 0)
+                time.sleep(min(max(wait, 2 ** attempt), 120))
+                continue
             r.raise_for_status()
             raise IOError(f"server ignored Range (HTTP {r.status_code})")
         except Exception:
-            if attempt == 3:
+            if attempt == attempts - 1:
                 raise
-            time.sleep(2 ** attempt)
+            time.sleep(min(2 ** attempt, 60))
+    raise IOError(f"rate limited after {attempts} attempts: {url}")
 
 
 def _safetensors_header(key: str, fname: str, revision: str | None, session) -> dict:
@@ -275,6 +281,9 @@ class EmbeddingCache:
         """disk_dir: optional folder that keeps the extracted raw rows between runs
         (one .npy per model revision and token-id list); None keeps memory only."""
         self._store: dict[tuple, np.ndarray] = {}
+        # ENSY_EMBEDDING_CACHE: default folder (CI extracts the rows once and
+        # shares them between jobs, which also avoids the Hub's rate limit)
+        disk_dir = disk_dir or os.environ.get("ENSY_EMBEDDING_CACHE")
         self._disk = Path(disk_dir) if disk_dir else None
 
     def _disk_path(self, key: str, ids: list, revision: str | None) -> Path | None:
