@@ -1,14 +1,17 @@
 # Canonical ENSy run: clean checkout of a commit, pinned dependencies, logs kept.
 # Produces the frozen results and checks them against the committed ones.
+#
+# Pinned image and Python. With a fixed seed, t-SNE and UMAP still depend on the
+# processor's numerical kernels and on the thread count (docs/AUDIT.md, section
+# 4). ensy/__init__.py pins the kernels (OpenBLAS, NumPy SIMD, numba target) and
+# ensy/projection.py the threads, so any x86-64 runner with AVX2, with or
+# without AVX-512, gives the same layouts bit for bit; the last job checks that
+# against the committed layouts. The analyses run in parallel jobs and a final
+# job compares everything with the committed results.
 name: ENSy Experiment
 
 on:
   workflow_dispatch:
-    inputs:
-      sensitivity:
-        description: "Also run the multi-seed / perplexity sensitivity analysis"
-        type: boolean
-        default: true
   push:
     branches: ["ensy-*"]
     paths:
@@ -24,20 +27,20 @@ concurrency:
   group: experiment-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  HF_TOKEN: ${{ secrets.HF_TOKEN }}
+  PYTHONIOENCODING: utf-8
+  PYTHONUNBUFFERED: "1"
+  HF_HUB_DISABLE_PROGRESS_BARS: "1"
+
 jobs:
-  experiment:
-    # Pinned image and Python. With a fixed seed, t-SNE and UMAP still depend on
-    # the processor's numerical kernels and on the thread count (docs/AUDIT.md,
-    # section 4). ensy/__init__.py pins the kernels (OpenBLAS, NumPy SIMD, numba
-    # target) and ensy/projection.py the threads, so any x86-64 runner with AVX2,
-    # with or without AVX-512, gives the same layouts bit for bit; the last step
-    # checks that against the committed layouts.
+  analysis:
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
-    env:
-      HF_TOKEN: ${{ secrets.HF_TOKEN }}
-      PYTHONIOENCODING: utf-8
-      HF_HUB_DISABLE_PROGRESS_BARS: "1"
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [main, sensitivity, robustness, resampling]
     defaults:
       run:
         shell: bash  # bash -eo pipefail: a failing command inside a pipe fails the step
@@ -70,10 +73,12 @@ jobs:
               print(repo, "accessible")
           EOF
 
-      - name: Validation suite (co-ranking, dataset, extraction)
-        run: python -m pytest tests/test_coranking.py tests/test_quality.py tests/test_projection_threads.py tests/test_projector.py tests/test_interop_api.py tests/test_dataset.py tests/test_models.py -p no:playwright -q
+      - name: Validation suite (co-ranking, quality, threads and kernels, dataset, extraction)
+        if: matrix.kind == 'main'
+        run: python -m pytest tests/test_coranking.py tests/test_compare.py tests/test_quality.py tests/test_projection_threads.py tests/test_projector.py tests/test_interop_api.py tests/test_dataset.py tests/test_models.py -p no:playwright -q
 
       - name: Rebuild the dataset and check it matches the committed one
+        if: matrix.kind == 'main'
         run: |
           python -m ensy.dataset --out /tmp/dataset.json
           python - <<'EOF'
@@ -85,23 +90,62 @@ jobs:
           raise SystemExit(0 if same else 1)
           EOF
 
-      - name: Main matrix (4 models x 5 projection configurations)
-        run: python -m ensy.experiment --out ci-results
+      - name: Main matrix (6 models x 5 projection configurations) and ablation
+        if: matrix.kind == 'main'
+        run: |
+          python -m ensy.experiment --out ci-results
+          python -m ensy.experiment --ablation --out ci-results
 
-      - name: Ablation (PCA-NC)
-        run: python -m ensy.experiment --ablation --out ci-results
-
-      - name: Sensitivity analysis
-        if: github.event_name == 'push' || inputs.sensitivity
+      - name: Sensitivity to seed and perplexity
+        if: matrix.kind == 'sensitivity'
         run: python -m ensy.experiment --sensitivity --out ci-results
 
-      - name: Robustness to preprocessing (centred vectors, Euclidean metric, exact t-SNE)
+      - name: Robustness to preprocessing (centred, Euclidean, exact t-SNE; five seeds)
+        if: matrix.kind == 'robustness'
         run: python -m ensy.experiment --robustness --out ci-results
+
+      - name: Model differences with re-projection inside word subsamples
+        if: matrix.kind == 'resampling'
+        run: python -m ensy.experiment --resampling --out ci-results
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: part-${{ matrix.kind }}
+          path: ci-results/
+          retention-days: 7
+        if: always()
+
+  compare:
+    needs: analysis
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12.14"
+          cache: pip
+
+      - name: Install pinned dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements.txt
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: part-*
+          path: ci-results
+          merge-multiple: true
 
       - name: Compare with the committed results (reproducibility check; fails on a difference)
         run: |
           status=0
-          for f in ci-results/main_*.json ci-results/ablation_*.json ci-results/sensitivity_*.json ci-results/robustness_*.json; do
+          for f in ci-results/main_*.json ci-results/ablation_*.json ci-results/sensitivity_*.json ci-results/robustness_*.json ci-results/resampling_*.json; do
             [ -f "$f" ] || continue
             ref="results/$(basename "$f")"
             if [ -f "$ref" ]; then
