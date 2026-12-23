@@ -66,10 +66,10 @@ PARAMS: dict[str, dict] = {
 # inside a prange, sklearn/manifold/_barnes_hut_tsne.pyx, lines 181 to 221 in
 # 1.6.1), an OpenMP reduction whose combination order is unspecified, so its
 # last bits are not fixed: on
-# Gemma 2 (perplexity 5) the positions were identical on an i9-13900K and on
+# Gemma 2 2B (an earlier model set; perplexity 5) the positions were identical on an i9-13900K and on
 # Intel Xeon and AMD EPYC runners up to iteration 675, the gradient differed
 # from iteration 525, and the final layouts differed. One thread fixes the
-# order. It costs time (Gemma 2: 1.3 s with 4 threads, 2.0 s with one).
+# order. It costs time (Gemma 2 2B: 1.3 s with 4 threads, 2.0 s with one).
 N_THREADS = 1
 BLAS_THREADS = 1
 

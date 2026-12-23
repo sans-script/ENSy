@@ -11,9 +11,11 @@ Protocol. Three runs per condition; the JSON files hold every run with the
 WebGL renderer string and the browser version. Viewport 1600 × 900, headless
 browser, served by `app.py` with the built frontend (`npm run build`).
 `requestAnimationFrame` runs at most at the display rate (60 Hz on both
-machines), so 60 FPS and a 16.7 ms median frame time are the ceiling.
+machines), so 60 FPS and a 16.7 ms median frame time are the ceiling. The first notebook
+session below counted slightly more (62.7 to 64.8 FPS); the cause (the counting window or
+the display timing in that session) was not determined, and later sessions stayed at or below 60.
 
-| Machine | Renderer (ANGLE backend) | N = 438 (paper's dataset, Qwen, UMAP) | N = 3,000 (synthetic import, the import limit) |
+| Machine | Renderer (ANGLE backend) | N = 438 (the earlier four-model dataset, Qwen, UMAP; old interface) | N = 3,000 (synthetic import, the import limit) |
 |---|---|---|---|
 | Notebook: AMD Ryzen 5 5500U, Radeon iGPU, Windows, Edge 159 | Radeon, Direct3D 11 | 62.7 to 64.8 FPS; frame time median 17.7 ms, p95 21.7 to 24.6 ms, p99 35.8 to 36.5 ms | 45.4 to 45.9 FPS; median 19.5 to 20.1 ms, p95 36.5 to 37.8 ms, p99 40.3 to 43.5 ms |
 | Workstation: Intel Core i9-13900K, NVIDIA RTX 4070 Ti, WSL2, Chromium 130 | RTX 4070 Ti through Mesa D3D12 (`GALLIUM_DRIVER=d3d12`) | 52.2 to 54.7 FPS; median 16.7 ms, p95 33.3 ms, p99 33.4 to 48.7 ms | 35.7 to 36.5 FPS; median 16.7 ms, p95 50.0 ms, p99 126 to 150 ms |

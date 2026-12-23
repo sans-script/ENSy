@@ -328,13 +328,22 @@ def table_lexical(r: dict) -> str:
 Z_RULE = 2.935  # two-sided Bonferroni over the 15 pairs of one configuration: z_(1 - 0.05/30)
 
 
+def _jk_se(v: dict) -> float:
+    """Delete-d jackknife SE of the full-sample difference (stored as a 1.96 interval)."""
+    return (v["jk_hi"] - v["jk_lo"]) / (2 * 1.96)
+
+
 def _ordered(rep: dict, metric: str = "Q_NX") -> bool:
-    """The review's rule (docs/review/ROUND3_CONSENSUS.md): an ordering is stated
-    only if the re-projection mean +- 2.935 SD excludes zero and the full-sample
-    difference has the same sign."""
+    """The rule of the paper (docs/review/ROUND4_SIX_MODELS.md): an ordering is
+    stated only if the re-projection mean +- 2.935 SD and the full-sample
+    difference +- 2.935 jackknife SE both exclude zero, with the same sign.
+    (Round 3 used the first interval alone, which understates the sampling
+    error of the full-sample value by the delete-d factor, 2 at 80 %.)"""
     v = rep[metric]
-    lo, hi = v["mean"] - Z_RULE * v["sd"], v["mean"] + Z_RULE * v["sd"]
-    return not (lo <= 0 <= hi) and (v["full"] > 0) == (v["mean"] > 0)
+    a = not (v["mean"] - Z_RULE * v["sd"] <= 0 <= v["mean"] + Z_RULE * v["sd"])
+    se = _jk_se(v)
+    b = not (v["full"] - Z_RULE * se <= 0 <= v["full"] + Z_RULE * se)
+    return a and b and (v["full"] > 0) == (v["mean"] > 0)
 
 
 def table_model_comparison(r: dict, resamp: dict | None) -> str:
@@ -355,10 +364,7 @@ def table_model_comparison(r: dict, resamp: dict | None) -> str:
         v = p["Q_NX"]
         k = round(v["share_positive"] * v["reps"])
         same = k if v["mean"] > 0 else v["reps"] - k
-        mark = ""
-        if _ordered(p):
-            jk = not (v["jk_lo"] <= 0 <= v["jk_hi"])
-            mark = r"$^{\ast\dagger}$" if jk else r"$^\ast$"
+        mark = r"$^\ast$" if _ordered(p) else ""
         return f"${v['mean']:+.3f}${mark} {{\\tiny ({same})}}"
     rows = [[f"{MODELS[a]} $-$ {MODELS[b]}"] + [cell(a, b, g) for g in algs] for a, b in pairs]
     n = resamp["reps"]
@@ -368,10 +374,10 @@ def table_model_comparison(r: dict, resamp: dict | None) -> str:
                  f"{int(100 * resamp['fraction'])}\\% of the words for both models, projects them again with seed = "
                  f"repetition index and evaluates at $K = {resamp['K_subsample']}$ (the same fraction of the other "
                  f"words as $K = 10$ in the full sample). In brackets: repetitions, of {n}, with the sign of the mean. "
-                 "$^\\ast$: an ordering stated in the text, under the rule mean $\\pm 2.935$ SD excludes zero "
-                 f"(Bonferroni over the 15 pairs of a configuration) and the difference on all {N} words has the same "
-                 "sign; $^\\dagger$: the delete-$d$ jackknife interval of the full-sample difference (McINTOSH) also "
-                 "excludes zero. Without a mark the two models are not distinguished. Descriptive intervals, not tests. "
+                 "$^\\ast$: an ordering stated in the text: the mean $\\pm 2.935$ SD and the difference on all "
+                 f"{N} words $\\pm 2.935$ times its delete-$d$ jackknife SE (McINTOSH) both exclude zero, with the "
+                 "same sign (Bonferroni over the 15 pairs of a configuration). Without a mark the two models are not "
+                 "distinguished. Descriptive intervals, not tests. "
                  "The analysis with the layouts fixed is in Table~\\ref{tab:modelcomp-fixed}. " + provenance(resamp))
 
 
@@ -392,14 +398,15 @@ def table_model_comparison_fixed(r: dict) -> str:
         if not p:
             return "--"
         v = p["Q_NX"]
-        return f"${v['full']:+.3f}$" + ("" if v["lo"] <= 0 <= v["hi"] else r"$^\ast$")
+        se = _jk_se(v)
+        return f"${v['full']:+.3f}$" + ("" if v["full"] - Z_RULE * se <= 0 <= v["full"] + Z_RULE * se else r"$^\ast$")
     rows = [[f"{MODELS[a]} $-$ {MODELS[b]}"] + [cell(a, b, g) for g in algs] for a, b in pairs]
     return table("modelcomp-fixed", "Differences Between Models in $Q_{NX}(10)$ With the Layouts Fixed",
                  ["Pair"] + [ALGOS[g] for g in algs], rows,
                  f"Difference on all {N} words. {mc['reps']} random subsets of {int(100 * mc['fraction'])}\\% of the "
                  f"words with each layout fixed, evaluated at $K = {mc.get('K_subsample', '?')}$: the variation due "
-                 "to the choice of words alone, without the projection's own variability. $^\\ast$: mean "
-                 "$\\pm 1.96$ SD of the paired differences excludes zero. Not used for statements in the text "
+                 "to the choice of words alone, without the projection's own variability. $^\\ast$: the difference "
+                 "$\\pm 2.935$ times its delete-$d$ jackknife SE excludes zero. Not used for statements in the text "
                  "(see Table~\\ref{tab:modelcomp}). " + provenance(r))
 
 

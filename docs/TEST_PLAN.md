@@ -30,11 +30,12 @@ Commands assume the repository root and the virtual environment in `.venv/`
 | AUT-5 | Interoperability with the TF Embedding Projector (formats and round trip) | none | `pytest tests/test_projector.py tests/test_interop_api.py -p no:playwright` | all pass; the round trip reproduces the metrics to 1e-9 |
 | AUT-6 | API contract | server at `http://localhost:3000` | `npm run test:api` | all pass |
 | AUT-7 | Frontend typing | `npm install` | `npm run lint` | zero errors |
-| AUT-8 | Canonical reproducibility | `HF_TOKEN` secret on GitHub | *ENSy Experiment* workflow (Actions, `workflow_dispatch`) | rebuilt dataset hash equal to the versioned one; `ensy.compare` with difference ≤ 1e-3 for PCA, PCA-NC and Isomap |
+| AUT-8 | Canonical reproducibility | `HF_TOKEN` secret on GitHub | *ENSy Experiment* workflow (Actions, `workflow_dispatch`) | rebuilt dataset hash equal to the versioned one; every committed result file reproduced (`ensy.compare --strict --tol 1e-5`); the 36 saved layouts identical bit for bit |
 
 Typical failures: AUT-3/AUT-4 fail without network or without `HF_TOKEN` (Gemma is
-restricted), and this does not indicate a code error. AUT-8 shows differences in t-SNE and
-UMAP when compared with a run on another platform; see section 4.
+restricted), and this does not indicate a code error. AUT-8 runs on Linux runners, where the
+pinned kernels reproduce the results on any x86-64 processor with AVX2 and FMA; a run on
+Windows does not (see FLX-5).
 
 ---
 
@@ -45,8 +46,8 @@ The objectives are those of the approved scope document. ENSy is the current nam
 
 | ID | Objective | Type | Procedure | Pass criterion |
 |---|---|---|---|---|
-| OBJ-1 | Visual analytics platform for inspection and diagnosis of embeddings | MAN | Open ENSy, switch between the 4 models and the 6 projections, activate the behaviour map and probing | Every combination loads without error; the panel shows metrics; probing paints true, false and missing neighbours |
-| OBJ-2 | Compare PCA, t-SNE, UMAP and Isomap by trustworthiness and continuity | AUT | AUT-1 and AUT-8; `GET /api/compare` | 20 configurations (4 models × 5) with curves over K ∈ {5, 10, 15, 20} |
+| OBJ-1 | Visual analytics platform for inspection and diagnosis of embeddings | MAN | Open ENSy, switch between the 6 models and the 6 projections, activate the behaviour map and probing | Every combination loads without error; the panel shows metrics; probing paints true, false and missing neighbours |
+| OBJ-2 | Compare PCA, t-SNE, UMAP and Isomap by trustworthiness and continuity | AUT | AUT-1 and AUT-8; `GET /api/compare` | 30 configurations (6 models × 5) with curves over K ∈ {5, 10, 15, 20} |
 | OBJ-3 | Evaluate the preservation of semantic groupings | AUT | AUT-2; result `main_*.json` | Silhouette and Davies-Bouldin present in the original space and in each projection |
 | OBJ-4 | Highlight false neighbours and missing neighbours | MAN | Activate *Probing*, aim at a token | Green = N_K ∩ n_K, red = n_K \ N_K, blue = N_K \ n_K; counts equal to the lists in the right panel |
 | OBJ-5 | Metrics of the evaluation framework (scope, 5.3) | AUT | AUT-1, AUT-2 | Each concept has its metric computed: neighbourhood (M_T, M_C), separation (Silhouette, DB), local density, global structure (stress, distance correlation) |
@@ -78,7 +79,7 @@ The objectives are those of the approved scope document. ENSy is the current nam
 | FLX-2 | Extraction without downloading the whole checkpoint | AUT | AUT-4 | Rows identical bit for bit |
 | FLX-3 | Projection served with all quantities | AUT | AUT-6 | `meta.metrics`, `meta.metrics_all` (K = 1..50), `meta.quality`, `nodes[].b_nx_local` |
 | FLX-4 | Honest error when a model or dataset is missing | AUT | `test_unknown_model_is_400`, `test_invalid_engine_returns_http_error` | HTTP 4xx/5xx with a message; no example data |
-| FLX-5 | Reproducibility across platforms | AUT | AUT-8 and `python -m ensy.compare` | PCA, PCA-NC and Isomap identical between Windows and Linux; t-SNE and UMAP are only canonical in CI (the paper explains why) |
+| FLX-5 | Reproducibility across platforms | AUT | AUT-8 and `python -m ensy.compare` | Linux x86-64 machines (AVX2 + FMA, with or without AVX-512): every layout identical bit for bit. Windows: Isomap identical, PCA within about 1e-15, t-SNE and UMAP different (documented limitation; the paper explains it) |
 
 ---
 
@@ -93,6 +94,9 @@ The objectives are those of the approved scope document. ENSy is the current nam
 | UI-5 | Deep links | MAN | Open `?model=bloom&algorithm=tsne&k=15&focus=time` | Opens in that state; with `camX..camRZ`, the pose is exact |
 | UI-6 | Settings persist | MAN | Change layer, K and camera; move and stop; reload | Everything restored, including the pose after stopping the camera |
 | UI-7 | Performance in flight | AUT | `python docs/bench_frontend.py` with the server running | `App` renders at most ~15 times/s with the camera moving; compare `script_ms_per_s` and `layout_ms_per_s` with the previous measurement on the **same** machine |
+| UI-8 | Workbench panels | MAN | Drag each handle between the panels; hide and show the side bars and the bottom panel from the title bar; reload | Sizes stay within their limits and are restored after reloading (`ensy.workbench.v1`); a corrupted stored value falls back to the default |
+| UI-9 | Workbench keyboard | MAN | Tab to a handle and use the arrow keys; Tab to the tabs and use the arrow keys, Enter and Delete | A handle resizes its panel by 16 px per key press; arrows move between tabs, Enter opens one, Delete closes it |
+| UI-10 | Tabs per model and projection | MAN | Change model or projection; press +; middle-click or × a tab | A tab exists for each pair opened; + opens the next projection of the current model; closing selects the neighbouring tab |
 
 ---
 

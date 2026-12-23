@@ -4,7 +4,7 @@
 # Pinned image and Python. With a fixed seed, t-SNE and UMAP still depend on the
 # processor's numerical kernels and on the thread count (docs/AUDIT.md, section
 # 4). ensy/__init__.py pins the kernels (OpenBLAS, NumPy SIMD, numba target) and
-# ensy/projection.py the threads, so any x86-64 runner with AVX2, with or
+# ensy/projection.py the threads, so any Linux x86-64 runner with AVX2, with or
 # without AVX-512, gives the same layouts bit for bit; the last job checks that
 # against the committed layouts. The analyses run in parallel jobs and a final
 # job compares everything with the committed results.
@@ -81,7 +81,7 @@ jobs:
       run:
         shell: bash  # bash -eo pipefail: a failing command inside a pipe fails the step
     steps:
-      - name: Processor (recorded; any x86-64 with AVX2 reproduces the results)
+      - name: Processor (recorded; any Linux x86-64 with AVX2 and FMA reproduces the results)
         run: |
           grep -m1 "model name" /proc/cpuinfo
           grep -qw avx512f /proc/cpuinfo && echo "AVX-512: yes" || echo "AVX-512: no"
@@ -185,15 +185,15 @@ jobs:
 
       - name: Compare with the committed results (reproducibility check; fails on a difference)
         run: |
+          set -o pipefail
           status=0
-          for f in ci-results/main_*.json ci-results/ablation_*.json ci-results/sensitivity_*.json ci-results/robustness_*.json ci-results/resampling_*.json; do
-            [ -f "$f" ] || continue
-            ref="results/$(basename "$f")"
-            if [ -f "$ref" ]; then
-              python -m ensy.compare "$ref" "$f" --markdown --strict --tol 1e-5 | tee -a "$GITHUB_STEP_SUMMARY" || status=1
-            else
-              echo "No committed $ref to compare with." >> "$GITHUB_STEP_SUMMARY"
-            fi
+          h=$(python -c "import json; print(json.load(open('data/dataset.json'))['dataset_hash'][:12])")
+          # every committed result of the current dataset must be reproduced, and none may be missing
+          for kind in main ablation sensitivity robustness resampling; do
+            ref="results/${kind}_${h}.json"; f="ci-results/${kind}_${h}.json"
+            if [ ! -f "$ref" ]; then echo "MISSING committed $ref" | tee -a "$GITHUB_STEP_SUMMARY"; status=1; continue; fi
+            if [ ! -f "$f" ]; then echo "MISSING CI result $f" | tee -a "$GITHUB_STEP_SUMMARY"; status=1; continue; fi
+            python -m ensy.compare "$ref" "$f" --markdown --strict --tol 1e-5 | tee -a "$GITHUB_STEP_SUMMARY" || status=1
           done
           exit $status
 
@@ -202,12 +202,18 @@ jobs:
           python - <<'EOF' | tee -a "$GITHUB_STEP_SUMMARY"
           import glob, hashlib, os, numpy as np
           h = lambda a: hashlib.sha256(np.ascontiguousarray(a).tobytes()).hexdigest()
+          import json
+          hsh = json.load(open("data/dataset.json"))["dataset_hash"][:12]
+          expected = {f"main_layouts_{hsh}.npz": 30, f"ablation_layouts_{hsh}.npz": 6}  # layouts (Y arrays)
           bad = 0
-          for new in sorted(glob.glob("ci-results/*_layouts_*.npz")):
-              ref = os.path.join("results", os.path.basename(new))
-              if not os.path.exists(ref):
-                  print(f"no committed {ref}"); continue
+          for name, n_layouts in expected.items():
+              ref, new = os.path.join("results", name), os.path.join("ci-results", name)
+              if not (os.path.exists(ref) and os.path.exists(new)):
+                  print(f"MISSING {ref if not os.path.exists(ref) else new}"); bad += 1; continue
               a, b = np.load(ref), np.load(new)
+              ny = sum(k.endswith("__Y") for k in a.files)
+              if ny != n_layouts:
+                  print(f"{name}: {ny} layouts, expected {n_layouts}"); bad += 1
               diff = [k for k in sorted(set(a.files) | set(b.files)) if k not in a.files or k not in b.files or h(a[k]) != h(b[k])]
               print(f"{os.path.basename(new)}: {len(a.files)} arrays, {'identical' if not diff else 'DIFFERENT: ' + ', '.join(diff)}")
               bad += bool(diff)

@@ -13,17 +13,28 @@ const DEFAULT_SIZES: Sizes = { left: 320, right: 340, bottom: 200 };
 const DEFAULT_VISIBLE: Visible = { left: true, right: true, bottom: true };
 const LIMITS = { left: [220, 560], right: [240, 600], bottom: [96, 480] } as const;
 
+const clamp = (v: number, [lo, hi]: readonly [number, number]) => Math.min(hi, Math.max(lo, v));
+
+/** Stored values are checked one by one: a missing, mistyped or out-of-range
+ *  value falls back to its default (or is clamped), never reaches the layout. */
 function load(): { sizes: Sizes; visible: Visible } {
+  const sizes = { ...DEFAULT_SIZES };
+  const visible = { ...DEFAULT_VISIBLE };
   try {
     const raw = window.localStorage.getItem(STORE);
-    if (raw) {
-      const v = JSON.parse(raw);
-      return { sizes: { ...DEFAULT_SIZES, ...v.sizes }, visible: { ...DEFAULT_VISIBLE, ...v.visible } };
+    const v = raw ? JSON.parse(raw) : null;
+    for (const k of Object.keys(sizes) as (keyof Sizes)[]) {
+      const x = v?.sizes?.[k];
+      if (typeof x === 'number' && Number.isFinite(x)) sizes[k] = clamp(x, LIMITS[k]);
+    }
+    for (const k of Object.keys(visible) as (keyof Visible)[]) {
+      const x = v?.visible?.[k];
+      if (typeof x === 'boolean') visible[k] = x;
     }
   } catch {
-    /* storage unavailable: defaults */
+    /* storage unavailable or unreadable: defaults */
   }
-  return { sizes: DEFAULT_SIZES, visible: DEFAULT_VISIBLE };
+  return { sizes, visible };
 }
 
 function save(sizes: Sizes, visible: Visible) {
@@ -34,14 +45,27 @@ function save(sizes: Sizes, visible: Visible) {
   }
 }
 
-const clamp = (v: number, [lo, hi]: readonly [number, number]) => Math.min(hi, Math.max(lo, v));
+const KEY_STEP = 16; // px per arrow key on a handle
 
-/** Drag handle between two areas; `axis` is the direction the boundary moves. */
-function Sash({ axis, onDrag, label }: { axis: 'x' | 'y'; onDrag: (delta: number) => void; label: string }) {
+/** Drag handle between two areas; `axis` is the direction the boundary moves.
+ *  Also a focusable separator: the arrow keys move the boundary. */
+function Sash({ axis, onDrag, label, value, min, max }: {
+  axis: 'x' | 'y'; onDrag: (delta: number) => void; label: string; value: number; min: number; max: number;
+}) {
   const last = useRef<number | null>(null);
-  const onPointerDown = (e: React.PointerEvent) => {
+  const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     last.current = axis === 'x' ? e.clientX : e.clientY;
-    (e.target as HTMLElement).setPointerCapture(e.pointerId);
+    e.currentTarget.setPointerCapture(e.pointerId);
+    document.body.style.userSelect = 'none'; // no text selection while dragging
+  };
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    const dir = axis === 'x'
+      ? ({ ArrowLeft: -1, ArrowRight: 1 } as Record<string, number>)[e.key]
+      : ({ ArrowUp: -1, ArrowDown: 1 } as Record<string, number>)[e.key];
+    if (dir) {
+      e.preventDefault();
+      onDrag(dir * KEY_STEP);
+    }
   };
   const onPointerMove = (e: React.PointerEvent) => {
     if (last.current === null) return;
@@ -51,22 +75,28 @@ function Sash({ axis, onDrag, label }: { axis: 'x' | 'y'; onDrag: (delta: number
   };
   const end = () => {
     last.current = null;
+    document.body.style.userSelect = '';
   };
   return (
     <div
       role="separator"
+      tabIndex={0}
       aria-label={label}
       aria-orientation={axis === 'x' ? 'vertical' : 'horizontal'}
+      aria-valuenow={Math.round(value)}
+      aria-valuemin={min}
+      aria-valuemax={max}
+      onKeyDown={onKeyDown}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={end}
       onPointerCancel={end}
       className={
-        'group relative shrink-0 flex items-center justify-center ' +
+        'group relative shrink-0 flex items-center justify-center outline-none focus-visible:bg-[#e8e8e8] rounded-[2px] ' +
         (axis === 'x' ? 'w-[10px] cursor-col-resize flex-col' : 'h-[10px] cursor-row-resize flex-row')
       }
     >
-      <span className={'flex gap-[2px] text-[#777] group-hover:text-black ' + (axis === 'x' ? 'flex-col' : 'flex-row')}>
+      <span className={'flex gap-[2px] text-[#777] group-hover:text-black group-focus-visible:text-black ' + (axis === 'x' ? 'flex-col' : 'flex-row')}>
         <i className="block w-[3px] h-[3px] rounded-full bg-current" />
         <i className="block w-[3px] h-[3px] rounded-full bg-current" />
         <i className="block w-[3px] h-[3px] rounded-full bg-current" />
@@ -148,8 +178,25 @@ function ChromeTabs({ tabs, activeTab, onSelectTab, onCloseTab, onNewTab, icon =
   onCloseTab?: (id: string) => void; onNewTab?: () => void; icon?: boolean; maxWidth?: number; height?: number;
 }) {
   const activeIndex = tabs.findIndex((t) => t.id === activeTab);
+  const refs = useRef<(HTMLDivElement | null)[]>([]);
+  const focusTab = (i: number) => {
+    const j = (i + tabs.length) % tabs.length;
+    onSelectTab(tabs[j].id);
+    refs.current[j]?.focus();
+  };
+  const onKeyDown = (e: React.KeyboardEvent, i: number) => {
+    if (e.key === 'ArrowRight') focusTab(i + 1);
+    else if (e.key === 'ArrowLeft') focusTab(i - 1);
+    else if (e.key === 'Home') focusTab(0);
+    else if (e.key === 'End') focusTab(tabs.length - 1);
+    else if (e.key === 'Enter' || e.key === ' ') onSelectTab(tabs[i].id);
+    else if (e.key === 'Delete' && onCloseTab && tabs.length > 1) onCloseTab(tabs[i].id);
+    else return;
+    e.preventDefault();
+  };
   return (
-    <div className="shrink-0 flex items-end pl-[12px] pr-2 font-sans border-b border-[#111111]" style={{ background: STRIP_BG, height }} role="tablist">
+    <div className="shrink-0 flex items-end pl-[12px] pr-2 font-sans border-b border-[#111111]" style={{ background: STRIP_BG, height }}>
+      <div role="tablist" className="flex items-end min-w-0 self-stretch" style={{ flex: `0 1 ${tabs.length * maxWidth}px` }}>
       {tabs.map((t, i) => {
         const active = i === activeIndex;
         // Chrome hides the divider next to the active tab
@@ -157,10 +204,13 @@ function ChromeTabs({ tabs, activeTab, onSelectTab, onCloseTab, onNewTab, icon =
         return (
           <div
             key={t.id}
+            ref={(el) => { refs.current[i] = el; }}
             role="tab"
             aria-selected={active}
+            tabIndex={active ? 0 : -1}
             title={t.label}
             onClick={() => onSelectTab(t.id)}
+            onKeyDown={(e) => onKeyDown(e, i)}
             style={{ maxWidth }}
             onMouseDown={(e) => {
               if (e.button === 1) {
@@ -169,7 +219,7 @@ function ChromeTabs({ tabs, activeTab, onSelectTab, onCloseTab, onNewTab, icon =
               }
             }}
             className={
-              'group relative h-[32px] min-w-[56px] flex-1 flex items-center gap-2 pl-3 pr-1.5 text-[12px] rounded-t-[6px] cursor-default ' +
+              'group relative h-[32px] min-w-[56px] flex-1 flex items-center gap-2 pl-3 pr-1.5 text-[12px] rounded-t-[6px] cursor-default outline-none focus-visible:underline ' +
               (active ? 'text-black z-10 -mb-px h-[33px]' : 'text-[#3c3c3c] hover:bg-[#f2f2f2] mb-[3px] h-[28px] rounded-[6px]')
             }
           >
@@ -188,7 +238,8 @@ function ChromeTabs({ tabs, activeTab, onSelectTab, onCloseTab, onNewTab, icon =
             {onCloseTab && tabs.length > 1 && (
               <button
                 type="button"
-                aria-label={`Close ${t.label}`}
+                tabIndex={-1}
+                aria-label={`Close ${t.label} (Delete)`}
                 onClick={(e) => {
                   e.stopPropagation();
                   onCloseTab?.(t.id);
@@ -202,6 +253,7 @@ function ChromeTabs({ tabs, activeTab, onSelectTab, onCloseTab, onNewTab, icon =
           </div>
         );
       })}
+      </div>
       {onNewTab && (
       <button
           type="button"
@@ -243,7 +295,11 @@ export function Workbench(p: WorkbenchProps) {
   const [visible, setVisible] = useState<Visible>(initial.current.visible);
   const [bottomTab, setBottomTab] = useState(p.bottomTabs[0]?.id ?? '');
 
-  useEffect(() => save(sizes, visible), [sizes, visible]);
+  // saved shortly after the last change, not on every pointer move of a drag
+  useEffect(() => {
+    const id = window.setTimeout(() => save(sizes, visible), 300);
+    return () => window.clearTimeout(id);
+  }, [sizes, visible]);
 
   const resize = useCallback((key: keyof Sizes, delta: number) => {
     setSizes((s) => ({ ...s, [key]: clamp(s[key] + delta, LIMITS[key]) }));
@@ -254,16 +310,12 @@ export function Workbench(p: WorkbenchProps) {
   // r_inner = r_outer - inset (6 - 6 for the activity-bar buttons), floored at 2 px.
   const panel = 'bg-white border border-[#111111] rounded-[6px] overflow-hidden';
   const fullscreen = () => {
-    try {
-      if (document.fullscreenElement) void document.exitFullscreen();
-      else void document.documentElement.requestFullscreen();
-    } catch {
-      /* not allowed here */
-    }
+    const done = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
+    done?.catch(() => { /* not allowed here (e.g. inside a frame) */ });
   };
 
   return (
-    <div className="flex flex-col w-screen h-screen overflow-hidden bg-white font-serif antialiased select-none text-[#111111] px-[8px] pb-[8px]">
+    <div className="flex flex-col w-screen h-screen overflow-hidden bg-white font-serif antialiased text-[#111111] px-[8px] pb-[8px]">
       {/* title bar: central command box, layout controls on the right */}
       <header className="h-[40px] shrink-0 flex items-center font-sans">
         <span className="font-serif font-bold tracking-[0.5px] text-[14px] w-[180px]">ENSy</span>
@@ -302,23 +354,23 @@ export function Workbench(p: WorkbenchProps) {
             </div>
           )}
         </div>
-        {visible.left ? <Sash axis="x" label="Resize side bar" onDrag={(d) => resize('left', d)} /> : <div className="w-[10px] shrink-0" />}
+        {visible.left ? <Sash axis="x" label="Resize side bar" value={sizes.left} min={LIMITS.left[0]} max={LIMITS.left[1]} onDrag={(d) => resize('left', d)} /> : <div className="w-[10px] shrink-0" />}
 
         {/* editor column: editor box, then the panel box below it */}
         <div className="flex-1 min-w-0 flex flex-col">
           <main className={`${panel} flex-1 min-h-0 flex flex-col`}>
             <ChromeTabs tabs={p.tabs} activeTab={p.activeTab} onSelectTab={p.onSelectTab} onCloseTab={p.onCloseTab} onNewTab={p.onNewTab} height={HEADING_RULE} />
-            <div className="flex-1 min-h-0 relative overflow-hidden" data-region="viewport">
+            <div className="flex-1 min-h-0 relative overflow-hidden" role="tabpanel" aria-label="Projection" data-region="viewport">
               {p.editor}
             </div>
           </main>
           {visible.bottom && (
             <>
-              <Sash axis="y" label="Resize panel" onDrag={(d) => resize('bottom', -d)} />
+              <Sash axis="y" label="Resize panel" value={sizes.bottom} min={LIMITS.bottom[0]} max={LIMITS.bottom[1]} onDrag={(d) => resize('bottom', -d)} />
               <section className={`${panel} shrink-0 flex flex-col font-sans`} style={{ height: sizes.bottom }} data-region="panel">
                 <ChromeTabs tabs={p.bottomTabs.map((t) => ({ id: t.id, label: t.label }))} activeTab={bottomTab}
                   onSelectTab={setBottomTab} icon={false} maxWidth={200} />
-                <div className="flex-1 min-h-0 overflow-auto p-2">
+                <div className="flex-1 min-h-0 overflow-auto p-2" role="tabpanel">
                   {p.bottomTabs.find((t) => t.id === bottomTab)?.content}
                 </div>
               </section>
@@ -328,7 +380,7 @@ export function Workbench(p: WorkbenchProps) {
 
         {visible.right && (
           <>
-            <Sash axis="x" label="Resize inspector" onDrag={(d) => resize('right', -d)} />
+            <Sash axis="x" label="Resize inspector" value={sizes.right} min={LIMITS.right[0]} max={LIMITS.right[1]} onDrag={(d) => resize('right', -d)} />
             <div className={`${panel} h-full shrink-0 flex`} style={{ width: sizes.right }} data-region="sidebar-right">
               {p.right}
             </div>

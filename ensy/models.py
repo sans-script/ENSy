@@ -22,11 +22,10 @@ import numpy as np
 class ModelSpec:
     key: str
     hf_id: str
-    family: str  # "decoder" | "encoder"
-    # Surface form looked up in the tokenizer. Byte-level BPE (Qwen) and
-    # SentencePiece (Gemma) distinguish "run" (word-internal / text-initial)
-    # from " run" (word-initial in running text); the latter is the lexical
-    # word token. WordPiece (BERT) has no such distinction for whole words.
+    family: str  # "decoder" for every model of the study (causal LM); kept in the records
+    # Surface form looked up in the tokenizer. Byte-level BPE and SentencePiece
+    # distinguish "run" (word-internal / text-initial) from " run" (word-initial
+    # in running text); the latter is the lexical word token. True for all six.
     space_prefix: bool
     embedding_key_suffixes: tuple[str, ...]
     gated: bool = False

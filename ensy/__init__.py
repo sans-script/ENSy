@@ -70,6 +70,13 @@ def _pin_kernels() -> None:
         return
     for k, v in KERNEL_ENV.items():
         os.environ.setdefault(k, v)
+    # NumPy and numba read these variables when they are imported; too late here
+    late = [m for m in ("numpy", "numba") if m in sys.modules]
+    if late:
+        import warnings
+
+        warnings.warn(f"ensy imported after {', '.join(late)}: the kernel settings may not apply "
+                      "(import ensy first; see the module docstring)", RuntimeWarning, stacklevel=2)
 
 
 _pin_kernels()

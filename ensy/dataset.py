@@ -22,7 +22,8 @@ from . import models as M
 CATEGORIES = ("content_noun", "content_verb", "function_word")
 
 # PTB tag -> reference partition. Proper nouns (NNP/NNPS) are excluded because
-# the lower-casing needed for BERT-uncased would merge them with common words.
+# lower-casing (kept from the first model set, which had an uncased model, so
+# the dataset rules stay fixed) would merge them with common words.
 TAG_TO_CATEGORY = {
     "NN": "content_noun", "NNS": "content_noun",
     "VB": "content_verb", "VBD": "content_verb", "VBG": "content_verb",

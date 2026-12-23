@@ -1,9 +1,11 @@
-/** ENSy's own line icons. Corner rule for the framed icons: SVG rx is the radius of
- *  the stroke's centre line, so the outer edge the eye reads has radius
- *  rx + strokeWidth / 2. Concentric with the 2 px corner of the 36 px button behind
- *  it (about 1.15 units on this 16-unit grid), rx = 1.15 - 1.3 / 2 = 0.5. drawn on a 16-unit grid with thin black strokes and
+/** ENSy's own line icons, drawn on a 16-unit grid with thin strokes (1.3) and
  *  square ends, to match the ruled, print-like style of the interface (black
- *  rules, serif type, hard shadows). No icon library is used. */
+ *  rules, serif type). No icon library is used.
+ *
+ *  Corner rule for the framed icons: SVG rx is the radius of the stroke's centre
+ *  line, so the outer edge the eye reads has radius rx + strokeWidth / 2. To be
+ *  concentric with the 2 px corner of the 36 px button behind it (about 1.15 units
+ *  on this grid), rx = 1.15 - 1.3 / 2 = 0.5. */
 import { SVGProps } from 'react';
 
 type IconProps = SVGProps<SVGSVGElement> & { size?: number };

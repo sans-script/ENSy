@@ -116,7 +116,7 @@ PresentationRemote gamepad walkthrough                 ensy/projector  TF Projec
 src/gamepad.ts     gamepad mapping                     ensy/experiment batch runs → results/*.json
 ```
 
-- **Frontend:** React 19, TypeScript, Vite 6, Three.js, Tailwind CSS 4, Lucide icons, MathJax 3 (formulas).
+- **Frontend:** React 19, TypeScript, Vite 6, Three.js, Tailwind CSS 4, an own line-icon set (`src/components/icons.tsx`), MathJax 3 (formulas).
 - **Backend:** Python 3.12, FastAPI, Uvicorn, NumPy, SciPy, scikit-learn, umap-learn, Transformers (tokenizers), huggingface_hub, safetensors, NLTK.
 - **Tests:** Pytest; Playwright (frontend benchmark). **Paper:** LaTeX (IEEEtran), built with Tectonic.
 
@@ -167,7 +167,7 @@ All algorithms receive the L2-normalised $N \times d$ matrix and return $N \time
 | **UMAP** (McInnes et al., 2018) | Fuzzy $k$-NN graph in the original space, layout optimised by cross-entropy | 15 neighbours; min. distance 0.1; cosine; seed 42; curve parameters $a$, $b$ written out | Local structure with more global arrangement than t-SNE |
 | **Isomap** (Tenenbaum et al., 2000) | Geodesic distances as shortest paths in a $k$-NN graph, embedded by classical MDS | 15 neighbours; cosine; exact (dense) eigendecomposition | Points outside the graph's giant component have no finite geodesic distance and are **removed** (the authors' note 19), never bridged; removed words are reported |
 
-**Reproducibility across machines.** With a fixed seed, t-SNE and UMAP still depend on the processor's numerical kernels and on the number of threads. ENSy pins both (`ensy/__init__.py`, `ensy/projection.py`): OpenBLAS runs single-threaded with its Haswell kernels, NumPy's AVX-512 loops are disabled, numba compiles for a fixed x86-64 target, UMAP's curve parameters are given explicitly, and Isomap uses the deterministic dense eigensolver. The 72 layouts of the six-model set (main matrix and ablation) are bit-identical on an Intel Core i9-13900K without AVX-512, where the committed results were computed, and on the CI runner's Intel Xeon Platinum 8573C with AVX-512 (`scripts/layout_fingerprint.py`; the CI checks every layout bit for bit against the committed ones). This holds on Linux only. On Windows (Ryzen 5 5500U, same package versions, pins active), Isomap is identical and PCA differs by at most 2.1e-15, but t-SNE and UMAP, started from these slightly different inputs, converge to different layouts: for Qwen 2.5 at K = 10, T(K) differs by up to 0.0013 and B_NX by up to 0.009 (UMAP: +0.014 on Windows, +0.023 on Linux). The cause of the last-bit PCA difference was not isolated. The published numbers come from Linux; the app run on Windows shows its own, slightly different values. The seed analysis (robustness) gives the scale of variation that a single layout carries.
+**Reproducibility across machines.** With a fixed seed, t-SNE and UMAP still depend on the processor's numerical kernels and on the number of threads. ENSy pins both (`ensy/__init__.py`, `ensy/projection.py`): OpenBLAS and OpenMP run single-threaded inside the projections, OpenBLAS with its Haswell kernels, NumPy's AVX-512 loops are disabled, numba compiles for a fixed x86-64 target, UMAP's curve parameters are given explicitly, and Isomap uses the deterministic dense eigensolver. The 36 saved layouts of the six-model set (main matrix and ablation) are bit-identical on an Intel Core i9-13900K without AVX-512, where the committed results were computed, and on the CI runner's Intel Xeon Platinum 8573C with AVX-512 (`scripts/layout_fingerprint.py`; the CI checks every layout bit for bit against the committed ones). This holds on Linux only. On Windows (Ryzen 5 5500U, same package versions, pins active), Isomap is identical and PCA differs by at most 2.1e-15, but t-SNE and UMAP, started from these slightly different inputs, converge to different layouts: for Qwen 2.5 at K = 10, T(K) differs by up to 0.0013 and B_NX by up to 0.009 (UMAP: +0.014 on Windows, +0.023 on Linux). The cause of the last-bit PCA difference was not isolated. The published numbers come from Linux; the app run on Windows shows its own, slightly different values. The seed analysis (robustness) gives the scale of variation that a single layout carries.
 
 ![The five projections of Gemma 2B](docs/figures/projections_gemma.png)
 
@@ -327,19 +327,21 @@ python start.py --backend-only   # backend only; it also serves the built fronte
 
 ## 12. Reproducing the results
 
-The canonical run is the GitHub Actions workflow [`.github/workflows/experiment.yml`](.github/workflows/experiment.yml) (*ENSy Experiment*, run manually or on pushes to `ensy-*` branches): clean checkout, pinned dependencies, CPU-only PyTorch. It runs the validation suite, rebuilds the dataset and checks its hash, runs the main matrix, the PCA-NC ablation and the sensitivity analysis, and compares the numbers with the committed `results/`.
+The canonical run is the GitHub Actions workflow [`.github/workflows/experiment.yml`](.github/workflows/experiment.yml) (*ENSy Experiment*, run manually or on pushes to `ensy-*` branches): clean checkout, pinned dependencies, CPU-only PyTorch. It runs the validation suite, rebuilds the dataset and checks its hash, runs the main matrix with the PCA-NC ablation, the sensitivity, robustness and resampling analyses in parallel jobs, and fails if any number differs from the committed `results/` by more than 1e-5 or any saved layout by a single bit. The committed results were computed with the same commands on an Intel Core i9-13900K (Linux) and reproduced by the workflow (run 51451412015) on an Intel Xeon Platinum 8573C, an Intel Xeon 6973P-C and an AMD EPYC 7763.
 
 ```bash
 python -m ensy.dataset                       # rebuild data/dataset.json; the hash must match
 python -m ensy.experiment                    # main matrix → results/main_<hash>.json
 python -m ensy.experiment --ablation         # PCA-NC → results/ablation_<hash>.json
 python -m ensy.experiment --sensitivity      # seeds {0,1,2,3,42} → results/sensitivity_<hash>.json
+python -m ensy.experiment --robustness       # centred, Euclidean, exact t-SNE → results/robustness_<hash>.json
+python -m ensy.experiment --resampling       # model differences by re-projection → results/resampling_<hash>.json
 python -m ensy.compare A.json B.json --markdown   # compare two runs
 python docs/update_results.py                # regenerate the paper's tables and plots
 python docs/build_pdf.py                     # build docs/DOCS.pdf
 ```
 
-Every result file records the processor, kernels and threads. Which runs reproduce bit for bit (Linux x86-64 with AVX2 and FMA, AVX-512 included) and which do not (Windows) is described under **Reproducibility across machines** in [section 7](#7-dimensionality-reduction-algorithms); the history of the investigation is in [`docs/AUDIT.md`](docs/AUDIT.md#4-reproducibility-what-was-found).
+Python 3.12 is used everywhere (3.12.3 on the workstation, 3.12.14 in CI); the kernel settings apply only on x86-64 processors with AVX2 and FMA (not on ARM, including Apple silicon), where nothing is pinned and the layouts may differ. Every result file records the processor, kernels and threads. Which runs reproduce bit for bit (Linux x86-64 with AVX2 and FMA, AVX-512 included) and which do not (Windows) is described under **Reproducibility across machines** in [section 7](#7-dimensionality-reduction-algorithms); the history of the investigation is in [`docs/AUDIT.md`](docs/AUDIT.md#4-reproducibility-what-was-found).
 
 ## 13. Repository layout
 
@@ -352,7 +354,7 @@ ensy/                   scientific pipeline (no web code)
   projection.py         PCA, PCA-NC, t-SNE, UMAP, Isomap with frozen parameters
   coranking.py          co-ranking matrix, M_T, M_C, Q_NX, B_NX, B_TC, B_NX,i, probing
   quality.py            Davies-Bouldin, scale-normalised stress, distance correlation, density
-  experiment.py         batch runs (main, ablation, sensitivity) → results/*.json
+  experiment.py         batch runs (main, ablation, sensitivity, robustness, resampling) → results/*.json
   compare.py            compare two result files
   projector.py          TensorFlow Embedding Projector formats
 src/                    React + Three.js client
@@ -360,7 +362,7 @@ src/                    React + Three.js client
   gamepad.ts            DualShock 4 / standard-gamepad mapping
   components/           SpaceVisualizer (WebGL), sidebars, MetricsPanel, PresentationRemote, …
 data/dataset.json       frozen dataset (hash-checked on load)
-results/                canonical results of the CI run
+results/                committed results (workstation run, reproduced by the CI workflow)
 tests/                  Pytest suites
 docs/
   DOCS.tex / DOCS.pdf   the thesis article
@@ -380,6 +382,7 @@ notebooks/              Colab notebook
 |---|---|
 | `tests/test_coranking.py` | M_T, M_C equal to `sklearn.manifold.trustworthiness` to 1e-12 (the only comparison with an independent implementation); row/column sums of Q; synthetic rank permutations with exact B_NX,i values; sign anchors (crushed sphere intrusive, torn sphere extrusive); mean of B_NX,i equals B_NX; vectorised curves over all K equal the per-K computation |
 | `tests/test_quality.py` | isometry scores perfectly; stress, distance correlation and density are scale-invariant; the stress scale α* is the numerical minimiser; local radius by brute force; Davies-Bouldin by its definition; purity, rank separation and hubness on hand-built cases |
+| `tests/test_compare.py` | the comparison of two result files: identical files have no difference, a changed number is found at its path, metadata is ignored and structure is checked |
 | `tests/test_projection_threads.py` | an outer BLAS/OpenMP thread limit does not change a t-SNE layout |
 | `tests/test_dataset.py`, `tests/test_models.py` | dataset rules and hash; single-token criterion; range-request rows bit-identical to the full matrix; PCA, Isomap policy (some need network) |
 | `tests/test_projector.py`, `tests/test_interop_api.py` | Projector formats; export → import reproduces the metrics to 1e-9 |

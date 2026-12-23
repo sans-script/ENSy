@@ -102,12 +102,17 @@ def main():
 
     # ── Section V-C: neighbourhood preservation ──
     check("projections far from random (M_T ~ 0.50)", all(abs(base[m]["iid"]["trustworthiness"]["mean"] - 0.50) < 0.01 for m in MODELS))
-    check_range("R_NX(1) of t-SNE", [R(m, a, 1) for m in MODELS for a in ("tsne", "tsne_p30")], "0.763", "0.912")
+    check_range("R_NX(1) of t-SNE p=5", [R(m, "tsne", 1) for m in MODELS], "0.817", "0.912")
+    check_range("R_NX(1) of t-SNE p=30", [R(m, "tsne_p30", 1) for m in MODELS], "0.763", "0.884")
+    Rs = lambda m, a, K, k: S[(m, a)]["curves_full"]["R_NX"][k][K - 1]
+    check("R_NX(1): p=5 above p=30 for every seed in every model",
+          all(Rs(m, "tsne", 1, "min") > Rs(m, "tsne_p30", 1, "max") for m in MODELS))
     check_range("R_NX(1) of UMAP", [R(m, "umap", 1) for m in MODELS], "0.204", "0.339")
     best = lambda m, K: max(ALL, key=lambda a: R(m, a, K))
     check("t-SNE (either) best at K=1 in all", all(best(m, 1) in ("tsne", "tsne_p30") for m in MODELS))
-    check("p=30 best R_NX(5) in five, p=5 in Gemma",
-          [m for m in MODELS if best(m, 5) == "tsne_p30"] == [m for m in MODELS if m != "gemma"] and best("gemma", 5) == "tsne")
+    r5 = [m for m in MODELS if Rs(m, "tsne_p30", 5, "min") > max(Rs(m, a, 5, "max") for a in ("tsne", "umap"))]
+    check("p=30 best R_NX(5) beyond seed ranges in five, tied with p=5 in Gemma",
+          r5 == [m for m in MODELS if m != "gemma"] and Rs("gemma", "tsne_p30", 5, "max") > Rs("gemma", "tsne", 5, "min"), str(r5))
     check("UMAP best R_NX(30) in all six", all(best(m, 30) == "umap" for m in MODELS))
     check("Isomap or PCA best R_NX(100) in all six", all(best(m, 100) in ("pca", "isomap") for m in MODELS))
     starts, ends = [], []
@@ -147,9 +152,12 @@ def main():
     check_range("random A_sep", [base[m][k]["separation_auc"]["mean"] for m in MODELS for k in ("iid", "random_linear")], "0.500", "0.533")
     check_range("purity change", [q(m, a, "knn_purity") - o(m)["knn_purity"] for m in MODELS for a in ALL], "-0.042", "0.049")
     raise_ = {a: [m for m in MODELS if q(m, a, "knn_purity") > o(m)["knn_purity"]] for a in ALL}
-    check("purity raised: UMAP 6, Isomap 5 (not Qwen), p=5 4, p=30 2, PCA 2",
-          [len(raise_[a]) for a in ("umap", "isomap", "tsne", "tsne_p30", "pca")] == [6, 5, 4, 2, 2] and "qwen" not in raise_["isomap"],
+    check("purity raised: UMAP 6, Isomap 5 (not Qwen), PCA 2",
+          [len(raise_[a]) for a in ("umap", "isomap", "pca")] == [6, 5, 2] and "qwen" not in raise_["isomap"],
           str({a: len(v) for a, v in raise_.items()}))
+    seedup = {a: [m for m in MODELS if S[(m, a)]["quality"]["knn_purity"]["min"] > o(m)["knn_purity"]] for a in ("tsne", "tsne_p30")}
+    check("t-SNE purity above the original by seed range: p=5 GPT-2 and Gemma, p=30 none",
+          seedup == {"tsne": ["gpt2", "gemma"], "tsne_p30": []}, str(seedup))
     check_range("UMAP purity", [q(m, "umap", "knn_purity") for m in MODELS], "0.844", "0.894")
     g_seed = min(S[(m, "umap")]["quality"]["knn_purity"]["min"] - o(m)["knn_purity"] for m in MODELS)
     g_var = min(rb[(m, "umap", v)]["knn_purity"]["min"] - o(m)["knn_purity"] for m in MODELS for v in ("centred", "euclidean"))
@@ -217,10 +225,22 @@ def main():
     canon = {a: sorted(MODELS, key=lambda m: -k10(m, a, "Q_NX")) for a in NONLINEAR}
     cent = {a: sorted(MODELS, key=lambda m: -mean(rbk(m, a, "centred", "Q_NX"))) for a in NONLINEAR}
     check("Gemma last canonically under every nonlinear configuration", all(canon[a][-1] == "gemma" for a in NONLINEAR))
-    check("centred: Gemma 2nd (p=30, UMAP), 4th (p=5), 1st (Isomap)",
-          [cent[a].index("gemma") + 1 for a in ("tsne_p30", "umap", "tsne", "isomap")] == [2, 2, 4, 1], str(cent))
-    check("centred: BLOOM 5th and SmolLM2 last under all four",
-          all(cent[a][4] == "bloom" and cent[a][5] == "smollm2" for a in NONLINEAR))
+    cq = lambda m, a: rbk(m, a, "centred", "Q_NX")
+    ov = lambda x, y: not (x["max"] < y["min"] or y["max"] < x["min"])
+    check("centred p=30: Gemma overlaps OLMo, below GPT-2", ov(cq("gemma", "tsne_p30"), cq("olmo", "tsne_p30"))
+          and cq("gemma", "tsne_p30")["max"] < cq("gpt2", "tsne_p30")["min"])
+    check("centred UMAP: Gemma overlaps GPT-2 and OLMo", ov(cq("gemma", "umap"), cq("gpt2", "umap")) and ov(cq("gemma", "umap"), cq("olmo", "umap")))
+    check("centred Isomap: Gemma highest", max(MODELS, key=lambda m: mean(cq(m, "isomap"))) == "gemma")
+    check("centred: BLOOM below GPT-2, OLMo and Gemma under p=30 and UMAP",
+          all(cq("bloom", a)["max"] < min(cq(x, a)["min"] for x in ("gpt2", "olmo", "gemma")) for a in ("tsne_p30", "umap")))
+    check("centred: SmolLM2 lowest seed mean under all four", all(min(MODELS, key=lambda m: mean(cq(m, a))) == "smollm2" for a in NONLINEAR))
+    sq = lambda m, a: s10(m, a)["Q_NX"]["mean"]
+    check("BLOOM seed means 0.426 -> 0.480 (p=30), 0.433 -> 0.491 (UMAP)",
+          (f"{sq('bloom', 'tsne_p30'):.3f}", f"{cq('bloom', 'tsne_p30')['mean']:.3f}", f"{sq('bloom', 'umap'):.3f}", f"{cq('bloom', 'umap')['mean']:.3f}")
+          == ("0.426", "0.480", "0.433", "0.491"))
+    gain = {m: cq(m, "tsne_p30")["mean"] - sq(m, "tsne_p30") for m in MODELS}
+    check("centring: largest gains Gemma and BLOOM, SmolLM2 lower",
+          sorted(MODELS, key=lambda m: -gain[m])[:2] == ["gemma", "bloom"] and gain["smollm2"] < 0, str({m: round(v, 3) for m, v in gain.items()}))
     kl_bh = [cfg[(m, a)]["diagnostics"]["kl_divergence"] for m in MODELS for a in ("tsne", "tsne_p30")]
     kl_ex = [rb[(m, a, "exact")]["diagnostics"]["kl_divergence"] for m in MODELS for a in ("tsne", "tsne_p30")]
     check_range("KL exact", kl_ex, "0.428", "1.076")
@@ -234,52 +254,38 @@ def main():
             disj += e["max"] < s_["min"] or e["min"] > s_["max"]
     check("exact: seed ranges disjoint in nine", disj == 9, str(disj))
     ex5 = {m: rbk(m, "tsne", "exact", "B_NX") for m in MODELS}
-    check("exact p=5 intrusive in five, SmolLM2 range -0.004 to +0.010",
-          all(ex5[m]["min"] > 0 for m in MODELS if m != "smollm2")
-          and (f"{ex5['smollm2']['min']:+.3f}", f"{ex5['smollm2']['max']:+.3f}") == ("-0.004", "+0.010"))
+    cross = sorted((m, v) for m in MODELS for v in ("centred", "euclidean", "exact")
+                   if rbk(m, "tsne", v, "B_NX")["min"] < 0 < rbk(m, "tsne", v, "B_NX")["max"])
+    check("p=5 range includes zero: SmolLM2 exact and centred, Gemma Euclidean",
+          cross == [("gemma", "euclidean"), ("smollm2", "centred"), ("smollm2", "exact")], str(cross))
+    fmt = lambda x: (f"{x['min']:+.3f}", f"{x['max']:+.3f}")
+    check("those ranges as printed", fmt(ex5["smollm2"]) == ("-0.004", "+0.010")
+          and fmt(rbk("smollm2", "tsne", "centred", "B_NX")) == ("-0.004", "+0.013")
+          and fmt(rbk("gemma", "tsne", "euclidean", "B_NX")) == ("-0.010", "+0.021"))
     check("Euclidean Isomap B_NX towards zero, no sign change",
           all(abs(mean(rbk(m, "isomap", "euclidean", "B_NX"))) < abs(k10(m, "isomap", "B_NX"))
               and (mean(rbk(m, "isomap", "euclidean", "B_NX")) > 0) == (k10(m, "isomap", "B_NX") > 0) for m in MODELS))
 
-    # ── Section V-I: models ──
+    # ── Section V-I: models (rule: re-projection and jackknife intervals) ──
     def ordered(p, mt):
         v = p[mt]
-        lo, hi = v["mean"] - Z_RULE * v["sd"], v["mean"] + Z_RULE * v["sd"]
-        return not (lo <= 0 <= hi) and (v["full"] > 0) == (v["mean"] > 0)
+        se = (v["jk_hi"] - v["jk_lo"]) / (2 * 1.96)
+        a = not (v["mean"] - Z_RULE * v["sd"] <= 0 <= v["mean"] + Z_RULE * v["sd"])
+        b = not (v["full"] - Z_RULE * se <= 0 <= v["full"] + Z_RULE * se)
+        return a and b and (v["full"] > 0) == (v["mean"] > 0)
     pairs = [p for p in res["pairs"] if not p.get("skipped")]
-    below = {}
-    for p in pairs:
-        if ordered(p, "Q_NX"):
-            lo_m = p["b"] if p["Q_NX"]["mean"] > 0 else p["a"]
-            hi_m = p["a"] if p["Q_NX"]["mean"] > 0 else p["b"]
-            below.setdefault(p["algorithm"], set()).add((hi_m, lo_m))
-    n_ord = sum(ordered(p, "Q_NX") for p in pairs)
-    check("rule orders 34 of 75 by Q_NX", n_ord == 34 and len(pairs) == 75, f"{n_ord} of {len(pairs)}")
-    for a in ("tsne", "tsne_p30", "umap"):
-        check(f"Gemma below GPT-2, Qwen, OLMo, SmolLM2 under {a}",
-              all((x, "gemma") in below.get(a, set()) for x in ("gpt2", "qwen", "olmo", "smollm2")))
-        check(f"BLOOM below GPT-2, Qwen, OLMo under {a}", all((x, "bloom") in below.get(a, set()) for x in ("gpt2", "qwen", "olmo")))
-    check("Isomap: Gemma below GPT-2 and OLMo; BLOOM below GPT-2 and OLMo",
-          all(p in below["isomap"] for p in (("gpt2", "gemma"), ("olmo", "gemma"), ("gpt2", "bloom"), ("olmo", "bloom"))))
-    check("PCA: BLOOM below GPT-2 and OLMo; Gemma above BLOOM",
-          all(p in below["pca"] for p in (("gpt2", "bloom"), ("olmo", "bloom"), ("gemma", "bloom"))))
-    gb = [a for a in ALL if ("gemma", "bloom") in below.get(a, set()) or ("bloom", "gemma") in below.get(a, set())]
-    check("Gemma and BLOOM distinguished only under PCA", gb == ["pca"], str(gb))
-    four = {("olmo", "smollm2", "pca"), ("gpt2", "smollm2", "tsne_p30"), ("gpt2", "smollm2", "isomap"), ("qwen", "smollm2", "umap")}
-    among = {(hi, lo, a) for a, s in below.items() for hi, lo in s
-             if hi in ("gpt2", "qwen", "olmo", "smollm2") and lo in ("gpt2", "qwen", "olmo", "smollm2")}
-    check("among GPT-2/Qwen/OLMo/SmolLM2: four pairs, SmolLM2 below", among == four, str(among))
-    nl_low = all(set(sorted(MODELS, key=lambda m: k10(m, a, "Q_NX"))[:2]) == {"gemma", "bloom"} for a in NONLINEAR)
-    check("Gemma and BLOOM lowest Q_NX under every nonlinear configuration", nl_low)
-    tb = {}
-    for p in pairs:
-        if p["algorithm"] == "pca" and ordered(p, "trustworthiness"):
-            hi_m = p["a"] if p["trustworthiness"]["mean"] > 0 else p["b"]
-            lo_m = p["b"] if p["trustworthiness"]["mean"] > 0 else p["a"]
-            tb.setdefault(lo_m, set()).add(hi_m)
-    check("M_T under PCA: Gemma and OLMo above GPT-2 and Qwen; BLOOM below the other five",
-          {"gemma", "olmo"} <= tb.get("gpt2", set()) and {"gemma", "olmo"} <= tb.get("qwen", set())
-          and tb.get("bloom", set()) == {"gpt2", "qwen", "gemma", "olmo", "smollm2"}, str(tb))
+    def orders(mt):
+        return {(p["algorithm"],) + ((p["a"], p["b"]) if p[mt]["mean"] > 0 else (p["b"], p["a"])) for p in pairs if ordered(p, mt)}
+    oq, ot, ob = orders("Q_NX"), orders("trustworthiness"), orders("B_NX")
+    check("75 comparisons; rule states 7 by Q_NX, 9 by M_T, 0 by B_NX", len(pairs) == 75 and (len(oq), len(ot), len(ob)) == (7, 9, 0),
+          f"{len(oq)}, {len(ot)}, {len(ob)}")
+    check("Q_NX orderings as stated", oq == {("tsne", "qwen", "gemma"), ("tsne", "olmo", "gemma"), ("umap", "qwen", "gemma"),
+                                              ("umap", "olmo", "gemma"), ("tsne_p30", "gpt2", "gemma"), ("tsne_p30", "gpt2", "bloom"),
+                                              ("umap", "qwen", "bloom")}, str(oq))
+    check("M_T under PCA: OLMo above GPT-2; BLOOM below Gemma, OLMo, SmolLM2",
+          {x for x in ot if x[0] == "pca"} == {("pca", "olmo", "gpt2"), ("pca", "gemma", "bloom"), ("pca", "olmo", "bloom"), ("pca", "smollm2", "bloom")})
+    check("Gemma and BLOOM lowest Q_NX under every nonlinear configuration (point estimates)",
+          all(set(sorted(MODELS, key=lambda m: k10(m, a, "Q_NX"))[:2]) == {"gemma", "bloom"} for a in NONLINEAR))
     check_range("3-D largest 10-occurrence", [c["quality"]["hubness_max"] for c in main_r["configs"]], "17", "24", d=0)
     check_range("B_TC at p=30", [k10(m, "tsne_p30", "B_TC") for m in MODELS], "-0.002", "0.029")
 
@@ -291,9 +297,8 @@ def main():
     check("H2: p=30 in Qwen, OLMo, SmolLM2", h2["tsne_p30"] == ["qwen", "olmo", "smollm2"], str(h2["tsne_p30"]))
     check("H2: by h10 only UMAP exceeds PCA in every model",
           [a for a in NONLINEAR if all(q(m, a, "knn_purity") > q(m, "pca", "knn_purity") for m in MODELS)] == ["umap"])
-    r100 = [m for m in MODELS if not R(m, "umap", 100) > R(m, "tsne_p30", 100)]
-    check("H3: UMAP R_NX(100) > p=30 in five (not SmolLM2, 0.356 vs 0.358)",
-          r100 == ["smollm2"] and (f"{R('smollm2', 'umap', 100):.3f}", f"{R('smollm2', 'tsne_p30', 100):.3f}") == ("0.356", "0.358"))
+    r100 = [m for m in MODELS if Rs(m, "umap", 100, "min") > Rs(m, "tsne_p30", 100, "max")]
+    check("H3: UMAP R_NX(100) > p=30 beyond seed ranges in Qwen and OLMo only", r100 == ["qwen", "olmo"], str(r100))
     check("H3: UMAP AUC < p=30 in all six", all(auc(m, "umap") < auc(m, "tsne_p30") for m in MODELS))
 
     print(f"\n{failures} failed check(s)")

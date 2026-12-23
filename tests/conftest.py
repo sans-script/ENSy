@@ -1,8 +1,8 @@
 """
-conftest.py: Global Playwright test configuration
-Project: Semantic Manifold Vector Visualizer
+conftest.py: global test configuration (ENSy).
 """
 
+import ensy  # noqa: F401  first, so the kernel settings apply before NumPy is imported
 import pytest
 
 

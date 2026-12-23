@@ -3,7 +3,7 @@
 > Sections 1 to 10 record the audit of 22 and 23 December 2026 as it was carried
 > out, on earlier model sets (four, then six models including encoders). The
 > change to the current set of six tied causal Transformers and the closing
-> state are in section 11.
+> state are in section 12.
 
 Technical, scientific and documentation audit carried out on 22 December 2026, on the
 `dev` branch. It compares the project with the **approved scope document**
@@ -213,7 +213,7 @@ environment also had a drift that the bisection exposed: its venv held numba
 re-synchronised with `requirements.txt`.
 
 The canonical numbers of the paper were then those of run 51198503602 (AMD EPYC
-7763, without AVX-512). For the current model set see section 11.
+7763, without AVX-512). For the current model set see section 12.
 
 **Reproduction on another processor without AVX-512.** With these settings, the
 workstation (Intel Core i9-13900K) redid the main matrix of the four models and compared it with the canonical run (AMD EPYC 7763):
@@ -341,13 +341,13 @@ blocks Hugging Face); on the workstation and in CI they run and pass.
 
 ## 9. Pending items
 
-State at the close of 23 December 2026 (section 11). The items of the earlier
+State at the close of 23 December 2026 (section 12). The items of the earlier
 version of this table (GPU frame rate, NotebookLM login, screenshots) are done.
 
 | Pending item | Why it is pending | How to close it |
 |---|---|---|
 | Physical tests of the DualShock 4 over USB and Bluetooth (GP-1…GP-13) | they require the controller in hand; a simulated controller passes 16/16 | script in `TEST_PLAN.md`, section 6; adjust `GAMEPAD_LOOK_SPEED` and `STICK_DEADZONE` if necessary |
-| Cause of the last-bit PCA difference on Windows | found on 23 December (section 11); results are reproduced on Linux, and the paper states the limit | compare the LAPACK/OpenBLAS paths of the Windows and Linux wheels stage by stage, as was done for AVX-512 (section 4) |
+| Cause of the last-bit PCA difference on Windows | found on 23 December (section 12); results are reproduced on Linux, and the paper states the limit | compare the LAPACK/OpenBLAS paths of the Windows and Linux wheels stage by stage, as was done for AVX-512 (section 4) |
 | Distribution as an installable application | outside the approved scope (the v2.1.2 plan listed "no desktop packaging" as a non-goal) | not planned |
 
 ---
@@ -368,7 +368,7 @@ version of this table (GPU frame rate, NotebookLM login, screenshots) are done.
 
 ---
 
-## 10. Mock examination panel and peer review (23 December 2026)
+## 11. Mock examination panel and peer review (23 December 2026)
 
 Three examiners and three expert reviewers, simulated by independent
 agents, examined and reviewed version 2.2.0. Reports:
@@ -404,7 +404,7 @@ Resulting changes (version 2.3.0):
 
 ---
 
-## 11. Six tied causal Transformers and closing state (23 December 2026)
+## 12. Six tied causal Transformers and closing state (23 December 2026)
 
 **Model set.** The earlier sets mixed decoders and encoders and included a
 distilled checkpoint (Gemma 2 2B) and an instruction-tuned one (Qwen 2.5
@@ -425,10 +425,20 @@ BLOOM's tokenizer splits two.
 
 **Results and reproduction.** The five analyses were computed on the
 workstation (Intel Core i9-13900K, Linux, no AVX-512) with the commands of the
-canonical workflow and committed (0af8417). Workflow run 51451412015 on dev, on
-an Intel Xeon Platinum 8573C with AVX-512, reproduced every number (largest
-difference 3.7e-9) and the 72 layouts of the main matrix and the ablation bit
-for bit.
+canonical workflow and committed (0af8417). Workflow run 51451412015 on dev
+reproduced every number (largest difference 3.7e-9, in the main and ablation
+files; source not traced) on three processors (main matrix, ablation and
+resampling on an Intel Xeon Platinum 8573C with AVX-512; sensitivity on an Intel
+Xeon 6973P-C with AVX-512; robustness on an AMD EPYC 7763) and the 36 saved
+layouts of the main matrix and the ablation (72 arrays with the Isomap index
+vectors) bit for bit. The compare job now fails if a committed result or a CI
+result is missing, and checks the number of saved layouts.
+
+**Tests on the workstation** (pinned environment, `.venv-new`): `pytest tests`
+without the API suite, 97 passed; `tests/test_api.py` with the server, 46
+passed; `docs/check_claims.py`, 0 failures. The test configuration now imports
+`ensy` first, so the kernel settings apply during the tests, and `ensy` warns
+when it is imported after NumPy or numba.
 
 **Windows.** On the notebook (Ryzen 5 5500U, Windows), with the same package
 versions and kernel settings, Isomap is identical, PCA differs by at most
@@ -463,6 +473,10 @@ tokenizers, torch, pytest family, requests explicit, accelerate removed, vite,
 npm audit fix) validated by CI with identical numbers. The Dependabot alerts
 of `production` close when `dev` is merged.
 
-**Review.** A new round of three independent reviewers on this version is
-recorded in [`review/ROUND4_SIX_MODELS.md`](review/ROUND4_SIX_MODELS.md).
+**Review.** A new round of three independent reviewers on this version, and what
+was changed in answer, is recorded in
+[`review/ROUND4_SIX_MODELS.md`](review/ROUND4_SIX_MODELS.md). The main change:
+the rule for differences between models now also requires the full-sample
+difference +- 2.935 jackknife SE to exclude zero (7 of 75 comparisons by Q_NX
+instead of 34).
 
