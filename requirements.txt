@@ -22,7 +22,7 @@ threadpoolctl==3.7.0
 joblib==1.6.0
 
 # ─── Testing & Quality Assurance ─────────────────────────────
-pytest==8.3.5
+pytest==9.0.3
 pytest-playwright==0.5.2
 pytest-asyncio==0.24.0
 httpx==0.28.1  # FastAPI TestClient (tests/test_interop_api.py)
