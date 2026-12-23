@@ -147,7 +147,7 @@ export const SidebarRight: React.FC<SidebarRightProps> = ({ activeNode, nodes, m
       </a>
 
       <div className="text-[12px] font-serif italic text-slate-700 text-center border-t border-dashed border-[#cccccc] pt-[12px] mt-[14px] shrink-0">
-        ENSy v2.1.2 — projected coordinates y<sub>i</sub> ∈ ℝ³
+        ENSy v2.3.0: projected coordinates y<sub>i</sub> ∈ ℝ³
       </div>
     </aside>
   );

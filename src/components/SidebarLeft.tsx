@@ -118,7 +118,7 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({
             
             <div className="text-[13px] flex flex-col gap-1">
               <div className="flex items-center gap-1.5 font-serif">
-                <span>{"$\\mathcal{M}$"}</span>
+                <Tex tex="\mathcal{M}" />
                 <span className="text-[#111111]">(Model Architecture)</span>
               </div>
               <span className="font-times-numbers text-[14px] font-semibold text-black break-all">
@@ -128,7 +128,7 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({
 
             <div className="text-[13px] flex justify-between items-center">
               <div className="flex items-center gap-1.5 font-serif">
-                <span>{"$\\mathbb{R}^n$"}</span>
+                <Tex tex="\mathbb{R}^n" />
                 <span className="text-[#111111]">(Dimensions)</span>
               </div>
               <span className="font-times-numbers text-[14px] font-semibold text-black">{embeddingDim}</span>
@@ -136,7 +136,7 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({
 
             <div className="text-[13px] flex justify-between items-center">
               <div className="flex items-center gap-1.5 font-serif">
-                <span>{"$\\mathcal{V}_c$"}</span>
+                <Tex tex="\mathcal{V}_c" />
                 <span className="text-[#111111]">(Lexical items N)</span>
               </div>
               <span className="font-times-numbers text-[14px] font-semibold text-black">{totalTokens}</span>
@@ -163,7 +163,7 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({
 
             <div className="text-[13px] flex justify-between items-center">
               <div className="flex items-center gap-1.5 font-serif">
-                <span>{"$x$"}</span>
+                <Tex tex="x" />
                 <span className="text-[#111111]">Coordinate</span>
               </div>
               <span className="font-times-numbers text-[14px] font-semibold text-black">{coords.x.toFixed(2)}</span>
@@ -171,7 +171,7 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({
 
             <div className="text-[13px] flex justify-between items-center">
               <div className="flex items-center gap-1.5 font-serif">
-                <span>{"$y$"}</span>
+                <Tex tex="y" />
                 <span className="text-[#111111]">Coordinate</span>
               </div>
               <span className="font-times-numbers text-[14px] font-semibold text-black">{coords.y.toFixed(2)}</span>
@@ -179,7 +179,7 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({
 
             <div className="text-[13px] flex justify-between items-center">
               <div className="flex items-center gap-1.5 font-serif">
-                <span>{"$z$"}</span>
+                <Tex tex="z" />
                 <span className="text-[#111111]">Coordinate</span>
               </div>
               <span className="font-times-numbers text-[14px] font-semibold text-black">{coords.z.toFixed(2)}</span>
