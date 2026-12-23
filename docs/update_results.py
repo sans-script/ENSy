@@ -536,7 +536,8 @@ def table_models(r: dict, ds: dict) -> str:
                      "yes" if cf.get("tie_word_embeddings") else "no" if cf else "?"])
     return table("model-checkpoints", r"Model Checkpoints (Width, Rows and Tying From Each \texttt{config.json})",
                  ["Model", "Repository", "Type", "Tokenizer", "$d$", "Matrix rows", "Tied"], rows,
-                 "Revisions (commit hashes) are recorded in \texttt{data/dataset.json}. Tied: the input matrix is "
+                 r"Revisions (commit hashes) are recorded in \texttt{data/dataset.json}. Tied: "
+                 "the input matrix is "
                  "shared with the output layer (the language-modelling head), so the rows studied are also output "
                  "word vectors.")
 

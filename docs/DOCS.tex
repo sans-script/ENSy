@@ -366,8 +366,10 @@ means that the relative densities of the original space are kept.
 
 \subsection{Models}\label{sec:models}
 
-Four pre-trained checkpoints are used (Qwen 2.5 \cite{r15}, Gemma 2
-\cite{r16}, GPT-2 \cite{r17} and BERT \cite{r18}), pinned to the
+Six pre-trained checkpoints are used, three trained with a causal
+language-modelling objective (decoders: GPT-2 \cite{r17}, Qwen 2.5
+\cite{r15}, Gemma 2 \cite{r16}) and three with a masked one (encoders:
+BERT \cite{r18}, RoBERTa \cite{r44}, ModernBERT \cite{r50}), pinned to the
 Hugging Face revisions recorded in the dataset file; tokenizers are
 loaded with the Transformers library \cite{r19}:
 
@@ -388,29 +390,42 @@ RoBERTa base & \path|FacebookAI/roberta-base| & encoder & byte-level BPE (GPT-2'
 ModernBERT base & \path|answerdotai/ModernBERT-base| & encoder & BPE & 768 & 50,368 & yes \\
 \bottomrule
 \end{tabular*}
-\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Revisions (commit hashes) are recorded in 	exttt{data/dataset.json}. Tied: the input matrix is shared with the output layer (the language-modelling head), so the rows studied are also output word vectors.}}
+\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Revisions (commit hashes) are recorded in \texttt{data/dataset.json}. Tied: the input matrix is shared with the output layer (the language-modelling head), so the rows studied are also output word vectors.}}
 \end{table*}
 % END:models
 
-GPT-2 \cite{r17} is included as a model trained differently from the
-other three: an earlier generation, trained on a different corpus
-(WebText) with a different recipe, whose representations were studied in
-earlier work on anisotropy \cite{r4}. The models differ simultaneously
-in architecture, dimension, vocabulary, objective, corpus and training
-recipe (Qwen is an instruction-tuned checkpoint, the others are base
-models); the design allows observing whether distortion patterns hold
-across models, not attributing them to architecture. In every model the
-input matrix is tied to the output layer (Table~\ref{tab:model-checkpoints}),
-so the rows studied are also the output word vectors. For BERT, the rows
-are the word-piece table only: the network adds position and segment
-embeddings and a layer normalisation before the first layer, which are
-not part of a token's static vector.
+The set spans two generations in each family: GPT-2 (2019) and BERT
+(2018), whose representations were studied in earlier work on anisotropy
+\cite{r4}; Qwen 2.5, Gemma 2 and ModernBERT (2024; ModernBERT was trained
+on 2 trillion tokens \cite{r50}). One pair holds the tokens fixed:
+RoBERTa uses byte-level BPE ``following Radford et al.''
+\cite[Sec.~4.4]{r44}, and its checkpoint contains all 50,257 GPT-2 tokens
+(plus eight special or placeholder entries) with an identical merge list,
+only re-indexed (checked from the checkpoint files,
+\texttt{tests/test\_models.py}); GPT-2 and RoBERTa still differ in corpus
+and training recipe. Otherwise the models differ simultaneously in
+architecture, dimension, vocabulary, objective, corpus and recipe: the
+Qwen checkpoint is instruction-tuned, Gemma 2 2B was trained by
+knowledge distillation instead of next-token prediction \cite{r16}, and
+the others are base models. The design therefore allows observing whether
+distortion patterns hold across models, not attributing them to
+architecture or objective; three models per family cannot support a
+statement about encoders or decoders as classes. The six models were not
+chosen to balance any property (the encoders all have \(d = 768\); the
+decoders 768 to 2,304). In every model the input matrix is tied to the
+output layer (Table~\ref{tab:model-checkpoints}), so the rows studied are
+also the output word vectors. For BERT, the rows are the word-piece table
+only: the network adds position and segment embeddings and a layer
+normalisation before the first layer, which are not part of a token's
+static vector. In every model, position information (added to the input
+or applied inside attention) is not part of the rows studied.
 
 \subsection{Extraction protocol}\label{sec:extraction-protocol}
 
 For each word \(w\), the token looked up is the word-initial surface
-form: \texttt{"\ "\ +\ w} for the byte-level BPE (Qwen, GPT-2) and
-SentencePiece (Gemma) tokenizers, \(w\) for WordPiece (BERT). The
+form: \texttt{"\ "\ +\ w} for the BPE (Qwen, GPT-2, RoBERTa,
+ModernBERT) and SentencePiece (Gemma) tokenizers, \(w\) for WordPiece
+(BERT). The
 distinction matters: in Qwen, \texttt{run} and \texttt{\vs run} are
 different rows (ids 6108 and 1598). A word is included only if, in every
 tokenizer, it encodes to exactly one id without special tokens, the id
