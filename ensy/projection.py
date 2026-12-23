@@ -39,22 +39,33 @@ PARAMS: dict[str, dict] = {
                "eigen_solver": "auto", "path_method": "auto", "neighbors_algorithm": "auto"},
 }
 
-# Threads for the stochastic projections (BLAS and OpenMP). With a fixed seed,
-# t-SNE still changes with the thread count: on Qwen, 1 vs 4 BLAS threads moved
-# points by up to 21.7 units and 1 vs 4 OpenMP threads by 0.38 (parallel sums in
-# the PCA initialisation, the distances and the Barnes-Hut gradient). 4 is the
-# core count of the GitHub-hosted runner that produces the canonical results.
-# It also avoids a large slowdown on many-core hybrid CPUs: on an i9-13900K
-# (32 threads), t-SNE on Qwen took 2.2 s with OMP_NUM_THREADS=4 and 62.5 s with 8.
+# Threads for the stochastic projections.
+#
+# BLAS (OpenBLAS) runs single-threaded. The cosine distances inside t-SNE and
+# UMAP come from a float32 Gram matrix, and OpenBLAS's result for it depends on
+# how many threads actually run: it caps the thread count at the number of
+# cores, so asking for 4 threads gave a different matrix on a 2-core machine
+# than on a 4-core one, and the optimisers amplify a last-bit change into a
+# different layout (max |dY| = 10.4 for UMAP on Qwen). Measured on a 2-core
+# AVX-512 Xeon and a 32-thread AVX2 i9-13900K: the Gram matrix is bit-identical
+# with 1 or 2 BLAS threads on both, and differs at 4. This, not the instruction
+# set, was the cause of the earlier "AVX-512" differences.
+#
+# OpenMP (scikit-learn's Barnes-Hut gradient) runs N_THREADS = 4 threads: an
+# explicit OpenMP thread count is honoured whatever the core count, and the
+# result depends on it (a parallel sum of the normalisation term). It also
+# avoids a large slowdown on many-core hybrid CPUs: on an i9-13900K, t-SNE on
+# Qwen took 2.2 s with 4 OpenMP threads and 62.5 s with 8.
 N_THREADS = 4
+BLAS_THREADS = 1
 
 
 def _pinned_threads():
-    """Limit every loaded BLAS and OpenMP pool to N_THREADS (call after importing
-    the estimator, so that its runtimes are loaded when the limit is set)."""
+    """Pin BLAS to BLAS_THREADS and OpenMP to N_THREADS (call after importing the
+    estimator, so that its runtimes are loaded when the limits are set)."""
     from threadpoolctl import threadpool_limits
 
-    return threadpool_limits(limits=N_THREADS)
+    return threadpool_limits(limits={"blas": BLAS_THREADS, "openmp": N_THREADS})
 
 MAIN_ALGORITHMS = ("pca", "tsne", "tsne_p30", "umap", "isomap")
 
@@ -99,7 +110,7 @@ def project(X: np.ndarray, algorithm: str, overrides: dict | None = None) -> tup
         with _pinned_threads():
             est = TSNE(**p)
             Y = est.fit_transform(X)
-        diag["threads"] = N_THREADS
+        diag["threads"] = {"blas": BLAS_THREADS, "openmp": N_THREADS}
         diag["kl_divergence"] = float(est.kl_divergence_)
         diag["n_iter"] = int(est.n_iter_)
     elif algorithm == "umap":
@@ -110,7 +121,7 @@ def project(X: np.ndarray, algorithm: str, overrides: dict | None = None) -> tup
             warnings.filterwarnings("ignore", message=".*n_jobs.*")
             with _pinned_threads():
                 Y = umap.UMAP(**p).fit_transform(X)
-        diag["threads"] = N_THREADS
+        diag["threads"] = {"blas": BLAS_THREADS, "openmp": N_THREADS}
     elif algorithm == "isomap":
         from sklearn.manifold import Isomap
 

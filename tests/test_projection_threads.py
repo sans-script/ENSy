@@ -22,5 +22,5 @@ def test_tsne_ignores_outer_thread_limit():
         Y1, d1 = P.project(X, "tsne")
     with threadpool_limits(limits=2):
         Y2, d2 = P.project(X, "tsne")
-    assert d1["threads"] == d2["threads"] == P.N_THREADS
+    assert d1["threads"] == d2["threads"] == {"blas": P.BLAS_THREADS, "openmp": P.N_THREADS}
     np.testing.assert_array_equal(Y1, Y2)

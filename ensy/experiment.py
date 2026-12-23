@@ -88,7 +88,7 @@ def environment() -> dict:
         "avx512": _has_avx512(),
         "cpu_count": os.cpu_count(),
         "threadpools": blas,
-        "projection_threads": P.N_THREADS,  # BLAS and OpenMP threads for t-SNE and UMAP
+        "projection_threads": {"blas": P.BLAS_THREADS, "openmp": P.N_THREADS},  # t-SNE and UMAP
         "kernel_env": {k: os.environ.get(k) for k in ("OPENBLAS_CORETYPE", "NUMBA_CPU_NAME")},
         "numba_target": _numba_target(),
         "numba": numba.__version__,
