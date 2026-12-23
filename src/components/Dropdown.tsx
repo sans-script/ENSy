@@ -66,10 +66,10 @@ export function Dropdown<T extends string | number>({ value, options, onChange, 
         aria-controls={listId}
         title={selected?.text}
         onClick={() => setOpen((o) => !o)}
-        className={`relative w-full h-[34px] flex items-center bg-white border border-[#111111] font-serif text-[14px] font-semibold text-black pl-2 pr-7 outline-none cursor-pointer rounded-sm transition-colors text-left ${open ? 'bg-[#eaeaea]' : 'hover:bg-slate-50'}`}
+        className={`relative w-full h-[34px] flex items-center bg-white border border-[#111111] font-serif text-[14px] font-semibold text-black pl-2 pr-7 optical-center outline-none cursor-pointer rounded-sm transition-colors text-left ${open ? 'bg-[#eaeaea]' : 'hover:bg-slate-50'}`}
       >
-        {/* line-height 1 and a flex row: the label's em box, not its line box, is centred */}
-        <span className="flex items-center h-full min-w-0 leading-none [&>*]:truncate [&_mjx-container]:!my-0 [&_mjx-container]:align-middle [&_mjx-container]:pointer-events-none [&_mjx-container]:outline-none">
+        {/* line-height 1 centres the em box; optical-center (index.css) lifts it by 0.07 em */}
+        <span className="flex items-center min-w-0 leading-none [&>*]:truncate [&_mjx-container]:!my-0 [&_mjx-container]:align-middle [&_mjx-container]:pointer-events-none [&_mjx-container]:outline-none">
           <span className="block min-w-0 truncate leading-none">{selected?.label}</span>
         </span>
         <span className="pointer-events-none absolute inset-y-0 right-2 flex items-center text-[#111111]">

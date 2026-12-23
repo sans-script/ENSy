@@ -235,7 +235,7 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({
           <button
             type="button"
             onClick={onImportClick}
-            className="col-span-2 flex items-center justify-center bg-white border border-[#111111] rounded-sm h-[29px] px-1 leading-none text-center cursor-pointer font-medium transition-all duration-75 text-[10px] text-[#111111] hover:bg-slate-50 shadow-[0_1.5px_0_0_#111111] active:translate-y-[1.5px] active:shadow-none"
+            className="col-span-2 flex items-center justify-center bg-white border border-[#111111] rounded-sm h-[29px] px-1 optical-center text-center cursor-pointer font-medium transition-all duration-75 text-[10px] text-[#111111] hover:bg-slate-50 shadow-[0_1.5px_0_0_#111111] active:translate-y-[1.5px] active:shadow-none"
           >
             Import from TF Embedding Projector…
           </button>
@@ -262,7 +262,7 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({
             type="button"
             onClick={() => onProbeEnabledChange(!probeEnabled)}
             aria-pressed={probeEnabled}
-            className={`col-span-2 flex items-center justify-center gap-1.5 bg-white border rounded-sm h-[33px] px-1 leading-none text-center cursor-pointer font-medium transition-all duration-75 text-[10px]
+            className={`col-span-2 flex items-center justify-center gap-1.5 bg-white border rounded-sm h-[33px] px-1 optical-center text-center cursor-pointer font-medium transition-all duration-75 text-[10px]
               ${probeEnabled ? 'bg-[#009E73]/10 border-[#009E73] text-[#007A5A] font-bold shadow-none translate-y-[1.5px]' : 'hover:bg-slate-50 shadow-[0_1.5px_0_0_#111111] translate-y-0 text-[#111111] border-[#111111]'}`}
           >
             <span className={`w-2 h-2 rounded-full ${probeEnabled ? 'bg-[#009E73]' : 'bg-slate-300'}`} />
@@ -361,28 +361,28 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({
               <button
                 type="button"
                 onClick={() => onApplyPreset('front')}
-                className="flex items-center justify-center gap-1.5 bg-white border border-[#111111] rounded-sm h-[33px] px-1 leading-none text-center cursor-pointer font-medium transition-all duration-75 text-[10px] text-[#111111] hover:bg-slate-50 shadow-[0_1.5px_0_0_#111111] active:translate-y-[1.5px] active:shadow-none"
+                className="flex items-center justify-center gap-1.5 bg-white border border-[#111111] rounded-sm h-[33px] px-1 optical-center text-center cursor-pointer font-medium transition-all duration-75 text-[10px] text-[#111111] hover:bg-slate-50 shadow-[0_1.5px_0_0_#111111] active:translate-y-[1.5px] active:shadow-none"
               >
                 Front (XY)
               </button>
               <button
                 type="button"
                 onClick={() => onApplyPreset('top')}
-                className="flex items-center justify-center gap-1.5 bg-white border border-[#111111] rounded-sm h-[33px] px-1 leading-none text-center cursor-pointer font-medium transition-all duration-75 text-[10px] text-[#111111] hover:bg-slate-50 shadow-[0_1.5px_0_0_#111111] active:translate-y-[1.5px] active:shadow-none"
+                className="flex items-center justify-center gap-1.5 bg-white border border-[#111111] rounded-sm h-[33px] px-1 optical-center text-center cursor-pointer font-medium transition-all duration-75 text-[10px] text-[#111111] hover:bg-slate-50 shadow-[0_1.5px_0_0_#111111] active:translate-y-[1.5px] active:shadow-none"
               >
                 Top (XZ)
               </button>
               <button
                 type="button"
                 onClick={() => onApplyPreset('side')}
-                className="flex items-center justify-center gap-1.5 bg-white border border-[#111111] rounded-sm h-[33px] px-1 leading-none text-center cursor-pointer font-medium transition-all duration-75 text-[10px] text-[#111111] hover:bg-slate-50 shadow-[0_1.5px_0_0_#111111] active:translate-y-[1.5px] active:shadow-none"
+                className="flex items-center justify-center gap-1.5 bg-white border border-[#111111] rounded-sm h-[33px] px-1 optical-center text-center cursor-pointer font-medium transition-all duration-75 text-[10px] text-[#111111] hover:bg-slate-50 shadow-[0_1.5px_0_0_#111111] active:translate-y-[1.5px] active:shadow-none"
               >
                 Side (YZ)
               </button>
               <button
                 type="button"
                 onClick={() => onApplyPreset('iso')}
-                className="flex items-center justify-center gap-1.5 bg-white border border-[#111111] rounded-sm h-[33px] px-1 leading-none text-center cursor-pointer font-medium transition-all duration-75 text-[10px] text-[#111111] hover:bg-slate-50 shadow-[0_1.5px_0_0_#111111] active:translate-y-[1.5px] active:shadow-none"
+                className="flex items-center justify-center gap-1.5 bg-white border border-[#111111] rounded-sm h-[33px] px-1 optical-center text-center cursor-pointer font-medium transition-all duration-75 text-[10px] text-[#111111] hover:bg-slate-50 shadow-[0_1.5px_0_0_#111111] active:translate-y-[1.5px] active:shadow-none"
               >
                 Isometric
               </button>
@@ -402,7 +402,7 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({
               <button
                 type="button"
                 onClick={() => onShowXAxisChange(!showXAxis)}
-                className={`flex items-center justify-center gap-1.5 bg-white border rounded-sm h-[33px] px-1 leading-none text-center cursor-pointer font-medium transition-all duration-75 text-[10px]
+                className={`flex items-center justify-center gap-1.5 bg-white border rounded-sm h-[33px] px-1 optical-center text-center cursor-pointer font-medium transition-all duration-75 text-[10px]
                   ${showXAxis ? 'bg-[#ff0000]/10 border-[#ff0000] text-[#cc0000] font-bold shadow-none translate-y-[1.5px]' : 'hover:bg-slate-50 shadow-[0_1.5px_0_0_#111111] translate-y-0 text-[#111111] border-[#111111]'}`}
               >
                 <span className={`w-2 h-2 rounded-full ${showXAxis ? 'bg-[#ff0000]' : 'bg-slate-300'}`} />
@@ -412,7 +412,7 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({
               <button
                 type="button"
                 onClick={() => onShowYAxisChange(!showYAxis)}
-                className={`flex items-center justify-center gap-1.5 bg-white border rounded-sm h-[33px] px-1 leading-none text-center cursor-pointer font-medium transition-all duration-75 text-[10px]
+                className={`flex items-center justify-center gap-1.5 bg-white border rounded-sm h-[33px] px-1 optical-center text-center cursor-pointer font-medium transition-all duration-75 text-[10px]
                   ${showYAxis ? 'bg-[#00ff00]/10 border-[#00bb00] text-[#008800] font-bold shadow-none translate-y-[1.5px]' : 'hover:bg-slate-50 shadow-[0_1.5px_0_0_#111111] translate-y-0 text-[#111111] border-[#111111]'}`}
               >
                 <span className={`w-2 h-2 rounded-full ${showYAxis ? 'bg-[#00bb00]' : 'bg-slate-300'}`} />
@@ -422,7 +422,7 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({
               <button
                 type="button"
                 onClick={() => onShowZAxisChange(!showZAxis)}
-                className={`flex items-center justify-center gap-1.5 bg-white border rounded-sm h-[33px] px-1 leading-none text-center cursor-pointer font-medium transition-all duration-75 text-[10px]
+                className={`flex items-center justify-center gap-1.5 bg-white border rounded-sm h-[33px] px-1 optical-center text-center cursor-pointer font-medium transition-all duration-75 text-[10px]
                   ${showZAxis ? 'bg-[#0000ff]/10 border-[#0000ff] text-[#0000cc] font-bold shadow-none translate-y-[1.5px]' : 'hover:bg-slate-50 shadow-[0_1.5px_0_0_#111111] translate-y-0 text-[#111111] border-[#111111]'}`}
               >
                 <span className={`w-2 h-2 rounded-full ${showZAxis ? 'bg-[#0000ff]' : 'bg-slate-300'}`} />
@@ -432,7 +432,7 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({
               <button
                 type="button"
                 onClick={() => onShowGridPlanesChange(!showGridPlanes)}
-                className={`flex items-center justify-center gap-1.5 bg-white border rounded-sm h-[33px] px-1 leading-none text-center cursor-pointer font-medium transition-all duration-75 text-[10px]
+                className={`flex items-center justify-center gap-1.5 bg-white border rounded-sm h-[33px] px-1 optical-center text-center cursor-pointer font-medium transition-all duration-75 text-[10px]
                   ${showGridPlanes ? 'bg-[#111111]/15 border-[#111111] text-[#111111] font-bold shadow-none translate-y-[1.5px]' : 'hover:bg-slate-50 shadow-[0_1.5px_0_0_#111111] translate-y-0 text-[#111111] border-[#111111]'}`}
               >
                 <span className={`w-2 h-2 rounded-full ${showGridPlanes ? 'bg-[#111111]' : 'bg-slate-300'}`} />
@@ -443,7 +443,7 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({
             <button
                 type="button"
                 onClick={() => onShowPlaneBackgroundChange(!showPlaneBackground)}
-                className={`flex items-center justify-center gap-1.5 bg-white border rounded-sm h-[33px] px-1 leading-none text-center cursor-pointer font-medium transition-all duration-75 text-[10px] w-full
+                className={`flex items-center justify-center gap-1.5 bg-white border rounded-sm h-[33px] px-1 optical-center text-center cursor-pointer font-medium transition-all duration-75 text-[10px] w-full
                   ${showPlaneBackground ? 'bg-[#111111]/15 border-[#111111] text-[#111111] font-bold shadow-none translate-y-[1.5px]' : 'hover:bg-slate-50 shadow-[0_1.5px_0_0_#111111] translate-y-0 text-[#111111] border-[#111111]'}`}
               >
                 <span className={`w-2 h-2 rounded-full ${showPlaneBackground ? 'bg-[#111111]' : 'bg-slate-300'}`} />
@@ -481,7 +481,7 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({
             <button
                 type="button"
                 onClick={() => onShowBottomHudChange(!showBottomHud)}
-                className={`flex items-center justify-center gap-1.5 bg-white border rounded-sm h-[33px] px-1 leading-none text-center cursor-pointer font-medium transition-all duration-75 text-[10px] w-full
+                className={`flex items-center justify-center gap-1.5 bg-white border rounded-sm h-[33px] px-1 optical-center text-center cursor-pointer font-medium transition-all duration-75 text-[10px] w-full
                   ${showBottomHud ? 'bg-[#111111]/15 border-[#111111] text-[#111111] font-bold shadow-none translate-y-[1.5px]' : 'hover:bg-slate-50 shadow-[0_1.5px_0_0_#111111] translate-y-0 text-[#111111] border-[#111111]'}`}
               >
                 <span className={`w-2 h-2 rounded-full ${showBottomHud ? 'bg-[#111111]' : 'bg-slate-300'}`} />
