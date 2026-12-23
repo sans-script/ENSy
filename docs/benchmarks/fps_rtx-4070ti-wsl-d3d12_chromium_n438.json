@@ -1,0 +1,41 @@
+[
+ {
+  "url": "http://127.0.0.1:3000/?model=qwen&algorithm=umap",
+  "seconds": 15.08,
+  "webgl_renderer": "ANGLE (Microsoft Corporation, D3D12 (NVIDIA GeForce RTX 4070 Ti), OpenGL ES 3.1)",
+  "fps": 25.1,
+  "main_thread_busy_ms_per_s": 777.3,
+  "script_ms_per_s": 305.9,
+  "layout_ms_per_s": 56.9,
+  "style_recalc_ms_per_s": 109.3,
+  "layouts_per_s": 36.5,
+  "app_renders_per_s": 16.7,
+  "n_points": null
+ },
+ {
+  "url": "http://127.0.0.1:3000/?model=qwen&algorithm=umap",
+  "seconds": 15.09,
+  "webgl_renderer": "ANGLE (Microsoft Corporation, D3D12 (NVIDIA GeForce RTX 4070 Ti), OpenGL ES 3.1)",
+  "fps": 27.3,
+  "main_thread_busy_ms_per_s": 800.9,
+  "script_ms_per_s": 318.2,
+  "layout_ms_per_s": 60.3,
+  "style_recalc_ms_per_s": 109.0,
+  "layouts_per_s": 39.4,
+  "app_renders_per_s": 17.4,
+  "n_points": null
+ },
+ {
+  "url": "http://127.0.0.1:3000/?model=qwen&algorithm=umap",
+  "seconds": 15.14,
+  "webgl_renderer": "ANGLE (Microsoft Corporation, D3D12 (NVIDIA GeForce RTX 4070 Ti), OpenGL ES 3.1)",
+  "fps": 26.0,
+  "main_thread_busy_ms_per_s": 797.7,
+  "script_ms_per_s": 321.4,
+  "layout_ms_per_s": 64.1,
+  "style_recalc_ms_per_s": 110.7,
+  "layouts_per_s": 38.2,
+  "app_renders_per_s": 17.0,
+  "n_points": null
+ }
+]

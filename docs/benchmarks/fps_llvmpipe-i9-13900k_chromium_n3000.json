@@ -1,0 +1,41 @@
+[
+ {
+  "url": "http://127.0.0.1:3000/?model=ext-54d09d4788&algorithm=umap",
+  "seconds": 15.62,
+  "webgl_renderer": "ANGLE (Mesa, llvmpipe (LLVM 20.1.2 256 bits), OpenGL ES 3.2)",
+  "fps": 4.5,
+  "main_thread_busy_ms_per_s": 310.3,
+  "script_ms_per_s": 171.7,
+  "layout_ms_per_s": 15.4,
+  "style_recalc_ms_per_s": 27.7,
+  "layouts_per_s": 8.8,
+  "app_renders_per_s": 4.4,
+  "n_points": 3000
+ },
+ {
+  "url": "http://127.0.0.1:3000/?model=ext-54d09d4788&algorithm=umap",
+  "seconds": 15.19,
+  "webgl_renderer": "ANGLE (Mesa, llvmpipe (LLVM 20.1.2 256 bits), OpenGL ES 3.2)",
+  "fps": 4.5,
+  "main_thread_busy_ms_per_s": 287.6,
+  "script_ms_per_s": 158.8,
+  "layout_ms_per_s": 16.5,
+  "style_recalc_ms_per_s": 26.7,
+  "layouts_per_s": 8.7,
+  "app_renders_per_s": 4.3,
+  "n_points": 3000
+ },
+ {
+  "url": "http://127.0.0.1:3000/?model=ext-54d09d4788&algorithm=umap",
+  "seconds": 15.04,
+  "webgl_renderer": "ANGLE (Mesa, llvmpipe (LLVM 20.1.2 256 bits), OpenGL ES 3.2)",
+  "fps": 4.5,
+  "main_thread_busy_ms_per_s": 262.3,
+  "script_ms_per_s": 146.3,
+  "layout_ms_per_s": 14.8,
+  "style_recalc_ms_per_s": 22.8,
+  "layouts_per_s": 8.6,
+  "app_renders_per_s": 4.4,
+  "n_points": 3000
+ }
+]
