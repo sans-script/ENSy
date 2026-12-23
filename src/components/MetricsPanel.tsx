@@ -97,7 +97,7 @@ export const MetricsPanel: React.FC<MetricsPanelProps> = ({ meta, metricK, color
         </div>
       )}
 
-      <div className="flex justify-between font-bold uppercase tracking-wide text-[11px] border-b border-[#111111] pb-1 mb-1.5">
+      <div className={`flex justify-between font-bold uppercase border-b border-[#111111] pb-1 mb-1.5 ${docked ? "font-serif text-[12.5px] tracking-[0.5px]" : "text-[11px] tracking-wide"}`}>
         <span>Co-ranking (Lee &amp; Verleysen, 2009)</span>
         <Tex className="normal-case font-normal" tex={`N = ${meta.total_tokens}`} />
       </div>

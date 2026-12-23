@@ -304,7 +304,7 @@ export function Workbench(p: WorkbenchProps) {
             <>
               <Sash axis="y" label="Resize panel" onDrag={(d) => resize('bottom', -d)} />
               <section className={`${panel} shrink-0 flex flex-col font-sans`} style={{ height: sizes.bottom }} data-region="panel">
-                <div className="h-[28px] shrink-0 flex items-center gap-3 px-3 border-b border-[#111111] text-[11px] uppercase tracking-wide">
+                <div className="h-[30px] shrink-0 flex items-center gap-4 px-3 border-b border-[#111111] font-serif text-[13px]">
                   {p.bottomTabs.map((t) => (
                     <button
                       key={t.id}
