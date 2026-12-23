@@ -301,27 +301,36 @@ def figure_curves(r: dict, sens: dict, name: str, caption: str) -> str:
                       rf"\caption{{{caption}}}\label{{fig:{name.replace('_', '-')}}}", r"\end{figure*}"])
 
 
-def table_sensitivity(s: dict) -> str:
+def _sens_rows(s: dict):
     label = {(a, json.dumps(o, sort_keys=True)): n for a, o, n in [
         ("tsne", {"perplexity": 5.0}, "t-SNE $p=5$"), ("tsne", {"perplexity": 30.0}, "t-SNE $p=30$"), ("umap", {}, "UMAP")]}
-    pm = lambda v, signed=False: num(v["mean"], signed) + r"$\pm$" + num(v["sd"])
-    rows = []
     for c in s["configs"]:
-        m = at_k(c["curves"], K_MAIN)
-        q = c["quality"]
+        yield MODELS[c["model"]], label[(c["algorithm"], json.dumps(c["overrides"], sort_keys=True))], c
+
+
+def table_sensitivity(s: dict) -> str:
+    """Two tables, so that every column of mean +- SD fits the text width:
+    co-ranking measures first, then the structure measures."""
+    pm = lambda v, signed=False: num(v["mean"], signed) + r"$\pm$" + num(v["sd"])
+    rng = lambda v: f"[{v['min']:+.3f}, {v['max']:+.3f}]"
+    rows_a, rows_b = [], []
+    for model, conf, c in _sens_rows(s):
+        m, q = at_k(c["curves"], K_MAIN), c["quality"]
         d = next(d for d in q["density"] if d["K"] == K_MAIN)
-        rows.append([MODELS[c["model"]], label[(c["algorithm"], json.dumps(c["overrides"], sort_keys=True))],
-                     pm(m["trustworthiness"]), pm(m["Q_NX"]),
-                     pm(m["B_NX"], True) + f" [{m['B_NX']['min']:+.3f}, {m['B_NX']['max']:+.3f}]",
-                     pm(c["curves_full"]["AUC_lnK"]), pm(q["knn_purity"]), pm(q["davies_bouldin"]),
-                     pm(q["stress_sn"]), pm(q["distance_pearson"], True), pm(d["density_spearman"], True)])
+        rows_a.append([model, conf, pm(m["trustworthiness"]), pm(m["continuity"]), pm(m["Q_NX"]),
+                       pm(m["B_NX"], True), rng(m["B_NX"]), pm(c["curves_full"]["AUC_lnK"])])
+        rows_b.append([model, conf, pm(q["knn_purity"]), pm(q["separation_auc"]), pm(q["davies_bouldin"]),
+                       pm(q["stress_sn"]), pm(q["distance_pearson"], True), pm(d["density_spearman"], True)])
     seeds = ", ".join(map(str, s["seeds"]))
-    return table("sensitivity", "Sensitivity to Seed and Perplexity at $K = 10$",
-                 ["Model", "Configuration", "$M_T$", "$Q_{NX}$", "$B_{NX}$ [min, max]", r"AUC$_{\ln K}$",
-                  r"$h_{10}$", "$DB$", r"$\mathrm{SNS}$", "$r_D$", r"$\rho_{\mathrm{dens}}$"], rows,
-                 rf"Mean $\pm$ sample standard deviation over seeds \{{{seeds}\}}; brackets: smallest and largest "
-                 r"value. An ordering between two configurations is stated in the text only when the seed ranges do "
-                 r"not overlap. " + provenance(s))
+    note = (rf"Mean $\pm$ sample standard deviation over seeds \{{{seeds}\}}. An ordering between two configurations "
+            r"is stated in the text only when the seed ranges do not overlap. ")
+    a = table("sensitivity", "Sensitivity of the Co-Ranking Measures to Seed and Perplexity at $K = 10$",
+              ["Model", "Configuration", "$M_T$", "$M_C$", "$Q_{NX}$", "$B_{NX}$", "$B_{NX}$ [min, max]",
+               r"AUC$_{\ln K}$"], rows_a, note + "Brackets: smallest and largest value over the seeds.")
+    b = table("sensitivity-structure", "Sensitivity of the Structure Measures to Seed and Perplexity at $K = 10$",
+              ["Model", "Configuration", r"$h_{10}$", r"$A_{\mathrm{sep}}$", "$DB$", r"$\mathrm{SNS}$", "$r_D$",
+               r"$\rho_{\mathrm{dens}}$"], rows_b, note + provenance(s))
+    return a + "\n\n" + b
 
 
 def table_ablation(main: dict, abl: dict) -> str:

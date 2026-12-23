@@ -1050,27 +1050,52 @@ view).}
 % BEGIN:sensitivity
 \begin{table*}[tp]
 \centering
-\caption{Sensitivity to Seed and Perplexity at $K = 10$}\label{tab:sensitivity}
-\scriptsize\setlength{\tabcolsep}{3pt}
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lllllllllll@{}}
+\caption{Sensitivity of the Co-Ranking Measures to Seed and Perplexity at $K = 10$}\label{tab:sensitivity}
+\footnotesize
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llllllll@{}}
 \toprule
-Model & Configuration & $M_T$ & $Q_{NX}$ & $B_{NX}$ [min, max] & AUC$_{\ln K}$ & $h_{10}$ & $DB$ & $\mathrm{SNS}$ & $r_D$ & $\rho_{\mathrm{dens}}$ \\
+Model & Configuration & $M_T$ & $M_C$ & $Q_{NX}$ & $B_{NX}$ & $B_{NX}$ [min, max] & AUC$_{\ln K}$ \\
 \midrule
-Qwen 2.5 0.5B & t-SNE $p=5$ & 0.879$\pm$0.001 & 0.482$\pm$0.002 & $+0.013$$\pm$0.004 [+0.006, +0.016] & 0.476$\pm$0.001 & 0.810$\pm$0.006 & 1.342$\pm$0.008 & 0.377$\pm$0.002 & $+0.360$$\pm$0.003 & $+0.411$$\pm$0.013 \\
-Qwen 2.5 0.5B & t-SNE $p=30$ & 0.888$\pm$0.004 & 0.475$\pm$0.006 & $-0.032$$\pm$0.005 [-0.037, -0.026] & 0.493$\pm$0.006 & 0.812$\pm$0.007 & 1.819$\pm$0.082 & 0.344$\pm$0.004 & $+0.429$$\pm$0.013 & $+0.592$$\pm$0.025 \\
-Qwen 2.5 0.5B & UMAP & 0.904$\pm$0.004 & 0.491$\pm$0.004 & $+0.028$$\pm$0.005 [+0.020, +0.032] & 0.381$\pm$0.005 & 0.870$\pm$0.001 & 1.020$\pm$0.027 & 0.456$\pm$0.004 & $+0.419$$\pm$0.006 & $+0.442$$\pm$0.008 \\
-GPT-2 & t-SNE $p=5$ & 0.897$\pm$0.003 & 0.453$\pm$0.007 & $+0.024$$\pm$0.007 [+0.015, +0.032] & 0.466$\pm$0.004 & 0.841$\pm$0.006 & 1.336$\pm$0.045 & 0.434$\pm$0.085 & $+0.337$$\pm$0.089 & $+0.474$$\pm$0.019 \\
-GPT-2 & t-SNE $p=30$ & 0.915$\pm$0.003 & 0.493$\pm$0.003 & $-0.040$$\pm$0.006 [-0.048, -0.032] & 0.506$\pm$0.004 & 0.839$\pm$0.005 & 1.702$\pm$0.129 & 0.351$\pm$0.009 & $+0.516$$\pm$0.006 & $+0.737$$\pm$0.017 \\
-GPT-2 & UMAP & 0.917$\pm$0.003 & 0.476$\pm$0.002 & $+0.006$$\pm$0.009 [-0.009, +0.014] & 0.366$\pm$0.004 & 0.859$\pm$0.004 & 0.961$\pm$0.022 & 0.456$\pm$0.013 & $+0.387$$\pm$0.023 & $+0.376$$\pm$0.021 \\
-Gemma 2 2B & t-SNE $p=5$ & 0.883$\pm$0.002 & 0.435$\pm$0.003 & $+0.021$$\pm$0.007 [+0.009, +0.024] & 0.471$\pm$0.004 & 0.816$\pm$0.003 & 1.319$\pm$0.041 & 0.419$\pm$0.112 & $+0.387$$\pm$0.139 & $+0.348$$\pm$0.031 \\
-Gemma 2 2B & t-SNE $p=30$ & 0.897$\pm$0.002 & 0.421$\pm$0.005 & $-0.040$$\pm$0.006 [-0.049, -0.033] & 0.483$\pm$0.002 & 0.826$\pm$0.004 & 1.456$\pm$0.101 & 0.360$\pm$0.039 & $+0.478$$\pm$0.080 & $+0.457$$\pm$0.012 \\
-Gemma 2 2B & UMAP & 0.914$\pm$0.002 & 0.431$\pm$0.003 & $+0.004$$\pm$0.011 [-0.006, +0.023] & 0.381$\pm$0.002 & 0.857$\pm$0.004 & 0.987$\pm$0.018 & 0.400$\pm$0.004 & $+0.575$$\pm$0.002 & $+0.275$$\pm$0.024 \\
-BERT base & t-SNE $p=5$ & 0.876$\pm$0.002 & 0.429$\pm$0.003 & $-0.006$$\pm$0.004 [-0.009, +0.002] & 0.441$\pm$0.003 & 0.811$\pm$0.003 & 1.582$\pm$0.103 & 0.500$\pm$0.092 & $+0.177$$\pm$0.123 & $+0.288$$\pm$0.018 \\
-BERT base & t-SNE $p=30$ & 0.871$\pm$0.005 & 0.412$\pm$0.005 & $-0.043$$\pm$0.003 [-0.046, -0.038] & 0.447$\pm$0.005 & 0.781$\pm$0.015 & 2.302$\pm$0.420 & 0.331$\pm$0.002 & $+0.436$$\pm$0.010 & $+0.595$$\pm$0.020 \\
-BERT base & UMAP & 0.891$\pm$0.004 & 0.425$\pm$0.006 & $+0.017$$\pm$0.006 [+0.013, +0.027] & 0.362$\pm$0.005 & 0.852$\pm$0.005 & 1.359$\pm$0.067 & 0.412$\pm$0.010 & $+0.520$$\pm$0.007 & $+0.299$$\pm$0.027 \\
+Qwen 2.5 0.5B & t-SNE $p=5$ & 0.879$\pm$0.001 & 0.894$\pm$0.002 & 0.482$\pm$0.002 & $+0.013$$\pm$0.004 & [+0.006, +0.016] & 0.476$\pm$0.001 \\
+Qwen 2.5 0.5B & t-SNE $p=30$ & 0.888$\pm$0.004 & 0.894$\pm$0.004 & 0.475$\pm$0.006 & $-0.032$$\pm$0.005 & [-0.037, -0.026] & 0.493$\pm$0.006 \\
+Qwen 2.5 0.5B & UMAP & 0.904$\pm$0.004 & 0.923$\pm$0.001 & 0.491$\pm$0.004 & $+0.028$$\pm$0.005 & [+0.020, +0.032] & 0.381$\pm$0.005 \\
+GPT-2 & t-SNE $p=5$ & 0.897$\pm$0.003 & 0.907$\pm$0.008 & 0.453$\pm$0.007 & $+0.024$$\pm$0.007 & [+0.015, +0.032] & 0.466$\pm$0.004 \\
+GPT-2 & t-SNE $p=30$ & 0.915$\pm$0.003 & 0.917$\pm$0.003 & 0.493$\pm$0.003 & $-0.040$$\pm$0.006 & [-0.048, -0.032] & 0.506$\pm$0.004 \\
+GPT-2 & UMAP & 0.917$\pm$0.003 & 0.937$\pm$0.001 & 0.476$\pm$0.002 & $+0.006$$\pm$0.009 & [-0.009, +0.014] & 0.366$\pm$0.004 \\
+Gemma 2 2B & t-SNE $p=5$ & 0.883$\pm$0.002 & 0.901$\pm$0.013 & 0.435$\pm$0.003 & $+0.021$$\pm$0.007 & [+0.009, +0.024] & 0.471$\pm$0.004 \\
+Gemma 2 2B & t-SNE $p=30$ & 0.897$\pm$0.002 & 0.890$\pm$0.019 & 0.421$\pm$0.005 & $-0.040$$\pm$0.006 & [-0.049, -0.033] & 0.483$\pm$0.002 \\
+Gemma 2 2B & UMAP & 0.914$\pm$0.002 & 0.934$\pm$0.001 & 0.431$\pm$0.003 & $+0.004$$\pm$0.011 & [-0.006, +0.023] & 0.381$\pm$0.002 \\
+BERT base & t-SNE $p=5$ & 0.876$\pm$0.002 & 0.851$\pm$0.020 & 0.429$\pm$0.003 & $-0.006$$\pm$0.004 & [-0.009, +0.002] & 0.441$\pm$0.003 \\
+BERT base & t-SNE $p=30$ & 0.871$\pm$0.005 & 0.856$\pm$0.007 & 0.412$\pm$0.005 & $-0.043$$\pm$0.003 & [-0.046, -0.038] & 0.447$\pm$0.005 \\
+BERT base & UMAP & 0.891$\pm$0.004 & 0.904$\pm$0.003 & 0.425$\pm$0.006 & $+0.017$$\pm$0.006 & [+0.013, +0.027] & 0.362$\pm$0.005 \\
 \bottomrule
 \end{tabular*}
-\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Mean $\pm$ sample standard deviation over seeds \{0, 1, 2, 3, 42\}; brackets: smallest and largest value. An ordering between two configurations is stated in the text only when the seed ranges do not overlap. Source: \texttt{results/sensitivity\_c2416895b599.json}, commit \texttt{b9c429fb} (clean working tree), Python 3.12.14, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, AMD EPYC 7763 64-Core Processor, OpenBLAS kernels Haswell.}}
+\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Mean $\pm$ sample standard deviation over seeds \{0, 1, 2, 3, 42\}. An ordering between two configurations is stated in the text only when the seed ranges do not overlap. Brackets: smallest and largest value over the seeds.}}
+\end{table*}
+
+\begin{table*}[tp]
+\centering
+\caption{Sensitivity of the Structure Measures to Seed and Perplexity at $K = 10$}\label{tab:sensitivity-structure}
+\footnotesize
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llllllll@{}}
+\toprule
+Model & Configuration & $h_{10}$ & $A_{\mathrm{sep}}$ & $DB$ & $\mathrm{SNS}$ & $r_D$ & $\rho_{\mathrm{dens}}$ \\
+\midrule
+Qwen 2.5 0.5B & t-SNE $p=5$ & 0.810$\pm$0.006 & 0.788$\pm$0.006 & 1.342$\pm$0.008 & 0.377$\pm$0.002 & $+0.360$$\pm$0.003 & $+0.411$$\pm$0.013 \\
+Qwen 2.5 0.5B & t-SNE $p=30$ & 0.812$\pm$0.007 & 0.758$\pm$0.004 & 1.819$\pm$0.082 & 0.344$\pm$0.004 & $+0.429$$\pm$0.013 & $+0.592$$\pm$0.025 \\
+Qwen 2.5 0.5B & UMAP & 0.870$\pm$0.001 & 0.869$\pm$0.005 & 1.020$\pm$0.027 & 0.456$\pm$0.004 & $+0.419$$\pm$0.006 & $+0.442$$\pm$0.008 \\
+GPT-2 & t-SNE $p=5$ & 0.841$\pm$0.006 & 0.784$\pm$0.011 & 1.336$\pm$0.045 & 0.434$\pm$0.085 & $+0.337$$\pm$0.089 & $+0.474$$\pm$0.019 \\
+GPT-2 & t-SNE $p=30$ & 0.839$\pm$0.005 & 0.780$\pm$0.009 & 1.702$\pm$0.129 & 0.351$\pm$0.009 & $+0.516$$\pm$0.006 & $+0.737$$\pm$0.017 \\
+GPT-2 & UMAP & 0.859$\pm$0.004 & 0.833$\pm$0.012 & 0.961$\pm$0.022 & 0.456$\pm$0.013 & $+0.387$$\pm$0.023 & $+0.376$$\pm$0.021 \\
+Gemma 2 2B & t-SNE $p=5$ & 0.816$\pm$0.003 & 0.778$\pm$0.004 & 1.319$\pm$0.041 & 0.419$\pm$0.112 & $+0.387$$\pm$0.139 & $+0.348$$\pm$0.031 \\
+Gemma 2 2B & t-SNE $p=30$ & 0.826$\pm$0.004 & 0.780$\pm$0.007 & 1.456$\pm$0.101 & 0.360$\pm$0.039 & $+0.478$$\pm$0.080 & $+0.457$$\pm$0.012 \\
+Gemma 2 2B & UMAP & 0.857$\pm$0.004 & 0.844$\pm$0.004 & 0.987$\pm$0.018 & 0.400$\pm$0.004 & $+0.575$$\pm$0.002 & $+0.275$$\pm$0.024 \\
+BERT base & t-SNE $p=5$ & 0.811$\pm$0.003 & 0.750$\pm$0.007 & 1.582$\pm$0.103 & 0.500$\pm$0.092 & $+0.177$$\pm$0.123 & $+0.288$$\pm$0.018 \\
+BERT base & t-SNE $p=30$ & 0.781$\pm$0.015 & 0.699$\pm$0.027 & 2.302$\pm$0.420 & 0.331$\pm$0.002 & $+0.436$$\pm$0.010 & $+0.595$$\pm$0.020 \\
+BERT base & UMAP & 0.852$\pm$0.005 & 0.799$\pm$0.007 & 1.359$\pm$0.067 & 0.412$\pm$0.010 & $+0.520$$\pm$0.007 & $+0.299$$\pm$0.027 \\
+\bottomrule
+\end{tabular*}
+\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Mean $\pm$ sample standard deviation over seeds \{0, 1, 2, 3, 42\}. An ordering between two configurations is stated in the text only when the seed ranges do not overlap. Source: \texttt{results/sensitivity\_c2416895b599.json}, commit \texttt{b9c429fb} (clean working tree), Python 3.12.14, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, AMD EPYC 7763 64-Core Processor, OpenBLAS kernels Haswell.}}
 \end{table*}
 % END:sensitivity
 
@@ -1138,7 +1163,7 @@ exact gradient lowers the final KL divergence reported by scikit-learn
 \(Q_{NX}\) in seven of the eight t-SNE configurations, and removes the
 intrusive sign of perplexity 5 in Qwen. The sign of Isomap's \(B_{NX}\) changes with the metric and is not
 interpreted. Each variant was run with one seed; changes smaller than the
-seed ranges of Table~\ref{tab:sensitivity} are not read.
+seed ranges of Tables~\ref{tab:sensitivity} and~\ref{tab:sensitivity-structure} are not read.
 
 \subsection{Differences between models}\label{sec:results-models}
 
