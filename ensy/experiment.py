@@ -114,14 +114,23 @@ SENSITIVITY_GRID = (
 
 
 def run_config(X: np.ndarray, labels: np.ndarray, algorithm: str, Ks=K_CURVE,
-               overrides: dict | None = None) -> dict:
+               overrides: dict | None = None, two_d: bool = True) -> dict:
     Y, diag = P.project(X, algorithm, overrides)
     kept = np.asarray(diag.pop("kept", np.arange(len(X))))
     ev = coranking.evaluate(X[kept], Y, Ks, high_metric="cosine")
     # Silhouette is also reported on a genuine 2-D projection (same parameters,
-    # n_components = 2) -- the scope document's setting -- next to the 3-D one.
-    Y2, diag2 = P.project(X, algorithm, {**(overrides or {}), "n_components": 2})
-    kept2 = np.asarray(diag2.get("kept", np.arange(len(X))))
+    # n_components = 2) -- the scope document's setting -- next to the 3-D one,
+    # with the co-ranking and category measures of the 2-D layout.
+    two_d_res = None
+    if two_d:
+        Y2, diag2 = P.project(X, algorithm, {**(overrides or {}), "n_components": 2})
+        kept2 = np.asarray(diag2.get("kept", np.arange(len(X))))
+        c2 = coranking.evaluate(X[kept2], Y2, (K_MAIN,), high_metric="cosine")
+        from scipy.spatial.distance import pdist, squareform
+        two_d_res = {**{k: c2["curves"][0][k] for k in ("trustworthiness", "continuity", "Q_NX", "B_NX", "R_NX")},
+                 "AUC_lnK": c2["full"]["AUC_lnK"],
+                 **QM.category_structure(squareform(pdist(np.asarray(Y2, dtype=np.float64))), labels[kept2]),
+                 "silhouette": silhouette(Y2, labels[kept2])}
     return {
         "algorithm": algorithm,
         "params": {**P.PARAMS[algorithm], **(overrides or {})},
@@ -130,7 +139,8 @@ def run_config(X: np.ndarray, labels: np.ndarray, algorithm: str, Ks=K_CURVE,
         "curves": ev["curves"],
         "curves_full": ev["full"],
         "silhouette_projected": silhouette(Y, labels[kept]),
-        "silhouette_projected_2d": silhouette(Y2, labels[kept2]),
+        "silhouette_projected_2d": two_d_res["silhouette"] if two_d_res else None,
+        "two_d": two_d_res,
         "quality": QM.evaluate(X[kept], Y, labels[kept], Ks),
         "Y": Y,
         "kept": kept,
@@ -151,10 +161,11 @@ def centred(X: np.ndarray) -> np.ndarray:
     return M.l2_normalise(X - X.mean(axis=0))
 
 
-def original_space(X: np.ndarray, labels: np.ndarray, freq: np.ndarray | None = None) -> dict:
+def original_space(X: np.ndarray, labels: np.ndarray, lex: dict | None = None) -> dict:
     """Descriptors of the original space, so that differences between models can
     be read against them: category structure, hubs and anisotropy, with and
-    without the common direction."""
+    without the common direction; frequency and inflection controls, and the
+    category structure among the words whose category is unambiguous in the PTB."""
     out = {}
     for name, Z in (("as_used", X), ("centred", centred(X))):
         Dh = cosine_distances(Z)
@@ -164,19 +175,23 @@ def original_space(X: np.ndarray, labels: np.ndarray, freq: np.ndarray | None = 
                      "hubness_skewness": h["skewness"], "hubness_max": h["max"],
                      "mean_cosine": float(1.0 - Dh[iu].mean()),
                      "distance_cv": float(Dh[iu].std() / Dh[iu].mean())}
-    out["knn_overlap_centred"] = _knn_overlap(cosine_distances(X), cosine_distances(centred(X)))
-    if freq is not None:
-        out["frequency"] = frequency_controls(cosine_distances(X), labels, freq)
+    Dx = cosine_distances(X)
+    out["knn_overlap_centred"] = _knn_overlap(Dx, cosine_distances(centred(X)))
+    if lex is not None:
+        out["frequency"] = frequency_controls(Dx, labels, np.log(lex["ptb_count"]))
+        out["frequency_wordfreq"] = frequency_controls(Dx, labels, lex["zipf"])
+        out["lemma"] = lemma_control(Dx, labels, lex["same_lemma"])
+        out["unambiguous"] = restricted_structure(Dx, labels, lex["unambiguous"])
     return out
 
 
-def frequency_controls(D: np.ndarray, labels: np.ndarray, freq: np.ndarray, K: int = K_MAIN) -> dict:
-    """Is the category structure a frequency structure? Frequency is the PTB
-    count of the word (a proxy for training frequency). Reports the purity of
-    frequency terciles (chance 1/3), and the category purity counted only over
-    neighbours from a different frequency tercile, which removes the part of
-    category purity that frequency alone would produce."""
-    t = np.digitize(np.log(freq), np.quantile(np.log(freq), [1 / 3, 2 / 3]))
+def frequency_controls(D: np.ndarray, labels: np.ndarray, logfreq: np.ndarray, K: int = K_MAIN) -> dict:
+    """Is the category structure a frequency structure? ``logfreq`` is a log
+    frequency of each word (log PTB count, or wordfreq's Zipf value). Reports the
+    purity of frequency terciles (chance 1/3), and the category purity counted
+    only over neighbours from a different frequency tercile, which removes the
+    part of category purity that frequency alone would produce."""
+    t = np.digitize(logfreq, np.quantile(logfreq, [1 / 3, 2 / 3]))
     Dk = np.asarray(D, dtype=np.float64).copy()
     np.fill_diagonal(Dk, np.inf)
     nn = np.argsort(Dk, axis=1, kind="stable")[:, :K]
@@ -188,6 +203,60 @@ def frequency_controls(D: np.ndarray, labels: np.ndarray, freq: np.ndarray, K: i
             "category_purity_across_terciles": float(same_cat[cross].mean()),
             "cross_tercile_fraction": float(cross.mean()),
             "tercile_by_category": tab.tolist()}
+
+
+def lemma_control(D: np.ndarray, labels: np.ndarray, same_lemma: np.ndarray, K: int = K_MAIN) -> dict:
+    """Category purity with inflections of the same lemma removed from the
+    candidate neighbours, and how many of the plain K-NN were such inflections."""
+    Dk = np.asarray(D, dtype=np.float64).copy()
+    np.fill_diagonal(Dk, np.inf)
+    nn = np.argsort(Dk, axis=1, kind="stable")[:, :K]
+    return {"knn_same_lemma_fraction": float(np.take_along_axis(same_lemma, nn, 1).mean()),
+            "knn_purity_excluding_lemma": QM.knn_purity(D, labels, K, exclude=same_lemma)}
+
+
+UNAMBIGUOUS_SHARE = 0.9
+
+
+def lexical_context(ds: dict) -> dict:
+    from . import lexical as LX
+
+    items = ds["items"]
+    return {"ptb_count": np.array([it["frequency"] for it in items], dtype=np.float64),
+            "zipf": LX.zipf_frequency(items),
+            "same_lemma": LX.same_lemma_mask(items),
+            "unambiguous": np.array([it["category_share"] >= UNAMBIGUOUS_SHARE for it in items])}
+
+
+def projection_lexical_controls(Y: np.ndarray, labels: np.ndarray, lex: dict, kept: np.ndarray) -> dict:
+    """The lemma and unambiguous-category controls measured in a layout."""
+    from scipy.spatial.distance import pdist, squareform
+
+    kept = np.asarray(kept)
+    Dl = squareform(pdist(np.asarray(Y, dtype=np.float64)))
+    sl = lex["same_lemma"][np.ix_(kept, kept)]
+    return {"lemma": lemma_control(Dl, labels[kept], sl),
+            "unambiguous": restricted_structure(Dl, labels[kept], lex["unambiguous"][kept])}
+
+
+def lexical_summary(ds: dict, lex: dict) -> dict:
+    from importlib.metadata import version
+
+    cats = np.array([it["category"] for it in ds["items"]])
+    return {"lemmatizer": f"WordNet via NLTK {version('nltk')}", "wordfreq": version("wordfreq"),
+            "same_lemma_pairs": int(lex["same_lemma"].sum() // 2),
+            "words_with_a_same_lemma_partner": int(lex["same_lemma"].any(1).sum()),
+            "zipf_missing": int((lex["zipf"] == 0).sum()),
+            "spearman_ptb_zipf": float(__import__("scipy.stats").stats.spearmanr(lex["ptb_count"], lex["zipf"])[0]),
+            "unambiguous_share": UNAMBIGUOUS_SHARE,
+            "unambiguous_per_category": {c: int(((cats == c) & lex["unambiguous"]).sum()) for c in D.CATEGORIES}}
+
+
+def restricted_structure(D: np.ndarray, labels: np.ndarray, keep: np.ndarray) -> dict:
+    """Category structure among a subset of the words only (ranks recomputed
+    inside the subset)."""
+    idx = np.flatnonzero(keep)
+    return QM.category_structure(np.asarray(D)[np.ix_(idx, idx)], labels[idx])
 
 
 def _knn_overlap(D1: np.ndarray, D2: np.ndarray, K: int = K_MAIN) -> float:
@@ -288,7 +357,8 @@ def run(ds: dict, model_keys, algorithms, cache: M.EmbeddingCache | None = None)
     cache = cache or M.EmbeddingCache()
     labels = np.array([CATEGORY_INDEX[it["category"]] for it in ds["items"]])
     out = {"configs": [], "original_space": {}, "baselines": {}}
-    freq = np.array([it["frequency"] for it in ds["items"]], dtype=np.float64)
+    lex = lexical_context(ds)
+    out["lexical"] = lexical_summary(ds, lex)
     X_by_model, Y_by_config = {}, {}
     layouts = {}
     for mk in model_keys:
@@ -297,7 +367,7 @@ def run(ds: dict, model_keys, algorithms, cache: M.EmbeddingCache | None = None)
         sil_high = silhouette(X, labels, metric="cosine")
         db_high = QM.davies_bouldin(X, labels)  # Euclidean on the unit sphere
         out["original_space"][mk] = {
-            **original_space(X, labels, freq),
+            **original_space(X, labels, lex),
             "silhouette_cosine": sil_high,
             # Euclidean (chord) Silhouette in R^d, the same metric as in the projections
             "silhouette_euclidean": silhouette(X, labels, metric="euclidean"),
@@ -311,6 +381,7 @@ def run(ds: dict, model_keys, algorithms, cache: M.EmbeddingCache | None = None)
             # the same frozen layout judged against the centred reference
             cr = coranking.evaluate(centred(X)[res["kept"]], res["Y"], (K_MAIN,), high_metric="cosine")["curves"][0]
             res["centred_reference"] = {k: cr[k] for k in ("K", "trustworthiness", "continuity", "Q_NX", "B_NX")}
+            res["lexical_controls"] = projection_lexical_controls(res["Y"], labels, lex, res["kept"])
             Y_by_config[(mk, alg)] = res["Y"]
             layouts[f"{mk}__{alg}__Y"] = res["Y"]
             layouts[f"{mk}__{alg}__kept"] = res["kept"]
@@ -339,18 +410,29 @@ def run(ds: dict, model_keys, algorithms, cache: M.EmbeddingCache | None = None)
 ROBUSTNESS_ALGORITHMS = ("tsne", "tsne_p30", "umap", "isomap")
 
 
+def _agg(vals) -> dict:
+    v = np.asarray(vals, dtype=np.float64)
+    return {"mean": float(v.mean()), "sd": float(v.std(ddof=1)) if len(v) > 1 else 0.0,
+            "min": float(v.min()), "max": float(v.max()), "n": int(len(v))}
+
+
+STOCHASTIC = ("tsne", "tsne_p30", "umap")
+
+
 def run_robustness(ds: dict, model_keys, cache: M.EmbeddingCache | None = None) -> dict:
-    """Same configurations under two preprocessing choices the main matrix fixes:
-    ``centred`` (common direction removed from the vectors used for the
-    reference ranks and for the projection), ``euclidean`` (Euclidean
+    """Same configurations under preprocessing and algorithmic choices the main
+    matrix fixes: ``centred`` (common direction removed from the vectors used for
+    the reference ranks and for the projection), ``euclidean`` (Euclidean
     instead of cosine inside t-SNE, UMAP and Isomap; scikit-learn's t-SNE
     squares non-Euclidean distances, and Isomap sums 1 - cos along the graph)
     and ``exact`` (t-SNE with the exact gradient instead of Barnes-Hut, whose
-    approximation error is of the order of small B_NX values).
+    approximation error is of the order of small B_NX values). Every stochastic
+    configuration runs with the five seeds of the sensitivity analysis, so a
+    variant is compared with the canonical setting on the same seeds.
     The reference ranks stay cosine; on unit vectors they equal Euclidean ranks."""
     cache = cache or M.EmbeddingCache()
     labels = np.array([CATEGORY_INDEX[it["category"]] for it in ds["items"]])
-    out = {"configs": []}
+    out = {"seeds": list(SENSITIVITY_SEEDS), "configs": []}
     for mk in model_keys:
         X = cache.get(mk, ds)
         for variant in ("centred", "euclidean", "exact"):
@@ -359,17 +441,24 @@ def run_robustness(ds: dict, model_keys, cache: M.EmbeddingCache | None = None) 
                 if variant == "exact" and not alg.startswith("tsne"):
                     continue
                 ov = ({"metric": "euclidean"} if variant == "euclidean"
-                      else {"method": "exact"} if variant == "exact" else None)
-                res = run_config(Z, labels, alg, overrides=ov)
+                      else {"method": "exact"} if variant == "exact" else {})
+                seeds = SENSITIVITY_SEEDS if alg in STOCHASTIC else (None,)
+                runs = [run_config(Z, labels, alg, overrides={**ov, **({"random_state": sd} if sd is not None else {})},
+                                   two_d=False) for sd in seeds]
+                k10 = [next(c for c in r["curves"] if c["K"] == K_MAIN) for r in runs]
                 out["configs"].append({
                     "model": mk, "variant": variant, "algorithm": alg,
-                    "params": res["params"], "N_evaluated": res["N_evaluated"],
-                    "diagnostics": res["diagnostics"],
-                    "curves": res["curves"], "AUC_lnK": res["curves_full"]["AUC_lnK"],
-                    "silhouette_projected": res["silhouette_projected"], "quality": res["quality"]})
-                k10 = next(c for c in res["curves"] if c["K"] == K_MAIN)
-                print(f"  {mk:6s} {variant:9s} {alg:8s} T={k10['trustworthiness']:.3f} "
-                      f"Q={k10['Q_NX']:.3f} B={k10['B_NX']:+.3f}")
+                    "params": {**runs[0]["params"], "random_state": list(seeds) if seeds[0] is not None else None},
+                    "N_evaluated": runs[0]["N_evaluated"], "diagnostics": runs[0]["diagnostics"],
+                    "K10": {m: _agg([c[m] for c in k10]) for m in ("trustworthiness", "continuity", "Q_NX", "B_NX")},
+                    "AUC_lnK": _agg([r["curves_full"]["AUC_lnK"] for r in runs]),
+                    "knn_purity": _agg([r["quality"]["knn_purity"] for r in runs]),
+                    "separation_auc": _agg([r["quality"]["separation_auc"] for r in runs]),
+                    "per_seed": [{"seed": sd, **{m: c[m] for m in ("trustworthiness", "Q_NX", "B_NX")}}
+                                 for sd, c in zip(seeds, k10)]})
+                a = out["configs"][-1]["K10"]
+                print(f"  {mk:10s} {variant:9s} {alg:8s} Q={a['Q_NX']['mean']:.3f}+-{a['Q_NX']['sd']:.3f} "
+                      f"B={a['B_NX']['mean']:+.3f} [{a['B_NX']['min']:+.3f}, {a['B_NX']['max']:+.3f}]")
     return out
 
 
@@ -409,17 +498,77 @@ def run_sensitivity(ds: dict, model_keys, cache: M.EmbeddingCache | None = None)
                            **{m: {"mean": a.mean(0).tolist(), "min": a.min(0).tolist(), "max": a.max(0).tolist()}
                               for m, a in full.items()},
                            "AUC_lnK": {"mean": float(auc.mean()), "sd": float(auc.std(ddof=1))}}
+            cref = [coranking.evaluate(centred(X)[r["kept"]], r["Y"], (K_MAIN,), high_metric="cosine")["curves"][0]
+                    for r in runs]
+            centred_reference = {m: _agg([c[m] for c in cref]) for m in ("trustworthiness", "Q_NX", "B_NX")}
             sil = np.array([r["silhouette_projected"] for r in runs])
             sil2 = np.array([r["silhouette_projected_2d"] for r in runs])
             out["configs"].append({
                 "model": mk, "algorithm": alg, "overrides": extra, "curves": summary, "quality": quality,
-                "curves_full": curves_full,
+                "curves_full": curves_full, "centred_reference": centred_reference,
                 "silhouette_projected": {"mean": float(sil.mean()), "sd": float(sil.std(ddof=1))},
                 "silhouette_projected_2d": {"mean": float(sil2.mean()), "sd": float(sil2.std(ddof=1))},
             })
             k10 = summary[K_CURVE.index(K_MAIN)]
             print(f"  {mk:6s} {alg:5s} {extra or ''} K=10: T={k10['trustworthiness']['mean']:.3f}"
                   f"±{k10['trustworthiness']['sd']:.3f}  B_NX={k10['B_NX']['mean']:+.4f}±{k10['B_NX']['sd']:.4f}")
+    return out
+
+
+RESAMPLING_REPS = 50
+SEED_RESAMPLING = 20261224
+
+
+def run_resampling(ds: dict, model_keys, cache: M.EmbeddingCache | None = None) -> dict:
+    """Model differences with the projection recomputed inside every subsample.
+
+    ``model_comparison`` keeps each layout fixed and only re-ranks inside a word
+    subset, so its interval covers word sampling but not the projection's own
+    variability. Here each repetition draws a random 80% of the words (the same
+    subset for every model), projects that subset again with seed = repetition
+    index (stochastic algorithms), and evaluates M_T, Q_NX and B_NX at K = 10.
+    A paired difference between two models uses the same subset and seed. The
+    interval is the 2.5-97.5 percentile range over RESAMPLING_REPS repetitions,
+    so it includes word sampling and seed variation together."""
+    cache = cache or M.EmbeddingCache()
+    labels = np.array([CATEGORY_INDEX[it["category"]] for it in ds["items"]])
+    N = len(ds["items"])
+    n = int(round(SUBSAMPLE_FRACTION * N))
+    rng = np.random.default_rng(SEED_RESAMPLING)
+    subsets = [np.sort(rng.choice(N, n, replace=False)) for _ in range(RESAMPLING_REPS)]
+    metrics = ("trustworthiness", "Q_NX", "B_NX")
+    vals = {}
+    for mk in model_keys:
+        X = cache.get(mk, ds)
+        for alg in P.MAIN_ALGORITHMS:
+            rows = []
+            for r, idx in enumerate(subsets):
+                ov = {"random_state": r} if alg in STOCHASTIC else None
+                res = run_config(X[idx], labels[idx], alg, Ks=(K_MAIN,), overrides=ov, two_d=False)
+                c = res["curves"][0]
+                rows.append([c[m] for m in metrics] + [res["N_evaluated"]])
+            vals[(mk, alg)] = np.array(rows)
+            v = vals[(mk, alg)]
+            print(f"  {mk:10s} {alg:9s} Q={v[:, 1].mean():.3f} [{np.percentile(v[:, 1], 2.5):.3f}, "
+                  f"{np.percentile(v[:, 1], 97.5):.3f}]  B={v[:, 2].mean():+.3f}")
+    out = {"fraction": SUBSAMPLE_FRACTION, "reps": RESAMPLING_REPS, "K": K_MAIN, "seed_subsets": SEED_RESAMPLING,
+           "per_config": [], "pairs": []}
+    for (mk, alg), v in vals.items():
+        out["per_config"].append({"model": mk, "algorithm": alg,
+                                  "N_evaluated_min": int(v[:, 3].min()),
+                                  **{m: {"mean": float(v[:, i].mean()), "sd": float(v[:, i].std(ddof=1)),
+                                         "lo": float(np.percentile(v[:, i], 2.5)),
+                                         "hi": float(np.percentile(v[:, i], 97.5)),
+                                         "values": [round(float(x), 6) for x in v[:, i]]}
+                                     for i, m in enumerate(metrics)}})
+    for alg in P.MAIN_ALGORITHMS:
+        for i, a in enumerate(model_keys):
+            for b in model_keys[i + 1:]:
+                d = vals[(a, alg)][:, :3] - vals[(b, alg)][:, :3]
+                lo, hi = np.percentile(d, [2.5, 97.5], axis=0)
+                out["pairs"].append({"algorithm": alg, "a": a, "b": b, **{
+                    m: {"mean": float(d[:, k].mean()), "lo": float(lo[k]), "hi": float(hi[k]),
+                        "share_positive": float((d[:, k] > 0).mean())} for k, m in enumerate(metrics)}})
     return out
 
 
@@ -432,6 +581,8 @@ def main(argv=None):
                     help="multi-seed / perplexity sensitivity of t-SNE and UMAP")
     ap.add_argument("--robustness", action="store_true",
                     help="centred vectors and Euclidean metric inside the projections")
+    ap.add_argument("--resampling", action="store_true",
+                    help="model differences with the projection recomputed inside word subsamples")
     ap.add_argument("--allow-provisional", action="store_true")
     ap.add_argument("--out", type=Path, default=Path("results"))
     args = ap.parse_args(argv)
@@ -445,7 +596,7 @@ def main(argv=None):
     if missing:
         raise SystemExit(f"dataset has no token ids for {sorted(missing)}")
     kind = ("sensitivity" if args.sensitivity else "robustness" if args.robustness
-            else "ablation" if args.ablation else "main")
+            else "resampling" if args.resampling else "ablation" if args.ablation else "main")
     algorithms = ("pca_nc",) if args.ablation else P.MAIN_ALGORITHMS
     result = {
         "kind": kind,
@@ -464,7 +615,8 @@ def main(argv=None):
         "model_revisions": {k: ds["models"][k].get("revision") for k in keys},
         "environment": environment(),
         **(run_sensitivity(ds, keys) if args.sensitivity
-           else run_robustness(ds, keys) if args.robustness else run(ds, keys, algorithms)),
+           else run_robustness(ds, keys) if args.robustness
+           else run_resampling(ds, keys) if args.resampling else run(ds, keys, algorithms)),
     }
     layouts = result.pop("_layouts", None)
     args.out.mkdir(parents=True, exist_ok=True)
