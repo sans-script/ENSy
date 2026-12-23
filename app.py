@@ -12,6 +12,7 @@ import os
 import threading
 from pathlib import Path
 
+import ensy  # noqa: F401  fixes the BLAS and Numba kernels; must precede numpy (ensy/__init__.py)
 import numpy as np
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware

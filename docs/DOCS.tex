@@ -1001,18 +1001,21 @@ metrics by up to 0.05, an amount comparable to the seed-to-seed spread
 of Section~\ref{sec:sensitivity-seed-perplexity}. Pinning the runner
 image, the Python release and every transitive dependency did not remove
 the difference, while two runs on the same processor model agreed to
-\(10^{-6}\). Two hardware choices change a stochastic projection even with
-a fixed seed: the matrix kernels that OpenBLAS selects for the processor
-(AVX-512 kernels on one runner, AVX2 on another), and the number of BLAS
-and OpenMP threads, which changes the order of parallel sums (on Qwen,
-one against four BLAS threads moved t-SNE points by up to 21.7 units).
-The pipeline now fixes both: OpenBLAS's Haswell kernels and four threads
-for t-SNE and UMAP, recorded with every result. Under these settings an
-Intel Core i9-13900K reproduced the canonical run, made on an AMD EPYC
-7763, exactly for every configuration of Qwen, GPT-2 and BERT (largest
-difference \(1.1\times10^{-6}\), in Isomap's continuity; zero for t-SNE
-and UMAP); Gemma 2 was not repeated, as its gated weights were not
-available on that machine. Every quantitative
+\(10^{-6}\). Three choices tied to the hardware change a stochastic
+projection even with a fixed seed: the matrix kernels that OpenBLAS
+selects for the processor (AVX-512 kernels on one runner, AVX2 on
+another); the instruction set for which Numba compiles UMAP (by default,
+the host processor's: a runner with an Intel Xeon 8370C changed UMAP's
+metrics by up to 0.07 while t-SNE stayed identical); and the number of
+BLAS and OpenMP threads, which changes the order of parallel sums (on
+Qwen, one against four BLAS threads moved t-SNE points by up to 21.7
+units). The pipeline now fixes all three (AVX2 Haswell kernels for
+OpenBLAS and Numba, and four threads for t-SNE and UMAP) and records them
+with every result. Under these settings an Intel Core i9-13900K
+reproduced the canonical run, made on an AMD EPYC 7763, exactly for every
+configuration of Qwen, GPT-2 and BERT (largest difference
+\(2.1\times10^{-6}\), in Isomap; zero for t-SNE and UMAP); Gemma 2 was
+not repeated, as its gated weights were not available on that machine. Every quantitative
 statement of the earlier version still holds with the December numbers,
 checked automatically, except two: the sign of \(B_{TC}\) at perplexity
 30, which is no longer claimed, and the bound on BERT's \(B_{NX}\) at
@@ -1054,9 +1057,9 @@ hash prefix.
   licence of \texttt{google/gemma-2-2b}.
 \item \texttt{python -m ensy.dataset}: rebuilds \texttt{data/dataset.json};
   the hash must match.
-\item \texttt{OPENBLAS\_CORETYPE=Haswell python -m ensy.experiment}: the
-  main matrix (the kernel setting is needed for t-SNE and UMAP to match
-  bit for bit; Section~\ref{sec:limitations}), written to
+\item \texttt{python -m ensy.experiment}: the main matrix (on x86-64
+  processors with AVX2, the package fixes the kernels that t-SNE and UMAP
+  need to match bit for bit; Section~\ref{sec:limitations}), written to
   \texttt{results/main\_\textless{}hash\textgreater{}.json}.
 \item \texttt{python -m ensy.experiment -{}-ablation}: PCA-NC, written to
   \texttt{results/ablation\_\textless{}hash\textgreater{}.json}.

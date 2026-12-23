@@ -35,6 +35,15 @@ def silhouette(Y: np.ndarray, labels: np.ndarray, metric: str = "euclidean") -> 
     return float(silhouette_score(Y, labels, metric=metric))
 
 
+def _numba_target() -> str | None:
+    try:
+        from numba.core import config
+
+        return config.CPU_NAME or "host"
+    except Exception:
+        return None
+
+
 def environment() -> dict:
     import scipy
     import sklearn
@@ -71,6 +80,8 @@ def environment() -> dict:
         "cpu_count": os.cpu_count(),
         "threadpools": blas,
         "projection_threads": P.N_THREADS,  # BLAS and OpenMP threads for t-SNE and UMAP
+        "kernel_env": {k: os.environ.get(k) for k in ("OPENBLAS_CORETYPE", "NUMBA_CPU_NAME")},
+        "numba_target": _numba_target(),
         "numba": numba.__version__,
         "pynndescent": pynndescent.__version__,
         "numpy": np.__version__,
