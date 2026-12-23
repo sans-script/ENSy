@@ -68,7 +68,11 @@ def run(url: str, seconds: float, headless: bool, gpu: bool, profile: bool = Fal
     # ANGLE over EGL: the GPU driver when there is one; on headless Linux/WSL
     # without a GPU driver it falls back to Mesa llvmpipe (multi-threaded),
     # which is far closer to a real GPU than Chromium's SwiftShader default.
-    args = ["--use-gl=angle", "--use-angle=gl-egl", "--ignore-gpu-blocklist", "--enable-gpu"] if gpu else []
+    # On Windows ANGLE's default backend (Direct3D 11) already reaches the GPU.
+    import sys
+    gpu_args = (["--ignore-gpu-blocklist", "--enable-gpu"] if sys.platform == "win32"
+                else ["--use-gl=angle", "--use-angle=gl-egl", "--ignore-gpu-blocklist", "--enable-gpu"])
+    args = gpu_args if gpu else []
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=headless, args=args)
         page = browser.new_page(viewport={"width": 1600, "height": 900})
