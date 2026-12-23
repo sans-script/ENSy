@@ -52,15 +52,14 @@ PARAMS: dict[str, dict] = {
 
 # Threads for the stochastic projections.
 #
-# BLAS (OpenBLAS) runs single-threaded. The cosine distances inside t-SNE and
-# UMAP come from a float32 Gram matrix, and OpenBLAS's result for it depends on
-# how many threads actually run: it caps the thread count at the number of
-# cores, so asking for 4 threads gave a different matrix on a 2-core machine
-# than on a 4-core one, and the optimisers amplify a last-bit change into a
-# different layout (max |dY| = 10.4 for UMAP on Qwen). Measured on a 2-core
-# AVX-512 Xeon and a 32-thread AVX2 i9-13900K: the Gram matrix is bit-identical
-# with 1 or 2 BLAS threads on both, and differs at 4. This, not the instruction
-# set, was the cause of the earlier "AVX-512" differences.
+# BLAS (OpenBLAS) runs single-threaded. The cosine distances that scikit-learn
+# computes for t-SNE come from a float32 Gram matrix, and its last bits depend
+# on the number of BLAS threads: on the i9-13900K, 1, 2 and 4 threads gave three
+# different matrices for Qwen, while the same thread count (1 or 2) gave the same
+# matrix on the i9 and on a 2-core AVX-512 Xeon. The optimisers amplify a
+# last-bit change into a different layout. (umap-learn computes its cosine
+# distances without BLAS; its differences had other causes, see ensy/__init__.py
+# and PARAMS["umap"].) PCA and Isomap run inside the same limit.
 #
 # OpenMP runs single-threaded as well. scikit-learn's Barnes-Hut gradient sums
 # the normalisation term of t-SNE over OpenMP threads (sum_Q += size * qijZ
