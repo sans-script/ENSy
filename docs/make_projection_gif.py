@@ -230,9 +230,10 @@ def render_frame(ctx, W, H, P3, alpha_info, words, cats, label_ids, yaw, info, m
         ctx.set_source_rgb(r / 400, g / 400, b / 400)
         ctx.fill()
 
-    # header
+    # header: the title changes with the configuration, so during a transition it
+    # fades out and the next one fades in, with the same alpha as the metrics card
     ctx.select_font_face(FONT, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
-    ctx.set_source_rgb(0.07, 0.07, 0.07)
+    ctx.set_source_rgba(0.07, 0.07, 0.07, info.get("title_alpha", 1.0))
     ctx.set_font_size(30 * scale)
     ctx.move_to(36, 22 + 30 * scale)
     ctx.show_text(info["title"])
@@ -360,8 +361,9 @@ def main(argv=None):
             else:
                 t = ease((k - n_hold + 1) / n_morph)
                 P3 = (1 - t) * L[a]["Yv"] + t * L[b]["Yv"]
-                info = {"title": f"{NAMES[a]}  →  {NAMES[b]}", "metrics": metrics(a) if t < 0.5 else metrics(b)}
                 alpha = abs(1 - 2 * t)
+                nxt = a if t < 0.5 else b
+                info = {"title": NAMES[nxt], "metrics": metrics(nxt), "title_alpha": alpha}
             render_frame(ctx, W, H, P3, alpha, words, cats, label_ids, yaw, info, MODEL_NAMES[args.model])
             surface.write_to_png(str(tmp / f"f{frame:05d}.png"))
             frame += 1
