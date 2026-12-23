@@ -440,7 +440,8 @@ def _grid(images, cols, out, gap=6):
 
 def figures(args):
     """Paper figures: the five projections of one model (2 x 3 grid with a legend
-    cell) and UMAP across the four models (2 x 2), same alignment as the GIF."""
+    cell) and UMAP across the six models (decoders in the first row, encoders in
+    the second), same alignment as the GIF."""
     ds = json.loads((ROOT / "data" / "dataset.json").read_text(encoding="utf-8"))
     labels = np.array([CATEGORY_INDEX[it["category"]] for it in ds["items"]])
     words = [it["word"] for it in ds["items"]]
@@ -472,10 +473,10 @@ def figures(args):
         _grid(panels, 2, out_dir / f"projections_{mk}_print.png")
     panels = [_panel_png(per_model[mk]["umap"], words, cats, label_ids, MODEL_NAMES[mk], "UMAP", ortho=True)
               for mk in MODEL_NAMES]
-    _grid(panels, 2, out_dir / "umap_models.png")
+    _grid(panels, 3, out_dir / "umap_models.png")
     panels = [_panel_png(per_model[mk]["umap"], words, cats, label_ids, MODEL_NAMES[mk], None, scale=2.0, card=False, ortho=True)
               for mk in MODEL_NAMES]
-    _grid(panels, 2, out_dir / "umap_models_print.png")
+    _grid(panels, 3, out_dir / "umap_models_print.png")
 
 
 if __name__ == "__main__":

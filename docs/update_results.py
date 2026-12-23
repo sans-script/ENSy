@@ -188,26 +188,137 @@ def table_scope(r: dict) -> str:
                  r"(one point ejected far from the cloud dominates the Pearson value). " + provenance(r))
 
 
-def table_robustness(rob: dict, main: dict) -> str:
+def _sens_index(sens: dict) -> dict:
+    """(model, algorithm key as in the main matrix) -> sensitivity config."""
+    out = {}
+    for c in sens["configs"]:
+        alg = "tsne_p30" if c["algorithm"] == "tsne" and c["overrides"].get("perplexity") == 30.0 else c["algorithm"]
+        out[(c["model"], alg)] = c
+    return out
+
+
+def table_robustness(rob: dict, main: dict, sens: dict) -> str:
+    """B_NX(10) and Q_NX(10) under each variant: mean over the five seeds with the
+    range for B_NX (its sign is the claim), a single value for Isomap."""
     canon = {(c["model"], c["algorithm"]): c for c in main["configs"]}
+    S = _sens_index(sens)
     var = {(c["model"], c["algorithm"], c["variant"]): c for c in rob["configs"]}
-    rows = []
-    cell = lambda m: f"{num(m['Q_NX'])} / {num(m['B_NX'], True)}"
+
+    def cell_b(v):  # aggregate dict
+        if v is None:
+            return "--"
+        if v.get("n", 1) == 1 or v["min"] == v["max"]:
+            return f"${v['mean']:+.3f}$"
+        return f"${v['mean']:+.3f}$ {{\tiny $[{v['min']:+.3f}, {v['max']:+.3f}]$}}"
+
+    def cell_q(v):
+        if v is None:
+            return "--"
+        return f"{v['mean']:.3f}" + ("" if v.get("n", 1) == 1 or v["sd"] == 0 else f"$\\pm${v['sd']:.3f}")
+
+    def one(x):
+        return {"mean": x, "sd": 0.0, "min": x, "max": x, "n": 1}
+
+    rows_b, rows_q = [], []
     for (mk, alg), c in canon.items():
         if alg == "pca":
             continue
-        row = [MODELS[mk], ALGOS[alg], cell(at_k(c["curves"], K_MAIN)),
-               cell(c["centred_reference"]) if c.get("centred_reference") else "--"]
-        for v in ("centred", "euclidean", "exact"):
-            x = var.get((mk, alg, v))
-            row.append(cell(at_k(x["curves"], K_MAIN)) if x else "--")
-        rows.append(row)
-    return table("robustness", r"Robustness of $Q_{NX}(10)$ / $B_{NX}(10)$ to Preprocessing and Algorithmic Choices",
-                 ["Model", "Algorithm", "Canonical", "Centred ref., same layout", "Centred, re-projected",
-                  "Euclidean metric", "Exact t-SNE"], rows,
-                 "Centred: mean vector removed, then renormalised (cosine is not invariant to translation). "
-                 "Euclidean: Euclidean instead of cosine inside t-SNE, UMAP and Isomap (scikit-learn's t-SNE squares "
-                 "non-Euclidean distances). Exact: t-SNE with the exact gradient instead of Barnes-Hut. " + provenance(rob))
+        k10 = at_k(c["curves"], K_MAIN)
+        sc = S.get((mk, alg))
+        can_b = sc and at_k(sc["curves"], K_MAIN)["B_NX"] or one(k10["B_NX"])
+        can_q = sc and at_k(sc["curves"], K_MAIN)["Q_NX"] or one(k10["Q_NX"])
+        cr_b = sc["centred_reference"]["B_NX"] if sc and sc.get("centred_reference") else (
+            one(c["centred_reference"]["B_NX"]) if c.get("centred_reference") else None)
+        cr_q = sc["centred_reference"]["Q_NX"] if sc and sc.get("centred_reference") else (
+            one(c["centred_reference"]["Q_NX"]) if c.get("centred_reference") else None)
+        vb = [var[(mk, alg, v)]["K10"]["B_NX"] if (mk, alg, v) in var else None for v in ("centred", "euclidean", "exact")]
+        vq = [var[(mk, alg, v)]["K10"]["Q_NX"] if (mk, alg, v) in var else None for v in ("centred", "euclidean", "exact")]
+        rows_b.append([MODELS[mk], ALGOS[alg], cell_b(can_b), cell_b(cr_b)] + [cell_b(v) for v in vb])
+        rows_q.append([MODELS[mk], ALGOS[alg], cell_q(can_q), cell_q(cr_q)] + [cell_q(v) for v in vq])
+    head = ["Model", "Algorithm", "Canonical", "Centred ref., same layout", "Centred, re-projected",
+            "Euclidean metric", "Exact t-SNE"]
+    seeds = ", ".join(map(str, rob.get("seeds", [])))
+    note = (f"t-SNE and UMAP: mean over the seeds \\{{{seeds}\\}} with the smallest and largest value; Isomap is "
+            "deterministic. Centred: mean vector of the 438 words removed, then renormalised (cosine is not "
+            "invariant to translation). Euclidean: Euclidean instead of cosine inside t-SNE, UMAP and Isomap "
+            "(scikit-learn's t-SNE squares non-Euclidean distances). Exact: t-SNE with the exact gradient instead "
+            "of Barnes-Hut. ")
+    a = table("robustness", r"Robustness of $B_{NX}(10)$ to Preprocessing and Algorithmic Choices", head, rows_b, note)
+    b = table("robustness-q", r"Robustness of $Q_{NX}(10)$ to Preprocessing and Algorithmic Choices", head, rows_q,
+              r"Mean $\pm$ sample standard deviation over the same seeds. " + provenance(rob))
+    return a + "\n\n" + b
+
+
+def table_two_d(r: dict) -> str:
+    """The same measures on a genuine 2-D projection (same parameters,
+    n_components = 2) next to the 3-D one."""
+    rows = []
+    pair = lambda a, b, signed=False: f"{num(a, signed)} / {num(b, signed)}"
+    for c in r["configs"]:
+        t, m, q = c.get("two_d"), at_k(c["curves"], K_MAIN), c["quality"]
+        if not t:
+            continue
+        rows.append([MODELS[c["model"]], ALGOS[c["algorithm"]], pair(m["trustworthiness"], t["trustworthiness"]),
+                     pair(m["Q_NX"], t["Q_NX"]), pair(m["B_NX"], t["B_NX"], True),
+                     pair(c["curves_full"]["AUC_lnK"], t["AUC_lnK"]),
+                     pair(q["knn_purity"], t["knn_purity"]), pair(q["separation_auc"], t["separation_auc"]),
+                     pair(c["silhouette_projected"], t["silhouette"], True)])
+    return table("twod", "The Main Measures in Three and in Two Dimensions ($K = 10$)",
+                 ["Model", "Algorithm", "$M_T$", "$Q_{NX}$", "$B_{NX}$", r"AUC$_{\ln K}$", r"$h_{10}$",
+                  r"$A_{\mathrm{sep}}$", "$s$"], rows,
+                 "Each cell: 3-D / 2-D. The 2-D layouts are separate runs with the same parameters and "
+                 "n\\_components = 2, not the first two axes of the 3-D layout. " + provenance(r))
+
+
+def table_unambiguous(r: dict) -> str:
+    """Category structure among the words whose PTB category is unambiguous."""
+    lex = r.get("lexical", {})
+    rows = []
+    orig = r["original_space"]
+    pair = lambda a, b: f"{num(a)} / {num(b)}"
+    for mk in MODELS:
+        if mk not in orig or "unambiguous" not in orig[mk]:
+            continue
+        o, u = orig[mk]["as_used"], orig[mk]["unambiguous"]
+        rows.append([MODELS[mk], r"original ($\mathbb{R}^d$)", pair(o["knn_purity"], u["knn_purity"]),
+                     pair(o["separation_auc"], u["separation_auc"])])
+        for c in (c for c in r["configs"] if c["model"] == mk):
+            q, lu = c["quality"], c["lexical_controls"]["unambiguous"]
+            rows.append(["", ALGOS[c["algorithm"]], pair(q["knn_purity"], lu["knn_purity"]),
+                         pair(q["separation_auc"], lu["separation_auc"])])
+    per = lex.get("unambiguous_per_category", {})
+    n = sum(per.values())
+    return table("unambiguous", "Category Structure Among the Words With an Unambiguous Category",
+                 ["Model", "Space", r"$h_{10}$: all / unambiguous", r"$A_{\mathrm{sep}}$: all / unambiguous"], rows,
+                 f"Unambiguous: the word's category covers at least {int(100 * lex.get('unambiguous_share', 0.9))}\\% of "
+                 f"its PTB occurrences ({n} of 438 words: {per.get('content_noun', '?')} nouns, "
+                 f"{per.get('content_verb', '?')} verbs, {per.get('function_word', '?')} function words). Ranks are "
+                 "recomputed inside the subset. Chance: $h_{10} \\approx 1/3$, $A_{\\mathrm{sep}} = 0.5$. " + provenance(r))
+
+
+def table_lexical(r: dict) -> str:
+    """Lemma and frequency controls of the category structure in the original space."""
+    lex = r.get("lexical", {})
+    rows = []
+    for mk, o in r["original_space"].items():
+        if "lemma" not in o:
+            continue
+        f, fw, lm = o["frequency"], o["frequency_wordfreq"], o["lemma"]
+        rows.append([MODELS[mk], num(o["as_used"]["knn_purity"]), num(lm["knn_purity_excluding_lemma"]),
+                     f"{100 * lm['knn_same_lemma_fraction']:.1f}\\%",
+                     num(f["tercile_purity"]), num(f["category_purity_across_terciles"]),
+                     num(fw["tercile_purity"]), num(fw["category_purity_across_terciles"])])
+    return table("lexical", "Is the Category Structure an Inflection or Frequency Structure? (Original Space, $K = 10$)",
+                 ["Model", r"$h_{10}$", r"$h_{10}$, no same lemma", "Same-lemma 10-NN",
+                  "PTB tercile purity", r"$h_{10}$ across PTB terciles", "Zipf tercile purity",
+                  r"$h_{10}$ across Zipf terciles"], rows,
+                 f"No same lemma: inflections of the same lemma (WordNet lemmatizer, {lex.get('lemmatizer', 'NLTK')}) "
+                 f"removed from the candidate neighbours; {lex.get('same_lemma_pairs', '?')} word pairs share a lemma. "
+                 "Tercile purity: share of the 10 neighbours in the same frequency tercile (chance 1/3); "
+                 "$h_{10}$ across terciles: category purity counted only over neighbours from another tercile. "
+                 f"PTB: counts in the one-million-word sample; Zipf: wordfreq {lex.get('wordfreq', '')} "
+                 f"(SPEER), Spearman correlation with the PTB counts {lex.get('spearman_ptb_zipf', float('nan')):.2f}. "
+                 + provenance(r))
 
 
 def table_model_comparison(r: dict) -> str:
@@ -232,6 +343,30 @@ def table_model_comparison(r: dict) -> str:
                  "subset for both models, ranks recomputed inside the subset. $^\\ast$: the 95\\% percentile interval "
                  "excludes zero; without the mark the two models are not distinguished. Trustworthiness intervals are in "
                  f"{tt('results/main_*.json')}.")
+
+
+def table_resampling(res: dict) -> str:
+    """Model differences in Q_NX(10) with the projection recomputed in every subsample."""
+    algs = [a for a in ALGOS if any(p["algorithm"] == a for p in res["pairs"])]
+    idx = {(p["a"], p["b"], p["algorithm"]): p for p in res["pairs"]}
+    pairs = []
+    for p in res["pairs"]:
+        if (p["a"], p["b"]) not in pairs:
+            pairs.append((p["a"], p["b"]))
+
+    def cell(p):
+        v = p["Q_NX"]
+        star = "" if v["lo"] <= 0 <= v["hi"] else r"$^\ast$"
+        return f"${v['mean']:+.3f}${star}"
+    rows = [[f"{MODELS[a]} $-$ {MODELS[b]}"] + [cell(idx[(a, b, g)]) if (a, b, g) in idx else "--" for g in algs]
+            for a, b in pairs]
+    return table("resampling", "Differences Between Models in $Q_{NX}(10)$ With the Projection Recomputed in Each Subsample",
+                 ["Pair"] + [ALGOS[g] for g in algs], rows,
+                 f"Mean difference over {res['reps']} repetitions; each repetition takes the same random "
+                 f"{int(100 * res['fraction'])}\\% of the words for both models and projects them again with seed = "
+                 "repetition index. $^\ast$: the 2.5 to 97.5 percentile range of the paired differences excludes "
+                 "zero. The ranges are descriptive, not tests, and are not corrected for the number of pairs. "
+                 + provenance(res))
 
 
 # Okabe-Ito palette (colour-blind safe); every configuration also has its own
@@ -259,40 +394,44 @@ def figure_curves(r: dict, sens: dict, name: str, caption: str) -> str:
     seeds) as a band around the canonical seed; the grey band around B_NX = 0 is
     2 SD of i.i.d. random layouts at K = 10."""
     plt = _plt()
-    fig, axes = plt.subplots(2, 4, figsize=(10.0, 5.0), sharex=True, sharey="row")
+    groups = [("Decoders", DECODERS), ("Encoders", ENCODERS)]
+    fig, axes = plt.subplots(4, 3, figsize=(10.0, 10.0), sharex=True, sharey="row")
     sband = {}
     for c in sens["configs"]:
         alg = "tsne_p30" if c["algorithm"] == "tsne" and c["overrides"].get("perplexity") == 30.0 else c["algorithm"]
         if c.get("curves_full"):
             sband[(c["model"], alg)] = c["curves_full"]
-    for j, (mk, mname) in enumerate(MODELS.items()):
-        for c in (c for c in r["configs"] if c["model"] == mk):
-            col, ls, mkr = STYLE[c["algorithm"]]
-            f = c["curves_full"]
-            K = np.array(f["K"])
-            every = sorted(set((np.geomspace(1, len(K), 10).astype(int) - 1).tolist()))  # even on log K
-            for i, m in enumerate(("R_NX", "B_NX")):
-                ax = axes[i, j]
-                ax.plot(K, f[m], color=col, linestyle=ls, linewidth=1.3, marker=mkr, markersize=3.5,
-                        markevery=every, label=ALGO_PLAIN[c["algorithm"]])
-                b = sband.get((mk, c["algorithm"]))
-                if b:
-                    ax.fill_between(K, b[m]["min"], b[m]["max"], color=col, alpha=0.18, linewidth=0)
-        base = r.get("baselines", {}).get(mk)
-        if base:
-            sd = base["iid"]["B_NX"]["sd"]
-            axes[1, j].axhspan(-2 * sd, 2 * sd, color="#999999", alpha=0.25, linewidth=0)
-        axes[1, j].axhline(0, color="#444444", linewidth=0.7)
-        axes[0, j].set_title(mname, fontsize=11, fontweight="bold")
-        axes[1, j].set_xlabel("$K$ (log scale)")
-        for i in range(2):
-            axes[i, j].set_xscale("log")
-            axes[i, j].axvline(K_MAIN, color="#444444", linewidth=0.6, linestyle=":")
-    axes[0, 0].set_ylabel("$R_{NX}(K)$")
-    axes[1, 0].set_ylabel("$B_{NX}(K)$")
+    for g, (gname, keys) in enumerate(groups):
+        for j, mk in enumerate(keys):
+            mname = MODELS[mk]
+            for c in (c for c in r["configs"] if c["model"] == mk):
+                col, ls, mkr = STYLE[c["algorithm"]]
+                f = c["curves_full"]
+                K = np.array(f["K"])
+                every = sorted(set((np.geomspace(1, len(K), 10).astype(int) - 1).tolist()))  # even on log K
+                for i, m in enumerate(("R_NX", "B_NX")):
+                    ax = axes[2 * g + i, j]
+                    ax.plot(K, f[m], color=col, linestyle=ls, linewidth=1.3, marker=mkr, markersize=3.5,
+                            markevery=every, label=ALGO_PLAIN[c["algorithm"]])
+                    b = sband.get((mk, c["algorithm"]))
+                    if b:
+                        ax.fill_between(K, b[m]["min"], b[m]["max"], color=col, alpha=0.18, linewidth=0)
+            base = r.get("baselines", {}).get(mk)
+            if base:
+                sd = base["iid"]["B_NX"]["sd"]
+                axes[2 * g + 1, j].axhspan(-2 * sd, 2 * sd, color="#999999", alpha=0.25, linewidth=0)
+            axes[2 * g + 1, j].axhline(0, color="#444444", linewidth=0.7)
+            axes[2 * g, j].set_title(f"{mname} ({gname[:-1].lower()})", fontsize=10.5, fontweight="bold")
+            for i in range(2):
+                axes[2 * g + i, j].set_xscale("log")
+                axes[2 * g + i, j].axvline(K_MAIN, color="#444444", linewidth=0.6, linestyle=":")
+        axes[2 * g, 0].set_ylabel("$R_{NX}(K)$")
+        axes[2 * g + 1, 0].set_ylabel("$B_{NX}(K)$")
+    for j in range(3):
+        axes[3, j].set_xlabel("$K$ (log scale)")
     handles, labels = axes[0, 0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="lower center", ncol=5, frameon=False, bbox_to_anchor=(0.5, 0.0))
-    fig.tight_layout(rect=(0, 0.06, 1, 1))
+    fig.tight_layout(rect=(0, 0.035, 1, 1))
     out = ROOT / "docs" / "figures" / f"{name}.png"
     out.parent.mkdir(exist_ok=True)
     fig.savefig(out, dpi=220)
@@ -377,6 +516,8 @@ def main():
     ds = json.loads((ROOT / "data" / "dataset.json").read_text(encoding="utf-8"))
     h = args.hash or ds["dataset_hash"][:12]
     main_r, abl, sens, rob = load("main", h), load("ablation", h), load("sensitivity", h), load("robustness", h)
+    res_path = ROOT / "results" / f"resampling_{h}.json"
+    resamp = json.loads(res_path.read_text(encoding="utf-8")) if res_path.exists() else None
     text = DOCS.read_text(encoding="utf-8").replace("\r\n", "\n")
     for name, body in {
         "dataset": table_dataset(ds),
@@ -385,7 +526,11 @@ def main():
         "category": table_category(main_r),
         "scope": table_scope(main_r),
         "baselines": table_baselines(main_r),
-        "robustness": table_robustness(rob, main_r),
+        "robustness": table_robustness(rob, main_r, sens),
+        "twod": table_two_d(main_r),
+        "unambiguous": table_unambiguous(main_r),
+        "lexical": table_lexical(main_r),
+        **({"resampling": table_resampling(resamp)} if resamp else {}),
         "modelcomp": table_model_comparison(main_r),
         "curves": figure_curves(main_r, sens, "curves_rnx_bnx",
                                 r"Quality $R_{NX}(K)$ (top) and behaviour $B_{NX}(K)$ (bottom) for $K = 1$ to $N-2$, on a "
