@@ -96,7 +96,7 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({
   status,
 }) => {
   return (
-    <aside className="w-[320px] h-full border-r border-[#111111] bg-[#fcfcfc] flex flex-col p-[18px] overflow-y-auto shrink-0 select-none font-sans text-[#111111]">
+    <aside className="w-full h-full bg-[#fcfcfc] flex flex-col p-[18px] overflow-y-auto shrink-0 select-none font-sans text-[#111111]">
       <div className="flex flex-col gap-[14px]">
         {/* Manifold Properties Section */}
         <div>

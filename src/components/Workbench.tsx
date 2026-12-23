@@ -1,0 +1,239 @@
+import { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+import { PanelBottom, PanelLeft, PanelRight, Search, SlidersHorizontal, Upload, Users, X } from 'lucide-react';
+
+/** Layout in the manner of a code editor: title bar with a central command box,
+ *  activity bar, resizable side bars, an editor area with tabs and a resizable
+ *  bottom panel. Sizes and visibility are remembered per browser (best effort). */
+
+type Sizes = { left: number; right: number; bottom: number };
+type Visible = { left: boolean; right: boolean; bottom: boolean };
+
+const STORE = 'ensy.workbench.v1';
+const DEFAULT_SIZES: Sizes = { left: 320, right: 340, bottom: 200 };
+const DEFAULT_VISIBLE: Visible = { left: true, right: true, bottom: true };
+const LIMITS = { left: [220, 560], right: [240, 600], bottom: [96, 480] } as const;
+
+function load(): { sizes: Sizes; visible: Visible } {
+  try {
+    const raw = window.localStorage.getItem(STORE);
+    if (raw) {
+      const v = JSON.parse(raw);
+      return { sizes: { ...DEFAULT_SIZES, ...v.sizes }, visible: { ...DEFAULT_VISIBLE, ...v.visible } };
+    }
+  } catch {
+    /* storage unavailable: defaults */
+  }
+  return { sizes: DEFAULT_SIZES, visible: DEFAULT_VISIBLE };
+}
+
+function save(sizes: Sizes, visible: Visible) {
+  try {
+    window.localStorage.setItem(STORE, JSON.stringify({ sizes, visible }));
+  } catch {
+    /* ignore */
+  }
+}
+
+const clamp = (v: number, [lo, hi]: readonly [number, number]) => Math.min(hi, Math.max(lo, v));
+
+/** Drag handle between two areas; `axis` is the direction the boundary moves. */
+function Sash({ axis, onDrag, label }: { axis: 'x' | 'y'; onDrag: (delta: number) => void; label: string }) {
+  const last = useRef<number | null>(null);
+  const onPointerDown = (e: React.PointerEvent) => {
+    last.current = axis === 'x' ? e.clientX : e.clientY;
+    (e.target as HTMLElement).setPointerCapture(e.pointerId);
+  };
+  const onPointerMove = (e: React.PointerEvent) => {
+    if (last.current === null) return;
+    const now = axis === 'x' ? e.clientX : e.clientY;
+    onDrag(now - last.current);
+    last.current = now;
+  };
+  const end = () => {
+    last.current = null;
+  };
+  return (
+    <div
+      role="separator"
+      aria-label={label}
+      aria-orientation={axis === 'x' ? 'vertical' : 'horizontal'}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={end}
+      onPointerCancel={end}
+      className={
+        'group relative shrink-0 flex items-center justify-center bg-[#fcfcfc] hover:bg-[#e8e8e8] ' +
+        (axis === 'x' ? 'w-[7px] cursor-col-resize flex-col' : 'h-[7px] cursor-row-resize flex-row')
+      }
+    >
+      <span className={'flex gap-[2px] text-[#888] ' + (axis === 'x' ? 'flex-col' : 'flex-row')}>
+        <i className="block w-[3px] h-[3px] rounded-full bg-current" />
+        <i className="block w-[3px] h-[3px] rounded-full bg-current" />
+        <i className="block w-[3px] h-[3px] rounded-full bg-current" />
+      </span>
+    </div>
+  );
+}
+
+function IconButton({ title, active, onClick, children }: { title: string; active?: boolean; onClick: () => void; children: ReactNode }) {
+  return (
+    <button
+      type="button"
+      title={title}
+      aria-label={title}
+      aria-pressed={active}
+      onClick={onClick}
+      className={
+        'w-9 h-9 flex items-center justify-center rounded-[3px] ' +
+        (active ? 'text-black bg-[#ececec]' : 'text-[#666] hover:text-black hover:bg-[#f0f0f0]')
+      }
+    >
+      {children}
+    </button>
+  );
+}
+
+export interface EditorTab {
+  id: string;
+  label: string;
+}
+
+export interface WorkbenchProps {
+  commandText: string;
+  left: ReactNode;
+  right: ReactNode;
+  editor: ReactNode;
+  bottomTabs: { id: string; label: string; content: ReactNode }[];
+  tabs: EditorTab[];
+  activeTab: string;
+  onSelectTab: (id: string) => void;
+  onCloseTab: (id: string) => void;
+  onImportClick: () => void;
+}
+
+export function Workbench(p: WorkbenchProps) {
+  const initial = useRef(load());
+  const [sizes, setSizes] = useState<Sizes>(initial.current.sizes);
+  const [visible, setVisible] = useState<Visible>(initial.current.visible);
+  const [bottomTab, setBottomTab] = useState(p.bottomTabs[0]?.id ?? '');
+
+  useEffect(() => save(sizes, visible), [sizes, visible]);
+
+  const resize = useCallback((key: keyof Sizes, delta: number) => {
+    setSizes((s) => ({ ...s, [key]: clamp(s[key] + delta, LIMITS[key]) }));
+  }, []);
+  const toggle = useCallback((key: keyof Visible) => setVisible((v) => ({ ...v, [key]: !v[key] })), []);
+
+  return (
+    <div className="flex flex-col w-screen h-screen overflow-hidden bg-[#fcfcfc] font-serif antialiased select-none text-[#111111]">
+      {/* title bar */}
+      <header className="h-[38px] shrink-0 flex items-center border-b border-[#111111] px-3 font-sans">
+        <span className="font-serif font-bold tracking-[0.5px] text-[14px] w-[160px]">ENSy</span>
+        <div className="flex-1 flex justify-center">
+          <div
+            className="w-[min(520px,60%)] h-[26px] flex items-center gap-2 px-2.5 border border-[#111111] rounded-[4px] bg-white text-[12.5px] text-[#333] truncate"
+            data-region="command"
+            title={p.commandText}
+          >
+            <Search size={14} className="shrink-0 text-[#777]" />
+            <span className="truncate">{p.commandText}</span>
+          </div>
+        </div>
+        <div className="w-[160px] flex justify-end gap-0.5">
+          <IconButton title="Toggle side bar" active={visible.left} onClick={() => toggle('left')}><PanelLeft size={16} /></IconButton>
+          <IconButton title="Toggle panel" active={visible.bottom} onClick={() => toggle('bottom')}><PanelBottom size={16} /></IconButton>
+          <IconButton title="Toggle inspector" active={visible.right} onClick={() => toggle('right')}><PanelRight size={16} /></IconButton>
+        </div>
+      </header>
+
+      <div className="flex flex-1 min-h-0">
+        {/* activity bar */}
+        <nav className="w-[48px] shrink-0 border-r border-[#111111] flex flex-col items-center gap-1 pt-2 font-sans" aria-label="Activity bar">
+          <IconButton title="Controls" active={visible.left} onClick={() => toggle('left')}><SlidersHorizontal size={18} /></IconButton>
+          <IconButton title="Neighbours inspector" active={visible.right} onClick={() => toggle('right')}><Users size={18} /></IconButton>
+          <IconButton title="Metrics panel" active={visible.bottom} onClick={() => toggle('bottom')}><PanelBottom size={18} /></IconButton>
+          <IconButton title="Import from the Embedding Projector" onClick={p.onImportClick}><Upload size={18} /></IconButton>
+        </nav>
+
+        {visible.left && (
+          <>
+            <div className="h-full shrink-0 flex" style={{ width: sizes.left }} data-region="sidebar-left">
+              {p.left}
+            </div>
+            <Sash axis="x" label="Resize side bar" onDrag={(d) => resize('left', d)} />
+          </>
+        )}
+
+        {/* editor column */}
+        <main className="flex-1 min-w-0 flex flex-col border-x border-[#111111]">
+          <div className="h-[32px] shrink-0 flex items-end gap-0.5 px-1 border-b border-[#111111] font-sans overflow-x-auto" role="tablist">
+            {p.tabs.map((t) => {
+              const active = t.id === p.activeTab;
+              return (
+                <div
+                  key={t.id}
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => p.onSelectTab(t.id)}
+                  className={
+                    'h-[27px] flex items-center gap-1.5 pl-2.5 pr-1 text-[12px] rounded-t-[4px] border border-b-0 cursor-pointer whitespace-nowrap ' +
+                    (active ? 'bg-white border-[#111111] text-black' : 'bg-[#f3f3f3] border-[#cfcfcf] text-[#555] hover:text-black')
+                  }
+                >
+                  <span>{t.label}</span>
+                  {p.tabs.length > 1 && (
+                    <button
+                      type="button"
+                      aria-label={`Close ${t.label}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        p.onCloseTab(t.id);
+                      }}
+                      className="w-[18px] h-[18px] flex items-center justify-center rounded-[3px] text-[#777] hover:bg-[#e4e4e4] hover:text-black"
+                    >
+                      <X size={12} />
+                    </button>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+          <div className="flex-1 min-h-0 relative overflow-hidden" data-region="viewport">
+            {p.editor}
+          </div>
+          {visible.bottom && (
+            <>
+              <Sash axis="y" label="Resize panel" onDrag={(d) => resize('bottom', -d)} />
+              <section className="shrink-0 flex flex-col border-t border-[#111111] font-sans" style={{ height: sizes.bottom }} data-region="panel">
+                <div className="h-[28px] shrink-0 flex items-center gap-3 px-3 border-b border-[#dddddd] text-[11px] uppercase tracking-wide">
+                  {p.bottomTabs.map((t) => (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => setBottomTab(t.id)}
+                      className={'h-full border-b-2 ' + (t.id === bottomTab ? 'border-black text-black font-bold' : 'border-transparent text-[#666] hover:text-black')}
+                    >
+                      {t.label}
+                    </button>
+                  ))}
+                </div>
+                <div className="flex-1 min-h-0 overflow-auto p-2">
+                  {p.bottomTabs.find((t) => t.id === bottomTab)?.content}
+                </div>
+              </section>
+            </>
+          )}
+        </main>
+
+        {visible.right && (
+          <>
+            <Sash axis="x" label="Resize inspector" onDrag={(d) => resize('right', -d)} />
+            <div className="h-full shrink-0 flex" style={{ width: sizes.right }} data-region="sidebar-right">
+              {p.right}
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}

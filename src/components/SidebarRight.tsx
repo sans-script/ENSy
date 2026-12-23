@@ -26,7 +26,7 @@ export const SidebarRight: React.FC<SidebarRightProps> = ({ activeNode, nodes, m
   const containerRef = useRef<HTMLDivElement>(null);
 
   return (
-    <aside className="w-[340px] h-full border-l border-[#111111] bg-[#fcfcfc] flex flex-col p-[18px] overflow-hidden shrink-0 select-none font-sans text-[#111111]">
+    <aside className="w-full h-full bg-[#fcfcfc] flex flex-col p-[18px] overflow-hidden shrink-0 select-none font-sans text-[#111111]">
       {/* the inspector scrolls; the Projector export and the footer stay pinned below it */}
       <div className="flex flex-col flex-1 min-h-0 overflow-y-auto pr-1 -mr-1" ref={containerRef}>
         <span className="block font-serif text-[14px] font-bold uppercase tracking-[0.5px] border-b border-[#111111] pb-[4px] mb-[12px] text-black shrink-0">

@@ -4,6 +4,8 @@ import { Tex } from './Tex';
 import { HEAT_STEPS } from './SpaceVisualizer';
 
 interface MetricsPanelProps {
+  /** Shown inside the workbench panel instead of floating over the viewport. */
+  docked?: boolean;
   meta: SemanticMeta | null;
   metricK: number;
   colorLayer: ColorLayer;
@@ -23,7 +25,8 @@ export const fmt = (v: number, signed = false) =>
   signed ? `${v < 0 ? '−' : '+'} ${Math.abs(v).toFixed(3)}` : v.toFixed(3);
 
 // Same frame as the navigation HUD (BottomHUD): ivory card, black rule, 4px radius, hard shadow.
-const CARD = 'absolute bottom-[16px] right-[16px] z-40 bg-white/95 border border-[#111111] rounded-[4px] shadow-[3px_3px_0px_rgba(0,0,0,1)] font-sans text-[#111111]';
+const DOCK = 'relative font-sans text-[#111111]';
+const FLOAT = 'absolute bottom-[16px] right-[16px] z-40 bg-white/95 border border-[#111111] rounded-[4px] shadow-[3px_3px_0px_rgba(0,0,0,1)] font-sans text-[#111111]';
 // The 2D Silhouette is still computed and served (silhouette_projected_2d); the panel reports only
 // the 3D value, which matches the space being viewed. Set to true to show both.
 const SHOW_SILHOUETTE_2D = false;
@@ -49,7 +52,8 @@ const SteppingDots: React.FC = () => {
 };
 
 /** Co-ranking curves for the current (model, algorithm) and the active colour legend. */
-export const MetricsPanel: React.FC<MetricsPanelProps> = ({ meta, metricK, colorLayer, probeEnabled, error, loading }) => {
+export const MetricsPanel: React.FC<MetricsPanelProps> = ({ meta, metricK, colorLayer, probeEnabled, error, loading, docked }) => {
+  const CARD = docked ? DOCK : FLOAT;
   if (loading) {
     return (
       <div className={`${CARD} max-w-[360px] px-4 py-2.5 text-[12px]`}>
@@ -81,7 +85,7 @@ export const MetricsPanel: React.FC<MetricsPanelProps> = ({ meta, metricK, color
   const density = q?.density.find((d) => d.K === kDensity) ?? q?.density[0];
 
   return (
-    <div className={`${CARD} w-[360px] px-4 py-2.5 text-[12px] pointer-events-auto`}>
+    <div className={`${CARD} ${docked ? 'w-full max-w-[760px]' : 'w-[360px]'} px-4 py-2.5 text-[12px] pointer-events-auto`}>
       {meta.dataset_frozen === false && (
         <div className={NOTE}>
           {meta.model_key?.startsWith('ext-') ? 'Imported dataset' : 'Provisional dataset'}: {meta.dataset_note ?? 'not frozen'}.
