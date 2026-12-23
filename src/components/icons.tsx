@@ -1,5 +1,7 @@
-/** ENSy's own line icons (frames drawn with rx = 1 on a 12-unit frame, about the
- *  same share of the side as the 2 px corner of the 36 px button behind them): drawn on a 16-unit grid with thin black strokes and
+/** ENSy's own line icons. Corner rule for the framed icons: SVG rx is the radius of
+ *  the stroke's centre line, so the outer edge the eye reads has radius
+ *  rx + strokeWidth / 2. Concentric with the 2 px corner of the 36 px button behind
+ *  it (about 1.15 units on this 16-unit grid), rx = 1.15 - 1.3 / 2 = 0.5. drawn on a 16-unit grid with thin black strokes and
  *  square ends, to match the ruled, print-like style of the interface (black
  *  rules, serif type, hard shadows). No icon library is used. */
 import { SVGProps } from 'react';
@@ -50,7 +52,7 @@ export const IconNeighbours = (p: IconProps) => (
 /** A small table (the co-ranking metrics panel). */
 export const IconMetrics = (p: IconProps) => (
   <Icon {...p}>
-    <rect x="1.8" y="2.5" width="12.4" height="11" rx="1" />
+    <rect x="1.8" y="2.5" width="12.4" height="11" rx="0.5" />
     <path d="M1.8 6h12.4M6 6v7.5M1.8 9.75h12.4" strokeWidth={0.9} />
   </Icon>
 );
@@ -69,14 +71,14 @@ const Frame = ({ region, ...p }: IconProps & { region: 'left' | 'bottom' | 'righ
   return (
     <Icon {...p}>
       <defs>
-        <clipPath id={clip}><rect x="1.8" y="2.5" width="12.4" height="11" rx="1" /></clipPath>
+        <clipPath id={clip}><rect x="1.8" y="2.5" width="12.4" height="11" rx="0.5" /></clipPath>
       </defs>
       <g clipPath={`url(#${clip})`}>
         {region === 'left' && <rect x="1.8" y="2.5" width="4" height="11" fill="currentColor" stroke="none" />}
         {region === 'right' && <rect x="10.2" y="2.5" width="4" height="11" fill="currentColor" stroke="none" />}
         {region === 'bottom' && <rect x="1.8" y="9.5" width="12.4" height="4" fill="currentColor" stroke="none" />}
       </g>
-      <rect x="1.8" y="2.5" width="12.4" height="11" rx="1" />
+      <rect x="1.8" y="2.5" width="12.4" height="11" rx="0.5" />
     </Icon>
   );
 };
@@ -114,7 +116,7 @@ export const IconPlus = (p: IconProps) => (
 /** A small scatter of points in three colours, as in the viewer (tab glyph). */
 export const IconProjection = (p: IconProps) => (
   <Icon {...p}>
-    <rect x="1.8" y="1.8" width="12.4" height="12.4" rx="1" strokeWidth={1} />
+    <rect x="1.8" y="1.8" width="12.4" height="12.4" rx="0.5" strokeWidth={1} />
     <circle cx="5" cy="5.5" r="1.3" fill="#4338ca" stroke="none" />
     <circle cx="10.5" cy="5" r="1.3" fill="#a16207" stroke="none" />
     <circle cx="7.5" cy="10.5" r="1.3" fill="#be185d" stroke="none" />
