@@ -1,4 +1,4 @@
-import { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+import { ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { IconClose, IconControls, IconFullScreen, IconImport, IconInspector, IconMetrics, IconNeighbours, IconPanel, IconPlus, IconProjection, IconSearch, IconSideBar } from './icons';
 
 /** Layout in the manner of a code editor, after docs/design/panel-layout-sketch.png:
@@ -94,6 +94,43 @@ function IconButton({ title, active, onClick, children }: { title: string; activ
 }
 
 const TAB_BG = '#ffffff'; // same as the editor below, so the active tab merges with it
+const R = 8; // corner radius of the tab top and of the curves at its base
+
+/** Outline of the active tab as ONE continuous path (rounded top, straight sides,
+ *  and the base curving out into the baseline, as in Chrome). Drawing it in one
+ *  piece keeps the curves and the sides on the same half-pixel grid; the fill
+ *  hides the baseline under the tab. */
+function ActiveTabShape() {
+  const ref = useRef<SVGSVGElement>(null);
+  const [box, setBox] = useState<{ w: number; h: number } | null>(null);
+  useLayoutEffect(() => {
+    const el = ref.current?.parentElement;
+    if (!el) return;
+    const measure = () => setBox({ w: el.offsetWidth, h: el.offsetHeight });
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const w = box?.w ?? 0, h = box?.h ?? 0;
+  const x0 = R + 0.5, x1 = R + w - 0.5, B = h - 0.5, t = 0.5;
+  const outline =
+    `M 0.5 ${B} A ${R} ${R} 0 0 0 ${x0} ${B - R} ` +
+    `L ${x0} ${t + R} A ${R} ${R} 0 0 1 ${x0 + R} ${t} ` +
+    `L ${x1 - R} ${t} A ${R} ${R} 0 0 1 ${x1} ${t + R} ` +
+    `L ${x1} ${B - R} A ${R} ${R} 0 0 0 ${x1 + R} ${B}`;
+  return (
+    <svg ref={ref} aria-hidden="true" width={w + 2 * R} height={h}
+      style={{ position: 'absolute', left: -R, top: 0, zIndex: -1, overflow: 'visible', pointerEvents: 'none' }}>
+      {box && (
+        <>
+          <path d={`${outline} L ${w + 2 * R} ${h} L 0 ${h} Z`} fill={TAB_BG} />
+          <path d={outline} fill="none" stroke="#111111" strokeWidth={1} />
+        </>
+      )}
+    </svg>
+  );
+}
 const STRIP_BG = '#ffffff';
 
 /** Tab strip in the manner of Google Chrome: the active tab takes the colour of the
@@ -104,17 +141,6 @@ function ChromeTabs({ tabs, activeTab, onSelectTab, onCloseTab, onNewTab }: {
   tabs: EditorTab[]; activeTab: string; onSelectTab: (id: string) => void; onCloseTab: (id: string) => void; onNewTab: () => void;
 }) {
   const activeIndex = tabs.findIndex((t) => t.id === activeTab);
-  // The base of the active tab curves out into the baseline, as in Chrome: a
-  // quarter circle, filled with the tab colour (hiding the baseline under it)
-  // and stroked like the tab outline.
-  const Foot = ({ side }: { side: 'left' | 'right' }) => (
-    <svg width="9" height="9" viewBox="0 0 9 9" aria-hidden="true"
-      style={{ position: 'absolute', bottom: -1, [side]: -9, overflow: 'visible' }}>
-      {side === 'left'
-        ? <><path d="M9 0 V9 H0 A9 9 0 0 0 9 0 Z" fill={TAB_BG} /><path d="M9 0 A9 9 0 0 1 0 9" fill="none" stroke="#111111" strokeWidth="1" /></>
-        : <><path d="M0 0 V9 H9 A9 9 0 0 1 0 0 Z" fill={TAB_BG} /><path d="M0 0 A9 9 0 0 0 9 9" fill="none" stroke="#111111" strokeWidth="1" /></>}
-    </svg>
-  );
   return (
     <div className="h-[38px] shrink-0 flex items-end pl-[12px] pr-2 pt-[6px] font-sans border-b border-[#111111]" style={{ background: STRIP_BG }} role="tablist">
       {tabs.map((t, i) => {
@@ -136,14 +162,12 @@ function ChromeTabs({ tabs, activeTab, onSelectTab, onCloseTab, onNewTab }: {
             }}
             className={
               'group relative h-[32px] min-w-[56px] max-w-[240px] flex-1 flex items-center gap-2 pl-3 pr-1.5 text-[12px] rounded-t-[8px] cursor-default ' +
-              (active ? 'text-black z-10 border border-b-0 border-[#111111] -mb-px h-[33px]' : 'text-[#3c3c3c] hover:bg-[#f2f2f2] mb-[3px] h-[28px] rounded-[6px]')
+              (active ? 'text-black z-10 -mb-px h-[33px]' : 'text-[#3c3c3c] hover:bg-[#f2f2f2] mb-[3px] h-[28px] rounded-[6px]')
             }
-            style={active ? { background: TAB_BG } : undefined}
           >
             {active && (
               <>
-                <Foot side="left" />
-                <Foot side="right" />
+                <ActiveTabShape />
               </>
             )}
             <IconProjection size={14} className="shrink-0 text-[#111]" />
