@@ -1,5 +1,11 @@
 # Report of the simulated peer review (ENSy)
 
+> **Status.** This report concerns version 2.2.0 and an earlier model set
+> (decoders and encoders, N = 438). The decisions taken on it are in
+> [`ROUND3_CONSENSUS.md`](ROUND3_CONSENSUS.md); the review of the current
+> version (six tied causal Transformers, N = 432) is in
+> [`ROUND4_SIX_MODELS.md`](ROUND4_SIX_MODELS.md).
+
 Three expert reviewers, simulated by independent agents,
 reviewed the paper (version 2.2.0, commit c9be343) and the code in two
 rounds: an independent review and a discussion in which each one read,

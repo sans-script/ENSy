@@ -1,5 +1,11 @@
 # Report of the mock TCC (undergraduate thesis) defence (ENSy)
 
+> **Status.** This report concerns version 2.2.0 and an earlier model set
+> (decoders and encoders, N = 438). The decisions taken on it are in
+> [`ROUND3_CONSENSUS.md`](ROUND3_CONSENSUS.md); the review of the current
+> version (six tied causal Transformers, N = 432) is in
+> [`ROUND4_SIX_MODELS.md`](ROUND4_SIX_MODELS.md).
+
 Simulated oral examination carried out on 22 and 23 December 2026 on the paper
 `docs/DOCS.tex` (version 2.2.0, commit c9be343) and the repository at the same
 revision. Three examiners with distinct profiles prepared the examination

@@ -1,4 +1,9 @@
-# Audit and consolidation report: ENSy v2.2.0
+# Audit and consolidation report: ENSy v2.2.0 to v2.3.0
+
+> Sections 1 to 10 record the audit of 22 and 23 December 2026 as it was carried
+> out, on earlier model sets (four, then six models including encoders). The
+> change to the current set of six tied causal Transformers and the closing
+> state are in section 11.
 
 Technical, scientific and documentation audit carried out on 22 December 2026, on the
 `dev` branch. It compares the project with the **approved scope document**
@@ -207,8 +212,8 @@ environment also had a drift that the bisection exposed: its venv held numba
 0.65.1 and llvmlite 0.47.0 instead of the pinned 0.68.0 and 0.50.0; it was
 re-synchronised with `requirements.txt`.
 
-The canonical numbers of the paper are those of run 51198503602 (AMD EPYC 7763,
-without AVX-512).
+The canonical numbers of the paper were then those of run 51198503602 (AMD EPYC
+7763, without AVX-512). For the current model set see section 11.
 
 **Reproduction on another processor without AVX-512.** With these settings, the
 workstation (Intel Core i9-13900K) redid the main matrix of the four models and compared it with the canonical run (AMD EPYC 7763):
@@ -336,13 +341,14 @@ blocks Hugging Face); on the workstation and in CI they run and pass.
 
 ## 9. Pending items
 
+State at the close of 23 December 2026 (section 11). The items of the earlier
+version of this table (GPU frame rate, NotebookLM login, screenshots) are done.
+
 | Pending item | Why it is pending | How to close it |
 |---|---|---|
-| Physical tests of the DualShock 4 over USB and Bluetooth (GP-1…GP-13) | they require the controller | script in `TEST_PLAN.md`, section 6; adjust `GAMEPAD_LOOK_SPEED` and `STICK_DEADZONE` if necessary |
-| FPS on a machine with a GPU | the workstation does not expose the GPU to the browser inside WSL | `python docs/bench_frontend.py` on the presentation machine |
-| Re-consulting the sources in NotebookLM | Google login expired | `nlm login --clear` and then request the re-consultation |
-| Screenshots of the paper (`docs/screenshots/`) | they were taken in October; the values visible in the t-SNE/UMAP panels may differ from the new canonical numbers | `python docs/capture_screenshots.py` with the server and `HF_TOKEN` |
-| Distribution as an installable application | new request, outside the approved scope (the v2.1.2 plan listed "no desktop packaging" as a non-goal) | see the assessment in the final report of the conversation |
+| Physical tests of the DualShock 4 over USB and Bluetooth (GP-1…GP-13) | they require the controller in hand; a simulated controller passes 16/16 | script in `TEST_PLAN.md`, section 6; adjust `GAMEPAD_LOOK_SPEED` and `STICK_DEADZONE` if necessary |
+| Cause of the last-bit PCA difference on Windows | found on 23 December (section 11); results are reproduced on Linux, and the paper states the limit | compare the LAPACK/OpenBLAS paths of the Windows and Linux wheels stage by stage, as was done for AVX-512 (section 4) |
+| Distribution as an installable application | outside the approved scope (the v2.1.2 plan listed "no desktop packaging" as a non-goal) | not planned |
 
 ---
 
@@ -395,3 +401,68 @@ Resulting changes (version 2.3.0):
   as rotation or reflection, Okabe-Ito palette with distinct line styles and markers,
   new figure R_NX(K) and B_NX(K) with seed bands; probing colours
   in the frontend also Okabe-Ito.
+
+---
+
+## 11. Six tied causal Transformers and closing state (23 December 2026)
+
+**Model set.** The earlier sets mixed decoders and encoders and included a
+distilled checkpoint (Gemma 2 2B) and an instruction-tuned one (Qwen 2.5
+Instruct). The set was replaced by one class with fixed inclusion criteria:
+Transformer pre-trained from scratch by next-token prediction, base
+checkpoint, input matrix tied to the output layer, one model per laboratory
+(paper, section "Models"): GPT-2, Qwen 2.5 0.5B, Gemma 2B (v1), OLMo 1B,
+SmolLM2 360M, BLOOM 560M. Tying is a test (`tests/test_models.py::test_input_matrix_is_tied`).
+Every fact about the models in the paper (data, tokens, sequence length,
+positions, tokenizer, tying, BLOOM's embedding LayerNorm, Gemma 2's
+distillation) was checked in the authors' reports through NotebookLM
+(notebook "TCC ENSy: Redução de Dimensionalidade e Embeddings (fontes)", full-text
+PDFs added on 23 December) and the bibliographic data on the ACL Anthology.
+
+**Dataset.** Rebuilt with transformers 5.27.1: N = 432 (144 per category),
+hash `37ad3d560734`. The other five models together keep 146 function words;
+BLOOM's tokenizer splits two.
+
+**Results and reproduction.** The five analyses were computed on the
+workstation (Intel Core i9-13900K, Linux, no AVX-512) with the commands of the
+canonical workflow and committed (0af8417). Workflow run 51451412015 on dev, on
+an Intel Xeon Platinum 8573C with AVX-512, reproduced every number (largest
+difference 3.7e-9) and the 72 layouts of the main matrix and the ablation bit
+for bit.
+
+**Windows.** On the notebook (Ryzen 5 5500U, Windows), with the same package
+versions and kernel settings, Isomap is identical, PCA differs by at most
+2.1e-15, and t-SNE and UMAP reach different layouts (Qwen 2.5 at K = 10:
+trustworthiness up to 0.0013 and B_NX up to 0.009 apart; UMAP B_NX +0.014 on
+Windows, +0.023 on Linux). The cause of the PCA difference was not isolated.
+The claim of bit-identical layouts was scoped to Linux in `ensy/__init__.py`,
+the README and the paper.
+
+**Paper.** Prose rewritten for the new set (abstract, introduction, models with
+a table of pre-training facts, dataset, every results subsection, discussion,
+limitations, conclusion, appendices); references r54 to r58 added (Gemma 2,
+OLMo, SmolLM2, BLOOM, Press and Wolf), RoBERTa and ModernBERT removed.
+`docs/check_claims.py` rewritten for the new prose: 0 failures. Findings that
+changed with the new set: t-SNE at perplexity 30 is extrusive in every model,
+seed and variant in 3D but not in Gemma in 2D; Gemma and BLOOM, the spaces with
+the strongest common direction, are the least faithfully projected; centring
+lifts Gemma but not BLOOM.
+
+**Interface.** Editor-like workbench (title bar with command box, activity bar,
+side bars, tabs per model and projection, bottom panel), own icon set, Chrome-
+style tabs; screenshots recaptured on the workstation with a Chromium that
+supports CSS `text-box`, so the numbers in them equal the committed results.
+
+**Frame rate.** Notebook (native, Edge 159): N = 432 at the 60 Hz display rate
+with or without labels; N = 3,000: 44.8 to 46.2 FPS with labels, 52.9 to 53.9
+without. Workstation (WSL): 21 to 32 FPS at N = 432 in a slow session
+(`docs/benchmarks/README.md`).
+
+**Dependencies.** Security bump (Pillow, nltk, transformers, huggingface_hub,
+tokenizers, torch, pytest family, requests explicit, accelerate removed, vite,
+npm audit fix) validated by CI with identical numbers. The Dependabot alerts
+of `production` close when `dev` is merged.
+
+**Review.** A new round of three independent reviewers on this version is
+recorded in [`review/ROUND4_SIX_MODELS.md`](review/ROUND4_SIX_MODELS.md).
+
