@@ -24,7 +24,8 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs" / "DOCS.tex"
 
-MODELS = {"qwen": "Qwen 2.5 0.5B", "gemma2": "Gemma 2 2B", "gpt2": "GPT-2", "bert": "BERT base"}
+MODELS = {"gpt2": "GPT-2", "qwen": "Qwen 2.5 0.5B", "gemma2": "Gemma 2 2B", "bert": "BERT base", "roberta": "RoBERTa base", "modernbert": "ModernBERT base"}
+DECODERS, ENCODERS = ("gpt2", "qwen", "gemma2"), ("bert", "roberta", "modernbert")
 ALGOS = {"pca": "PCA", "tsne": "t-SNE ($p=5$)", "tsne_p30": "t-SNE ($p=30$)", "umap": "UMAP", "isomap": "Isomap"}
 ALGO_PLAIN = {"pca": "PCA", "tsne": "t-SNE p=5", "tsne_p30": "t-SNE p=30", "umap": "UMAP", "isomap": "Isomap"}
 K_MAIN = 10

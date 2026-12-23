@@ -12,7 +12,7 @@ export interface Neighbor {
 }
 
 /** The four models of the paper, or a dataset imported from the TF Embedding Projector. */
-export type ModelKey = 'qwen' | 'gemma2' | 'gpt2' | 'bert' | `ext-${string}`;
+export type ModelKey = 'gpt2' | 'qwen' | 'gemma2' | 'bert' | 'roberta' | 'modernbert' | `ext-${string}`;
 /** ENSy's projections, or a Projector bookmark of an imported dataset (measured as given). */
 export type Algorithm = 'umap' | 'tsne' | 'tsne_p30' | 'pca' | 'isomap' | 'pca_nc' | `bm${number}`;
 

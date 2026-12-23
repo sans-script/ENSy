@@ -196,10 +196,12 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({
               value={modelKey}
               onChange={onModelKeyChange}
               options={[
-                { value: 'qwen', label: 'Qwen 2.5 0.5B-Instruct', text: 'Qwen 2.5 0.5B-Instruct' },
-                { value: 'gemma2', label: 'Gemma 2 2B', text: 'Gemma 2 2B: google/gemma-2-2b' },
-                { value: 'gpt2', label: 'GPT-2 (124M)', text: 'GPT-2 124M: openai-community/gpt2' },
-                { value: 'bert', label: 'BERT base uncased', text: 'BERT base uncased' },
+                { value: 'gpt2', label: 'GPT-2 (124M)', text: 'Decoder · GPT-2 124M: openai-community/gpt2' },
+                { value: 'qwen', label: 'Qwen 2.5 0.5B-Instruct', text: 'Decoder · Qwen 2.5 0.5B-Instruct' },
+                { value: 'gemma2', label: 'Gemma 2 2B', text: 'Decoder · Gemma 2 2B: google/gemma-2-2b' },
+                { value: 'bert', label: 'BERT base uncased', text: 'Encoder · BERT base uncased' },
+                { value: 'roberta', label: 'RoBERTa base', text: 'Encoder · RoBERTa base: FacebookAI/roberta-base' },
+                { value: 'modernbert', label: 'ModernBERT base', text: 'Encoder · ModernBERT base: answerdotai/ModernBERT-base' },
                 ...externals.map((e) => ({
                   value: e.key,
                   label: `Imported: ${e.name}`,

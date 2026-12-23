@@ -34,8 +34,8 @@ BASE_SETTINGS = {
     "probeEnabled": False, "currentFilter": "all", "metricK": 10,
     "showBottomHud": True, "cameraMode": "perspective", "fov": 30,
 }
-MODEL_NAMES = {"qwen": "Qwen 2.5 0.5B-Instruct", "gemma2": "Gemma 2 2B",
-               "gpt2": "GPT-2", "bert": "BERT base uncased"}
+MODEL_NAMES = {"gpt2": "GPT-2", "qwen": "Qwen 2.5 0.5B-Instruct", "gemma2": "Gemma 2 2B",
+               "bert": "BERT base uncased", "roberta": "RoBERTa base", "modernbert": "ModernBERT base"}
 ALGO_NAMES = {"pca": "PCA (centered)", "tsne": "t-SNE (perplexity 5)",
               "tsne_p30": "t-SNE (perplexity 30)", "umap": "UMAP", "isomap": "Isomap"}
 
