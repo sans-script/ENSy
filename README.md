@@ -152,15 +152,17 @@ The server keeps the extracted rows on disk (`.cache/embeddings/`) and every com
 
 ## 7. Dimensionality reduction algorithms
 
-All algorithms receive the L2-normalised N × d matrix and return N × 3 coordinates. Every parameter is written out in `ensy/projection.py` (`PARAMS`), including library defaults, so results do not depend on an installed version's defaults. Parameters were fixed before the results were collected.
+All algorithms receive the L2-normalised $N \times d$ matrix and return $N \times 3$ coordinates. Every parameter is written out in `ensy/projection.py` (`PARAMS`), including library defaults, so results do not depend on an installed version's defaults. Parameters were fixed before the results were collected.
 
 | Algorithm | Idea | Parameters | What it preserves / known limits |
 |---|---|---|---|
-| **PCA** (Pearson, 1901; Hotelling, 1933) | Linear projection onto the 3 directions of maximum variance: SVD of the centred data, X_c = UΣVᵀ, Y = X_c V₁:₃ | centred; full SVD; sign of each component fixed so its largest loading is positive | Global linear structure; 3 components keep only ~8–11% of the variance here, so local neighbourhoods suffer |
+| **PCA** (Pearson, 1901; Hotelling, 1933) | Linear projection onto the 3 directions of maximum variance: SVD of the centred data, $X_c = U \Sigma V^\top$, $Y = X_c V_{:,1:3}$ | centred; full SVD; sign of each component fixed so its largest loading is positive | Global linear structure; 3 components keep only a small share of the variance here (Table II of the paper), so local neighbourhoods suffer |
 | **PCA-NC** | As PCA, without centring | ablation only, never in the main matrix | Shows the effect of the mean vector of anisotropic embedding spaces |
-| **t-SNE** (van der Maaten & Hinton, 2008) | Matches neighbour probabilities: Gaussian kernel in the original space, Student-t in the projection, minimising KL(P‖Q) | perplexity **5** and **30**; cosine; PCA init; learning rate "auto"; 1000 iterations; early exaggeration 12; Barnes-Hut, θ = 0.5; seed 42 | Local neighbourhoods; global distances and cluster sizes are not meaningful; the sign of B_NX depends on perplexity, so both are reported |
-| **UMAP** (McInnes et al., 2018) | Fuzzy k-NN graph in the original space, layout optimised by cross-entropy | 15 neighbours; min. distance 0.1; cosine; seed 42 | Local structure with more global arrangement than t-SNE; stochastic and platform-dependent like t-SNE |
-| **Isomap** (Tenenbaum et al., 2000) | Geodesic distances as shortest paths in a k-NN graph, embedded by classical MDS | 15 neighbours; cosine | Points outside the graph's giant component have no finite geodesic distance and are **removed** (the authors' note 19), never bridged; removed words are reported |
+| **t-SNE** (van der Maaten & Hinton, 2008) | Matches neighbour probabilities: Gaussian kernel in the original space, Student-t in the projection, minimising $\mathrm{KL}(P \,\Vert\, Q)$ | perplexity **5** and **30**; cosine; PCA init; learning rate "auto"; 1000 iterations; early exaggeration 12; Barnes-Hut, $\theta = 0.5$; seed 42 | Local neighbourhoods; global distances and cluster sizes are not meaningful; the sign of $B_{NX}$ depends on perplexity, so both are reported |
+| **UMAP** (McInnes et al., 2018) | Fuzzy $k$-NN graph in the original space, layout optimised by cross-entropy | 15 neighbours; min. distance 0.1; cosine; seed 42; curve parameters $a$, $b$ written out | Local structure with more global arrangement than t-SNE |
+| **Isomap** (Tenenbaum et al., 2000) | Geodesic distances as shortest paths in a $k$-NN graph, embedded by classical MDS | 15 neighbours; cosine; exact (dense) eigendecomposition | Points outside the graph's giant component have no finite geodesic distance and are **removed** (the authors' note 19), never bridged; removed words are reported |
+
+**Reproducibility across machines.** With a fixed seed, t-SNE and UMAP still depend on the processor's numerical kernels and on the number of threads. ENSy pins both (`ensy/__init__.py`, `ensy/projection.py`): OpenBLAS runs single-threaded with its Haswell kernels, NumPy's AVX-512 loops are disabled, numba compiles for a fixed x86-64 target, UMAP's curve parameters are given explicitly, and Isomap uses the deterministic dense eigensolver. The 20 layouts of the four original models were verified bit-identical on an AVX-512 Xeon (2 cores) and an AVX2 Core i9-13900K (32 threads) with `scripts/layout_fingerprint.py`, and the CI checks every layout bit for bit against the committed ones.
 
 ![The five projections of Gemma 2 2B](docs/figures/projections_gemma2.png)
 
@@ -174,52 +176,51 @@ All algorithms receive the L2-normalised N × d matrix and return N × 3 coordin
 
 *The same algorithm (UMAP, same parameters) on the four models. In GPT-2 the function words form a separate island; in BERT nouns and verbs overlap the most.*
 
-Stochastic methods (t-SNE, UMAP) are reproducible only on a fixed software and hardware stack; the paper's canonical numbers come from the GitHub Actions run, and a seed-and-perplexity sensitivity analysis is reported separately.
-
 ## 8. Quality measures
 
-Each concept of the scope document's measurement table has its measure. K is the neighbourhood size; the main tables use K ∈ {5, 10, 15, 20}, with K = 10 as the reference value (Venna & Kaski, 2006), and Q_NX, R_NX and B_NX are also computed for every K from 1 to N − 2. Every measure is also computed on random layouts (i.i.d. Gaussian points and random linear projections) as a reference.
+Each concept of the scope document's measurement table has its measure. $K$ is the neighbourhood size; the main tables use $K \in \{5, 10, 15, 20\}$, with $K = 10$ as the reference value (Venna & Kaski, 2006), and $Q_{NX}$, $R_{NX}$ and $B_{NX}$ are also computed for every $K$ from 1 to $N - 2$. Every measure is also computed on random layouts (i.i.d. Gaussian points and random linear projections) as a reference.
 
 ### 8.1 Neighbourhood: co-ranking framework (`ensy/coranking.py`)
 
-ρ_ij is the rank of j among the neighbours of i in the original space and r_ij its rank in the projection (self = 0, ties broken by index). The co-ranking matrix Q (Lee & Verleysen, 2009) counts pairs with ρ_ij = k and r_ij = l.
+$\rho_{ij}$ is the rank of $j$ among the neighbours of $i$ in the original space and $r_{ij}$ its rank in the projection (self = 0, ties broken by index). The co-ranking matrix $Q$ (Lee & Verleysen, 2009) has entries $q_{kl} = \lvert\{(i, j) : \rho_{ij} = k,\ r_{ij} = l\}\rvert$ for $k, l = 1, \dots, N-1$.
 
 | Measure | Definition | Reading |
 |---|---|---|
-| Trustworthiness M_T(K) (Venna & Kaski, 2001) | 1 − 2/G_K · Σ_{LL_K} (k − K) q_kl | penalises false neighbours (hard intrusions) |
-| Continuity M_C(K) | 1 − 2/G_K · Σ_{UR_K} (l − K) q_kl | penalises missing neighbours (hard extrusions) |
-| Q_NX(K) | (1/KN) Σ_{UL_K} q_kl | average fraction of shared K-neighbours |
-| B_NX(K) | U_X(K) − U_N(K) (Lee & Verleysen, 2009, Eqs. 22–23) | > 0 intrusive, < 0 extrusive, ≈ 0 balanced |
-| B_TC(K) | M_C(K) − M_T(K) (Eq. 27) | second behaviour indicator, weighting hard events |
-| B_NX,i(K) | the same masks applied to the counts of one point | per-token contribution; mean_i B_NX,i = B_NX exactly |
-| R_NX(K), AUC_lnK | R_NX = ((N−1) Q_NX − K)/(N−1−K): 0 for a random layout, 1 for a perfect one; AUC_lnK = Σ_K R_NX(K)/K / Σ_K 1/K (Lee, Peluffo-Ordóñez & Verleysen, 2015) | quality at every scale; the area weights small K most |
-| LCMC | Q_NX − K/(N−1) (Chen & Buja, 2009) | served by the API |
+| Trustworthiness $M_T(K)$ (Venna & Kaski, 2001) | $1 - \dfrac{2}{G_K} \displaystyle\sum_{k > K,\ l \le K} (k - K)\, q_{kl}$ | penalises false neighbours (hard intrusions) |
+| Continuity $M_C(K)$ | $1 - \dfrac{2}{G_K} \displaystyle\sum_{k \le K,\ l > K} (l - K)\, q_{kl}$ | penalises missing neighbours (hard extrusions) |
+| $Q_{NX}(K)$ | $\dfrac{1}{KN} \displaystyle\sum_{k \le K,\ l \le K} q_{kl}$ | average fraction of shared $K$-neighbours |
+| $B_{NX}(K)$ | $U_X(K) - U_N(K)$, with $U_X = \dfrac{1}{KN}\displaystyle\sum_{k < l \le K} q_{kl}$ and $U_N = \dfrac{1}{KN}\displaystyle\sum_{l < k \le K} q_{kl}$ (Lee & Verleysen, 2009, Eqs. 22 and 23) | $> 0$ intrusive, $< 0$ extrusive, $\approx 0$ balanced |
+| $B_{TC}(K)$ | $M_C(K) - M_T(K)$ (Eq. 27) | second behaviour indicator, weighting hard events |
+| $B_{NX,i}(K)$ | the same masks applied to the counts of one point | per-token contribution; $\frac{1}{N}\sum_i B_{NX,i} = B_{NX}$ exactly |
+| $R_{NX}(K)$ | $\dfrac{(N-1)\,Q_{NX}(K) - K}{N - 1 - K}$ | 0 for a random layout, 1 for a perfect one |
+| $\mathrm{AUC}_{\ln K}$ | $\dfrac{\sum_{K=1}^{N-2} R_{NX}(K)/K}{\sum_{K=1}^{N-2} 1/K}$ (Lee, Peluffo-Ordóñez & Verleysen, 2015) | quality at every scale; the area weights small $K$ most |
+| LCMC | $Q_{NX}(K) - \dfrac{K}{N-1}$ (Chen & Buja, 2009) | served by the API |
 
-with G_K = NK(2N − 3K − 1) for K < N/2.
+with $G_K = NK(2N - 3K - 1)$ for $K < N/2$ and $G_K = N(N-K)(N-K-1)$ otherwise.
 
 ### 8.2 Cluster separation (reference partition)
 
 | Measure | Definition | Reading |
 |---|---|---|
-| 10-NN purity h_10 (neighbourhood hit, Espadoto et al., 2021) | mean fraction of each word's 10 nearest neighbours in the same category | local coherence; chance 1/3; computed the same way in both spaces |
-| Rank separation A_sep | probability that a within-category pair is closer than a between-category pair | global separation; 0.5 = chance; scale-free, so comparable between spaces |
-| Silhouette s (Rousseeuw, 1987) | mean of (b(i) − a(i)) / max(a(i), b(i)) | in the projection only: its value depends on the spread of the distances, which differs by an order of magnitude between R^d and 3-D |
-| Davies-Bouldin DB (Davies & Bouldin, 1979) | mean over categories of max_j (S_i + S_j) / M_ij | lower = better separated; in the projection |
+| 10-NN purity $h_{10}$ (neighbourhood hit, Espadoto et al., 2021) | $\dfrac{1}{10N}\displaystyle\sum_i \lvert\{ j \in \mathcal{N}_{10}(i) : c_j = c_i \}\rvert$ | local coherence; chance $1/3$; computed the same way in both spaces |
+| Rank separation $A_{\mathrm{sep}}$ | $P(d_{ij} < d_{kl})$ for a random within-category pair $(i,j)$ and a random between-category pair $(k,l)$ (area under the ROC curve of the pairwise distances) | global separation; 0.5 = chance; scale-free, so comparable between spaces |
+| Silhouette $s$ (Rousseeuw, 1987) | $\dfrac{1}{N}\displaystyle\sum_i \dfrac{b(i) - a(i)}{\max\{a(i), b(i)\}}$ | in the projection only: its value depends on the spread of the distances, which differs by an order of magnitude between $\mathbb{R}^d$ and 3-D |
+| Davies-Bouldin $DB$ (Davies & Bouldin, 1979) | $\dfrac{1}{C}\displaystyle\sum_{i} \max_{j \ne i} \dfrac{S_i + S_j}{M_{ij}}$ | lower = better separated; in the projection |
 
-All measure separation, not its cause.
+All measure separation, not its cause. Two lexical controls check that cause: $h_{10}$ recomputed with inflections of the same lemma removed from the candidate neighbours (WordNet lemmatizer), and $h_{10}$ counted only over neighbours from a different frequency tercile (PTB counts and the external `wordfreq` Zipf frequency).
 
 ### 8.3 Global structure (`ensy/quality.py`)
 
 | Measure | Definition | Reading |
 |---|---|---|
-| Scale-normalised stress SNS (Smelser, Miller & Kobourov, 2024) | min over α of √(Σ (d_ij − α δ_ij)² / Σ d_ij²), with α* = Σ d δ / Σ δ² | 0 = scaled isometry. On these data it does not discriminate: the original distances are concentrated, its optimum is √(1 − c²) (c the cosine between the two distance vectors), and random layouts reach the same values |
-| Distance correlations r_D, ρ_D | Pearson and Spearman correlation of all N(N−1)/2 original and projected distances (ρ_D is ZADU's `srho`, Jeon et al., 2023) | 1 = proportions (r_D) or order (ρ_D) of all distances kept |
+| Scale-normalised stress SNS (Smelser, Miller & Kobourov, 2024) | $\min_{\alpha > 0} \sqrt{\dfrac{\sum_{i<j} (d_{ij} - \alpha\,\delta_{ij})^2}{\sum_{i<j} d_{ij}^2}}$, minimised at $\alpha^\ast = \dfrac{\sum d_{ij}\delta_{ij}}{\sum \delta_{ij}^2}$ | 0 = scaled isometry. On these data it does not discriminate: the original distances are concentrated, its optimum is $\sqrt{1 - c^2}$ ($c$ the cosine between the two distance vectors), and random layouts reach the same values |
+| Distance correlations $r_D$, $\rho_D$ | Pearson and Spearman correlation of all $N(N-1)/2$ original and projected distances ($\rho_D$ is ZADU's `srho`, Jeon et al., 2023) | 1 = proportions ($r_D$) or order ($\rho_D$) of all distances kept |
 
-d_ij is the Euclidean distance between L2-normalised vectors (monotone in cosine) and δ_ij the projected distance. Both are dominated by large distances: they describe the arrangement of the whole cloud.
+$d_{ij}$ is the Euclidean distance between L2-normalised vectors (monotone in cosine) and $\delta_{ij}$ the projected distance. Both are dominated by large distances: they describe the arrangement of the whole cloud.
 
 ### 8.4 Local density (`ensy/quality.py`)
 
-Local radius R_K(i) = mean squared distance from i to its K nearest neighbours, in each space. Density preservation = Spearman (ρ_dens) and Pearson (r_dens) correlation of log R_K in the original space and in the projection; the Spearman value is read first, because a single point ejected far from the cloud dominates the Pearson one (Narayan, Berger & Cho, 2021, the densMAP evaluation). ENSy uses uniform weights on the K nearest neighbours instead of the paper's t-SNE/UMAP kernel weights, so the same number is comparable across all four algorithms. 1 = relative densities kept.
+Local radius $R_K(i) = \frac{1}{K}\sum_{j \in \mathcal{N}_K(i)} d_{ij}^2$, the mean squared distance from $i$ to its $K$ nearest neighbours, in each space. Density preservation is the Spearman ($\rho_{\mathrm{dens}}$) and Pearson ($r_{\mathrm{dens}}$) correlation of $\log R_K$ in the original space and in the projection; the Spearman value is read first, because a single point ejected far from the cloud dominates the Pearson one (Narayan, Berger & Cho, 2021, the densMAP evaluation). ENSy uses uniform weights on the $K$ nearest neighbours instead of the paper's t-SNE/UMAP kernel weights, so the same number is comparable across all algorithms. 1 = relative densities kept.
 
 ## 9. Visualisation and interaction
 
@@ -228,8 +229,8 @@ Local radius R_K(i) = mean squared distance from i to its K nearest neighbours, 
 | Layer | Colours |
 |---|---|
 | Reference partition (default) | indigo = noun · ochre = verb · magenta = function word |
-| Behaviour map: B_NX,i(K) | seven fixed steps (nearest 0.1, capped at ±0.3) on a colour-blind-safe diverging scale: blue = extrusive · grey = neutral · red = intrusive; larger dots for larger \|B_NX,i\|. The scale is fixed, never normalised per frame |
-| Neighbourhood probing (aimed token) | green = true neighbours N_K ∩ n_K · red = false n_K \ N_K · translucent blue = missing N_K \ n_K |
+| Behaviour map: $B_{NX,i}(K)$ | seven fixed steps (nearest 0.1, capped at $\pm 0.3$) on a colour-blind-safe diverging scale: blue = extrusive · grey = neutral · red = intrusive; larger dots for larger $\lvert B_{NX,i} \rvert$. The scale is fixed, never normalised per frame |
+| Neighbourhood probing (aimed token) | green = true neighbours $\mathcal{N}_K \cap n_K$ · red = false $n_K \setminus \mathcal{N}_K$ · translucent blue = missing $\mathcal{N}_K \setminus n_K$ |
 
 **Navigation and inspection**
 

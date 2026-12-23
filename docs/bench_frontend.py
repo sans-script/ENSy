@@ -19,6 +19,13 @@ The server must already be running and serving the built frontend:
 
 Results depend on the machine, the GPU and the browser; compare runs only on the
 same machine. ``--json`` writes the numbers for the audit report.
+
+``--import-n N`` first imports a synthetic dataset of N points (three Gaussian
+clusters in 64 dimensions, labels w0...w{N-1}) through the app's own
+``/api/import/projector`` endpoint and measures that dataset, so the frame rate
+can be read at the import limit (3,000 points) as well as at the paper's N.
+On WSL, ``GALLIUM_DRIVER=d3d12`` lets Chromium (ANGLE over EGL) render on the
+Windows GPU; the renderer string in the output says which device was used.
 """
 from __future__ import annotations
 
@@ -33,7 +40,29 @@ def _metrics(cdp) -> dict:
     return {m["name"]: m["value"] for m in cdp.send("Performance.getMetrics")["metrics"]}
 
 
-def run(url: str, seconds: float, headless: bool, gpu: bool, profile: bool = False) -> dict:
+def import_synthetic(base: str, n: int, seed: int = 0) -> tuple[str, list[str]]:
+    """POST a synthetic dataset; returns (model key, token labels)."""
+    import urllib.request
+
+    import numpy as np
+
+    rng = np.random.default_rng(seed)
+    centres = rng.normal(size=(3, 64)) * 2.0
+    cat = np.arange(n) % 3
+    X = centres[cat] + rng.normal(size=(n, 64))
+    words = [f"w{i}" for i in range(n)]
+    vectors = "\n".join("\t".join(f"{v:.6f}" for v in row) for row in X)
+    metadata = "word\tcategory\n" + "\n".join(f"{w}\tc{c}" for w, c in zip(words, cat))
+    body = json.dumps({"name": f"synthetic-{n}", "vectors": vectors, "metadata": metadata}).encode()
+    req = urllib.request.Request(base.rstrip("/") + "/api/import/projector", data=body,
+                                 headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=600) as r:
+        key = json.loads(r.read())["key"]
+    return key, words
+
+
+def run(url: str, seconds: float, headless: bool, gpu: bool, profile: bool = False,
+        tokens: list[str] | None = None) -> dict:
     from playwright.sync_api import sync_playwright
 
     # ANGLE over EGL: the GPU driver when there is one; on headless Linux/WSL
@@ -68,7 +97,8 @@ def run(url: str, seconds: float, headless: bool, gpu: bool, profile: bool = Fal
         t0 = time.perf_counter()
         i = 0
         while time.perf_counter() - t0 < seconds:
-            tok = FOCUS_TOKENS[i % len(FOCUS_TOKENS)]
+            toks = tokens or FOCUS_TOKENS
+            tok = toks[i % len(toks)]
             page.evaluate(f"window.__focusCamera({json.dumps(tok)}, 10, true, 1.0)")
             i += 1
             page.wait_for_timeout(700)
@@ -118,10 +148,20 @@ def main(argv=None):
     ap.add_argument("--no-gpu", action="store_true", help="do not ask Chromium for GPU rasterisation")
     ap.add_argument("--json", default=None, help="write the runs to this file")
     ap.add_argument("--profile", action="store_true", help="also report the hottest JS functions (self time)")
+    ap.add_argument("--import-n", type=int, default=None, help="measure a synthetic imported dataset of N points")
     args = ap.parse_args(argv)
+    url, tokens = args.url, None
+    if args.import_n:
+        from urllib.parse import urlsplit
+
+        base = "{0.scheme}://{0.netloc}".format(urlsplit(args.url))
+        key, words = import_synthetic(base, args.import_n)
+        url = f"{base}/?model={key}&algorithm=umap"
+        tokens = words[:: max(1, len(words) // 8)][:8]
     runs = []
     for k in range(args.repeat):
-        r = run(args.url, args.seconds, headless=not args.headed, gpu=not args.no_gpu, profile=args.profile)
+        r = run(url, args.seconds, headless=not args.headed, gpu=not args.no_gpu, profile=args.profile, tokens=tokens)
+        r["n_points"] = args.import_n
         print(json.dumps(r), flush=True)
         runs.append(r)
     if args.json:
