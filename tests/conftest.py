@@ -1,5 +1,5 @@
 """
-conftest.py — Global Playwright test configuration
+conftest.py: Global Playwright test configuration
 Project: Semantic Manifold Vector Visualizer
 """
 

@@ -77,13 +77,13 @@ def main(argv=None):
     env = lambda r: f"{r['environment']['platform']} | sklearn {r['environment']['scikit_learn']} | umap {r['environment']['umap_learn']}"
     if args.markdown:
         print(f"### Reproducibility: max |Δ| over K (tolerance {args.tol:g})\n")
-        print(f"- A: `{args.a}` — {env(a)}\n- B: `{args.b}` — {env(b)}\n")
+        print(f"- A: `{args.a}`: {env(a)}\n- B: `{args.b}`: {env(b)}\n")
         print("| model | algorithm | " + " | ".join(cols) + " |")
         print("|---|---|" + "---|" * len(cols))
         for r in rows:
             cells = [f"{r[c]:.2e}{' ⚠' if r[c] > args.tol else ''}" for c in cols]
             print(f"| {r['model']} | {r['algorithm']} | " + " | ".join(cells) + " |")
-        print(f"\n**Worst difference: {worst:.2e}** — {'within' if worst <= args.tol else 'ABOVE'} tolerance.")
+        print(f"\n**Worst difference: {worst:.2e}**: {'within' if worst <= args.tol else 'ABOVE'} tolerance.")
     else:
         for r in rows:
             print(f"{r['model']:7s} {r['algorithm']:7s} " + " ".join(f"{c}={r[c]:.2e}" for c in cols))

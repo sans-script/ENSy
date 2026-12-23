@@ -15,7 +15,7 @@ const ProbeList: React.FC<{ title: string; color: string; ids: Set<number>; node
   <div className="text-[12px]">
     <span className="font-semibold" style={{ color }}>{title} ({ids.size})</span>
     <div className="font-serif italic text-[12.5px] leading-snug text-[#111111] break-words">
-      {[...ids].map((j) => nodes.find((n) => n.id === j)?.label).join(', ') || '—'}
+      {[...ids].map((j) => nodes.find((n) => n.id === j)?.label).join(', ') || 'n/a'}
     </div>
   </div>
 );
@@ -70,7 +70,7 @@ export const SidebarRight: React.FC<SidebarRightProps> = ({ activeNode, nodes, m
               </div>
 
               {localB !== undefined && (
-                <div className="text-[13px] flex justify-between border-b border-dashed border-[#cccccc] pb-2" title="Net contribution of this token to intrusive (+) / extrusive (−) behaviour via mild K-intrusions/extrusions — not 'local distortion'">
+                <div className="text-[13px] flex justify-between border-b border-dashed border-[#cccccc] pb-2" title="Net contribution of this token to intrusive (+) / extrusive (−) behaviour via mild K-intrusions/extrusions: not 'local distortion'">
                   <span className="font-serif text-[#111111]"><Tex tex={`B_{NX,i}\\ (K = ${metricK})`} /></span>
                   <span className="font-times-numbers text-[14px] font-semibold text-black">{fmt(localB, true)}</span>
                 </div>

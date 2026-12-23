@@ -1,5 +1,5 @@
-"""Rodada 2, Revisor B: robustez a metric='cosine' vs 'euclidean' dentro de t-SNE,
-Isomap e UMAP (sobre vetores L2-normalizados), e linha de base aleatoria para pureza."""
+"""Round 2, Reviewer B: robustness to metric='cosine' vs 'euclidean' inside t-SNE,
+Isomap and UMAP (on L2-normalised vectors), and random baseline for purity."""
 import sys, json, numpy as np
 sys.path.insert(0, '/home/claude/ensy')
 from ensy.projection import project
@@ -25,15 +25,15 @@ for k, f in F.items():
     X = np.load(f'/mnt/user-data/uploads/embeddings/{f}.npy').astype(np.float64)
     U = X / np.linalg.norm(X, axis=1, keepdims=True)
     U32 = U.astype(np.float32)
-    # 1 - cos na amostra: faixa e contraste
+    # 1 - cos in the sample: range and contrast
     dc = pdist(U, 'cosine'); ch = pdist(U)
     print(f'== {k}: 1-cos min/med/max {dc.min():.3f}/{np.median(dc):.3f}/{dc.max():.3f}; CV(1-cos)={dc.std()/dc.mean():.3f}; CV((1-cos)^2)={(dc**2).std()/(dc**2).mean():.3f}; CV(chord)={ch.std()/ch.mean():.3f}')
-    # linha de base aleatoria de pureza
+    # random baseline for purity
     rng = np.random.default_rng(0); pr = []
     for _ in range(20):
         R, _ = np.linalg.qr(rng.normal(size=(U.shape[1], 3)))
         pr.append(purity(U @ R))
-    print(f'   pureza@10 original {purity(U, cos=True):.3f}; projecao ortogonal aleatoria {np.mean(pr):.3f} +- {np.std(pr):.3f}')
+    print(f'   purity@10 original {purity(U, cos=True):.3f}; random orthogonal projection {np.mean(pr):.3f} +- {np.std(pr):.3f}')
     for alg in ['tsne', 'tsne_p30', 'isomap', 'umap']:
         row = []
         for m in ['cosine', 'euclidean']:

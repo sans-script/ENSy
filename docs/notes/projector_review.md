@@ -301,7 +301,7 @@ A new endpoint, `GET /api/export/projector?model=…`, returns a zip containing:
   - ENSy's coordinates (from `/api/projection`, so the Projector shows ENSy's
     layout, not its own re-run);
   - `selectedColorOptionName: "category"` and `selectedLabelOption: "word"`;
-  - `label: "ENSy — <model> — <algorithm> (M_T(10)=…, B_NX(10)=…)"`.
+  - `label: "ENSy: <model>, <algorithm> (M_T(10)=…, B_NX(10)=…)"`.
 - **`projector_config.json`:** one embedding entry per model, with
   `bookmarksPath` pointing at the state file. Uploaded to a public URL, this
   gives a shareable Projector link.

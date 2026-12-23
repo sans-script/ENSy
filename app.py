@@ -39,7 +39,7 @@ CATEGORY_COLORS = {
     "function_word": "#be185d",
 }
 
-app = FastAPI(title="ENSy — Embedding Navigation System")
+app = FastAPI(title="ENSy: Embedding Navigation System")
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173"],
                    allow_methods=["*"], allow_headers=["*"])
 # projections carry every K from 1 to 50 (~0.9 MB of JSON); gzip shrinks them several-fold
@@ -333,7 +333,7 @@ def export_projector(model: str = Query("qwen")):
         X = res["X"]
         k = 10 if 10 in res["ks"] else res["ks"][-1]
         m = next(c for c in res["curves_all"] if c["K"] == k)
-        label = (f"ENSy — {name} — {ALGO_NAMES[alg]} "
+        label = (f"ENSy: {name}, {ALGO_NAMES[alg]} "
                  f"(M_T({k}) = {m['trustworthiness']:.3f}, B_NX({k}) = {m['B_NX']:+.3f})")
         states.append(TP.make_state(label, alg, res["Y"], res["kept"], len(ds["items"]), X.shape[1]))
         col = {int(i): res["local"][k][row] for row, i in enumerate(res["kept"])}
@@ -343,7 +343,7 @@ def export_projector(model: str = Query("qwen")):
     for i, it in enumerate(ds["items"]):
         rows.append([it["word"], it["category"], it["token_ids"].get(model, i)]
                     + [(f"{c[i]:.4f}" if i in c else "") for c in local_cols.values()])
-    body = TP.export_zip(f"ENSy — {name}", X, columns, rows, states)
+    body = TP.export_zip(f"ENSy: {name}", X, columns, rows, states)
     return Response(body, media_type="application/zip",
                     headers={"Content-Disposition": f'attachment; filename="ensy_{model}_projector.zip"'})
 

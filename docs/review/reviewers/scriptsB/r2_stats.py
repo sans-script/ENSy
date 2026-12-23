@@ -1,7 +1,7 @@
-"""Rodada 2, Revisor B: (1) subamostragem estratificada por categoria, so avaliacao
-(layout canonico fixo) vs com reprojecao (t-SNE p=5 e p=30), M_T(10) e Q_NX(10),
-diferencas pareadas entre modelos; (2) Procrustes com e sem reflexao;
-(3) pontos ejetados do t-SNE p=5 vs hubness."""
+"""Round 2, Reviewer B: (1) subsampling stratified by category, evaluation only
+(fixed canonical layout) vs with reprojection (t-SNE p=5 and p=30), M_T(10) and Q_NX(10),
+paired differences between models; (2) Procrustes with and without reflection;
+(3) points ejected by t-SNE p=5 vs hubness."""
 import sys, json, numpy as np
 sys.path.insert(0, '/home/claude/ensy')
 from ensy.projection import project
@@ -47,7 +47,7 @@ if mode in ('all', 'eval'):
             s = strat_sample()
             for k in F:
                 D[k].append(mt(U[k][s], L[k][f'{alg}_Y'][s]))
-        print(f'== so avaliacao, estratificada, {alg} (100 reps, 80%)')
+        print(f'== evaluation only, stratified, {alg} (100 reps, 80%)')
         summ(alg, D)
 
 if mode in ('all', 'reproj'):
@@ -58,12 +58,12 @@ if mode in ('all', 'reproj'):
             for k in F:
                 Y, _ = project(U[k][s], alg)
                 D[k].append(mt(U[k][s], Y))
-        print(f'== com reprojecao, estratificada, {alg} (12 reps, 80%, semente 42)', flush=True)
+        print(f'== with reprojection, stratified, {alg} (12 reps, 80%, seed 42)', flush=True)
         summ(alg, D)
 
 if mode in ('all', 'misc'):
-    # Procrustes: residuo com O(3) (reflexao permitida) vs SO(3)
-    print('== Procrustes (alinhamento ao PCA do modelo), residuo relativo ||AR-B||/||B||')
+    # Procrustes: residual with O(3) (reflection allowed) vs SO(3)
+    print('== Procrustes (alignment to the PCA of the model), relative residual ||AR-B||/||B||')
     for k in F:
         B = L[k]['pca_Y'] - np.median(L[k]['pca_Y'], 0); B /= np.percentile(np.linalg.norm(B, axis=1), 90)
         for alg in ['tsne', 'tsne_p30', 'umap', 'isomap']:
@@ -73,8 +73,8 @@ if mode in ('all', 'misc'):
             Dg = np.diag([1, 1, np.sign(det)]); Rs = Uu @ Dg @ Vt
             e1 = np.linalg.norm(A @ R - B) / np.linalg.norm(B); e2 = np.linalg.norm(A @ Rs - B) / np.linalg.norm(B)
             print(f'  {k:7s} {alg:9s} det={det:+.0f} res O(3)={e1:.3f} res SO(3)={e2:.3f}')
-    # pontos ejetados e hubness
-    print('== ponto mais distante do t-SNE p=5 e sua k-ocorrencia (K=10) no espaco original')
+    # ejected points and hubness
+    print('== farthest point of t-SNE p=5 and its k-occurrence (K=10) in the original space')
     for k in F:
         Uk = U[k].astype(np.float64); Dc = 1 - Uk @ Uk.T; np.fill_diagonal(Dc, np.inf)
         nb = np.argsort(Dc, 1, kind='stable')[:, :10]
@@ -82,4 +82,4 @@ if mode in ('all', 'misc'):
         Y = L[k]['tsne_Y']; c = np.median(Y, 0); r = np.linalg.norm(Y - c, axis=1); p90 = np.percentile(r, 90)
         o = np.argsort(-r)[:3]
         rank_occ = (np.argsort(np.argsort(-occ)))
-        print(f'  {k:7s} ' + '; '.join(f'{words[i]} r/p90={r[i]/p90:.1f} k-occ={occ[i]} (posto {rank_occ[i]+1}/438)' for i in o))
+        print(f'  {k:7s} ' + '; '.join(f'{words[i]} r/p90={r[i]/p90:.1f} k-occ={occ[i]} (rank {rank_occ[i]+1}/438)' for i in o))

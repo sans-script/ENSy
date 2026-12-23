@@ -424,7 +424,7 @@ export default function App() {
       
       {/* Left Sidebar Layout (Optics and general dashboard properties) */}
       <SidebarLeft
-        modelName={semanticSpace?.meta?.model ?? '—'}
+        modelName={semanticSpace?.meta?.model ?? 'n/a'}
         modelKey={modelKey}
         onModelKeyChange={changeModel}
         externals={externals}

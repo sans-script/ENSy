@@ -1,10 +1,10 @@
-"""Rodada 2, Revisor B: a proposta de centralizar a referencia (Revisor A).
-Quanto o resultado depende de QUAL media se subtrai (a media da amostra de 438 palavras
-depende da composicao da amostra)? Compara: sem centrar; media da amostra; media so das
-palavras de conteudo; all-but-the-top D=1 e D=3 (Mu e Viswanath). Para cada variante:
-sobreposicao dos 10-NN com a referencia nao centrada, assimetria da k-ocorrencia, maior hub.
-Depois t-SNE p=5 e p=30 (semente 42) para BERT e Qwen nas variantes 'amostra' e 'conteudo',
-avaliados contra a referencia da propria variante, e raio maximo / p90 no t-SNE p=5."""
+"""Round 2, Reviewer B: the proposal to centre the reference (Reviewer A).
+How much does the result depend on WHICH mean is subtracted (the mean of the sample of 438 words
+depends on the composition of the sample)? Compares: uncentred; sample mean; mean of the
+content words only; all-but-the-top D=1 and D=3 (Mu and Viswanath). For each variant:
+overlap of the 10-NN with the uncentred reference, skewness of the k-occurrence, largest hub.
+Then t-SNE p=5 and p=30 (seed 42) for BERT and Qwen in the 'sample' and 'content' variants,
+evaluated against the reference of the variant itself, and maximum radius / p90 in t-SNE p=5."""
 import sys, json, numpy as np
 sys.path.insert(0, '/home/claude/ensy')
 from ensy.projection import project
@@ -23,9 +23,9 @@ def knn(U, K=10):
 
 def variants(U):
     content = cat != 'function_word'
-    out = {'nao centrado': U,
-           'media da amostra': nrm(U - U.mean(0)),
-           'media so conteudo': nrm(U - U[content].mean(0))}
+    out = {'uncentred': U,
+           'sample mean': nrm(U - U.mean(0)),
+           'content mean only': nrm(U - U[content].mean(0))}
     Xc = U - U.mean(0)
     _, _, Vt = np.linalg.svd(Xc, full_matrices=False)
     for D in (1, 3):
@@ -38,14 +38,14 @@ for k, f in F.items():
     X = np.load(f'/mnt/user-data/uploads/embeddings/{f}.npy').astype(np.float64)
     U = nrm(X); V = variants(U); nb0 = knn(U)
     m_s = U.mean(0); m_c = U[cat != 'function_word'].mean(0)
-    print(f'== {k}: ||media amostra||={np.linalg.norm(m_s):.3f} ||media conteudo||={np.linalg.norm(m_c):.3f} cos(medias)={m_s@m_c/np.linalg.norm(m_s)/np.linalg.norm(m_c):.3f}')
+    print(f'== {k}: ||sample mean||={np.linalg.norm(m_s):.3f} ||content mean||={np.linalg.norm(m_c):.3f} cos(means)={m_s@m_c/np.linalg.norm(m_s)/np.linalg.norm(m_c):.3f}')
     for name, W in V.items():
         nb = knn(W); occ = np.bincount(nb.ravel(), minlength=len(W))
         ov = np.mean([len(set(a) & set(b)) / 10 for a, b in zip(nb, nb0)])
         pur = np.mean(cat[nb] == cat[:, None])
-        print(f'   {name:22s} sobreposicao 10-NN={ov:.3f} pureza={pur:.3f} assimetria k-occ={skew(occ):.2f} maior hub={words[occ.argmax()]}({occ.max()})')
+        print(f'   {name:22s} 10-NN overlap={ov:.3f} purity={pur:.3f} k-occ skewness={skew(occ):.2f} largest hub={words[occ.argmax()]}({occ.max()})')
     if do_proj and k in ('bert', 'qwen', 'gpt2'):
-        for name in ('nao centrado', 'media da amostra', 'media so conteudo'):
+        for name in ('uncentred', 'sample mean', 'content mean only'):
             W = V[name].astype(np.float32)
             s = f'   proj {name:18s}'
             for alg in ('tsne', 'tsne_p30'):
