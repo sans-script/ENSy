@@ -127,7 +127,7 @@ export const SidebarRight: React.FC<SidebarRightProps> = ({ activeNode, nodes, m
                   a.click();
                   document.body.removeChild(a);
                 }}
-                className="shrink-0 w-full flex items-center justify-center gap-1.5 bg-white border border-[#111111] hover:bg-[#111111] hover:text-white rounded-sm py-2 px-1 text-center cursor-pointer font-medium transition-all duration-75 text-[10.5px] text-black group uppercase font-bold tracking-wider"
+                className="shrink-0 w-full flex items-center justify-center gap-1.5 bg-white border border-[#111111] hover:bg-[#111111] hover:text-white rounded-sm h-[37px] px-1 leading-none text-center cursor-pointer font-medium transition-all duration-75 text-[10.5px] text-black group uppercase font-bold tracking-wider"
               >
                 Export CSV Dump
               </button>
@@ -141,7 +141,7 @@ export const SidebarRight: React.FC<SidebarRightProps> = ({ activeNode, nodes, m
         href={`/api/export/projector?model=${modelKey}`}
         download
         title="vectors.tsv, metadata.tsv, state.txt (a bookmark with ENSy's exact layout per projection) and projector_config.json"
-        className="shrink-0 mt-[14px] w-full flex items-center justify-center bg-white border border-[#111111] hover:bg-[#111111] hover:text-white rounded-sm py-2 px-1 text-center cursor-pointer transition-all duration-75 text-[10.5px] text-black uppercase font-bold tracking-wider"
+        className="shrink-0 mt-[14px] w-full flex items-center justify-center bg-white border border-[#111111] hover:bg-[#111111] hover:text-white rounded-sm h-[37px] px-1 leading-none text-center cursor-pointer transition-all duration-75 text-[10.5px] text-black uppercase font-bold tracking-wider"
       >
         Export to TF Projector
       </a>

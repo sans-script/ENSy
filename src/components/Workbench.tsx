@@ -94,7 +94,7 @@ function IconButton({ title, active, onClick, children }: { title: string; activ
 }
 
 const TAB_BG = '#ffffff'; // same as the editor below, so the active tab merges with it
-const R = 8; // corner radius of the tab top and of the curves at its base
+const R = 6; // same radius as the panels: tab top corners and the curves at its base
 
 /** Outline of the active tab as ONE continuous path (rounded top, straight sides,
  *  and the base curving out into the baseline, as in Chrome). Drawing it in one
@@ -163,7 +163,7 @@ function ChromeTabs({ tabs, activeTab, onSelectTab, onCloseTab, onNewTab, icon =
               }
             }}
             className={
-              'group relative h-[32px] min-w-[56px] flex-1 flex items-center gap-2 pl-3 pr-1.5 text-[12px] rounded-t-[8px] cursor-default ' +
+              'group relative h-[32px] min-w-[56px] flex-1 flex items-center gap-2 pl-3 pr-1.5 text-[12px] rounded-t-[6px] cursor-default ' +
               (active ? 'text-black z-10 -mb-px h-[33px]' : 'text-[#3c3c3c] hover:bg-[#f2f2f2] mb-[3px] h-[28px] rounded-[6px]')
             }
           >

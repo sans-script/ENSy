@@ -231,7 +231,7 @@ export const PresentationRemote: React.FC<PresentationRemoteProps> = ({
         <div className="flex gap-1.5 mb-1.5">
           <button
             onClick={() => onPresentationModeChange(!presentationMode)}
-            className={`flex-1 border border-[#111111] px-2 py-1 rounded-[3px] ${
+            className={`flex-1 h-[28px] flex items-center justify-center leading-none border border-[#111111] px-2 rounded-[3px] ${
               presentationMode ? 'bg-black text-white' : 'bg-white'
             }`}
           >
@@ -239,7 +239,7 @@ export const PresentationRemote: React.FC<PresentationRemoteProps> = ({
           </button>
           <button
             onClick={() => setExpanded((e) => !e)}
-            className="border border-[#111111] px-2 py-1 rounded-[3px] bg-white"
+            className="h-[28px] flex items-center justify-center leading-none border border-[#111111] px-2 rounded-[3px] bg-white"
             aria-label={expanded ? 'Collapse step list' : 'Expand step list'}
           >
             {expanded ? '▲' : '▼'}
@@ -256,13 +256,13 @@ export const PresentationRemote: React.FC<PresentationRemoteProps> = ({
           <div className="flex gap-1.5 mb-1.5">
             <button
               onClick={prev}
-              className="flex-1 border border-[#111111] px-2 py-1 rounded-[3px] bg-white"
+              className="flex-1 h-[28px] flex items-center justify-center leading-none border border-[#111111] px-2 rounded-[3px] bg-white"
             >
               ◀ L1
             </button>
             <button
               onClick={next}
-              className="flex-1 border border-[#111111] px-2 py-1 rounded-[3px] bg-white"
+              className="flex-1 h-[28px] flex items-center justify-center leading-none border border-[#111111] px-2 rounded-[3px] bg-white"
             >
               R1 {'▶'}
             </button>
@@ -274,7 +274,7 @@ export const PresentationRemote: React.FC<PresentationRemoteProps> = ({
             <button
               onClick={addCurrentView}
               disabled={!activeNode}
-              className="w-full border border-[#111111] px-2 py-1 rounded-[3px] bg-white disabled:opacity-40 mb-1.5"
+              className="w-full h-[28px] flex items-center justify-center leading-none border border-[#111111] px-2 rounded-[3px] bg-white disabled:opacity-40 mb-1.5"
             >
               {activeNode ? `+ Save current view: ${activeNode.label}` : '+ Save current view'}
             </button>
