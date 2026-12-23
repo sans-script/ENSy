@@ -203,17 +203,19 @@ Os números canônicos do artigo são os da execução 51198503602 (AMD EPYC 776
 sem AVX-512).
 
 **Reprodução em outro processador sem AVX-512.** Com esses ajustes, a
-workstation (Intel Core i9-13900K) refez a matriz principal de Qwen, GPT-2 e
-BERT e comparou com a execução canônica (AMD EPYC 7763):
+workstation (Intel Core i9-13900K) refez a matriz principal dos quatro modelos e comparou com a execução canônica (AMD EPYC 7763):
 
 | Configurações | Diferença máxima |
 |---|---|
-| t-SNE p5, t-SNE p30, UMAP (3 modelos) | 0 (idênticos) |
+| t-SNE p5, t-SNE p30, UMAP (4 modelos) | 0 (idênticos) |
 | PCA | 0 (≤ 2·10⁻¹⁶ nas medidas do escopo) |
 | Isomap | ≤ 2,1·10⁻⁶ |
 
-O Gemma 2 não foi refeito ali porque os pesos são restritos e a workstation
-não tem o token do Hugging Face.
+O Gemma 2 também foi refeito depois que a workstation recebeu o token do
+Hugging Face: as cinco configurações bateram (máx. 8,4·10⁻⁸, Isomap). Isso
+revelou um defeito: o leitor de linhas por intervalo HTTP só lia `HF_TOKEN` do
+ambiente e ignorava o token salvo por `hf auth login` (corrigido em
+`ensy/models.py`).
 
 Conclusão para o artigo: todas as afirmações quantitativas, exceto uma (item 4
 da seção 3), continuaram valendo com os números de dezembro
@@ -309,7 +311,7 @@ fontes primárias listadas acima.
 | `npm run lint` (tsc) | AUT | nuvem | zero erros |
 | `vite build` | AUT | nuvem e workstation | ok |
 | Reprodução local a partir das linhas extraídas | AUT | nuvem | PCA, PCA-NC, Isomap idênticos aos versionados |
-| Reprodução da matriz principal em outro processador (Qwen, GPT-2, BERT; Haswell, 4 threads) | AUT | workstation (i9-13900K) | idêntica à execução canônica (máx. 2,1·10⁻⁶) |
+| Reprodução da matriz principal em outro processador (4 modelos; Haswell, 4 threads) | AUT | workstation (i9-13900K) | idêntica à execução canônica (máx. 2,1·10⁻⁶) |
 | `tests/test_projection_threads.py` (limite externo de threads não vaza) | AUT | nuvem | passou |
 | Workflow canônico (CI), 5 execuções | AUT | GitHub Actions | todas verdes (validação, hash do dataset, matriz, ablação, sensibilidade); diferenças na seção 4 |
 | Suíte completa `pytest tests` (72, inclui `test_dataset` e `test_models` com Hugging Face) | AUT | workstation | 72 passaram |

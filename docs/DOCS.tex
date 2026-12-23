@@ -1009,10 +1009,9 @@ the order of parallel sums (on Qwen, one against four BLAS threads moved
 t-SNE points by up to 21.7 units). The pipeline now fixes both (AVX2
 Haswell kernels and four threads for t-SNE and UMAP) and records them
 with every result. Under these settings an Intel Core i9-13900K
-reproduced the canonical run, made on an AMD EPYC 7763, exactly for every
-configuration of Qwen, GPT-2 and BERT (largest difference
-\(2.1\times10^{-6}\), in Isomap; zero for t-SNE and UMAP; Gemma 2 was not
-repeated, as its gated weights were not available on that machine). On
+reproduced the canonical run, made on an AMD EPYC 7763, for every
+configuration of the four models (largest difference
+\(2.1\times10^{-6}\), in Isomap; zero for t-SNE and UMAP). On
 runners whose processor exposed AVX-512 (an Intel Xeon 8370C and an AMD
 EPYC 9V74), t-SNE was again identical but UMAP still differed, by up to
 0.07; the two AVX-512 runs agreed with each other, another EPYC 9V74
