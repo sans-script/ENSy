@@ -199,20 +199,31 @@ def frequency_controls(D: np.ndarray, labels: np.ndarray, logfreq: np.ndarray, K
     same_cat = labels[nn] == labels[:, None]
     tab = np.zeros((3, int(labels.max()) + 1), dtype=int)
     np.add.at(tab, (t, labels), 1)
+    # chance level of the cross-tercile purity: the categories are spread
+    # unevenly over the terciles, so a random neighbour from another tercile
+    # shares the category with probability below 1/3
+    chance = np.mean([np.mean(labels[t != t[i]] == labels[i]) for i in range(len(labels))])
     return {"tercile_purity": float((t[nn] == t[:, None]).mean()),
             "category_purity_across_terciles": float(same_cat[cross].mean()),
+            "chance_across_terciles": float(chance),
             "cross_tercile_fraction": float(cross.mean()),
             "tercile_by_category": tab.tolist()}
 
 
 def lemma_control(D: np.ndarray, labels: np.ndarray, same_lemma: np.ndarray, K: int = K_MAIN) -> dict:
     """Category purity with inflections of the same lemma removed from the
-    candidate neighbours, and how many of the plain K-NN were such inflections."""
+    candidate neighbours. The control for "inflection inflates purity" removes
+    only same-lemma pairs of the same category (``rise``/``rose``); a noun and a
+    verb that share a lemma (``plan``/``planned``) lower purity instead, so
+    removing them would mix two opposite effects. Both values are reported, with
+    how many of the plain K-NN were inflections of the same lemma."""
     Dk = np.asarray(D, dtype=np.float64).copy()
     np.fill_diagonal(Dk, np.inf)
     nn = np.argsort(Dk, axis=1, kind="stable")[:, :K]
+    within = same_lemma & (labels[:, None] == labels[None, :])
     return {"knn_same_lemma_fraction": float(np.take_along_axis(same_lemma, nn, 1).mean()),
-            "knn_purity_excluding_lemma": QM.knn_purity(D, labels, K, exclude=same_lemma)}
+            "knn_purity_excluding_lemma_within": QM.knn_purity(D, labels, K, exclude=within),
+            "knn_purity_excluding_lemma_all": QM.knn_purity(D, labels, K, exclude=same_lemma)}
 
 
 UNAMBIGUOUS_SHARE = 0.9
@@ -314,39 +325,64 @@ SUBSAMPLE_FRACTION = 0.8
 SUBSAMPLE_REPS = 200
 
 
+def k_sub(n: int, N: int, K: int = K_MAIN) -> int:
+    """Neighbourhood size inside a subsample of n of N words that keeps the
+    same fraction of the other words, K (n - 1) / (N - 1): K is a scale
+    (LEE; VERLEYSEN, 2009, Sec. 5.1), and 10 neighbours among 350 words are a
+    coarser neighbourhood than 10 among 438."""
+    return max(1, int(round(K * (n - 1) / (N - 1))))
+
+
+def paired_interval(d: np.ndarray, full: float, n: int, N: int) -> dict:
+    """Summary of paired differences over subsamples: the full-sample difference
+    as point estimate, the subsample mean and SD, the normal interval mean +-
+    1.96 SD (a percentile range from few replicates is biased inwards;
+    HESTERBERG, 2014, Sec. 3.6), and the same interval with the delete-d
+    jackknife correction of the variance, factor (n - d) / d with d = N - n
+    (McINTOSH, 2016, Sec. 2), which bounds the sampling error of the
+    full-sample value from above."""
+    m, sd = float(d.mean()), float(d.std(ddof=1))
+    jk = sd * np.sqrt(n / (N - n))
+    return {"full": float(full), "mean": m, "sd": sd, "lo": m - 1.96 * sd, "hi": m + 1.96 * sd,
+            "jk_lo": float(full) - 1.96 * jk, "jk_hi": float(full) + 1.96 * jk,
+            "share_positive": float((d > 0).mean()), "reps": int(len(d))}
+
+
 def model_comparison(X_by_model: dict, Y_by_config: dict, algorithms) -> dict:
-    """Paired token subsampling: the same random 80% of the words for every
-    model, ranks recomputed inside the subset, SUBSAMPLE_REPS times. Gives a
-    percentile interval for the difference between two models in M_T(10) and
-    Q_NX(10) under the same projection; an ordering is reported only when the
-    interval excludes zero (and the seed SD does not cover it, see
-    ``run_sensitivity``)."""
+    """Paired token subsampling with the layouts fixed: the same random 80% of
+    the words for every model, ranks recomputed inside the subset at the scaled
+    neighbourhood size ``k_sub``, SUBSAMPLE_REPS times. Measures how much a
+    difference between two models in M_T and Q_NX depends on the choice of
+    words (not on the projection's own variability: see ``run_resampling``)."""
     models = list(X_by_model)
     N = len(next(iter(X_by_model.values())))
     n = int(round(SUBSAMPLE_FRACTION * N))
+    Ks = k_sub(n, N)
     rng = np.random.default_rng(SEED_SUBSAMPLE)
     subsets = [np.sort(rng.choice(N, n, replace=False)) for _ in range(SUBSAMPLE_REPS)]
-    out = {"fraction": SUBSAMPLE_FRACTION, "reps": SUBSAMPLE_REPS, "K": K_MAIN, "pairs": []}
+    out = {"fraction": SUBSAMPLE_FRACTION, "reps": SUBSAMPLE_REPS, "K": K_MAIN, "K_subsample": Ks, "pairs": []}
     for alg in algorithms:
-        vals = {}
+        vals, full = {}, {}
         for mk in models:
             Y = Y_by_config.get((mk, alg))
             if Y is None or len(Y) != N:  # Isomap that removed points: not paired
                 continue
             X = X_by_model[mk]
+            c = coranking.evaluate(X, Y, (K_MAIN,), high_metric="cosine")["curves"][0]
+            full[mk] = np.array([c["trustworthiness"], c["Q_NX"]])
             vals[mk] = np.array([[c["trustworthiness"], c["Q_NX"]] for c in (
-                coranking.evaluate(X[idx], Y[idx], (K_MAIN,), high_metric="cosine")["curves"][0]
+                coranking.evaluate(X[idx], Y[idx], (Ks,), high_metric="cosine")["curves"][0]
                 for idx in subsets)])
         for i, a in enumerate(models):
             for b in models[i + 1:]:
                 if a not in vals or b not in vals:
                     continue
                 d = vals[a] - vals[b]
-                lo, hi = np.percentile(d, [2.5, 97.5], axis=0)
+                f = full[a] - full[b]
                 out["pairs"].append({
                     "algorithm": alg, "a": a, "b": b,
-                    "trustworthiness": {"mean": float(d[:, 0].mean()), "lo": float(lo[0]), "hi": float(hi[0])},
-                    "Q_NX": {"mean": float(d[:, 1].mean()), "lo": float(lo[1]), "hi": float(hi[1])}})
+                    "trustworthiness": paired_interval(d[:, 0], f[0], n, N),
+                    "Q_NX": paired_interval(d[:, 1], f[1], n, N)})
     return out
 
 
@@ -526,49 +562,55 @@ def run_resampling(ds: dict, model_keys, cache: M.EmbeddingCache | None = None) 
     subset, so its interval covers word sampling but not the projection's own
     variability. Here each repetition draws a random 80% of the words (the same
     subset for every model), projects that subset again with seed = repetition
-    index (stochastic algorithms), and evaluates M_T, Q_NX and B_NX at K = 10.
-    A paired difference between two models uses the same subset and seed. The
-    interval is the 2.5-97.5 percentile range over RESAMPLING_REPS repetitions,
-    so it includes word sampling and seed variation together."""
+    index (stochastic algorithms), and evaluates M_T, Q_NX and B_NX at the
+    scaled neighbourhood size ``k_sub``. A paired difference uses the same
+    subset; repetitions in which Isomap removed points in either model are
+    skipped and counted. The point estimate is the full-sample difference
+    (main matrix); see ``paired_interval`` for the intervals."""
     cache = cache or M.EmbeddingCache()
     labels = np.array([CATEGORY_INDEX[it["category"]] for it in ds["items"]])
     N = len(ds["items"])
     n = int(round(SUBSAMPLE_FRACTION * N))
+    Ks = k_sub(n, N)
     rng = np.random.default_rng(SEED_RESAMPLING)
     subsets = [np.sort(rng.choice(N, n, replace=False)) for _ in range(RESAMPLING_REPS)]
     metrics = ("trustworthiness", "Q_NX", "B_NX")
-    vals = {}
+    vals, full = {}, {}
     for mk in model_keys:
         X = cache.get(mk, ds)
         for alg in P.MAIN_ALGORITHMS:
+            Yf, df = P.project(X, alg)
+            kept = np.asarray(df.get("kept", np.arange(N)))
+            cf = coranking.evaluate(X[kept], Yf, (K_MAIN,), high_metric="cosine")["curves"][0]
+            full[(mk, alg)] = np.array([cf[m] for m in metrics])
             rows = []
             for r, idx in enumerate(subsets):
                 ov = {"random_state": r} if alg in STOCHASTIC else None
-                res = run_config(X[idx], labels[idx], alg, Ks=(K_MAIN,), overrides=ov, two_d=False)
+                res = run_config(X[idx], labels[idx], alg, Ks=(Ks,), overrides=ov, two_d=False)
                 c = res["curves"][0]
                 rows.append([c[m] for m in metrics] + [res["N_evaluated"]])
             vals[(mk, alg)] = np.array(rows)
             v = vals[(mk, alg)]
-            print(f"  {mk:10s} {alg:9s} Q={v[:, 1].mean():.3f} [{np.percentile(v[:, 1], 2.5):.3f}, "
-                  f"{np.percentile(v[:, 1], 97.5):.3f}]  B={v[:, 2].mean():+.3f}")
-    out = {"fraction": SUBSAMPLE_FRACTION, "reps": RESAMPLING_REPS, "K": K_MAIN, "seed_subsets": SEED_RESAMPLING,
-           "per_config": [], "pairs": []}
+            print(f"  {mk:10s} {alg:9s} Q={v[:, 1].mean():.3f} +- {v[:, 1].std(ddof=1):.3f}  B={v[:, 2].mean():+.3f}",
+                  flush=True)
+    out = {"fraction": SUBSAMPLE_FRACTION, "reps": RESAMPLING_REPS, "K": K_MAIN, "K_subsample": Ks,
+           "seed_subsets": SEED_RESAMPLING, "per_config": [], "pairs": []}
     for (mk, alg), v in vals.items():
         out["per_config"].append({"model": mk, "algorithm": alg,
                                   "N_evaluated_min": int(v[:, 3].min()),
-                                  **{m: {"mean": float(v[:, i].mean()), "sd": float(v[:, i].std(ddof=1)),
-                                         "lo": float(np.percentile(v[:, i], 2.5)),
-                                         "hi": float(np.percentile(v[:, i], 97.5)),
+                                  **{m: {"full": float(full[(mk, alg)][i]), "mean": float(v[:, i].mean()),
+                                         "sd": float(v[:, i].std(ddof=1)),
                                          "values": [round(float(x), 6) for x in v[:, i]]}
                                      for i, m in enumerate(metrics)}})
     for alg in P.MAIN_ALGORITHMS:
         for i, a in enumerate(model_keys):
             for b in model_keys[i + 1:]:
-                d = vals[(a, alg)][:, :3] - vals[(b, alg)][:, :3]
-                lo, hi = np.percentile(d, [2.5, 97.5], axis=0)
-                out["pairs"].append({"algorithm": alg, "a": a, "b": b, **{
-                    m: {"mean": float(d[:, k].mean()), "lo": float(lo[k]), "hi": float(hi[k]),
-                        "share_positive": float((d[:, k] > 0).mean())} for k, m in enumerate(metrics)}})
+                va, vb = vals[(a, alg)], vals[(b, alg)]
+                ok = (va[:, 3] == n) & (vb[:, 3] == n)  # Isomap kept every word in both models
+                d = va[ok, :3] - vb[ok, :3]
+                f = full[(a, alg)] - full[(b, alg)]
+                out["pairs"].append({"algorithm": alg, "a": a, "b": b, "skipped": int((~ok).sum()),
+                                     **{m: paired_interval(d[:, k], f[k], n, N) for k, m in enumerate(metrics)}})
     return out
 
 

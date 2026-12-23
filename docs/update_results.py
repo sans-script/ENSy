@@ -300,73 +300,70 @@ def table_lexical(r: dict) -> str:
     """Lemma and frequency controls of the category structure in the original space."""
     lex = r.get("lexical", {})
     rows = []
-    for mk, o in r["original_space"].items():
-        if "lemma" not in o:
+    for mk in MODELS:
+        o = r["original_space"].get(mk)
+        if not o or "lemma" not in o:
             continue
         f, fw, lm = o["frequency"], o["frequency_wordfreq"], o["lemma"]
-        rows.append([MODELS[mk], num(o["as_used"]["knn_purity"]), num(lm["knn_purity_excluding_lemma"]),
+        rows.append([MODELS[mk], num(o["as_used"]["knn_purity"]), num(lm["knn_purity_excluding_lemma_within"]),
                      f"{100 * lm['knn_same_lemma_fraction']:.1f}\\%",
-                     num(f["tercile_purity"]), num(f["category_purity_across_terciles"]),
-                     num(fw["tercile_purity"]), num(fw["category_purity_across_terciles"])])
+                     num(fw["tercile_purity"]), f"{num(fw['category_purity_across_terciles'])} ({num(fw['chance_across_terciles'])})",
+                     num(f["tercile_purity"]), f"{num(f['category_purity_across_terciles'])} ({num(f['chance_across_terciles'])})"])
     return table("lexical", "Is the Category Structure an Inflection or Frequency Structure? (Original Space, $K = 10$)",
-                 ["Model", r"$h_{10}$", r"$h_{10}$, no same lemma", "Same-lemma 10-NN",
-                  "PTB tercile purity", r"$h_{10}$ across PTB terciles", "Zipf tercile purity",
-                  r"$h_{10}$ across Zipf terciles"], rows,
-                 f"No same lemma: inflections of the same lemma (WordNet lemmatizer, {lex.get('lemmatizer', 'NLTK')}) "
-                 f"removed from the candidate neighbours; {lex.get('same_lemma_pairs', '?')} word pairs share a lemma. "
-                 "Tercile purity: share of the 10 neighbours in the same frequency tercile (chance 1/3); "
-                 "$h_{10}$ across terciles: category purity counted only over neighbours from another tercile. "
-                 f"PTB: counts in the one-million-word sample; Zipf: wordfreq {lex.get('wordfreq', '')} "
-                 f"(SPEER), Spearman correlation with the PTB counts {lex.get('spearman_ptb_zipf', float('nan')):.2f}. "
+                 ["Model", r"$h_{10}$", r"$h_{10}$, no inflection", "Same lemma in 10-NN",
+                  "Zipf tercile purity", r"$h_{10}$ across Zipf terciles (chance)",
+                  "PTB tercile purity", r"$h_{10}$ across PTB terciles (chance)"], rows,
+                 f"No inflection: words of the same category that share a lemma (WordNet lemmatizer, "
+                 f"{lex.get('lemmatizer', 'NLTK')}) removed from the candidate neighbours; "
+                 f"{lex.get('same_lemma_pairs', '?')} word pairs share a lemma. Tercile purity: share of the 10 "
+                 "neighbours in the same frequency tercile (chance about 1/3). $h_{10}$ across terciles: category "
+                 "purity counted only over neighbours from another tercile; in brackets its chance level, below "
+                 "1/3 because the categories are spread unevenly over the terciles. Zipf: wordfreq "
+                 f"{lex.get('wordfreq', '')} (SPEER), the primary control; PTB: counts in the one-million-word "
+                 f"sample (Spearman correlation with Zipf {lex.get('spearman_ptb_zipf', float('nan')):.2f}). "
                  + provenance(r))
 
 
-def table_model_comparison(r: dict) -> str:
+def table_model_comparison(r: dict, resamp: dict | None) -> str:
+    """Differences between models in Q_NX(10): full-sample difference, marked
+    when both subsampling analyses exclude zero."""
     mc = r.get("model_comparison")
     if not mc:
         return ""
-    algs = [a for a in ALGOS if any(p["algorithm"] == a for p in mc["pairs"])]
+    fixed = {(p["a"], p["b"], p["algorithm"]): p for p in mc["pairs"]}
+    rep = {(p["a"], p["b"], p["algorithm"]): p for p in resamp["pairs"]} if resamp else {}
+    algs = [a for a in ALGOS if any(k[2] == a for k in fixed) or any(k[2] == a for k in rep)]
     pairs = []
-    for p in mc["pairs"]:
-        if (p["a"], p["b"]) not in pairs:
-            pairs.append((p["a"], p["b"]))
-    idx = {(p["a"], p["b"], p["algorithm"]): p for p in mc["pairs"]}
-    def cell(p, m):
-        v = p[m]
-        star = "" if v["lo"] <= 0 <= v["hi"] else r"$^\ast$"
-        return f"${v['mean']:+.3f}${star}"
-    rows = [[f"{MODELS[a]} $-$ {MODELS[b]}"] + [cell(idx[(a, b, g)], "Q_NX") if (a, b, g) in idx else "--" for g in algs]
-            for a, b in pairs]
-    return table("modelcomp", "Differences Between Models in $Q_{NX}(10)$ Under Paired Token Subsampling",
+    for k in list(fixed) + list(rep):
+        if k[:2] not in pairs:
+            pairs.append(k[:2])
+    excl = lambda v, lo="lo", hi="hi": not (v[lo] <= 0 <= v[hi])
+
+    def cell(a, b, g):
+        f, q = fixed.get((a, b, g)), rep.get((a, b, g))
+        src = f or q
+        if not src:
+            return "--"
+        v = src["Q_NX"]
+        both = all(x is not None and excl(x["Q_NX"]) for x in (f, q))
+        jk = both and all(excl(x["Q_NX"], "jk_lo", "jk_hi") for x in (f, q))
+        mark = r"$^{\ast\dagger}$" if jk else r"$^\ast$" if both else ""
+        return f"${v['full']:+.3f}${mark}"
+    rows = [[f"{MODELS[a]} $-$ {MODELS[b]}"] + [cell(a, b, g) for g in algs] for a, b in pairs]
+    n_rep = resamp["reps"] if resamp else 0
+    ks = mc.get("K_subsample", "?")
+    return table("modelcomp", "Differences Between Models in $Q_{NX}(10)$",
                  ["Pair"] + [ALGOS[g] for g in algs], rows,
-                 f"Mean difference over {mc['reps']} random subsets of {int(100 * mc['fraction'])}\\% of the words, the same "
-                 "subset for both models, ranks recomputed inside the subset. $^\\ast$: the 95\\% percentile interval "
-                 "excludes zero; without the mark the two models are not distinguished. Trustworthiness intervals are in "
-                 f"{tt('results/main_*.json')}.")
-
-
-def table_resampling(res: dict) -> str:
-    """Model differences in Q_NX(10) with the projection recomputed in every subsample."""
-    algs = [a for a in ALGOS if any(p["algorithm"] == a for p in res["pairs"])]
-    idx = {(p["a"], p["b"], p["algorithm"]): p for p in res["pairs"]}
-    pairs = []
-    for p in res["pairs"]:
-        if (p["a"], p["b"]) not in pairs:
-            pairs.append((p["a"], p["b"]))
-
-    def cell(p):
-        v = p["Q_NX"]
-        star = "" if v["lo"] <= 0 <= v["hi"] else r"$^\ast$"
-        return f"${v['mean']:+.3f}${star}"
-    rows = [[f"{MODELS[a]} $-$ {MODELS[b]}"] + [cell(idx[(a, b, g)]) if (a, b, g) in idx else "--" for g in algs]
-            for a, b in pairs]
-    return table("resampling", "Differences Between Models in $Q_{NX}(10)$ With the Projection Recomputed in Each Subsample",
-                 ["Pair"] + [ALGOS[g] for g in algs], rows,
-                 f"Mean difference over {res['reps']} repetitions; each repetition takes the same random "
-                 f"{int(100 * res['fraction'])}\\% of the words for both models and projects them again with seed = "
-                 "repetition index. $^\ast$: the 2.5 to 97.5 percentile range of the paired differences excludes "
-                 "zero. The ranges are descriptive, not tests, and are not corrected for the number of pairs. "
-                 + provenance(res))
+                 f"Value: difference on all 438 words. Two analyses use random subsets of "
+                 f"{int(100 * mc['fraction'])}\\% of the words, the same subset for both models, evaluated at "
+                 f"$K = {ks}$ (the same fraction of the other words as $K = 10$ in the full sample): "
+                 f"{mc['reps']} subsets with the layouts fixed (variation due to the words), and {n_rep} subsets "
+                 "projected again with a new seed each time (words and projection). $^\\ast$: the interval "
+                 "mean $\\pm 1.96$ SD of the paired differences excludes zero in both analyses; $^\\dagger$: "
+                 "it also does after the delete-$d$ jackknife correction of the variance (McINTOSH), which "
+                 "bounds the sampling error of the full-sample value from above. Without a mark the two models are "
+                 "not distinguished. Descriptive intervals, not tests; not corrected for the number of pairs. "
+                 + provenance(r))
 
 
 # Okabe-Ito palette (colour-blind safe); every configuration also has its own
@@ -555,8 +552,7 @@ def main():
         "twod": table_two_d(main_r),
         "unambiguous": table_unambiguous(main_r),
         "lexical": table_lexical(main_r),
-        **({"resampling": table_resampling(resamp)} if resamp else {}),
-        "modelcomp": table_model_comparison(main_r),
+        "modelcomp": table_model_comparison(main_r, resamp),
         "curves": figure_curves(main_r, sens, "curves_rnx_bnx",
                                 r"Quality $R_{NX}(K)$ (top) and behaviour $B_{NX}(K)$ (bottom) for $K = 1$ to $N-2$, on a "
                                 r"log scale. Bands: range over five seeds for t-SNE and UMAP. Grey band: $\pm 2$ SD of "
