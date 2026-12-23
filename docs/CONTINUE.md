@@ -50,19 +50,30 @@ Paused because the notebook "alex" is on battery (12%). Work branch: `dev`.
 
 1. **README GIF**: animate the title in the top corner (e.g. UMAP -> Isomap) with the
    same transition as the top-left box, and the other changing elements below it.
-2. **Models**: keep GPT-2, Qwen 2.5 0.5B, Gemma 2 2B (decoders, three families) and
-   BERT base; replace RoBERTa and ModernBERT with
-   - FNet base (`google/fnet-base`): Fourier token mixing instead of self-attention;
-   - XLNet base (`xlnet/xlnet-base-cased`): permutation language modelling, Transformer-XL.
-   Points to settle first:
-   - XLNet is usually classed as generalised autoregressive, not encoder-only
-     (masked); the paper must describe it as such, or the "3 + 3" framing changes.
-   - Both use SentencePiece; XLNet is cased. The single-token intersection will
-     change, so N, the dataset hash and every result change: full rerun, text,
-     tables, figures, check_claims, reviewers.
-   - Check that both checkpoints expose a safetensors input matrix for range
-     extraction (key names) and whether it is tied to the output layer.
-   - The GPT-2/RoBERTa shared-token comparison leaves the paper.
+2. **Models (decided 23 December, option A)**. Criterion: pure causal Transformer,
+   pre-trained from scratch by next-token prediction, base checkpoint (no SFT, no
+   distillation), input matrix tied to the output layer; one model per lab, each with
+   its own pre-training data and tokenizer. Encoders and Mamba leave the study
+   (declared as scope). Training context length is recorded as a descriptive column,
+   not a criterion (it does not touch the static input rows).
+
+   | # | Checkpoint | Lab | Pre-training data | Tokenizer | Tied |
+   |---|---|---|---|---|---|
+   | 1 | `openai-community/gpt2` | OpenAI | WebText | byte-level BPE, 50,257 | yes (checked) |
+   | 2 | `Qwen/Qwen2.5-0.5B` (base, replaces Instruct) | Alibaba | own corpus | BPE, 151k | yes (checked) |
+   | 3 | `google/gemma-2b` (Gemma v1, replaces distilled Gemma 2) | Google | own corpus | SentencePiece, 256k | to confirm (gated config) |
+   | 4 | `allenai/OLMo-1B-hf` | AI2 | Dolma (open) | GPT-NeoX-derived, 50,304 | yes (config + paper Table 1) |
+   | 5 | `HuggingFaceTB/SmolLM2-360M` | Hugging Face | FineWeb-Edu, DCLM, The Stack, others | own, 49,152 | yes (config) |
+   | 6 | `bigscience/bloom-560m` | BigScience | multilingual corpus | own, 250,880 | to confirm (key absent; check class default) |
+
+   Plan B (if Gemma v1 or BLOOM is not tied, or N is too small): 4 models,
+   GPT-2, Qwen 2.5 0.5B base, OLMo 1B, SmolLM2 360M.
+   First step of the next round: rebuild only the dataset with the 6 tokenizers and
+   check N, plus tying for Gemma v1 and BLOOM, before any other change.
+   Rejected and why: Llama 3 8B / Mistral 7B (untied and 7-8B, confound tying with
+   scale; Mistral's 32k vocabulary shrinks N), OLMo 2 1B (untied), Llama 3.2 1B
+   (distilled), Gemma 2 2B (distilled), XLNet (permutation LM), encoders and Mamba
+   (other question).
 3. **Interface**: VS Code-like layout (sketch: `docs/design/panel-layout-sketch.png`):
    activity bar + resizable left side bar, central editor area with tabs
    (e.g. "gpt2-t-sne"), resizable bottom panel, resizable right panel, title bar
