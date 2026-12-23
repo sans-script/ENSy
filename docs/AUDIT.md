@@ -283,15 +283,15 @@ fontes primárias listadas acima.
 | Reprodução da matriz principal em outro processador (Qwen, GPT-2, BERT; Haswell, 4 threads) | AUT | workstation (i9-13900K) | idêntica à execução canônica (máx. 1,1·10⁻⁶) |
 | `tests/test_projection_threads.py` (limite externo de threads não vaza) | AUT | nuvem | passou |
 | Workflow canônico (CI), 5 execuções | AUT | GitHub Actions | todas verdes (validação, hash do dataset, matriz, ablação, sensibilidade); diferenças na seção 4 |
-| `docs/check_gamepad.py` (DualShock 4 simulado) | AUT | workstation | 16/16 |
+| Suíte completa `pytest tests` (72, inclui `test_dataset` e `test_models` com Hugging Face) | AUT | workstation | 72 passaram |
+| `tests/test_api.py` (servidor no ar, Qwen) | AUT | workstation | 46 passaram |
+| `docs/check_gamepad.py` (DualShock 4 simulado) | AUT | workstation | 16/16 com a máquina ociosa. Com o aquecimento antigo ocupando ~25 núcleos (item 18), 4 verificações dependentes de tempo falharam; depois da correção, 16/16 |
 | `docs/bench_frontend.py` | AUT | workstation | seção 6 |
 | `docs/check_claims.py` (todas as afirmações numéricas do texto, inclusive H1–H3) | AUT | nuvem | 0 falhas com os números canônicos |
 | Compilação do artigo (Tectonic) | AUT | workstation | 16 páginas; sem referências indefinidas nem caixas estouradas; só avisos *underfull* cosméticos |
 
-**Não executados nesta etapa:** `tests/test_dataset.py` e `tests/test_models.py`
-no ambiente local (precisam de acesso ao Hugging Face, que o proxy daqui
-bloqueia; o CI os executa e passaram); `tests/test_api.py` (servidor com
-Qwen no ar; o CI não o executa).
+Na nuvem, `tests/test_dataset.py` e `tests/test_models.py` não rodam (o proxy
+bloqueia o Hugging Face); na workstation e no CI rodam e passam.
 
 ---
 
