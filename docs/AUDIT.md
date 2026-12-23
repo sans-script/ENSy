@@ -183,21 +183,29 @@ x86-64 CPUs with AVX2; the workflow also declares it) and 4 threads for t-SNE an
 (`ensy/projection.py`, `N_THREADS`, equal to the number of cores of the runner); CPU,
 kernels and threads are recorded in each result.
 
-**Limitation that remains open: UMAP on processors with AVX-512.** Runs
-51204333839 (Intel Xeon 8370C) and 51207008528 (AMD EPYC 9V74), already with
-fixed kernels and threads, gave t-SNE identical to the canonical one, but UMAP differing
-by up to 0.07 (Qwen B_NX 0.037; scope measures up to 0.074). The two
-runs with AVX-512 agree with each other to 10⁻⁶, and the CPU model is not what
-decides: run 51210234106 (figures) landed on another EPYC 9V74, without
-AVX-512 exposed by the virtual machine, and reproduced UMAP exactly. What
-was tested and did not
-solve it: pinning the Numba compilation target (`NUMBA_CPU_NAME=haswell`, with
-and without `NUMBA_CPU_FEATURES` without AVX-512) and disabling NumPy's AVX-512 dispatch
-(`NPY_DISABLE_CPU_FEATURES`), tested in this session's cloud (Xeon with
-AVX-512). The remaining cause was not isolated; the paper declares that bit-for-bit
-reproduction of UMAP is established only for processors without AVX-512. Since
-GitHub runners vary in processor, the CI comparison step
-reports this difference when it lands on a machine with AVX-512.
+**Resolved (23 December 2026): bit-identical layouts on any x86-64 processor
+with AVX2.** The difference first attributed to AVX-512 was bisected stage by
+stage (scripts in `scripts/`: `layout_fingerprint.py`, `tsne_stages.py`,
+`tsne_trace.py`; workflow `.github/workflows/fingerprint.yml`). It had five
+separate causes, none of which is the instruction set as such:
+
+| Stage | Cause | Evidence | Fix |
+|---|---|---|---|
+| Cosine distances (t-SNE, UMAP) | OpenBLAS caps its thread count at the number of cores; the float32 Gram matrix differs with the number of threads actually used | Gram matrix of Qwen bit-identical on a 2-core Xeon (AVX-512) and the i9 with 1 or 2 BLAS threads, different at 4 | BLAS single-threaded inside the projections (`ensy/projection.py`) |
+| UMAP curve parameters a, b | `find_ab_params` fits through NumPy's `exp`/`power`, which have AVX-512 implementations | a = 1.5769434602697652 (Xeon) vs 1.57694346046584 (i9); with NumPy's AVX-512 groups disabled the Xeon gives the i9 value | `a`, `b` written out in `PARAMS` (the values umap-learn fits) and `NPY_DISABLE_CPU_FEATURES` for the AVX-512 groups (`ensy/__init__.py`) |
+| UMAP numba code (σ, optimiser) | numba compiles for the host; `NUMBA_CPU_NAME` alone keeps the host's feature list, AVX-512 included, which is why the October test failed | with an explicit feature list the optimiser's machine code has the same SHA-256 on both CPUs (no `zmm` registers) | `NUMBA_CPU_NAME=haswell` and an explicit `NUMBA_CPU_FEATURES` (`ensy/__init__.py`) |
+| Isomap | `eigen_solver="auto"` uses ARPACK for three components, and Isomap gives ARPACK no random state | three runs on one machine, three different layouts (1.5·10⁻⁶) | `eigen_solver="dense"`, the exact eigendecomposition of classical MDS |
+| t-SNE optimiser | scikit-learn sums the normalisation term of the Barnes-Hut gradient over OpenMP threads (`sum_Q += size * qijZ` in a `prange`, `_barnes_hut_tsne.pyx`, lines 181 to 221 in 1.6.1), a reduction with unspecified order | Gemma 2, perplexity 5: rows, k-NN, P and initialisation identical on the i9 and on Xeon 6975P-C / EPYC runners; gradient different from iteration 525, positions from iteration 700 | OpenMP single-threaded for t-SNE (Gemma 2: 1.3 s → 2.0 s) |
+
+Result: the 30 layouts of the six models (fingerprints of
+`scripts/layout_fingerprint.py`) are bit-identical on an Intel Core i9-13900K
+(32 threads, AVX2) and a 4-core Intel Xeon 6973P-C runner with AVX-512
+(fingerprint run 51363468812). The CI no longer refuses AVX-512 runners and
+checks every layout bit for bit against the committed ones
+(`.github/workflows/experiment.yml`, job `compare`). The workstation's own
+environment also had a drift that the bisection exposed: its venv held numba
+0.65.1 and llvmlite 0.47.0 instead of the pinned 0.68.0 and 0.50.0; it was
+re-synchronised with `requirements.txt`.
 
 The canonical numbers of the paper are those of run 51198503602 (AMD EPYC 7763,
 without AVX-512).
