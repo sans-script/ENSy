@@ -750,9 +750,10 @@ palette (blue: extrusive; mid-grey: neutral; red: intrusive), with dots
 up to 1.6 times larger as \(|B_{NX,i}|\) grows. The scale is fixed, never
 normalised per frame, so equal values receive equal colours across
 projections; it covers \(\pm 0.3\) rather than the theoretical range
-\(\pm 1\) because the local values concentrate there: over the 20
-configurations and \(K \in \{5, 10, 15, 20\}\), a median of 98\% of the
-tokens (at least 85\%, at \(K = 5\)) have \(|B_{NX,i}(K)| \le 0.3\), and
+\(\pm 1\) because the local values concentrate there: over the 30
+configurations and \(K \in \{5, 10, 15, 20\}\), a median of 97\% of the
+tokens (at least 84\%, at \(K = 5\)) have \(|B_{NX,i}(K)| \le 0.3\)
+(\texttt{scripts/behaviour\_scale\_coverage.py}), and
 a continuous ramp over \(\pm 1\) left almost every token pale. In this layer the colour is carried by the dot and the word
 stays dark for legibility. \textbf{Probing} colours, for the token under the
 reticle, its true (\(N_K \cap n_K\), bluish green), false
@@ -1241,15 +1242,33 @@ ModernBERT base & Isomap & 0.825 / 0.759 & 0.267 / 0.189 & $+0.026$ / $+0.018$ &
 
 The scale-normalised stress does not discriminate on these data: random
 layouts reach 0.383 to 0.392, and the projections range from 0.332 to
-0.490. Because the original distances are concentrated, its optimum is
+0.519. Because the original distances are concentrated, its optimum is
 \(\sqrt{1-c^2}\), with \(c\) the cosine between the two vectors of
 distances, and it mostly measures how uniform the projected distances
-are. The distance correlations are informative: by \(\rho_D\), UMAP keeps
-the order of all distances better than t-SNE at perplexity 30 in Qwen,
-Gemma 2 and BERT and worse in GPT-2. By the Spearman density correlation,
-PCA reverses the relative local density in Qwen, GPT-2 and Gemma 2
-(\(\rho_{\mathrm{dens}}\) \(-0.464\) to \(-0.443\)); every nonlinear
-configuration keeps a positive correlation.
+are. The distance correlations are informative: by \(\rho_D\), with
+non-overlapping seed ranges, UMAP keeps the order of all distances better
+than t-SNE at perplexity 30 in Qwen, Gemma 2 and BERT, worse in GPT-2 and
+RoBERTa, and the two are not distinguished in ModernBERT. By the Spearman
+density correlation, PCA reverses the relative local density in five
+models (\(\rho_{\mathrm{dens}}\) \(-0.466\) to \(-0.369\)) but not in BERT
+(\(+0.108\)); every nonlinear configuration keeps a positive correlation
+(at least \(+0.147\)).
+
+\textbf{Two dimensions.} Table~\ref{tab:twod} repeats every configuration
+with two output components, as a separate run. Two dimensions keep fewer
+neighbours: \(Q_{NX}(10)\) and the area under \(R_{NX}\) are lower in all
+30 configurations and \(M_T\) in 29 (BERT with t-SNE at perplexity 30 is
+equal to the third decimal). The qualitative findings hold: t-SNE at
+perplexity 30 still has the largest area in every model and stays
+extrusive (\(B_{NX}(10)\) \(-0.030\) to \(-0.003\)), although less so;
+perplexity 5 changes sign in BERT and ModernBERT (range \(-0.008\) to
+\(+0.019\)); and
+UMAP still raises the 10-NN purity above the original space in every
+model (by \(+0.018\) to \(+0.083\)). PCA loses most: its purity falls by
+0.054 to 0.165 from three to two dimensions. Separation measures rise in
+two dimensions for t-SNE (\(A_{\mathrm{sep}}\) at perplexity 30 in all six
+models, the Silhouette in 24 of 30 configurations) while neighbourhoods
+are lost, another case of a cleaner picture that preserves less.
 
 \subsection{Visual comparison}\label{sec:visual-comparison}
 
@@ -1352,6 +1371,21 @@ ModernBERT base & UMAP & 0.880$\pm$0.003 & 0.850$\pm$0.006 & 0.978$\pm$0.026 & 0
 \end{table*}
 % END:sensitivity
 
+Over five seeds, the standard deviation of \(M_T(10)\) is at most 0.007,
+of \(Q_{NX}(10)\) at most 0.010 and of \(B_{NX}(10)\) at most 0.007
+(Tables~\ref{tab:sensitivity} and~\ref{tab:sensitivity-structure}), so
+differences of that size between configurations are not read. The sign
+of \(B_{NX}(10)\) separates the two perplexities in every model: every
+seed of perplexity 30 is negative (at most \(-0.028\)) and every seed of
+perplexity 5 positive, in BERT barely (\(+0.000\) to \(+0.007\)). UMAP's
+range includes zero in GPT-2 and RoBERTa. UMAP's \(M_T(10)\) range lies
+above that of t-SNE at perplexity 30 in all six models. By the seed
+means, perplexity 30 has a larger area under \(R_{NX}\) than perplexity 5
+by more than two standard deviations in five models; in BERT the two are
+within that margin. The Davies--Bouldin index varies most (standard
+deviation up to 0.34), one more reason it is not used to compare spaces.
+
+
 \subsection{Robustness to preprocessing and algorithmic choices}\label{sec:results-robustness}
 
 % BEGIN:robustness
@@ -1363,29 +1397,29 @@ ModernBERT base & UMAP & 0.880$\pm$0.003 & 0.850$\pm$0.006 & 0.978$\pm$0.026 & 0
 \toprule
 Model & Algorithm & Canonical & Centred ref., same layout & Centred, re-projected & Euclidean metric & Exact t-SNE \\
 \midrule
-Qwen 2.5 0.5B & t-SNE ($p=5$) & $+0.016$ & $+0.014$ {	iny $[+0.010, +0.022]$} & $+0.013$ {	iny $[+0.010, +0.018]$} & $+0.018$ {	iny $[+0.016, +0.022]$} & $+0.010$ {	iny $[+0.005, +0.016]$} \\
-Qwen 2.5 0.5B & t-SNE ($p=30$) & $-0.033$ & $-0.036$ {	iny $[-0.041, -0.032]$} & $-0.037$ {	iny $[-0.042, -0.031]$} & $-0.030$ {	iny $[-0.035, -0.022]$} & $-0.030$ {	iny $[-0.037, -0.024]$} \\
-Qwen 2.5 0.5B & UMAP & $+0.025$ & $+0.023$ {	iny $[+0.015, +0.028]$} & $+0.010$ {	iny $[+0.000, +0.017]$} & $+0.013$ {	iny $[+0.005, +0.024]$} & -- \\
+Qwen 2.5 0.5B & t-SNE ($p=5$) & $+0.016$ & $+0.014$ {\tiny $[+0.010, +0.022]$} & $+0.013$ {\tiny $[+0.010, +0.018]$} & $+0.018$ {\tiny $[+0.016, +0.022]$} & $+0.010$ {\tiny $[+0.005, +0.016]$} \\
+Qwen 2.5 0.5B & t-SNE ($p=30$) & $-0.033$ & $-0.036$ {\tiny $[-0.041, -0.032]$} & $-0.037$ {\tiny $[-0.042, -0.031]$} & $-0.030$ {\tiny $[-0.035, -0.022]$} & $-0.030$ {\tiny $[-0.037, -0.024]$} \\
+Qwen 2.5 0.5B & UMAP & $+0.025$ & $+0.023$ {\tiny $[+0.015, +0.028]$} & $+0.010$ {\tiny $[+0.000, +0.017]$} & $+0.013$ {\tiny $[+0.005, +0.024]$} & -- \\
 Qwen 2.5 0.5B & Isomap & $+0.033$ & $+0.035$ & $+0.028$ & $+0.008$ & -- \\
-GPT-2 & t-SNE ($p=5$) & $+0.029$ & $+0.016$ {	iny $[+0.011, +0.023]$} & $+0.010$ {	iny $[+0.004, +0.017]$} & $+0.027$ {	iny $[+0.024, +0.030]$} & $+0.026$ {	iny $[+0.019, +0.029]$} \\
-GPT-2 & t-SNE ($p=30$) & $-0.046$ & $-0.052$ {	iny $[-0.054, -0.050]$} & $-0.059$ {	iny $[-0.068, -0.051]$} & $-0.032$ {	iny $[-0.037, -0.024]$} & $-0.032$ {	iny $[-0.037, -0.025]$} \\
-GPT-2 & UMAP & $+0.009$ & $+0.001$ {	iny $[-0.009, +0.006]$} & $-0.005$ {	iny $[-0.012, +0.001]$} & $+0.008$ {	iny $[+0.001, +0.015]$} & -- \\
+GPT-2 & t-SNE ($p=5$) & $+0.029$ & $+0.016$ {\tiny $[+0.011, +0.023]$} & $+0.010$ {\tiny $[+0.004, +0.017]$} & $+0.027$ {\tiny $[+0.024, +0.030]$} & $+0.026$ {\tiny $[+0.019, +0.029]$} \\
+GPT-2 & t-SNE ($p=30$) & $-0.046$ & $-0.052$ {\tiny $[-0.054, -0.050]$} & $-0.059$ {\tiny $[-0.068, -0.051]$} & $-0.032$ {\tiny $[-0.037, -0.024]$} & $-0.032$ {\tiny $[-0.037, -0.025]$} \\
+GPT-2 & UMAP & $+0.009$ & $+0.001$ {\tiny $[-0.009, +0.006]$} & $-0.005$ {\tiny $[-0.012, +0.001]$} & $+0.008$ {\tiny $[+0.001, +0.015]$} & -- \\
 GPT-2 & Isomap & $+0.016$ & $+0.009$ & $+0.026$ & $+0.002$ & -- \\
-Gemma 2 2B & t-SNE ($p=5$) & $+0.018$ & $+0.015$ {	iny $[+0.005, +0.021]$} & $+0.018$ {	iny $[+0.014, +0.028]$} & $+0.011$ {	iny $[+0.004, +0.018]$} & $+0.012$ {	iny $[+0.006, +0.018]$} \\
-Gemma 2 2B & t-SNE ($p=30$) & $-0.036$ & $-0.042$ {	iny $[-0.050, -0.034]$} & $-0.035$ {	iny $[-0.042, -0.032]$} & $-0.037$ {	iny $[-0.044, -0.032]$} & $-0.028$ {	iny $[-0.039, -0.018]$} \\
-Gemma 2 2B & UMAP & $+0.009$ & $+0.012$ {	iny $[+0.003, +0.019]$} & $+0.016$ {	iny $[+0.012, +0.024]$} & $+0.010$ {	iny $[+0.002, +0.018]$} & -- \\
+Gemma 2 2B & t-SNE ($p=5$) & $+0.018$ & $+0.015$ {\tiny $[+0.005, +0.021]$} & $+0.018$ {\tiny $[+0.014, +0.028]$} & $+0.011$ {\tiny $[+0.004, +0.018]$} & $+0.012$ {\tiny $[+0.006, +0.018]$} \\
+Gemma 2 2B & t-SNE ($p=30$) & $-0.036$ & $-0.042$ {\tiny $[-0.050, -0.034]$} & $-0.035$ {\tiny $[-0.042, -0.032]$} & $-0.037$ {\tiny $[-0.044, -0.032]$} & $-0.028$ {\tiny $[-0.039, -0.018]$} \\
+Gemma 2 2B & UMAP & $+0.009$ & $+0.012$ {\tiny $[+0.003, +0.019]$} & $+0.016$ {\tiny $[+0.012, +0.024]$} & $+0.010$ {\tiny $[+0.002, +0.018]$} & -- \\
 Gemma 2 2B & Isomap & $+0.013$ & $+0.007$ & $+0.007$ & $-0.003$ & -- \\
-BERT base & t-SNE ($p=5$) & $+0.005$ & $-0.012$ {	iny $[-0.017, -0.008]$} & $+0.007$ {	iny $[+0.006, +0.010]$} & $+0.004$ {	iny $[+0.001, +0.011]$} & $+0.004$ {	iny $[-0.002, +0.006]$} \\
-BERT base & t-SNE ($p=30$) & $-0.037$ & $-0.045$ {	iny $[-0.050, -0.040]$} & $-0.044$ {	iny $[-0.054, -0.036]$} & $-0.032$ {	iny $[-0.039, -0.029]$} & $-0.030$ {	iny $[-0.038, -0.024]$} \\
-BERT base & UMAP & $+0.024$ & $+0.009$ {	iny $[+0.004, +0.016]$} & $-0.001$ {	iny $[-0.009, +0.011]$} & $+0.024$ {	iny $[+0.016, +0.031]$} & -- \\
+BERT base & t-SNE ($p=5$) & $+0.005$ & $-0.012$ {\tiny $[-0.017, -0.008]$} & $+0.007$ {\tiny $[+0.006, +0.010]$} & $+0.004$ {\tiny $[+0.001, +0.011]$} & $+0.004$ {\tiny $[-0.002, +0.006]$} \\
+BERT base & t-SNE ($p=30$) & $-0.037$ & $-0.045$ {\tiny $[-0.050, -0.040]$} & $-0.044$ {\tiny $[-0.054, -0.036]$} & $-0.032$ {\tiny $[-0.039, -0.029]$} & $-0.030$ {\tiny $[-0.038, -0.024]$} \\
+BERT base & UMAP & $+0.024$ & $+0.009$ {\tiny $[+0.004, +0.016]$} & $-0.001$ {\tiny $[-0.009, +0.011]$} & $+0.024$ {\tiny $[+0.016, +0.031]$} & -- \\
 BERT base & Isomap & $+0.010$ & $+0.006$ & $+0.022$ & $-0.001$ & -- \\
-RoBERTa base & t-SNE ($p=5$) & $+0.014$ & $+0.014$ {	iny $[+0.013, +0.016]$} & $+0.012$ {	iny $[+0.005, +0.015]$} & $+0.014$ {	iny $[+0.011, +0.016]$} & $+0.014$ {	iny $[+0.010, +0.017]$} \\
-RoBERTa base & t-SNE ($p=30$) & $-0.046$ & $-0.049$ {	iny $[-0.052, -0.044]$} & $-0.045$ {	iny $[-0.047, -0.040]$} & $-0.036$ {	iny $[-0.042, -0.029]$} & $-0.036$ {	iny $[-0.039, -0.031]$} \\
-RoBERTa base & UMAP & $+0.006$ & $+0.002$ {	iny $[-0.007, +0.014]$} & $+0.003$ {	iny $[-0.004, +0.013]$} & $+0.005$ {	iny $[-0.002, +0.014]$} & -- \\
+RoBERTa base & t-SNE ($p=5$) & $+0.014$ & $+0.014$ {\tiny $[+0.013, +0.016]$} & $+0.012$ {\tiny $[+0.005, +0.015]$} & $+0.014$ {\tiny $[+0.011, +0.016]$} & $+0.014$ {\tiny $[+0.010, +0.017]$} \\
+RoBERTa base & t-SNE ($p=30$) & $-0.046$ & $-0.049$ {\tiny $[-0.052, -0.044]$} & $-0.045$ {\tiny $[-0.047, -0.040]$} & $-0.036$ {\tiny $[-0.042, -0.029]$} & $-0.036$ {\tiny $[-0.039, -0.031]$} \\
+RoBERTa base & UMAP & $+0.006$ & $+0.002$ {\tiny $[-0.007, +0.014]$} & $+0.003$ {\tiny $[-0.004, +0.013]$} & $+0.005$ {\tiny $[-0.002, +0.014]$} & -- \\
 RoBERTa base & Isomap & $+0.019$ & $+0.019$ & $+0.034$ & $-0.003$ & -- \\
-ModernBERT base & t-SNE ($p=5$) & $+0.010$ & $-0.001$ {	iny $[-0.007, +0.002]$} & $+0.013$ {	iny $[+0.009, +0.019]$} & $+0.014$ {	iny $[+0.009, +0.019]$} & $+0.008$ {	iny $[+0.003, +0.013]$} \\
-ModernBERT base & t-SNE ($p=30$) & $-0.045$ & $-0.046$ {	iny $[-0.055, -0.034]$} & $-0.037$ {	iny $[-0.047, -0.029]$} & $-0.036$ {	iny $[-0.041, -0.027]$} & $-0.033$ {	iny $[-0.037, -0.029]$} \\
-ModernBERT base & UMAP & $+0.016$ & $+0.011$ {	iny $[+0.002, +0.017]$} & $+0.002$ {	iny $[-0.004, +0.007]$} & $+0.014$ {	iny $[+0.007, +0.021]$} & -- \\
+ModernBERT base & t-SNE ($p=5$) & $+0.010$ & $-0.001$ {\tiny $[-0.007, +0.002]$} & $+0.013$ {\tiny $[+0.009, +0.019]$} & $+0.014$ {\tiny $[+0.009, +0.019]$} & $+0.008$ {\tiny $[+0.003, +0.013]$} \\
+ModernBERT base & t-SNE ($p=30$) & $-0.045$ & $-0.046$ {\tiny $[-0.055, -0.034]$} & $-0.037$ {\tiny $[-0.047, -0.029]$} & $-0.036$ {\tiny $[-0.041, -0.027]$} & $-0.033$ {\tiny $[-0.037, -0.029]$} \\
+ModernBERT base & UMAP & $+0.016$ & $+0.011$ {\tiny $[+0.002, +0.017]$} & $+0.002$ {\tiny $[-0.004, +0.007]$} & $+0.014$ {\tiny $[+0.007, +0.021]$} & -- \\
 ModernBERT base & Isomap & $+0.026$ & $+0.019$ & $+0.042$ & $+0.020$ & -- \\
 \bottomrule
 \end{tabular*}
@@ -1450,20 +1484,27 @@ ModernBERT base & 0.819 / 0.844 & 0.811 / 0.820 & $-0.011$ \\
 \end{table*}
 % END:ablation
 
-Table~\ref{tab:robustness} repeats the stochastic and geodesic
-configurations under three choices that the main matrix fixes. The
-negative \(B_{NX}\) of t-SNE at perplexity 30 holds in every variant and
-model (\(-0.068\) to \(-0.021\)). Removing the mean vector changes the
-\emph{reference} more than the layouts: judged against centred
-neighbourhoods, BERT's projections gain \(Q_{NX}\) (t-SNE at perplexity
-30: 0.416 to 0.461) and, re-projected from centred vectors, BERT moves
-from the lowest \(Q_{NX}\) to the second highest at perplexity 30. The
-exact gradient lowers the final KL divergence reported by scikit-learn
-(0.437 to 0.877, against 0.734 to 1.230 with Barnes--Hut) but also
-\(Q_{NX}\) in seven of the eight t-SNE configurations, and removes the
-intrusive sign of perplexity 5 in Qwen. The sign of Isomap's \(B_{NX}\) changes with the metric and is not
-interpreted. Each variant was run with one seed; changes smaller than the
-seed ranges of Tables~\ref{tab:sensitivity} and~\ref{tab:sensitivity-structure} are not read.
+Tables~\ref{tab:robustness} and~\ref{tab:robustness-q} repeat the
+stochastic and geodesic configurations under three choices that the main
+matrix fixes, each stochastic one with the same five seeds as the
+sensitivity analysis. The negative \(B_{NX}\) of t-SNE at perplexity 30
+holds in every variant, model and seed (\(-0.068\) to \(-0.018\)).
+Removing the mean vector changes the \emph{reference} more than the
+layouts: judged against centred neighbourhoods, the same BERT layouts
+gain \(Q_{NX}\) (t-SNE at perplexity 30, canonical seed: 0.425 to 0.468),
+and BERT, re-projected from centred vectors, rises from the lowest
+\(Q_{NX}\) to fourth or fifth of six under t-SNE and UMAP but stays last
+under Isomap. The centring here uses the mean of the 438 words, as in
+the hubness literature \cite{r35,r51}; Mu and Viswanath remove the mean
+of the whole vocabulary and leading principal directions \cite[Sec.~2]{r34},
+which was not done (Section~\ref{sec:limitations}). The exact gradient
+lowers the final KL divergence reported by scikit-learn (0.434 to 0.696,
+against 0.690 to 1.148 with Barnes--Hut at the canonical seed) but also
+lowers \(Q_{NX}\) in all 12 t-SNE configurations, with non-overlapping
+seed ranges in nine; with it, perplexity 5 stays intrusive in five
+models, and in BERT its range includes zero (\(-0.002\) to \(+0.006\)).
+With the Euclidean metric, Isomap's \(B_{NX}\) moves towards zero in every
+model and changes sign in three; its sign is not interpreted.
 
 \subsection{Differences between models}\label{sec:results-models}
 

@@ -209,7 +209,7 @@ def table_robustness(rob: dict, main: dict, sens: dict) -> str:
             return "--"
         if v.get("n", 1) == 1 or v["min"] == v["max"]:
             return f"${v['mean']:+.3f}$"
-        return f"${v['mean']:+.3f}$ {{\tiny $[{v['min']:+.3f}, {v['max']:+.3f}]$}}"
+        return f"${v['mean']:+.3f}$ {{\\tiny $[{v['min']:+.3f}, {v['max']:+.3f}]$}}"
 
     def cell_q(v):
         if v is None:
