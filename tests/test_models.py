@@ -6,7 +6,7 @@ from ensy import models as M
 from ensy import projection as P
 
 @pytest.mark.network
-@pytest.mark.parametrize("key,expected_dim", [("qwen", 896), ("bert", 768)])
+@pytest.mark.parametrize("key,expected_dim", [("qwen", 896), ("bert", 768), ("roberta", 768), ("modernbert", 768)])
 def test_safetensors_matrix_equals_get_input_embeddings(key, expected_dim):
     from transformers import AutoModel
 
@@ -19,7 +19,7 @@ def test_safetensors_matrix_equals_get_input_embeddings(key, expected_dim):
 
 
 @pytest.mark.network
-@pytest.mark.parametrize("key", ["qwen", "bert"])
+@pytest.mark.parametrize("key", ["qwen", "bert", "roberta", "modernbert"])
 def test_ranged_rows_equal_full_matrix(key):
     """HTTP Range extraction is bit-identical to the full-download reference path."""
     W = M.embedding_matrix(key)
