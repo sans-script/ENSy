@@ -33,6 +33,8 @@ import argparse
 import json
 import time
 
+import numpy as np
+
 FOCUS_TOKENS = ["time", "people", "said", "market", "would", "company", "which", "years"]
 
 
@@ -87,7 +89,15 @@ def run(url: str, seconds: float, headless: bool, gpu: bool, profile: bool = Fal
             " return e ? c.getParameter(e.UNMASKED_RENDERER_WEBGL) : 'unknown'; })()")
         page.evaluate("""() => {
             window.__benchFrames = 0;
-            const tick = () => { window.__benchFrames++; requestAnimationFrame(tick); };
+            window.__benchTimes = [];
+            window.__benchRecord = false;
+            let last = null;
+            const tick = (t) => {
+                window.__benchFrames++;
+                if (window.__benchRecord && last !== null) window.__benchTimes.push(t - last);
+                last = t;
+                requestAnimationFrame(tick);
+            };
             requestAnimationFrame(tick);
         }""")
         cdp = page.context.new_cdp_session(page)
@@ -98,6 +108,7 @@ def run(url: str, seconds: float, headless: bool, gpu: bool, profile: bool = Fal
             cdp.send("Profiler.start")
         m0 = _metrics(cdp)
         f0 = page.evaluate("window.__benchFrames")
+        page.evaluate("window.__benchTimes = []; window.__benchRecord = true")
         r0 = page.evaluate("window.__ensyRenderCount ?? null")
         t0 = time.perf_counter()
         i = 0
@@ -110,6 +121,7 @@ def run(url: str, seconds: float, headless: bool, gpu: bool, profile: bool = Fal
         elapsed = time.perf_counter() - t0
         m1 = _metrics(cdp)
         f1 = page.evaluate("window.__benchFrames")
+        frame_ms = page.evaluate("window.__benchRecord = false, window.__benchTimes")
         r1 = page.evaluate("window.__ensyRenderCount ?? null")
         hot = _hot_functions(cdp.send("Profiler.stop")["profile"]) if profile else None
         browser.close()
@@ -123,6 +135,11 @@ def run(url: str, seconds: float, headless: bool, gpu: bool, profile: bool = Fal
         "seconds": round(elapsed, 2),
         "webgl_renderer": renderer,
         "fps": round((f1 - f0) / elapsed, 1),
+        # frame times between consecutive requestAnimationFrame callbacks
+        "frame_ms_p50": round(float(np.percentile(frame_ms, 50)), 2) if frame_ms else None,
+        "frame_ms_p95": round(float(np.percentile(frame_ms, 95)), 2) if frame_ms else None,
+        "frame_ms_p99": round(float(np.percentile(frame_ms, 99)), 2) if frame_ms else None,
+        "frames_over_33ms": round(float(np.mean(np.array(frame_ms) > 33.4)), 4) if frame_ms else None,
         "main_thread_busy_ms_per_s": round(1000 * per_s("TaskDuration"), 1),
         "script_ms_per_s": round(1000 * per_s("ScriptDuration"), 1),
         "layout_ms_per_s": round(1000 * per_s("LayoutDuration"), 1),
