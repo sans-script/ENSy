@@ -33,6 +33,23 @@ PARAMS: dict[str, dict] = {
     "isomap": {"n_components": N_COMPONENTS, "n_neighbors": 15, "metric": "cosine"},
 }
 
+# Threads for the stochastic projections (BLAS and OpenMP). With a fixed seed,
+# t-SNE still changes with the thread count: on Qwen, 1 vs 4 BLAS threads moved
+# points by up to 21.7 units and 1 vs 4 OpenMP threads by 0.38 (parallel sums in
+# the PCA initialisation, the distances and the Barnes-Hut gradient). 4 is the
+# core count of the GitHub-hosted runner that produces the canonical results.
+# It also avoids a large slowdown on many-core hybrid CPUs: on an i9-13900K
+# (32 threads), t-SNE on Qwen took 2.2 s with OMP_NUM_THREADS=4 and 62.5 s with 8.
+N_THREADS = 4
+
+
+def _pinned_threads():
+    """Limit every loaded BLAS and OpenMP pool to N_THREADS (call after importing
+    the estimator, so that its runtimes are loaded when the limit is set)."""
+    from threadpoolctl import threadpool_limits
+
+    return threadpool_limits(limits=N_THREADS)
+
 MAIN_ALGORITHMS = ("pca", "tsne", "tsne_p30", "umap", "isomap")
 
 
@@ -73,14 +90,18 @@ def project(X: np.ndarray, algorithm: str, overrides: dict | None = None) -> tup
 
         if p["perplexity"] >= len(X):
             raise ValueError("t-SNE perplexity must be smaller than N")
-        Y = TSNE(**p).fit_transform(X)
+        with _pinned_threads():
+            Y = TSNE(**p).fit_transform(X)
+        diag["threads"] = N_THREADS
     elif algorithm == "umap":
         import umap
 
         with warnings.catch_warnings():
             # "n_jobs overridden by setting random_state" is the expected price of determinism
             warnings.filterwarnings("ignore", message=".*n_jobs.*")
-            Y = umap.UMAP(**p).fit_transform(X)
+            with _pinned_threads():
+                Y = umap.UMAP(**p).fit_transform(X)
+        diag["threads"] = N_THREADS
     elif algorithm == "isomap":
         from sklearn.manifold import Isomap
 

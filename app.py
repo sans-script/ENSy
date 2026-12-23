@@ -501,4 +501,7 @@ if dist_path.exists():
 if __name__ == "__main__":
     import uvicorn
 
-    uvicorn.run("app:app", host="127.0.0.1", port=int(os.environ.get("PORT", 3000)), reload=False)
+    # Pass the object, not "app:app": the import string makes uvicorn import this
+    # file a second time as module "app", which repeats every module-level side
+    # effect (dataset load, a second warm-up thread competing for the CPU).
+    uvicorn.run(app, host="127.0.0.1", port=int(os.environ.get("PORT", 3000)))
