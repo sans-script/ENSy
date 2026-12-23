@@ -62,12 +62,16 @@ PARAMS: dict[str, dict] = {
 # with 1 or 2 BLAS threads on both, and differs at 4. This, not the instruction
 # set, was the cause of the earlier "AVX-512" differences.
 #
-# OpenMP (scikit-learn's Barnes-Hut gradient) runs N_THREADS = 4 threads: an
-# explicit OpenMP thread count is honoured whatever the core count, and the
-# result depends on it (a parallel sum of the normalisation term). It also
-# avoids a large slowdown on many-core hybrid CPUs: on an i9-13900K, t-SNE on
-# Qwen took 2.2 s with 4 OpenMP threads and 62.5 s with 8.
-N_THREADS = 4
+# OpenMP runs single-threaded as well. scikit-learn's Barnes-Hut gradient sums
+# the normalisation term of t-SNE over OpenMP threads (sum_Q += size * qijZ
+# inside a prange, sklearn/manifold/_barnes_hut_tsne.pyx, lines 181 to 221 in
+# 1.6.1), an OpenMP reduction whose combination order is unspecified, so its
+# last bits are not fixed: on
+# Gemma 2 (perplexity 5) the positions were identical on an i9-13900K and on
+# Intel Xeon and AMD EPYC runners up to iteration 675, the gradient differed
+# from iteration 525, and the final layouts differed. One thread fixes the
+# order. It costs time (Gemma 2: 1.3 s with 4 threads, 2.0 s with one).
+N_THREADS = 1
 BLAS_THREADS = 1
 
 

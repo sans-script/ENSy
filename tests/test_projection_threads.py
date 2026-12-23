@@ -20,7 +20,7 @@ def test_tsne_ignores_outer_thread_limit():
     from sklearn.manifold import TSNE  # noqa: F401  load OpenMP before the outer limit
     with threadpool_limits(limits=1):
         Y1, d1 = P.project(X, "tsne")
-    with threadpool_limits(limits=2):
+    with threadpool_limits(limits=4):
         Y2, d2 = P.project(X, "tsne")
     assert d1["threads"] == d2["threads"] == {"blas": P.BLAS_THREADS, "openmp": P.N_THREADS}
     np.testing.assert_array_equal(Y1, Y2)
