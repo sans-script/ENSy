@@ -1,6 +1,6 @@
 """Experiment runner: 4 models x 5 projection configurations (plan Section 10).
 
-Run:  python -m ensy.experiment [--dataset data/dataset.json] [--models qwen,gemma2,gpt2,bert]
+Run:  python -m ensy.experiment [--dataset data/dataset.json] [--models gpt2,qwen,gemma,olmo,smollm2,bloom]
                                 [--ablation] [--out results/]
 
 Main results and ablations (PCA-NC) are written to separate files and never mixed.

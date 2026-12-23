@@ -43,7 +43,7 @@ from ensy.experiment import CATEGORY_INDEX  # noqa: E402
 SEQUENCE = ["pca", "tsne", "tsne_p30", "umap", "isomap"]
 NAMES = {"pca": "PCA", "tsne": "t-SNE, perplexity 5", "tsne_p30": "t-SNE, perplexity 30",
          "umap": "UMAP", "isomap": "Isomap", "pca_nc": "PCA, not centred"}
-MODEL_NAMES = {"gpt2": "GPT-2", "qwen": "Qwen 2.5 0.5B-Instruct", "gemma2": "Gemma 2 2B", "bert": "BERT base uncased", "roberta": "RoBERTa base", "modernbert": "ModernBERT base"}
+MODEL_NAMES = {"gpt2": "GPT-2", "qwen": "Qwen 2.5 0.5B", "gemma": "Gemma 2B", "olmo": "OLMo 1B", "smollm2": "SmolLM2 360M", "bloom": "BLOOM 560M"}
 COLORS = {"content_noun": (0x43, 0x38, 0xCA), "content_verb": (0xA1, 0x62, 0x07), "function_word": (0xBE, 0x18, 0x5D)}
 CAT_LABEL = {"content_noun": "noun", "content_verb": "verb", "function_word": "function word"}
 FONT = "TeX Gyre Termes"

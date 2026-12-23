@@ -6,7 +6,7 @@ from ensy import models as M
 from ensy import projection as P
 
 @pytest.mark.network
-@pytest.mark.parametrize("key,expected_dim", [("qwen", 896), ("bert", 768), ("roberta", 768), ("modernbert", 768)])
+@pytest.mark.parametrize("key,expected_dim", [("gpt2", 768), ("qwen", 896), ("olmo", 2048), ("smollm2", 960), ("bloom", 1024)])
 def test_safetensors_matrix_equals_get_input_embeddings(key, expected_dim):
     from transformers import AutoModel
 
@@ -19,7 +19,7 @@ def test_safetensors_matrix_equals_get_input_embeddings(key, expected_dim):
 
 
 @pytest.mark.network
-@pytest.mark.parametrize("key", ["qwen", "bert", "roberta", "modernbert"])
+@pytest.mark.parametrize("key", list(M.MODELS))
 def test_ranged_rows_equal_full_matrix(key):
     """HTTP Range extraction is bit-identical to the full-download reference path."""
     W = M.embedding_matrix(key)
@@ -79,14 +79,11 @@ def test_pca_matches_centered_svd():
 
 
 @pytest.mark.network
-def test_roberta_uses_gpt2_tokens_and_merges():
-    """The GPT-2 vs RoBERTa contrast holds the tokens fixed: RoBERTa's vocabulary
-    contains every GPT-2 token (ids re-indexed) and the BPE merges are identical."""
-    from huggingface_hub import hf_hub_download
+@pytest.mark.parametrize("key", list(M.MODELS))
+def test_input_matrix_is_tied(key):
+    """Selection criterion: the input matrix is shared with the output layer, so
+    the rows studied are also the output word vectors (docs/CONTINUE.md)."""
+    from transformers import AutoConfig
 
-    g, r = M.load_tokenizer("gpt2"), M.load_tokenizer("roberta")
-    vg, vr = g.get_vocab(), r.get_vocab()
-    assert set(vg) <= set(vr) and len(set(vr) - set(vg)) == 8
-    merges = [open(hf_hub_download(M.MODELS[k].hf_id, "merges.txt"), encoding="utf-8").read().splitlines()
-              for k in ("gpt2", "roberta")]
-    assert merges[0] == merges[1]
+    cfg = AutoConfig.from_pretrained(M.MODELS[key].hf_id, token=M.hf_token())
+    assert cfg.tie_word_embeddings is True

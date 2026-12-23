@@ -34,8 +34,7 @@ BASE_SETTINGS = {
     "probeEnabled": False, "currentFilter": "all", "metricK": 10,
     "showBottomHud": True, "cameraMode": "perspective", "fov": 30,
 }
-MODEL_NAMES = {"gpt2": "GPT-2", "qwen": "Qwen 2.5 0.5B-Instruct", "gemma2": "Gemma 2 2B",
-               "bert": "BERT base uncased", "roberta": "RoBERTa base", "modernbert": "ModernBERT base"}
+MODEL_NAMES = {"gpt2": "GPT-2", "qwen": "Qwen 2.5 0.5B", "gemma": "Gemma 2B", "olmo": "OLMo 1B", "smollm2": "SmolLM2 360M", "bloom": "BLOOM 560M"}
 ALGO_NAMES = {"pca": "PCA (centered)", "tsne": "t-SNE (perplexity 5)",
               "tsne_p30": "t-SNE (perplexity 30)", "umap": "UMAP", "isomap": "Isomap"}
 
@@ -198,7 +197,7 @@ def main():
         clean = dict(probeEnabled=False, showBottomHud=False, showGridPlanes=False, showPlaneBackground=False)
 
         print("[2] the five projections of one model (same camera)")
-        t.open(modelKey="gemma2", projectionType="pca", **clean)
+        t.open(modelKey="gemma", projectionType="pca", **clean)
         for algo in ALGO_NAMES:
             t.choose("Projection", algo)
             t.wait_for_data()
@@ -226,7 +225,7 @@ def main():
         t.view("fig05_behaviour_k20")
 
         print("[5] neighbourhood probing after flying towards a token")
-        t.open(modelKey="bert", projectionType="umap", **{**clean, "probeEnabled": True})
+        t.open(modelKey="bloom", projectionType="umap", **{**clean, "probeEnabled": True})
         t.preset("Isometric")
         t.approach(APPROACH_MS)
         t.pin("wanted")  # a verb in the visible cluster; the pin holds while the reticle is empty

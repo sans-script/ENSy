@@ -196,12 +196,12 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({
               value={modelKey}
               onChange={onModelKeyChange}
               options={[
-                { value: 'gpt2', label: 'GPT-2 (124M)', text: 'Decoder · GPT-2 124M: openai-community/gpt2' },
-                { value: 'qwen', label: 'Qwen 2.5 0.5B-Instruct', text: 'Decoder · Qwen 2.5 0.5B-Instruct' },
-                { value: 'gemma2', label: 'Gemma 2 2B', text: 'Decoder · Gemma 2 2B: google/gemma-2-2b' },
-                { value: 'bert', label: 'BERT base uncased', text: 'Encoder · BERT base uncased' },
-                { value: 'roberta', label: 'RoBERTa base', text: 'Encoder · RoBERTa base: FacebookAI/roberta-base' },
-                { value: 'modernbert', label: 'ModernBERT base', text: 'Encoder · ModernBERT base: answerdotai/ModernBERT-base' },
+                { value: 'gpt2', label: 'GPT-2 (124M)', text: 'OpenAI · GPT-2 124M: openai-community/gpt2' },
+                { value: 'qwen', label: 'Qwen 2.5 0.5B', text: 'Alibaba · Qwen 2.5 0.5B base: Qwen/Qwen2.5-0.5B' },
+                { value: 'gemma', label: 'Gemma 2B', text: 'Google · Gemma 2B (v1): google/gemma-2b' },
+                { value: 'olmo', label: 'OLMo 1B', text: 'AI2 · OLMo 1B: allenai/OLMo-1B-hf' },
+                { value: 'smollm2', label: 'SmolLM2 360M', text: 'Hugging Face · SmolLM2 360M: HuggingFaceTB/SmolLM2-360M' },
+                { value: 'bloom', label: 'BLOOM 560M', text: 'BigScience · BLOOM 560M: bigscience/bloom-560m' },
                 ...externals.map((e) => ({
                   value: e.key,
                   label: `Imported: ${e.name}`,

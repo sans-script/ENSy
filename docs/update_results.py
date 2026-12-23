@@ -24,8 +24,8 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs" / "DOCS.tex"
 
-MODELS = {"gpt2": "GPT-2", "qwen": "Qwen 2.5 0.5B", "gemma2": "Gemma 2 2B", "bert": "BERT base", "roberta": "RoBERTa base", "modernbert": "ModernBERT base"}
-DECODERS, ENCODERS = ("gpt2", "qwen", "gemma2"), ("bert", "roberta", "modernbert")
+MODELS = {"gpt2": "GPT-2", "qwen": "Qwen 2.5 0.5B", "gemma": "Gemma 2B", "olmo": "OLMo 1B", "smollm2": "SmolLM2 360M", "bloom": "BLOOM 560M"}
+LABS = {"gpt2": "OpenAI", "qwen": "Alibaba", "gemma": "Google", "olmo": "AI2", "smollm2": "Hugging Face", "bloom": "BigScience"}
 ALGOS = {"pca": "PCA", "tsne": "t-SNE ($p=5$)", "tsne_p30": "t-SNE ($p=30$)", "umap": "UMAP", "isomap": "Isomap"}
 ALGO_PLAIN = {"pca": "PCA", "tsne": "t-SNE p=5", "tsne_p30": "t-SNE p=30", "umap": "UMAP", "isomap": "Isomap"}
 K_MAIN = 10
@@ -427,7 +427,8 @@ def figure_curves(r: dict, sens: dict, name: str, caption: str) -> str:
     seeds) as a band around the canonical seed; the grey band around B_NX = 0 is
     2 SD of i.i.d. random layouts at K = 10."""
     plt = _plt()
-    groups = [("Decoders", DECODERS), ("Encoders", ENCODERS)]
+    keys6 = tuple(MODELS)
+    groups = [("", keys6[:3]), ("", keys6[3:])]
     fig, axes = plt.subplots(4, 3, figsize=(10.0, 10.0), sharex=True, sharey="row")
     sband = {}
     for c in sens["configs"]:
@@ -454,7 +455,7 @@ def figure_curves(r: dict, sens: dict, name: str, caption: str) -> str:
                 sd = base["iid"]["B_NX"]["sd"]
                 axes[2 * g + 1, j].axhspan(-2 * sd, 2 * sd, color="#999999", alpha=0.25, linewidth=0)
             axes[2 * g + 1, j].axhline(0, color="#444444", linewidth=0.7)
-            axes[2 * g, j].set_title(f"{mname} ({gname[:-1].lower()})", fontsize=10.5, fontweight="bold")
+            axes[2 * g, j].set_title(mname, fontsize=10.5, fontweight="bold")
             for i in range(2):
                 axes[2 * g + i, j].set_xscale("log")
                 axes[2 * g + i, j].axvline(K_MAIN, color="#444444", linewidth=0.6, linestyle=":")
@@ -517,10 +518,9 @@ def table_ablation(main: dict, abl: dict) -> str:
                  ["Model", "PCA $M_T$ / $M_C$", "PCA-NC $M_T$ / $M_C$", "PCA-NC $B_{NX}$"], rows)
 
 
-# Tokenizer of each checkpoint (its tokenizer.json / model card); the type is the
-# training objective: causal (decoder) or masked language modelling (encoder).
-TOKENIZER = {"gpt2": "byte-level BPE", "qwen": "byte-level BPE", "gemma2": "SentencePiece",
-             "bert": "WordPiece (uncased)", "roberta": "byte-level BPE (GPT-2's tokens)", "modernbert": "BPE"}
+# Tokenizer of each checkpoint (its tokenizer.json / model card).
+TOKENIZER = {"gpt2": "byte-level BPE", "qwen": "byte-level BPE", "gemma": "SentencePiece",
+             "olmo": "byte-level BPE (GPT-NeoX-derived)", "smollm2": "byte-level BPE", "bloom": "byte-level BPE (multilingual)"}
 
 
 def table_models(r: dict, ds: dict) -> str:
@@ -529,13 +529,12 @@ def table_models(r: dict, ds: dict) -> str:
         if mk not in r["original_space"]:
             continue
         cf = r["original_space"][mk].get("config") or {}
-        fam = "decoder" if mk in DECODERS else "encoder"
-        rows.append([MODELS[mk], r"\path|" + ds["models"][mk]["hf_id"] + "|", fam, TOKENIZER[mk],
+        rows.append([MODELS[mk], r"\path|" + ds["models"][mk]["hf_id"] + "|", LABS[mk], TOKENIZER[mk],
                      f"{cf.get('hidden_size', '?'):,}" if cf.get("hidden_size") else "?",
                      f"{cf['vocab_size']:,}" if cf.get("vocab_size") else "?",
                      "yes" if cf.get("tie_word_embeddings") else "no" if cf else "?"])
     return table("model-checkpoints", r"Model Checkpoints (Width, Rows and Tying From Each \texttt{config.json})",
-                 ["Model", "Repository", "Type", "Tokenizer", "$d$", "Matrix rows", "Tied"], rows,
+                 ["Model", "Repository", "Lab", "Tokenizer", "$d$", "Matrix rows", "Tied"], rows,
                  r"Revisions (commit hashes) are recorded in \texttt{data/dataset.json}. Tied: "
                  "the input matrix is "
                  "shared with the output layer (the language-modelling head), so the rows studied are also output "

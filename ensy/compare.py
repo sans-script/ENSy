@@ -5,7 +5,7 @@ Run:  python -m ensy.compare results/main_X.json other/main_X.json [--tol 1e-5] 
 Every number in the two files is compared at the same path (configurations,
 curves, quality measures, original-space descriptors, baselines, intervals),
 whatever the kind of result; only the run's metadata (``environment``,
-``created_utc``) is left out. A difference in structure (a key or list item
+``created_utc``) and the library versions recorded under ``lexical`` are left out. A difference in structure (a key or list item
 present in one file only, a changed string) counts as a failure. The report
 gives the largest absolute difference per top-level section and per
 configuration. Exit status 1 when any difference exceeds the tolerance and
@@ -19,6 +19,8 @@ import math
 from pathlib import Path
 
 IGNORED = {"environment", "created_utc"}
+# Library version strings recorded next to results (not results themselves).
+IGNORED_PATHS = {("lexical", "lemmatizer"), ("lexical", "wordfreq")}
 
 
 def _label(c) -> str:
@@ -47,7 +49,7 @@ def walk(a, b, path=(), out=None):
             out.append((path, abs(float(a) - float(b))))
     elif isinstance(a, dict) and isinstance(b, dict):
         for k in sorted(set(a) | set(b)):
-            if not path and k in IGNORED:
+            if (not path and k in IGNORED) or path + (k,) in IGNORED_PATHS:
                 continue
             if k not in a or k not in b:
                 out.append((path + (k,), None))

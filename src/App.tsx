@@ -26,7 +26,7 @@ const urlAnimate = URL_PARAMS.get('animate');
 const urlZoom = URL_PARAMS.get('zoom');
 
 const initialModelKey = (): ModelKey =>
-  urlModel && /^(gpt2|qwen|gemma2|bert|roberta|modernbert|ext-.+)$/.test(urlModel) ? (urlModel as ModelKey) : 'qwen';
+  urlModel && /^(gpt2|qwen|gemma|olmo|smollm2|bloom|ext-.+)$/.test(urlModel) ? (urlModel as ModelKey) : 'qwen';
 const initialProjectionType = (): Algorithm =>
   urlAlgorithm && /^(umap|tsne|tsne_p30|pca|isomap|pca_nc|bm\d+)$/.test(urlAlgorithm)
     ? (urlAlgorithm as Algorithm)

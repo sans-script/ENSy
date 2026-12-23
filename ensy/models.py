@@ -3,8 +3,7 @@
 Only the input embedding matrix is read -- no forward pass. The tensor is read
 straight from the checkpoint's safetensors file -- by default only the needed
 rows, via HTTP Range requests -- and is the same tensor that
-``model.get_input_embeddings().weight`` returns (verified for Qwen/BERT in
-tests/test_models.py) without materialising the whole model in RAM.
+``model.get_input_embeddings().weight`` returns (verified in tests/test_models.py) without materialising the whole model in RAM.
 """
 from __future__ import annotations
 
@@ -33,40 +32,37 @@ class ModelSpec:
     gated: bool = False
 
 
+# Six causal Transformers from six labs, each pre-trained from scratch by
+# next-token prediction, base checkpoints (no instruction tuning, no
+# distillation), input matrix tied to the output layer (docs/CONTINUE.md).
+# All tokenizers mark a word-initial token by its leading space, so the
+# lexical word token is " " + word in every model.
 MODELS: dict[str, ModelSpec] = {
-    "qwen": ModelSpec(
-        "qwen", "Qwen/Qwen2.5-0.5B-Instruct", "decoder", True,
-        ("embed_tokens.weight",),
-    ),
-    # GPT-2 (OpenAI, 2019): an earlier generation with a different corpus
-    # (WebText) and training recipe; byte-level BPE like Qwen.
     "gpt2": ModelSpec(
         "gpt2", "openai-community/gpt2", "decoder", True,
         ("wte.weight",),
     ),
-    "gemma2": ModelSpec(
-        "gemma2", "google/gemma-2-2b", "decoder", True,
+    "qwen": ModelSpec(
+        "qwen", "Qwen/Qwen2.5-0.5B", "decoder", True,
+        ("embed_tokens.weight",),
+    ),
+    "gemma": ModelSpec(
+        "gemma", "google/gemma-2b", "decoder", True,
         ("embed_tokens.weight",), gated=True,
     ),
-    "bert": ModelSpec(
-        "bert", "bert-base-uncased", "encoder", False,
-        ("embeddings.word_embeddings.weight",),
+    "olmo": ModelSpec(
+        "olmo", "allenai/OLMo-1B-hf", "decoder", True,
+        ("embed_tokens.weight",),
     ),
-    # Three encoders for three decoders. RoBERTa (Liu et al., 2019, Sec. 4.4:
-    # byte-level BPE "following Radford et al.") ships GPT-2's tokenizer: its
-    # vocabulary holds all 50,257 GPT-2 tokens (plus 8 special or placeholder
-    # entries) and its merges file is identical, with the token ids re-indexed
-    # (tests/test_models.py). GPT-2 vs RoBERTa therefore compares the training
-    # objective (causal vs masked) with the same tokens and a similar size.
-    "roberta": ModelSpec(
-        "roberta", "FacebookAI/roberta-base", "encoder", True,
-        ("embeddings.word_embeddings.weight",),
+    "smollm2": ModelSpec(
+        "smollm2", "HuggingFaceTB/SmolLM2-360M", "decoder", True,
+        ("embed_tokens.weight",),
     ),
-    # ModernBERT (Warner et al., 2024): an encoder of the same generation as
-    # Qwen 2.5 and Gemma 2 (2024; 2T training tokens, BPE vocabulary).
-    "modernbert": ModelSpec(
-        "modernbert", "answerdotai/ModernBERT-base", "encoder", True,
-        ("embeddings.tok_embeddings.weight",),
+    # BLOOM applies a LayerNorm right after the embedding layer; the rows read
+    # here are the table before it, as for every other model.
+    "bloom": ModelSpec(
+        "bloom", "bigscience/bloom-560m", "decoder", True,
+        ("word_embeddings.weight",),
     ),
 }
 
@@ -102,8 +98,9 @@ def config_facts(key: str, revision: str | None = None) -> dict | None:
         cfg = json.loads(Path(path).read_text(encoding="utf-8"))
     except Exception:
         return None
-    width = cfg.get("hidden_size", cfg.get("n_embd"))
-    # GPT-2's config has no tie_word_embeddings key; transformers' default is True.
+    width = cfg.get("hidden_size", cfg.get("n_embd", cfg.get("n_embed")))
+    # GPT-2's and BLOOM's configs have no tie_word_embeddings key; transformers'
+    # default is True (tests/test_models.py::test_input_matrix_is_tied).
     tied = cfg.get("tie_word_embeddings", True)
     return {"tie_word_embeddings": bool(tied), "tie_word_embeddings_explicit": "tie_word_embeddings" in cfg,
             "vocab_size": cfg.get("vocab_size"), "hidden_size": width,

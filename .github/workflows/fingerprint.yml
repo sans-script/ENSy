@@ -8,7 +8,7 @@ on:
     inputs:
       model:
         description: "model for the t-SNE stage fingerprint"
-        default: gemma2
+        default: gemma
   push:
     branches: ["dev"]
     paths:
@@ -41,7 +41,7 @@ jobs:
           pip install -r requirements.txt
       - name: t-SNE stages
         run: |
-          python scripts/tsne_stages.py ${{ inputs.model || 'gemma2' }} 2>&1 | grep -v -i warn
-          python scripts/tsne_trace.py ${{ inputs.model || 'gemma2' }} 2>&1 | grep -v -i warn
+          python scripts/tsne_stages.py ${{ inputs.model || 'gemma' }} 2>&1 | grep -v -i warn
+          python scripts/tsne_trace.py ${{ inputs.model || 'gemma' }} 2>&1 | grep -v -i warn
       - name: Layout fingerprints
         run: python scripts/layout_fingerprint.py .cache/embeddings 2>&1 | grep -v -i warn

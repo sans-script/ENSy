@@ -2,7 +2,7 @@
 diagnosis): input rows, k-NN distances, joint probabilities P, PCA
 initialisation, final layout. Run on two machines and compare the hashes.
 
-    python scripts/tsne_stages.py gemma2 [perplexity]
+    python scripts/tsne_stages.py gemma [perplexity]
 """
 import hashlib
 import os
@@ -41,7 +41,7 @@ def tsne(self, P, degrees_of_freedom, n_samples, X_embedded, *a, **k):
 
 
 T.TSNE._tsne = tsne
-mk = sys.argv[1] if len(sys.argv) > 1 else "gemma2"
+mk = sys.argv[1] if len(sys.argv) > 1 else "gemma"
 perp = float(sys.argv[2]) if len(sys.argv) > 2 else 5.0
 ds = D.load()
 X = M.EmbeddingCache().get(mk, ds)

@@ -2,7 +2,7 @@
 iteration (hash of the gradient and of the positions), to find where two
 machines first diverge.
 
-    python scripts/tsne_trace.py gemma2 [perplexity]
+    python scripts/tsne_trace.py gemma [perplexity]
 """
 import hashlib
 import os
@@ -30,7 +30,7 @@ def kl(params, P, degrees_of_freedom, n_samples, n_components, *a, **k):
 
 
 T._kl_divergence_bh = kl
-mk = sys.argv[1] if len(sys.argv) > 1 else "gemma2"
+mk = sys.argv[1] if len(sys.argv) > 1 else "gemma"
 perp = float(sys.argv[2]) if len(sys.argv) > 2 else 5.0
 X = M.EmbeddingCache().get(mk, D.load())
 Y, d = project(X, "tsne", {"perplexity": perp})
