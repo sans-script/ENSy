@@ -28,7 +28,8 @@ The thesis is written as a scientific article: [`docs/DOCS.pdf`](docs/DOCS.pdf) 
 13. [Repository layout](#13-repository-layout)
 14. [Validation and tests](#14-validation-and-tests)
 15. [Known limitations](#15-known-limitations)
-16. [References](#16-references)
+16. [License](#16-license)
+17. [References](#17-references)
 
 ---
 
@@ -395,7 +396,11 @@ notebooks/              Colab notebook
 - Gamepad support is verified by code and a simulated controller only; tests with a physical DualShock 4 over USB and Bluetooth are pending.
 - The npm scripts use Windows paths; on Linux/macOS use `python start.py` and `.venv/bin/…` directly.
 
-## 16. References
+## 16. License
+
+Source code: [MIT License](LICENSE). The paper, figures and documentation texts: [CC BY 4.0](docs/LICENSE-CC-BY-4.0.txt). Model weights, the Penn Treebank sample and word-frequency data are not covered and keep their own terms; see [NOTICE.md](NOTICE.md). Security issues: see [SECURITY.md](SECURITY.md).
+
+## 17. References
 
 - Beyer, K.; Goldstein, J.; Ramakrishnan, R.; Shaft, U. When is "nearest neighbor" meaningful? *ICDT'99*, LNCS 1540:217–235, 1999. doi:[10.1007/3-540-49257-7_15](https://doi.org/10.1007/3-540-49257-7_15)
 - Espadoto, M. et al. Toward a quantitative survey of dimension reduction techniques. *IEEE TVCG*, 27(3):2153–2173, 2021. doi:[10.1109/TVCG.2019.2944182](https://doi.org/10.1109/TVCG.2019.2944182)
