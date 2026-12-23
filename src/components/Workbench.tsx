@@ -137,13 +137,18 @@ const STRIP_BG = '#ffffff';
  *  content below and curves out into it at its base; inactive tabs have no
  *  background and are separated by thin dividers; tabs share the width and shrink;
  *  a "+" button follows the last tab. */
-function ChromeTabs({ tabs, activeTab, onSelectTab, onCloseTab, onNewTab, icon = true, maxWidth = 240 }: {
+// The side bars' heading rule sits 44 px below the top of their frame (18 px padding,
+// a 21 px line of 14 px type, 4 px padding, 1 px rule); the editor's tab baseline is
+// placed at the same height so the three rules line up across the window.
+const HEADING_RULE = 44;
+
+function ChromeTabs({ tabs, activeTab, onSelectTab, onCloseTab, onNewTab, icon = true, maxWidth = 240, height = 38 }: {
   tabs: EditorTab[]; activeTab: string; onSelectTab: (id: string) => void;
-  onCloseTab?: (id: string) => void; onNewTab?: () => void; icon?: boolean; maxWidth?: number;
+  onCloseTab?: (id: string) => void; onNewTab?: () => void; icon?: boolean; maxWidth?: number; height?: number;
 }) {
   const activeIndex = tabs.findIndex((t) => t.id === activeTab);
   return (
-    <div className="h-[38px] shrink-0 flex items-end pl-[12px] pr-2 pt-[6px] font-sans border-b border-[#111111]" style={{ background: STRIP_BG }} role="tablist">
+    <div className="shrink-0 flex items-end pl-[12px] pr-2 font-sans border-b border-[#111111]" style={{ background: STRIP_BG, height }} role="tablist">
       {tabs.map((t, i) => {
         const active = i === activeIndex;
         // Chrome hides the divider next to the active tab
@@ -301,7 +306,7 @@ export function Workbench(p: WorkbenchProps) {
         {/* editor column: editor box, then the panel box below it */}
         <div className="flex-1 min-w-0 flex flex-col">
           <main className={`${panel} flex-1 min-h-0 flex flex-col`}>
-            <ChromeTabs tabs={p.tabs} activeTab={p.activeTab} onSelectTab={p.onSelectTab} onCloseTab={p.onCloseTab} onNewTab={p.onNewTab} />
+            <ChromeTabs tabs={p.tabs} activeTab={p.activeTab} onSelectTab={p.onSelectTab} onCloseTab={p.onCloseTab} onNewTab={p.onNewTab} height={HEADING_RULE} />
             <div className="flex-1 min-h-0 relative overflow-hidden" data-region="viewport">
               {p.editor}
             </div>
