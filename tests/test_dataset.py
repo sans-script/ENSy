@@ -52,11 +52,11 @@ def test_hash_is_order_sensitive_and_stable():
 
 
 @pytest.mark.network
-@pytest.mark.parametrize("key", ["qwen", "bert"])
+@pytest.mark.parametrize("key", list(M.MODELS))
 def test_single_token_criterion(key):
     tok = M.load_tokenizer(key)
     assert M.single_token_id(tok, key, "the") is not None
-    assert M.single_token_id(tok, key, "xylophone") is None      # several subwords
+    assert M.single_token_id(tok, key, "antidisestablishmentarianism") is None  # several subwords
     assert M.single_token_id(tok, key, "zzqx") is None
 
 
