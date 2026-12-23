@@ -688,12 +688,12 @@ export const SpaceVisualizer: React.FC<SpaceVisualizerProps> = ({
 
       const targetState = targetLerpStateRef.current;
 
-      // Processamento da cinemática orbital de interpolação amortecida
+      // Damped interpolation of the orbital camera
       if (targetState?.active && persp && activeCamera) {
-        // Amortecimento no vetor de posição (Fator de LERP: 0.06 por quadro)
+        // Damping of the position vector (LERP factor 0.06 per frame)
         persp.position.lerp(targetState.position, 0.06);
 
-        // Amortecimento na rotação utilizando a Esfera Quatérnio (SLERP) para evitar travamento de cardan (Gimbal Lock)
+        // Damping of the rotation with quaternion SLERP, which avoids gimbal lock
         const currQ = new THREE.Quaternion().setFromEuler(persp.rotation);
         const targetQ = new THREE.Quaternion().setFromEuler(
           targetState.rotation,
@@ -701,7 +701,7 @@ export const SpaceVisualizer: React.FC<SpaceVisualizerProps> = ({
         currQ.slerp(targetQ, 0.06);
         persp.rotation.setFromQuaternion(currQ, "YXZ");
 
-        // Seletor de proximidade: desliga o loop quando a distância atinge limiares microscópicos
+        // Stop the loop once the remaining distance is negligible
         if (
           persp.position.distanceTo(targetState.position) < 0.01 &&
           currQ.angleTo(targetQ) < 0.01
@@ -2198,10 +2198,10 @@ export const SpaceVisualizer: React.FC<SpaceVisualizerProps> = ({
     } else if (preset === "front") {
       targetPos.set(0, 0, 45); // Travado no plano de face XY
     } else if (preset === "top") {
-      targetPos.set(0, 45, 0); // Travado na visão aérea XZ
+      targetPos.set(0, 45, 0); // Locked to the top view (XZ)
       targetRot.set(-Math.PI / 2, 0, 0, "YXZ");
     } else if (preset === "side") {
-      targetPos.set(45, 0, 0); // Travado na visão lateral YZ
+      targetPos.set(45, 0, 0); // Locked to the side view (YZ)
       targetRot.set(0, Math.PI / 2, 0, "YXZ");
     }
 

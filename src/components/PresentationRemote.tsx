@@ -25,7 +25,7 @@ function saveSteps(steps: PresentationStep[]) {
 
 interface PresentationRemoteProps {
   /** The token currently centred/pinned in the viewport (right sidebar's "Token"),
-   *  used as the source for "Salvar vista atual". */
+   *  used as the source for "Save current view". */
   activeNode: SemanticNode | null;
   /** Default K for a newly saved step, when the step doesn't carry its own. */
   metricK: number;
@@ -50,7 +50,7 @@ interface PresentationRemoteProps {
  *    (applyGamepadInputPrivate), gated off while presentationMode is on.
  *  - Presentation mode: L1/R1 (buttons 4/5) step backward/forward through a saved
  *    list of views, each driving __focusCamera exactly like the ?focus= URL
- *    parameter. Build the list live with "+ Salvar vista atual" while exploring
+ *    parameter. Build the list live with "+ Save current view" while exploring
  *    normally, then step through it during the actual talk.
  *
  * Steps persist in localStorage (ensyPresentationSteps) and are scoped to one
@@ -215,14 +215,14 @@ export const PresentationRemote: React.FC<PresentationRemoteProps> = ({
     >
       <div className="bg-white/95 border border-[#111111] px-3 py-2 shadow-[3px_3px_0px_rgba(0,0,0,1)] rounded-[4px] w-64">
         <div className="flex items-center justify-between mb-1.5">
-          <span className="font-bold">Modo Apresentação</span>
+          <span className="font-bold">Presentation Mode</span>
           <span
             className={padStatus === 'standard' ? 'text-green-700' : padStatus === 'nonstandard' ? 'text-red-700' : 'text-gray-400'}
             title={padStatus === 'nonstandard'
-              ? 'O navegador não aplicou o mapeamento padrão a este controle. Use Chrome ou Edge.'
+              ? 'The browser did not apply the standard mapping to this controller. Use Chrome or Edge.'
               : padName ?? undefined}
           >
-            {padStatus === 'standard' ? 'controle conectado' : padStatus === 'nonstandard' ? 'controle sem mapeamento padrão' : 'sem controle'}
+            {padStatus === 'standard' ? 'controller connected' : padStatus === 'nonstandard' ? 'controller without standard mapping' : 'no controller'}
           </span>
         </div>
         {padStatus === 'standard' && padName && (
@@ -235,12 +235,12 @@ export const PresentationRemote: React.FC<PresentationRemoteProps> = ({
               presentationMode ? 'bg-black text-white' : 'bg-white'
             }`}
           >
-            {presentationMode ? 'Sair (Y)' : 'Entrar (Y)'}
+            {presentationMode ? 'Exit (Y)' : 'Enter (Y)'}
           </button>
           <button
             onClick={() => setExpanded((e) => !e)}
             className="border border-[#111111] px-2 py-1 rounded-[3px] bg-white"
-            aria-label={expanded ? 'Recolher lista de passos' : 'Expandir lista de passos'}
+            aria-label={expanded ? 'Collapse step list' : 'Expand step list'}
           >
             {expanded ? '▲' : '▼'}
           </button>
@@ -248,7 +248,7 @@ export const PresentationRemote: React.FC<PresentationRemoteProps> = ({
 
         {presentationMode && steps.length > 0 && (
           <div className="mb-1.5 text-center truncate">
-            {index + 1} / {steps.length} {'—'} <span className="font-bold">{currentStep?.label}</span>
+            {index + 1} / {steps.length} {'·'} <span className="font-bold">{currentStep?.label}</span>
           </div>
         )}
 
@@ -276,11 +276,11 @@ export const PresentationRemote: React.FC<PresentationRemoteProps> = ({
               disabled={!activeNode}
               className="w-full border border-[#111111] px-2 py-1 rounded-[3px] bg-white disabled:opacity-40 mb-1.5"
             >
-              {activeNode ? `+ Salvar vista atual: ${activeNode.label}` : '+ Salvar vista atual'}
+              {activeNode ? `+ Save current view: ${activeNode.label}` : '+ Save current view'}
             </button>
             <div className="max-h-48 overflow-y-auto">
               {steps.length === 0 && (
-                <div className="text-gray-400 italic py-1">Nenhum passo salvo ainda.</div>
+                <div className="text-gray-400 italic py-1">No steps saved yet.</div>
               )}
               {steps.map((s, i) => (
                 <div
@@ -301,7 +301,7 @@ export const PresentationRemote: React.FC<PresentationRemoteProps> = ({
                     onClick={() => moveStep(i, -1)}
                     disabled={i === 0}
                     className="px-1 disabled:opacity-30"
-                    aria-label="Mover para cima"
+                    aria-label="Move up"
                   >
                     {'↑'}
                   </button>
@@ -309,14 +309,14 @@ export const PresentationRemote: React.FC<PresentationRemoteProps> = ({
                     onClick={() => moveStep(i, 1)}
                     disabled={i === steps.length - 1}
                     className="px-1 disabled:opacity-30"
-                    aria-label="Mover para baixo"
+                    aria-label="Move down"
                   >
                     {'↓'}
                   </button>
                   <button
                     onClick={() => removeStep(s.id)}
                     className="px-1 text-red-700"
-                    aria-label="Remover passo"
+                    aria-label="Remove step"
                   >
                     {'✕'}
                   </button>

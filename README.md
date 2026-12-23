@@ -263,7 +263,7 @@ Local radius R_K(i) = mean squared distance from i to its K nearest neighbours, 
 
 ## 10. Gamepad (DualShock 4)
 
-Reference device: Sony DualShock 4, over **USB or Bluetooth**, in Chrome or Edge, which apply the W3C *standard* gamepad layout to it on both connections. A controller the browser does not remap (e.g. Firefox on Windows) is shown as "controle sem mapeamento padrão" and ignored rather than guessed. Code: `src/gamepad.ts`.
+Reference device: Sony DualShock 4, over **USB or Bluetooth**, in Chrome or Edge, which apply the W3C *standard* gamepad layout to it on both connections. A controller the browser does not remap (e.g. Firefox on Windows) is shown as "controller without standard mapping" and ignored rather than guessed. Code: `src/gamepad.ts`.
 
 | DualShock 4 | Standard index | Action |
 |---|---|---|
