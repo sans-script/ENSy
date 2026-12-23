@@ -26,33 +26,27 @@ concurrency:
 
 jobs:
   experiment:
-    # Pinned image and Python. t-SNE and UMAP depend on the hardware even with a
-    # fixed seed (docs/AUDIT.md, section 4): the BLAS kernels and the thread
-    # count are fixed below and in ensy/projection.py; UMAP is bit-reproducible
-    # only on processors without AVX-512, so the canonical job refuses to run on
-    # an AVX-512 runner (re-run it; GitHub assigns the processor).
+    # Pinned image and Python. With a fixed seed, t-SNE and UMAP still depend on
+    # the processor's numerical kernels and on the thread count (docs/AUDIT.md,
+    # section 4). ensy/__init__.py pins the kernels (OpenBLAS, NumPy SIMD, numba
+    # target) and ensy/projection.py the threads, so any x86-64 runner with AVX2,
+    # with or without AVX-512, gives the same layouts bit for bit; the last step
+    # checks that against the committed layouts.
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     env:
       HF_TOKEN: ${{ secrets.HF_TOKEN }}
       PYTHONIOENCODING: utf-8
       HF_HUB_DISABLE_PROGRESS_BARS: "1"
-      # t-SNE and UMAP depend on the BLAS kernels OpenBLAS picks for the CPU (an
-      # AVX-512 runner selects "SkylakeX" and changed their metrics by up to
-      # 0.05). ensy/__init__.py sets the same default; it is explicit here so
-      # the workflow documents it.
-      OPENBLAS_CORETYPE: Haswell
     defaults:
       run:
         shell: bash  # bash -eo pipefail: a failing command inside a pipe fails the step
     steps:
-      - name: Processor (the canonical run needs one without AVX-512)
+      - name: Processor (recorded; any x86-64 with AVX2 reproduces the results)
         run: |
           grep -m1 "model name" /proc/cpuinfo
-          if grep -qw avx512f /proc/cpuinfo; then
-            echo "::error::AVX-512 runner: UMAP would not reproduce the canonical results. Re-run the workflow."
-            exit 1
-          fi
+          grep -qw avx512f /proc/cpuinfo && echo "AVX-512: yes" || echo "AVX-512: no"
+          nproc
 
       - uses: actions/checkout@v4
 
@@ -117,6 +111,23 @@ jobs:
             fi
           done
           exit $status
+
+      - name: Layouts bit-identical to the committed ones
+        run: |
+          python - <<'EOF' | tee -a "$GITHUB_STEP_SUMMARY"
+          import glob, hashlib, os, numpy as np
+          h = lambda a: hashlib.sha256(np.ascontiguousarray(a).tobytes()).hexdigest()
+          bad = 0
+          for new in sorted(glob.glob("ci-results/*_layouts_*.npz")):
+              ref = os.path.join("results", os.path.basename(new))
+              if not os.path.exists(ref):
+                  print(f"no committed {ref}"); continue
+              a, b = np.load(ref), np.load(new)
+              diff = [k for k in sorted(set(a.files) | set(b.files)) if k not in a.files or k not in b.files or h(a[k]) != h(b[k])]
+              print(f"{os.path.basename(new)}: {len(a.files)} arrays, {'identical' if not diff else 'DIFFERENT: ' + ', '.join(diff)}")
+              bad += bool(diff)
+          raise SystemExit(bad)
+          EOF
 
       - uses: actions/upload-artifact@v4
         with:

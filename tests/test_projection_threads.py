@@ -24,3 +24,26 @@ def test_tsne_ignores_outer_thread_limit():
         Y2, d2 = P.project(X, "tsne")
     assert d1["threads"] == d2["threads"] == {"blas": P.BLAS_THREADS, "openmp": P.N_THREADS}
     np.testing.assert_array_equal(Y1, Y2)
+
+
+def test_kernel_pins_are_set_on_avx2_machines():
+    """ensy/__init__.py pins OpenBLAS, NumPy SIMD and the numba target (the
+    projections are then bit-identical on AVX2 and AVX-512 processors)."""
+    import os
+
+    import ensy
+
+    if os.environ.get("ENSY_NATIVE_KERNELS") == "1" or not ensy._has_avx2_fma():
+        return
+    for k in ensy.KERNEL_ENV:
+        assert os.environ.get(k), k
+    from numba.core import config
+
+    assert config.CPU_NAME == "haswell" and "-avx512f" in (config.CPU_FEATURES or "")
+
+
+def test_isomap_is_deterministic():
+    X = _toy()
+    Y1, _ = P.project(X, "isomap")
+    Y2, _ = P.project(X, "isomap")
+    np.testing.assert_array_equal(Y1, Y2)
