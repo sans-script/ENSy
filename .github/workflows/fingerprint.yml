@@ -1,0 +1,38 @@
+# Cross-machine fingerprints: the layout hashes of every main configuration and
+# the stages of one t-SNE run, on whatever processor GitHub assigns. Compare the
+# output with the same scripts run on another machine.
+name: ENSy Fingerprint
+
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: "model for the t-SNE stage fingerprint"
+        default: gemma2
+
+permissions:
+  contents: read
+
+jobs:
+  fingerprint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+      PYTHONUNBUFFERED: "1"
+      ENSY_EMBEDDING_CACHE: .cache/embeddings
+    steps:
+      - run: grep -m1 "model name" /proc/cpuinfo; nproc
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12.14"
+          cache: pip
+      - run: |
+          python -m pip install --upgrade pip
+          pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements.txt
+      - name: t-SNE stages
+        run: python scripts/tsne_stages.py ${{ inputs.model }} 2>&1 | grep -v -i warn
+      - name: Layout fingerprints
+        run: python scripts/layout_fingerprint.py .cache/embeddings 2>&1 | grep -v -i warn
