@@ -192,9 +192,9 @@ export const MetricsPanel: React.FC<MetricsPanelProps> = ({ meta, metricK, color
         )}
         {probeEnabled && (
           <div className="flex gap-3 flex-wrap">
-            <Swatch color="#16a34a" label="true" />
-            <Swatch color="#dc2626" label="false" />
-            <Swatch color="#3b82f6" label="missing" opacity={0.6} />
+            <Swatch color="#009E73" label="true" />
+            <Swatch color="#D55E00" label="false" />
+            <Swatch color="#0072B2" label="missing" opacity={0.6} />
             <span className="text-[#555]"><Tex tex={`K = ${metricK}`} /> neighbours of target</span>
           </div>
         )}

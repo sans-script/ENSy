@@ -6,7 +6,7 @@ in the next while the camera orbits slowly. Each layout is first centred on its
 median and given one isotropic scale (90th-percentile radius = 0.85; the viewer
 uses the 99th percentile, which lets a few distant points shrink the rest of
 the cloud), so shapes are compared at a common size without distortion, and
-then rotated onto the PCA layout by orthogonal Procrustes
+then rotated or reflected onto the PCA layout by orthogonal Procrustes
 (rotation/reflection only, no shearing or per-axis scaling), so that the motion
 shows how neighbourhoods are rearranged rather than an arbitrary rotation of the
 whole cloud. The numbers on screen are computed on the very layout shown, with
@@ -162,7 +162,7 @@ def _show_runs(ctx, runs, x, y, size):
 
 
 def render_frame(ctx, W, H, P3, alpha_info, words, cats, label_ids, yaw, info, model_name, decorations=True,
-                 scale=1.0, zoom=1.0):
+                 scale=1.0, zoom=1.0, ortho=False):
     import cairocffi as cairo
 
     ctx.set_source_rgb(0.988, 0.988, 0.988)
@@ -177,10 +177,22 @@ def render_frame(ctx, W, H, P3, alpha_info, words, cats, label_ids, yaw, info, m
     yr = cp * y - sp * zr
     zr2 = sp * y + cp * zr
     dist = 3.6
-    f = H * 1.45 * zoom
-    depth = dist - zr2
-    sx = W * 0.5 + f * xr / depth
-    syy = H * 0.55 - f * yr / depth
+    if ortho:
+        # Static figures: orthographic view (no perspective, so sizes and
+        # distances on the page do not depend on depth), constant point size,
+        # and a scale that keeps every point inside the panel.
+        ok = np.isfinite(xr) & np.isfinite(yr)
+        half_w, top, bottom = W * 0.5 - 18, H * 0.55 - (40 + 45 * scale), H * 0.45 - 18
+        ext = max(np.abs(xr[ok]).max() / half_w, yr[ok].max() / top, -yr[ok].min() / bottom)
+        f = 1.0 / ext
+        depth = np.full_like(zr2, 3.0)
+        sx = W * 0.5 + f * xr
+        syy = H * 0.55 - f * yr
+    else:
+        f = H * 1.45 * zoom
+        depth = dist - zr2
+        sx = W * 0.5 + f * xr / depth
+        syy = H * 0.55 - f * yr / depth
 
     # No ground plane: projected coordinates have no floor, and a single plane
     # would suggest a reference that does not exist. Orientation is given by an
@@ -376,7 +388,8 @@ def _metric_rows(d):
             ([("Davies–Bouldin  ↓", "n")], f"{d['DB']:.3f}")]
 
 
-def _panel_png(L_alg, words, cats, label_ids, title, subtitle, W=1200, yaw=-0.6, scale=1.0, card=True, zoom=1.0):
+def _panel_png(L_alg, words, cats, label_ids, title, subtitle, W=1200, yaw=-0.6, scale=1.0, card=True, zoom=1.0,
+               ortho=False):
     import cairocffi as cairo
     from PIL import Image
 
@@ -385,7 +398,7 @@ def _panel_png(L_alg, words, cats, label_ids, title, subtitle, W=1200, yaw=-0.6,
     ctx = cairo.Context(surf)
     render_frame(ctx, W, H, L_alg["Yv"], 1.0, words, cats, label_ids, yaw,
                  {"title": title, "metrics": _metric_rows(L_alg) if card else None}, subtitle,
-                 decorations=False, scale=scale, zoom=zoom)
+                 decorations=False, scale=scale, zoom=zoom, ortho=ortho)
     buf = surf.get_data()
     return Image.frombuffer("RGBA", (W, H), bytes(buf), "raw", "BGRA", 0, 1).convert("RGB")
 
@@ -436,8 +449,8 @@ def figures(args):
     for c in COLORS:
         idx = sorted((i for i in range(len(words)) if cats[i] == c), key=lambda i: -ds["items"][i]["frequency"])
         label_ids += idx[: args.labels]
-    note = ["Each layout: median-centred, one isotropic scale,",
-            "rotated onto the model's PCA layout (Procrustes).",
+    note = ["Orthographic view; median-centred, one isotropic scale,",
+            "rotated or reflected onto the PCA layout (Procrustes).",
             "Values computed on the layout shown (K = 10)."]
     per_model = {}
     for mk in MODEL_NAMES:
@@ -450,16 +463,17 @@ def figures(args):
     out_dir = Path(args.out) if args.out else ROOT / "docs" / "figures"
     for mk, L in per_model.items():
         # screen version (README): 3 columns, metrics card in each panel
-        panels = [_panel_png(L[a], words, cats, label_ids, NAMES[a], MODEL_NAMES[mk]) for a in SEQUENCE]
+        panels = [_panel_png(L[a], words, cats, label_ids, NAMES[a], MODEL_NAMES[mk], ortho=True) for a in SEQUENCE]
         panels.append(_legend_png(*panels[0].size, note))
         _grid(panels, 3, out_dir / f"projections_{mk}.png")
         # print version (paper): 2 columns, type and dots twice as large, values in the tables
-        panels = [_panel_png(L[a], words, cats, label_ids, NAMES[a], None, scale=2.0, card=False, zoom=1.25) for a in SEQUENCE]
+        panels = [_panel_png(L[a], words, cats, label_ids, NAMES[a], None, scale=2.0, card=False, ortho=True) for a in SEQUENCE]
         panels.append(_legend_png(*panels[0].size, note[:2]))  # no values drawn: they are in the tables
         _grid(panels, 2, out_dir / f"projections_{mk}_print.png")
-    panels = [_panel_png(per_model[mk]["umap"], words, cats, label_ids, MODEL_NAMES[mk], "UMAP") for mk in MODEL_NAMES]
+    panels = [_panel_png(per_model[mk]["umap"], words, cats, label_ids, MODEL_NAMES[mk], "UMAP", ortho=True)
+              for mk in MODEL_NAMES]
     _grid(panels, 2, out_dir / "umap_models.png")
-    panels = [_panel_png(per_model[mk]["umap"], words, cats, label_ids, MODEL_NAMES[mk], None, scale=2.0, card=False, zoom=1.25)
+    panels = [_panel_png(per_model[mk]["umap"], words, cats, label_ids, MODEL_NAMES[mk], None, scale=2.0, card=False, ortho=True)
               for mk in MODEL_NAMES]
     _grid(panels, 2, out_dir / "umap_models_print.png")
 

@@ -219,3 +219,23 @@ def test_k_bounds():
     Q = coranking_matrix(rho, rho)
     with pytest.raises(ValueError):
         metrics_from_q(Q, 11)
+
+
+def test_full_curves_match_per_k():
+    """The vectorised curves for every K equal metrics_from_q at each K."""
+    rng = np.random.default_rng(7)
+    X = rng.normal(size=(60, 8))
+    Y = X[:, :3] + 0.4 * rng.normal(size=(60, 3))
+    from ensy import coranking as C
+    rho, r = C.ranks_from_points(X), C.ranks_from_points(Y)
+    Q = C.coranking_matrix(rho, r)
+    f = C.full_curves(Q)
+    assert f["K"] == list(range(1, 59))
+    for K in (1, 2, 5, 17, 40, 58):
+        m = C.metrics_from_q(Q, K) if K < 59 else None
+        for key in ("Q_NX", "B_NX", "R_NX"):
+            assert abs(f[key][K - 1] - m[key]) < 1e-12
+    # identity: R_NX = 1 at every K, AUC = 1
+    Qi = C.coranking_matrix(rho, rho)
+    fi = C.full_curves(Qi)
+    assert np.allclose(fi["R_NX"], 1.0) and abs(fi["AUC_lnK"] - 1.0) < 1e-12

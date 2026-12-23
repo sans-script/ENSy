@@ -78,9 +78,9 @@ export const SidebarRight: React.FC<SidebarRightProps> = ({ activeNode, nodes, m
 
               {probe && nodes && (
                 <div className="flex flex-col gap-1.5 border-b border-dashed border-[#cccccc] pb-2">
-                  <ProbeList title="True neighbours" color="#16a34a" ids={probe.true} nodes={nodes} />
-                  <ProbeList title="False neighbours" color="#dc2626" ids={probe.false} nodes={nodes} />
-                  <ProbeList title="Missing neighbours" color="#3b82f6" ids={probe.missing} nodes={nodes} />
+                  <ProbeList title="True neighbours" color="#009E73" ids={probe.true} nodes={nodes} />
+                  <ProbeList title="False neighbours" color="#D55E00" ids={probe.false} nodes={nodes} />
+                  <ProbeList title="Missing neighbours" color="#0072B2" ids={probe.missing} nodes={nodes} />
                 </div>
               )}
             </div>

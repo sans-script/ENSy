@@ -261,9 +261,9 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({
             onClick={() => onProbeEnabledChange(!probeEnabled)}
             aria-pressed={probeEnabled}
             className={`col-span-2 flex items-center justify-center gap-1.5 bg-white border rounded-sm py-2 px-1 text-center cursor-pointer font-medium transition-all duration-75 text-[10px]
-              ${probeEnabled ? 'bg-[#16a34a]/10 border-[#16a34a] text-[#15803d] font-bold shadow-none translate-y-[1.5px]' : 'hover:bg-slate-50 shadow-[0_1.5px_0_0_#111111] translate-y-0 text-[#111111] border-[#111111]'}`}
+              ${probeEnabled ? 'bg-[#009E73]/10 border-[#009E73] text-[#007A5A] font-bold shadow-none translate-y-[1.5px]' : 'hover:bg-slate-50 shadow-[0_1.5px_0_0_#111111] translate-y-0 text-[#111111] border-[#111111]'}`}
           >
-            <span className={`w-2 h-2 rounded-full ${probeEnabled ? 'bg-[#16a34a]' : 'bg-slate-300'}`} />
+            <span className={`w-2 h-2 rounded-full ${probeEnabled ? 'bg-[#009E73]' : 'bg-slate-300'}`} />
             Neighbourhood probing on reticle target
           </button>
           <div className="col-span-2 min-w-0">

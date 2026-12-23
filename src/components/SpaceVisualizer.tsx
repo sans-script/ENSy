@@ -56,9 +56,10 @@ export const HEAT_STEPS: { max: number; color: string; label: string }[] = [
 ];
 const HEAT_STEP_COLORS = HEAT_STEPS.map((s) => new THREE.Color(s.color));
 // Layer 3 (plan 9.7): probing.
-const PROBE_TRUE = new THREE.Color("#16a34a");
-const PROBE_FALSE = new THREE.Color("#dc2626");
-const PROBE_MISSING = new THREE.Color("#3b82f6");
+// Okabe-Ito colours (colour-blind safe): bluish green, vermillion, blue
+const PROBE_TRUE = new THREE.Color("#009E73");
+const PROBE_FALSE = new THREE.Color("#D55E00");
+const PROBE_MISSING = new THREE.Color("#0072B2");
 const PROBE_SELECTED = new THREE.Color("#111111");
 // Tokens outside the probed neighbourhood stay opaque but neutral, so the cloud stays legible
 const PROBE_CONTEXT = new THREE.Color("#a1a1aa");

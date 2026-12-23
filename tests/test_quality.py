@@ -100,3 +100,28 @@ def test_davies_bouldin_matches_definition():
                    for j in range(3)] for i in range(3)])
     assert Q.davies_bouldin(Y, labels) == pytest.approx(R.max(axis=1).mean())
     assert Q.davies_bouldin(Y, np.zeros(len(Y), dtype=int)) is None
+
+
+def test_category_structure_hand_built():
+    from scipy.spatial.distance import pdist, squareform
+
+    from ensy import quality as Q
+    # two tight, far-apart groups: perfect purity and separation
+    pts = np.array([[0, 0], [0, 0.1], [0.1, 0], [10, 10], [10, 10.1], [10.1, 10]], dtype=float)
+    lab = np.array([0, 0, 0, 1, 1, 1])
+    D = squareform(pdist(pts))
+    assert Q.knn_purity(D, lab, K=2) == 1.0
+    assert Q.separation_auc(D, lab) == 1.0
+    # categories that cut across both groups: below-chance separation
+    lab2 = np.array([0, 1, 0, 1, 0, 1])
+    assert Q.separation_auc(D, lab2) < 0.5
+
+
+def test_hubness_star():
+    from scipy.spatial.distance import pdist, squareform
+
+    from ensy import quality as Q
+    # a centre point is the nearest neighbour of every leaf
+    pts = np.vstack([[0.0, 0.0], 3 * np.c_[np.cos(np.linspace(0, 2 * np.pi, 5)[:-1]), np.sin(np.linspace(0, 2 * np.pi, 5)[:-1])]])
+    h = Q.hubness(squareform(pdist(pts)), K=1)
+    assert h["max"] == 4 and h["k_occurrence"][0] == 4 and h["skewness"] > 0

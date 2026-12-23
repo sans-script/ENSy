@@ -35,7 +35,7 @@ The thesis is written as a scientific article: [`docs/DOCS.pdf`](docs/DOCS.pdf) 
 <p align="center">
   <img src="docs/figures/projections_qwen.gif" alt="The 438 tokens of Qwen 2.5 moving from PCA to t-SNE (perplexity 5 and 30), UMAP and Isomap" width="100%" />
 </p>
-<p align="center"><em>The same 438 Qwen 2.5 input embeddings under each projection. Every token moves from its place in one layout to its place in the next; colours are the reference partition. The camera orbits a 3D layout; layouts are aligned to PCA by orthogonal Procrustes (rotation only), so the triad's axes are the model's first three principal components. The numbers are computed in 3D on the layout shown and equal the paper's tables at K = 10 (<code>docs/make_projection_gif.py</code> checks them against <code>results/</code>; the layouts come from the <em>ENSy Figure layouts</em> workflow); ↑ higher is better, ↓ lower is better.</em></p>
+<p align="center"><em>The same 438 Qwen 2.5 input embeddings under each projection. Every token moves from its place in one layout to its place in the next; colours are the reference partition. The camera orbits a 3D layout; layouts are rotated or reflected onto PCA by orthogonal Procrustes, so the triad's axes are the model's first three principal components. The numbers are computed in 3D on the layout shown and equal the paper's tables at K = 10 (<code>docs/make_projection_gif.py</code> checks them against <code>results/</code>; the layouts come from the <em>ENSy Figure layouts</em> workflow); ↑ higher is better, ↓ lower is better.</em></p>
 
 ## 1. Problem
 
@@ -45,7 +45,14 @@ ENSy projects the **static input-embedding matrices** of four language models wi
 
 **Research question** (scope document): how do PCA, t-SNE, UMAP and Isomap reveal or distort the geometric structure of the semantic space of language models?
 
-**Hypothesis** (scope document): no technique is universally superior; neighbourhood-based methods (t-SNE, UMAP) reveal more consistent semantic groupings than linear PCA, and UMAP is expected to balance the preservation of global structure better than t-SNE. The paper tests each part against the measures of Section 8.
+**Hypothesis** (scope document): no technique is universally superior; neighbourhood-based methods (t-SNE, UMAP) reveal more consistent semantic groupings than linear PCA, and UMAP is expected to balance the preservation of global structure better than t-SNE. The paper reads each part from the measures of Section 8; the measures for the second and third parts were revised after the first results (the paper explains why), and the revision is marked as exploratory.
+
+**Main findings** (paper, Sections V and VI):
+
+1. The most faithful technique depends on the neighbourhood size K: t-SNE keeps the nearest few neighbours, UMAP neighbourhoods of about thirty words, Isomap and PCA the large-scale arrangement. A ranking at one K is a statement about that scale.
+2. t-SNE at perplexity 30 is extrusive (B_NX < 0) in every model, seed and preprocessing variant; at perplexity 5 its behaviour is small and not robust (it changes with the gradient approximation).
+3. Nouns, verbs and function words are already coherent among nearest neighbours in the original spaces (77% to 84% of the 10 nearest neighbours share the category, chance 33%). Projections increase the global separation; the Silhouette exaggerates the increase.
+4. BERT's input embeddings have a strong common direction and strong hubs (one word is among the 10 nearest neighbours of 178 of 438 words) and are projected least faithfully; removing the mean vector removes most hubs and the gap.
 
 ## 2. Objectives
 
@@ -55,7 +62,7 @@ ENSy projects the **static input-embedding matrices** of four language models wi
 |---|---|---|
 | **O1** | Build a visual-analytics platform for inspecting and diagnosing embeddings | the whole repository; Sections 4, 9 |
 | **O2** | Compare PCA, t-SNE, UMAP and Isomap with trustworthiness and continuity | `ensy/coranking.py`; Section 8.1 |
-| **O3** | Evaluate how well each projection preserves the semantic groups | `ensy/experiment.py` (Silhouette), `ensy/quality.py` (Davies-Bouldin); Section 8.2 |
+| **O3** | Evaluate how well each projection preserves the semantic groups | `ensy/quality.py` (k-NN purity and rank separation in both spaces; Davies-Bouldin), `ensy/experiment.py` (Silhouette); Section 8.2 |
 | **O4** | Show where a projection is reliable, by diagnosing false and missing neighbours | neighbourhood probing and behaviour map; Section 9 |
 
 Supporting requirements derived from the scope's measurement table and methodology:
@@ -157,7 +164,11 @@ All algorithms receive the L2-normalised N × d matrix and return N × 3 coordin
 
 ![The five projections of Gemma 2 2B](docs/figures/projections_gemma2.png)
 
-*Gemma 2 2B under the five projection configurations, from the same camera (one view of each 3D layout). PCA keeps a long tail of function words; t-SNE at perplexity 5 forms tight groups and at perplexity 30 an evenly filled ball; UMAP forms dense blocks; Isomap packs the function words into one dense region. The same figure for every model: [Qwen](docs/figures/projections_qwen.png) · [GPT-2](docs/figures/projections_gpt2.png) · [BERT](docs/figures/projections_bert.png).*
+![Quality R_NX(K) and behaviour B_NX(K) over all neighbourhood sizes](docs/figures/curves_rnx_bnx.png)
+
+*R_NX(K) (top) and B_NX(K) (bottom) for K = 1 to N − 2, log scale; bands: range over five seeds; grey band: random layouts. t-SNE keeps the nearest neighbours, UMAP K ≈ 30, Isomap and PCA large K.*
+
+*Gemma 2 2B under the five projection configurations, orthographic view of each 3D layout, every point in the panel; the card gives the values at K = 10. The picture alone does not show how faithful a layout is: read the numbers. The same figure for every model: [Qwen](docs/figures/projections_qwen.png) · [GPT-2](docs/figures/projections_gpt2.png) · [BERT](docs/figures/projections_bert.png).*
 
 ![UMAP across the four models](docs/figures/umap_models.png)
 
@@ -167,7 +178,7 @@ Stochastic methods (t-SNE, UMAP) are reproducible only on a fixed software and h
 
 ## 8. Quality measures
 
-Each concept of the scope document's measurement table has its measure. K is the neighbourhood size; curves use K ∈ {5, 10, 15, 20}, with K = 10 as the reference value (Venna & Kaski, 2006).
+Each concept of the scope document's measurement table has its measure. K is the neighbourhood size; the main tables use K ∈ {5, 10, 15, 20}, with K = 10 as the reference value (Venna & Kaski, 2006), and Q_NX, R_NX and B_NX are also computed for every K from 1 to N − 2. Every measure is also computed on random layouts (i.i.d. Gaussian points and random linear projections) as a reference.
 
 ### 8.1 Neighbourhood: co-ranking framework (`ensy/coranking.py`)
 
@@ -181,7 +192,8 @@ Each concept of the scope document's measurement table has its measure. K is the
 | B_NX(K) | U_X(K) − U_N(K) (Lee & Verleysen, 2009, Eqs. 22–23) | > 0 intrusive, < 0 extrusive, ≈ 0 balanced |
 | B_TC(K) | M_C(K) − M_T(K) (Eq. 27) | second behaviour indicator, weighting hard events |
 | B_NX,i(K) | the same masks applied to the counts of one point | per-token contribution; mean_i B_NX,i = B_NX exactly |
-| LCMC, R_NX | LCMC = Q_NX − K/(N−1) (Chen & Buja, 2009); R_NX = ((N−1) Q_NX − K)/(N−1−K), Q_NX rescaled against a random layout | served by the API, not used in the paper |
+| R_NX(K), AUC_lnK | R_NX = ((N−1) Q_NX − K)/(N−1−K): 0 for a random layout, 1 for a perfect one; AUC_lnK = Σ_K R_NX(K)/K / Σ_K 1/K (Lee, Peluffo-Ordóñez & Verleysen, 2015) | quality at every scale; the area weights small K most |
+| LCMC | Q_NX − K/(N−1) (Chen & Buja, 2009) | served by the API |
 
 with G_K = NK(2N − 3K − 1) for K < N/2.
 
@@ -189,23 +201,25 @@ with G_K = NK(2N − 3K − 1) for K < N/2.
 
 | Measure | Definition | Reading |
 |---|---|---|
-| Silhouette s (Rousseeuw, 1987) | mean of (b(i) − a(i)) / max(a(i), b(i)); cosine in the original space, Euclidean in the projection | higher = categories better separated; also reported on a genuine 2D projection |
-| Davies-Bouldin DB (Davies & Bouldin, 1979) | mean over categories of max_j (S_i + S_j) / M_ij | lower = better separated; in the projection and in the original space |
+| 10-NN purity h_10 (neighbourhood hit, Espadoto et al., 2021) | mean fraction of each word's 10 nearest neighbours in the same category | local coherence; chance 1/3; computed the same way in both spaces |
+| Rank separation A_sep | probability that a within-category pair is closer than a between-category pair | global separation; 0.5 = chance; scale-free, so comparable between spaces |
+| Silhouette s (Rousseeuw, 1987) | mean of (b(i) − a(i)) / max(a(i), b(i)) | in the projection only: its value depends on the spread of the distances, which differs by an order of magnitude between R^d and 3-D |
+| Davies-Bouldin DB (Davies & Bouldin, 1979) | mean over categories of max_j (S_i + S_j) / M_ij | lower = better separated; in the projection |
 
-Both measure separation, not its cause; the original-space values are the reference against which the projected ones are read.
+All measure separation, not its cause.
 
 ### 8.3 Global structure (`ensy/quality.py`)
 
 | Measure | Definition | Reading |
 |---|---|---|
-| Scale-normalised stress SNS (Smelser, Miller & Kobourov, 2024) | min over α of √(Σ (d_ij − α δ_ij)² / Σ d_ij²), with α* = Σ d δ / Σ δ² | 0 = scaled isometry; 1 = no linear information about distances. Plain normalised stress changes with the projection's arbitrary scale; SNS does not |
-| Distance correlation ρ_D | Spearman correlation of all N(N−1)/2 original and projected distances (ZADU's `srho`, Jeon et al., 2023) | 1 = the order of all distances is kept |
+| Scale-normalised stress SNS (Smelser, Miller & Kobourov, 2024) | min over α of √(Σ (d_ij − α δ_ij)² / Σ d_ij²), with α* = Σ d δ / Σ δ² | 0 = scaled isometry. On these data it does not discriminate: the original distances are concentrated, its optimum is √(1 − c²) (c the cosine between the two distance vectors), and random layouts reach the same values |
+| Distance correlations r_D, ρ_D | Pearson and Spearman correlation of all N(N−1)/2 original and projected distances (ρ_D is ZADU's `srho`, Jeon et al., 2023) | 1 = proportions (r_D) or order (ρ_D) of all distances kept |
 
 d_ij is the Euclidean distance between L2-normalised vectors (monotone in cosine) and δ_ij the projected distance. Both are dominated by large distances: they describe the arrangement of the whole cloud.
 
 ### 8.4 Local density (`ensy/quality.py`)
 
-Local radius R_K(i) = mean squared distance from i to its K nearest neighbours, in each space. Density preservation r_dens(K) = Pearson correlation of log R_K in the original space and in the projection (Narayan, Berger & Cho, 2021, the densMAP evaluation). ENSy uses uniform weights on the K nearest neighbours instead of the paper's t-SNE/UMAP kernel weights, so the same number is comparable across all four algorithms. 1 = relative densities kept.
+Local radius R_K(i) = mean squared distance from i to its K nearest neighbours, in each space. Density preservation = Spearman (ρ_dens) and Pearson (r_dens) correlation of log R_K in the original space and in the projection; the Spearman value is read first, because a single point ejected far from the cloud dominates the Pearson one (Narayan, Berger & Cho, 2021, the densMAP evaluation). ENSy uses uniform weights on the K nearest neighbours instead of the paper's t-SNE/UMAP kernel weights, so the same number is comparable across all four algorithms. 1 = relative densities kept.
 
 ## 9. Visualisation and interaction
 
@@ -358,8 +372,9 @@ notebooks/              Colab notebook
 
 | Suite | Checks |
 |---|---|
-| `tests/test_coranking.py` | M_T, M_C equal to `sklearn.manifold.trustworthiness` to 1e-12; row/column sums of Q; synthetic rank permutations with exact B_NX,i values; sign anchors (crushed sphere intrusive, torn sphere extrusive); mean of B_NX,i equals B_NX |
-| `tests/test_quality.py` | isometry scores perfectly; stress, distance correlation and density are scale-invariant; the stress scale α* is the numerical minimiser; local radius by brute force; Davies-Bouldin by its definition |
+| `tests/test_coranking.py` | M_T, M_C equal to `sklearn.manifold.trustworthiness` to 1e-12 (the only comparison with an independent implementation); row/column sums of Q; synthetic rank permutations with exact B_NX,i values; sign anchors (crushed sphere intrusive, torn sphere extrusive); mean of B_NX,i equals B_NX; vectorised curves over all K equal the per-K computation |
+| `tests/test_quality.py` | isometry scores perfectly; stress, distance correlation and density are scale-invariant; the stress scale α* is the numerical minimiser; local radius by brute force; Davies-Bouldin by its definition; purity, rank separation and hubness on hand-built cases |
+| `tests/test_projection_threads.py` | an outer BLAS/OpenMP thread limit does not change a t-SNE layout |
 | `tests/test_dataset.py`, `tests/test_models.py` | dataset rules and hash; single-token criterion; range-request rows bit-identical to the full matrix; PCA, Isomap policy (some need network) |
 | `tests/test_projector.py`, `tests/test_interop_api.py` | Projector formats; export → import reproduces the metrics to 1e-9 |
 | `tests/test_api.py` | REST contract (server running) |
@@ -371,14 +386,23 @@ notebooks/              Colab notebook
 
 - Static, context-free embeddings only; no causal attribution across models.
 - 438 frequent English word types: the single-token filter favours short, frequent words, whose embeddings are typically better trained; the 146 function words bound the sample.
-- Descriptive statistics: one seed per configuration in the main matrix, variability from the sensitivity analysis, no hypothesis tests.
-- t-SNE and UMAP results are platform-dependent (Section 12).
+- Descriptive statistics: five seeds and 200 paired word subsamples give coarse ranges; no hypothesis tests; the robustness variants use one seed.
+- t-SNE and UMAP results are hardware-dependent (Section 12); one unit in the last place of the input can move a t-SNE layout as much as a change of seed, so seed ranges, not single runs, carry the conclusions.
+- The reference partition is the majority class of each form in the WSJ sample, and frequency is not matched between categories (the paper reports a control).
+- The viewer was not evaluated with users; its frame rate was measured only with software rendering.
 - Local radius uses uniform kNN weights, a simplification of densMAP's kernel weights (Section 8.4).
-- Gamepad support is verified by code and synthetic input only; tests with a physical DualShock 4 over USB and Bluetooth are pending.
+- Gamepad support is verified by code and a simulated controller only; tests with a physical DualShock 4 over USB and Bluetooth are pending.
 - The npm scripts use Windows paths; on Linux/macOS use `python start.py` and `.venv/bin/…` directly.
 
 ## 16. References
 
+- Beyer, K.; Goldstein, J.; Ramakrishnan, R.; Shaft, U. When is "nearest neighbor" meaningful? *ICDT'99*, LNCS 1540:217–235, 1999. doi:[10.1007/3-540-49257-7_15](https://doi.org/10.1007/3-540-49257-7_15)
+- Espadoto, M. et al. Toward a quantitative survey of dimension reduction techniques. *IEEE TVCG*, 27(3):2153–2173, 2021. doi:[10.1109/TVCG.2019.2944182](https://doi.org/10.1109/TVCG.2019.2944182)
+- Gao, J. et al. Representation degeneration problem in training natural language generation models. *ICLR*, 2019. [arXiv:1907.12009](https://arxiv.org/abs/1907.12009)
+- Kobak, D.; Linderman, G. C. Initialization is critical for preserving global data structure in both t-SNE and UMAP. *Nature Biotechnology*, 39:156–157, 2021. doi:[10.1038/s41587-020-00809-z](https://doi.org/10.1038/s41587-020-00809-z)
+- Lee, J. A.; Peluffo-Ordóñez, D. H.; Verleysen, M. Multi-scale similarities in stochastic neighbour embedding. *Neurocomputing*, 169:246–261, 2015. doi:[10.1016/j.neucom.2014.12.095](https://doi.org/10.1016/j.neucom.2014.12.095)
+- Mu, J.; Viswanath, P. All-but-the-top: simple and effective postprocessing for word representations. *ICLR*, 2018. [arXiv:1702.01417](https://arxiv.org/abs/1702.01417)
+- Radovanović, M.; Nanopoulos, A.; Ivanović, M. Hubs in space: popular nearest neighbors in high-dimensional data. *JMLR*, 11:2487–2531, 2010. [jmlr.org](https://jmlr.org/papers/v11/radovanovic10a.html)
 - Davies, D. L.; Bouldin, D. W. A cluster separation measure. *IEEE TPAMI*, 1(2):224–227, 1979. doi:[10.1109/TPAMI.1979.4766909](https://doi.org/10.1109/TPAMI.1979.4766909)
 - Hotelling, H. Analysis of a complex of statistical variables into principal components. *J. Educ. Psychol.*, 24, 1933.
 - Jeon, H. et al. ZADU: a Python library for evaluating the reliability of dimensionality reduction embeddings. *IEEE VIS*, 2023. [arXiv:2308.00282](https://arxiv.org/abs/2308.00282)

@@ -19,6 +19,8 @@ import json
 import re
 from pathlib import Path
 
+import numpy as np
+
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs" / "DOCS.tex"
 
@@ -78,79 +80,219 @@ def table_main(r: dict) -> str:
     rows = []
     for c in r["configs"]:
         m = at_k(c["curves"], K_MAIN)
+        noise = c.get("b_nx_noise")
         rows.append([MODELS[c["model"]], ALGOS[c["algorithm"]], num(m["trustworthiness"]), num(m["continuity"]),
-                     num(m["Q_NX"]), num(m["B_NX"], True), num(m["B_TC"], True),
-                     num(c["silhouette_projected"], True)])
-    return table("main", "Co-Ranking Metrics at $K = 10$ for Every Model and Projection",
-                 ["Model", "Algorithm", "$M_T$", "$M_C$", "$Q_{NX}$", "$B_{NX}$", "$B_{TC}$", "$s$"],
-                 rows, provenance(r))
+                     num(m["Q_NX"]), num(m["R_NX"]), num(m["B_NX"], True), num(m["B_TC"], True),
+                     num(c["curves_full"]["AUC_lnK"]) if c.get("curves_full") else "--",
+                     num(noise["sd"]) if noise else "--"])
+    base = r.get("baselines", {})
+    note = ""
+    if base:
+        iid = {k: np.mean([b["iid"][k]["mean"] for b in base.values()]) for k in ("trustworthiness", "Q_NX", "R_NX", "AUC_lnK")}
+        bsd = max(b["iid"]["B_NX"]["sd"] for b in base.values())
+        lin = [b["random_linear"]["B_NX"]["mean"] for b in base.values()]
+        note = (f"Random layouts (Table~\\ref{{tab:baselines}}): i.i.d.\\ points give $M_T \\approx {iid['trustworthiness']:.2f}$, "
+                f"$Q_{{NX}} \\approx {iid['Q_NX']:.3f}$, $R_{{NX}} \\approx {iid['R_NX']:.3f}$, AUC $\\approx {iid['AUC_lnK']:.3f}$ "
+                f"and $B_{{NX}}$ within $\\pm {2 * bsd:.3f}$ (2 SD); a random linear projection gives $B_{{NX}}$ from "
+                f"${min(lin):+.3f}$ to ${max(lin):+.3f}$. "
+                "$\\sigma_\\epsilon$: SD of $B_{NX}(10)$ when the reference vectors receive noise of norm 0.01 "
+                "and the layout is kept. ")
+    return table("main", "Co-Ranking Metrics at $K = 10$ and Area Under $R_{NX}(K)$ for Every Model and Projection",
+                 ["Model", "Algorithm", "$M_T$", "$M_C$", "$Q_{NX}$", "$R_{NX}$", "$B_{NX}$", "$B_{TC}$",
+                  r"AUC$_{\ln K}$", r"$\sigma_\epsilon(B_{NX})$"],
+                 rows, note + provenance(r))
+
+
+def table_baselines(r: dict) -> str:
+    rows = []
+    for mk, b in r["baselines"].items():
+        for name, label in (("iid", "i.i.d. points"), ("random_linear", "random linear")):
+            v = b[name]
+            rows.append([MODELS[mk], label, num(v["trustworthiness"]["mean"]), num(v["Q_NX"]["mean"]),
+                         num(v["B_NX"]["mean"], True), num(v["AUC_lnK"]["mean"]), num(v["knn_purity"]["mean"]),
+                         num(v["separation_auc"]["mean"]), num(v["silhouette"]["mean"], True),
+                         num(v["stress_sn"]["mean"]), num(v["distance_pearson"]["mean"], True)])
+    return table("baselines", "Every Measure on Layouts Without Learned Structure",
+                 ["Model", "Layout", "$M_T$", "$Q_{NX}$", "$B_{NX}$", r"AUC$_{\ln K}$", r"$h_{10}$",
+                  r"$A_{\mathrm{sep}}$", "$s$", r"$\mathrm{SNS}$", "$r_D$"], rows,
+                 "Means over 10 seeds. "
+                 "i.i.d.: 438 Gaussian points in $\\mathbb{R}^3$, unrelated to the data; random linear: projection of the "
+                 "vectors on a random orthonormal 3-D basis. $K=10$.")
 
 
 def table_highdim(r: dict) -> str:
-    seen, rows = set(), []
+    pca_var = {c["model"]: sum(c["diagnostics"]["explained_variance_ratio"])
+               for c in r["configs"] if c["algorithm"] == "pca"}
+    dims = {c["model"]: c["embedding_dim"] for c in r["configs"]}
+    rows = []
+    for mk, o in r["original_space"].items():
+        u, cen = o["as_used"], o["centred"]
+        tied = (o.get("config") or {}).get("tie_word_embeddings")
+        rows.append([MODELS[mk], str(dims[mk]), num(u["mean_cosine"], True), num(u["distance_cv"]),
+                     f"{num(u['hubness_skewness'], d=2)} / {u['hubness_max']}",
+                     f"{num(cen['hubness_skewness'], d=2)} / {cen['hubness_max']}",
+                     f"{100 * (1 - o['knn_overlap_centred']):.0f}\\%",
+                     num(u["knn_purity"]), num(u["separation_auc"]),
+                     f"{num(o['silhouette_cosine'], True)} / {num(o['silhouette_euclidean'], True)}",
+                     f"{100 * pca_var[mk]:.1f}\\%", "yes" if tied else "no" if tied is not None else "?"])
+    return table("highdim", "The Original Spaces: Anisotropy, Hubs, Category Structure and PCA Variance",
+                 ["Model", "$d$", r"$\overline{\cos}$", "CV$_D$", "Hubs", "Hubs, centred", r"$\Delta$10-NN",
+                  r"$h_{10}$", r"$A_{\mathrm{sep}}$", "$s$ (cos / eucl.)", "PCA var.", "Tied"], rows,
+                 r"$\overline{\cos}$: mean pairwise cosine; CV$_D$: coefficient of variation of the pairwise distances "
+                 r"(concentration); Hubs: skewness of the 10-occurrence / largest 10-occurrence (RADOVANOVI\'C et al.); "
+                 r"$\Delta$10-NN: share of the 10 nearest neighbours that change when the mean vector is removed; $h_{10}$: "
+                 r"10-NN category purity (chance $1/3$); $A_{\mathrm{sep}}$: rank separation of the categories (chance 0.5); "
+                 r"$s$: Silhouette; PCA var.: variance of the three leading components; Tied: input matrix shared with "
+                 r"the output layer (\texttt{config.json}).")
+
+
+def table_category(r: dict) -> str:
+    rows = []
+    orig = r["original_space"]
     for c in r["configs"]:
-        if c["model"] in seen or c["algorithm"] != "pca":
-            continue
-        seen.add(c["model"])
-        evr = sum(c["diagnostics"]["explained_variance_ratio"])
-        db = c.get("davies_bouldin_high_dim")
-        rows.append([MODELS[c["model"]], str(c["embedding_dim"]), num(c["silhouette_high_dim_cosine"], True),
-                     num(db) if db is not None else "--", f"{100 * evr:.1f}\\%"])
-    return table("highdim", "Original-Space Separation of the Reference Partition and PCA Variance",
-                 ["Model", "$d$", r"$s$ in $\mathbb{R}^d$ (cosine)", r"$DB$ in $\mathbb{R}^d$",
-                  "PCA variance, 3 components"], rows)
+        q, o = c["quality"], orig[c["model"]]["as_used"]
+        rows.append([MODELS[c["model"]], ALGOS[c["algorithm"]],
+                     f"{num(o['knn_purity'])} $\\to$ {num(q['knn_purity'])}",
+                     f"{num(o['separation_auc'])} $\\to$ {num(q['separation_auc'])}",
+                     num(c["silhouette_projected"], True), num(q["davies_bouldin"])])
+    return table("category", "Category Structure in the Original Space and in Each Projection",
+                 ["Model", "Algorithm", r"$h_{10}$: $\mathbb{R}^d \to \mathbb{R}^3$",
+                  r"$A_{\mathrm{sep}}$: $\mathbb{R}^d \to \mathbb{R}^3$", "$s$ (3-D)", "$DB$ (3-D)"], rows,
+                 r"$h_{10}$ (local) and $A_{\mathrm{sep}}$ (global, rank-based) are computed the same way in both "
+                 r"spaces and do not depend on the spread of the distances; the Silhouette and $DB$ do, so they are "
+                 r"reported for the projections only. " + provenance(r))
 
 
 def table_scope(r: dict) -> str:
-    """Scope measures beyond co-ranking (ensy/quality.py) for the main matrix."""
+    """Global structure and local density (ensy/quality.py) for the main matrix."""
     rows = []
     for c in r["configs"]:
         q = c["quality"]
-        dens = next(d["density_pearson"] for d in q["density"] if d["K"] == K_MAIN)
-        rows.append([MODELS[c["model"]], ALGOS[c["algorithm"]], num(q["davies_bouldin"]),
-                     num(q["stress_sn"]), num(q["distance_spearman"], True), num(dens, True)])
-    return table("scope", "Cluster Separation, Global Structure and Local Density for Every Model and Projection",
-                 ["Model", "Algorithm", "$DB$", r"$\mathrm{SNS}$", r"$\rho_D$", rf"$r_{{\mathrm{{dens}}}}(K{{=}}{K_MAIN})$"],
-                 rows, provenance(r))
+        d = next(d for d in q["density"] if d["K"] == K_MAIN)
+        rows.append([MODELS[c["model"]], ALGOS[c["algorithm"]], num(q["stress_sn"]),
+                     num(q["distance_pearson"], True), num(q["distance_spearman"], True),
+                     num(d["density_spearman"], True), num(d["density_pearson"], True)])
+    base = r.get("baselines", {})
+    sns = [b[k]["stress_sn"]["mean"] for b in base.values() for k in ("iid", "random_linear")]
+    note = (f"Random layouts reach SNS {min(sns):.3f} to {max(sns):.3f} (Table~\\ref{{tab:baselines}}): with "
+            "concentrated original distances the optimal SNS equals $\\sqrt{1-c^2}$, $c$ the cosine between the two "
+            "distance vectors, so it mostly measures how uniform the projected distances are. " if sns else "")
+    return table("scope", "Global Structure and Local Density for Every Model and Projection",
+                 ["Model", "Algorithm", r"$\mathrm{SNS}$", "$r_D$", r"$\rho_D$",
+                  rf"$\rho_{{\mathrm{{dens}}}}(K{{=}}{K_MAIN})$", rf"$r_{{\mathrm{{dens}}}}(K{{=}}{K_MAIN})$"],
+                 rows, note + r"$r_D$, $\rho_D$: Pearson and Spearman correlation of all pairwise distances; "
+                 r"$\rho_{\mathrm{dens}}$, $r_{\mathrm{dens}}$: Spearman and Pearson correlation of the log local radius "
+                 r"(one point ejected far from the cloud dominates the Pearson value). " + provenance(r))
 
 
-COLORS = {"pca": "#2b5797", "tsne": "#d73a49", "tsne_p30": "#22863a", "umap": "#e36209", "isomap": "#6f42c1"}
+def table_robustness(rob: dict, main: dict) -> str:
+    canon = {(c["model"], c["algorithm"]): c for c in main["configs"]}
+    var = {(c["model"], c["algorithm"], c["variant"]): c for c in rob["configs"]}
+    rows = []
+    cell = lambda m: f"{num(m['Q_NX'])} / {num(m['B_NX'], True)}"
+    for (mk, alg), c in canon.items():
+        if alg == "pca":
+            continue
+        row = [MODELS[mk], ALGOS[alg], cell(at_k(c["curves"], K_MAIN)),
+               cell(c["centred_reference"]) if c.get("centred_reference") else "--"]
+        for v in ("centred", "euclidean", "exact"):
+            x = var.get((mk, alg, v))
+            row.append(cell(at_k(x["curves"], K_MAIN)) if x else "--")
+        rows.append(row)
+    return table("robustness", r"Robustness of $Q_{NX}(10)$ / $B_{NX}(10)$ to Preprocessing and Algorithmic Choices",
+                 ["Model", "Algorithm", "Canonical", "Centred ref., same layout", "Centred, re-projected",
+                  "Euclidean metric", "Exact t-SNE"], rows,
+                 "Centred: mean vector removed, then renormalised (cosine is not invariant to translation). "
+                 "Euclidean: Euclidean instead of cosine inside t-SNE, UMAP and Isomap (scikit-learn's t-SNE squares "
+                 "non-Euclidean distances). Exact: t-SNE with the exact gradient instead of Barnes-Hut. " + provenance(rob))
 
 
-def figure_curves(r: dict, metric: str, ylabel: str, name: str, caption: str) -> str:
-    """A 2x2 panel figure (a panel per model, a line per configuration), saved as PNG."""
+def table_model_comparison(r: dict) -> str:
+    mc = r.get("model_comparison")
+    if not mc:
+        return ""
+    algs = [a for a in ALGOS if any(p["algorithm"] == a for p in mc["pairs"])]
+    pairs = []
+    for p in mc["pairs"]:
+        if (p["a"], p["b"]) not in pairs:
+            pairs.append((p["a"], p["b"]))
+    idx = {(p["a"], p["b"], p["algorithm"]): p for p in mc["pairs"]}
+    def cell(p, m):
+        v = p[m]
+        star = "" if v["lo"] <= 0 <= v["hi"] else r"$^\ast$"
+        return f"${v['mean']:+.3f}${star}"
+    rows = [[f"{MODELS[a]} $-$ {MODELS[b]}"] + [cell(idx[(a, b, g)], "Q_NX") if (a, b, g) in idx else "--" for g in algs]
+            for a, b in pairs]
+    return table("modelcomp", "Differences Between Models in $Q_{NX}(10)$ Under Paired Token Subsampling",
+                 ["Pair"] + [ALGOS[g] for g in algs], rows,
+                 f"Mean difference over {mc['reps']} random subsets of {int(100 * mc['fraction'])}\\% of the words, the same "
+                 "subset for both models, ranks recomputed inside the subset. $^\\ast$: the 95\\% percentile interval "
+                 "excludes zero; without the mark the two models are not distinguished. Trustworthiness intervals are in "
+                 f"{tt('results/main_*.json')}.")
+
+
+# Okabe-Ito palette (colour-blind safe); every configuration also has its own
+# line style and marker, so the curves stay apart in greyscale.
+STYLE = {"pca": ("#0072B2", "-", "o"), "tsne": ("#D55E00", "--", "s"), "tsne_p30": ("#000000", ":", "^"),
+         "umap": ("#009E73", "-.", "D"), "isomap": ("#CC79A7", (0, (5, 1, 1, 1)), "v")}
+
+
+def _plt():
     import matplotlib
 
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    # Times, as the paper (IEEEtran with TeX Gyre Termes)
     plt.rcParams.update({"font.family": "serif",
                          "font.serif": ["Times New Roman", "TeX Gyre Termes", "Liberation Serif", "DejaVu Serif"],
                          "mathtext.fontset": "stix", "axes.spines.top": False, "axes.spines.right": False,
-                         "axes.grid": True, "axes.grid.axis": "y", "grid.linestyle": "--", "grid.alpha": 0.45,
-                         "font.size": 9})
-    fig, axes = plt.subplots(2, 2, figsize=(10.0, 5.625), sharey=True, sharex=True)  # 16:9
-    axes = axes.ravel()
-    for ax, (mk, mname) in zip(axes, MODELS.items()):
+                         "axes.grid": True, "grid.linestyle": "--", "grid.alpha": 0.4, "font.size": 10})
+    return plt
+
+
+def figure_curves(r: dict, sens: dict, name: str, caption: str) -> str:
+    """R_NX(K) and B_NX(K) for K = 1..N-2 on a log scale, a column per model.
+    Stochastic configurations show the seed range (min-max over the sensitivity
+    seeds) as a band around the canonical seed; the grey band around B_NX = 0 is
+    2 SD of i.i.d. random layouts at K = 10."""
+    plt = _plt()
+    fig, axes = plt.subplots(2, 4, figsize=(10.0, 5.0), sharex=True, sharey="row")
+    sband = {}
+    for c in sens["configs"]:
+        alg = "tsne_p30" if c["algorithm"] == "tsne" and c["overrides"].get("perplexity") == 30.0 else c["algorithm"]
+        if c.get("curves_full"):
+            sband[(c["model"], alg)] = c["curves_full"]
+    for j, (mk, mname) in enumerate(MODELS.items()):
         for c in (c for c in r["configs"] if c["model"] == mk):
-            ks = [p["K"] for p in c["curves"]]
-            ax.plot(ks, [p[metric] for p in c["curves"]], marker="o", markersize=3.5, linewidth=1.4,
-                    color=COLORS[c["algorithm"]], label=ALGO_PLAIN[c["algorithm"]])
-        ax.set_title(mname, fontsize=10, fontweight="bold")
-        ax.set_xticks([5, 10, 15, 20])
-        ax.tick_params(labelbottom=True)  # sharex hides the top row's tick labels otherwise
-        ax.set_xlabel("$K$") if ax in axes[2:] else None
-        if metric == "B_NX":
-            ax.axhline(0, color="#555555", linewidth=0.7)
-    axes[0].set_ylabel(ylabel)
-    axes[2].set_ylabel(ylabel)
-    handles, labels = axes[0].get_legend_handles_labels()
+            col, ls, mkr = STYLE[c["algorithm"]]
+            f = c["curves_full"]
+            K = np.array(f["K"])
+            every = sorted(set((np.geomspace(1, len(K), 10).astype(int) - 1).tolist()))  # even on log K
+            for i, m in enumerate(("R_NX", "B_NX")):
+                ax = axes[i, j]
+                ax.plot(K, f[m], color=col, linestyle=ls, linewidth=1.3, marker=mkr, markersize=3.5,
+                        markevery=every, label=ALGO_PLAIN[c["algorithm"]])
+                b = sband.get((mk, c["algorithm"]))
+                if b:
+                    ax.fill_between(K, b[m]["min"], b[m]["max"], color=col, alpha=0.18, linewidth=0)
+        base = r.get("baselines", {}).get(mk)
+        if base:
+            sd = base["iid"]["B_NX"]["sd"]
+            axes[1, j].axhspan(-2 * sd, 2 * sd, color="#999999", alpha=0.25, linewidth=0)
+        axes[1, j].axhline(0, color="#444444", linewidth=0.7)
+        axes[0, j].set_title(mname, fontsize=11, fontweight="bold")
+        axes[1, j].set_xlabel("$K$ (log scale)")
+        for i in range(2):
+            axes[i, j].set_xscale("log")
+            axes[i, j].axvline(K_MAIN, color="#444444", linewidth=0.6, linestyle=":")
+    axes[0, 0].set_ylabel("$R_{NX}(K)$")
+    axes[1, 0].set_ylabel("$B_{NX}(K)$")
+    handles, labels = axes[0, 0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="lower center", ncol=5, frameon=False, bbox_to_anchor=(0.5, 0.0))
-    fig.tight_layout(rect=(0, 0.07, 1, 1))
+    fig.tight_layout(rect=(0, 0.06, 1, 1))
     out = ROOT / "docs" / "figures" / f"{name}.png"
     out.parent.mkdir(exist_ok=True)
-    fig.savefig(out, dpi=200)  # keep the exact 16:9 canvas
+    fig.savefig(out, dpi=220)
     plt.close(fig)
     return "\n".join([r"\begin{figure*}[tp]", r"\centering",
                       rf"\includegraphics[width=\dimexpr\textwidth-2\fboxrule\relax,frame]{{figures/{name}.png}}",
@@ -160,23 +302,24 @@ def figure_curves(r: dict, metric: str, ylabel: str, name: str, caption: str) ->
 def table_sensitivity(s: dict) -> str:
     label = {(a, json.dumps(o, sort_keys=True)): n for a, o, n in [
         ("tsne", {"perplexity": 5.0}, "t-SNE $p=5$"), ("tsne", {"perplexity": 30.0}, "t-SNE $p=30$"), ("umap", {}, "UMAP")]}
-    pm = r" $\pm$ "
+    pm = lambda v, signed=False: num(v["mean"], signed) + r"$\pm$" + num(v["sd"])
     rows = []
     for c in s["configs"]:
         m = at_k(c["curves"], K_MAIN)
+        q = c["quality"]
+        d = next(d for d in q["density"] if d["K"] == K_MAIN)
         rows.append([MODELS[c["model"]], label[(c["algorithm"], json.dumps(c["overrides"], sort_keys=True))],
-                     num(m["trustworthiness"]["mean"]) + pm + num(m["trustworthiness"]["sd"]),
-                     num(m["B_NX"]["mean"], True) + pm + num(m["B_NX"]["sd"]),
-                     num(c["silhouette_projected"]["mean"], True) + pm + num(c["silhouette_projected"]["sd"])]
-                    + ([num(c["quality"]["distance_spearman"]["mean"], True) + pm
-                        + num(c["quality"]["distance_spearman"]["sd"])] if "quality" in c else []))
+                     pm(m["trustworthiness"]), pm(m["Q_NX"]),
+                     pm(m["B_NX"], True) + f" [{m['B_NX']['min']:+.3f}, {m['B_NX']['max']:+.3f}]",
+                     pm(c["curves_full"]["AUC_lnK"]), pm(q["knn_purity"]), pm(q["davies_bouldin"]),
+                     pm(q["stress_sn"]), pm(q["distance_pearson"], True), pm(d["density_spearman"], True)])
     seeds = ", ".join(map(str, s["seeds"]))
-    header = ["Model", "Configuration", "$M_T(10)$", "$B_{NX}(10)$", "$s$"]
-    if all("quality" in c for c in s["configs"]):
-        header.append(r"$\rho_D$")
     return table("sensitivity", "Sensitivity to Seed and Perplexity at $K = 10$",
-                 header, rows,
-                 rf"Mean $\pm$ sample standard deviation over seeds \{{{seeds}\}}. " + provenance(s))
+                 ["Model", "Configuration", "$M_T$", "$Q_{NX}$", "$B_{NX}$ [min, max]", r"AUC$_{\ln K}$",
+                  r"$h_{10}$", "$DB$", r"$\mathrm{SNS}$", "$r_D$", r"$\rho_{\mathrm{dens}}$"], rows,
+                 rf"Mean $\pm$ sample standard deviation over seeds \{{{seeds}\}}; brackets: smallest and largest "
+                 r"value. An ordering between two configurations is stated in the text only when the seed ranges do "
+                 r"not overlap. " + provenance(s))
 
 
 def table_ablation(main: dict, abl: dict) -> str:
@@ -221,19 +364,22 @@ def main():
     args = ap.parse_args()
     ds = json.loads((ROOT / "data" / "dataset.json").read_text(encoding="utf-8"))
     h = args.hash or ds["dataset_hash"][:12]
-    main_r, abl, sens = load("main", h), load("ablation", h), load("sensitivity", h)
+    main_r, abl, sens, rob = load("main", h), load("ablation", h), load("sensitivity", h), load("robustness", h)
     text = DOCS.read_text(encoding="utf-8").replace("\r\n", "\n")
     for name, body in {
         "dataset": table_dataset(ds),
         "main": table_main(main_r),
         "highdim": table_highdim(main_r),
+        "category": table_category(main_r),
         "scope": table_scope(main_r),
-        "curves_mt": figure_curves(main_r, "trustworthiness", "$M_T(K)$", "curves_trustworthiness",
-                                   r"Trustworthiness $M_T(K)$ over $K$ for every model and projection configuration."),
-        "curves_bnx": figure_curves(main_r, "B_NX", "$B_{NX}(K)$", "curves_bnx",
-                                    r"Behaviour indicator $B_{NX}(K)$ over $K$ (positive: intrusive; negative: extrusive). "
-                                    r"With perplexity 30, t-SNE is below zero at every $K$ in all four models; with perplexity 5 it is "
-                                    r"above zero for Qwen, Gemma 2 and GPT-2 and close to zero for BERT ($|B_{NX}| \le 0.015$)."),
+        "baselines": table_baselines(main_r),
+        "robustness": table_robustness(rob, main_r),
+        "modelcomp": table_model_comparison(main_r),
+        "curves": figure_curves(main_r, sens, "curves_rnx_bnx",
+                                r"Quality $R_{NX}(K)$ (top) and behaviour $B_{NX}(K)$ (bottom) for $K = 1$ to $N-2$, on a "
+                                r"log scale. Bands: range over five seeds for t-SNE and UMAP. Grey band: $\pm 2$ SD of "
+                                r"$B_{NX}(10)$ for i.i.d. random layouts. Dotted line: $K = 10$. Positive $B_{NX}$: "
+                                r"intrusive; negative: extrusive."),
         "sensitivity": table_sensitivity(sens),
         "ablation": table_ablation(main_r, abl),
     }.items():
