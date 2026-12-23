@@ -47,7 +47,7 @@ the four-model dataset (Qwen, UMAP). Files `fps_*_labels-{on,off}.json`.
 |---|---|---|---|
 | RTX 4070 Ti (D3D12, WSL) | 438 | 26.3 to 29.4 FPS; median 33.3 ms | 33.0 to 35.0 FPS; median 33.3 ms |
 | RTX 4070 Ti (D3D12, WSL) | 3,000 | 14.4 to 15.4 FPS; median 50.0 ms | 19.4 to 20.5 FPS; median 33.4 ms |
-| llvmpipe (CPU) | 438 | 9.5 to 10.7 FPS; median 83 ms | 11.5 to 12.0 FPS; median 66.7 ms |
+| llvmpipe (CPU) | 438 | 9.5 to 10.7 FPS; median 83 ms | 12.1 to 13.6 FPS; median 66.7 ms (repeated run) |
 | llvmpipe (CPU) | 3,000 | 4.2 to 5.2 FPS; median 167 to 233 ms | 4.8 to 5.0 FPS; median 167 to 200 ms |
 
 Drawing the labels costs about a quarter of the frame rate with the GPU; this
