@@ -72,6 +72,24 @@ At N = 432 the viewer holds the 60 Hz display rate with or without labels; at
 N = 3,000 drawing the labels costs about 8 FPS. The canvas and dataset differ from
 the workstation runs, so the two tables are not compared with each other.
 
+**Workstation on the same workbench (23 December 2026, evening).** Same
+interface, dataset and canvas (854 x 596 px) as the notebook runs above, Chromium
+130 under WSL2. Files `fps_{rtx-4070ti-wsl-d3d12,llvmpipe-i9-13900k}_chromium_n432_labels-{on,off}.json`
+and `..._n3000-wb_labels-{on,off}.json` (`-wb`: workbench, to keep the earlier
+N = 3,000 files of the old interface).
+
+| Renderer | N | Labels on | Labels off |
+|---|---|---|---|
+| RTX 4070 Ti (D3D12, WSL) | 432 | 21.1 to 22.3 FPS; median 33.4 ms | 30.4 to 31.8 FPS; median 33.3 ms |
+| RTX 4070 Ti (D3D12, WSL) | 3,000 | 13.1 to 14.2 FPS; median 50.0 to 66.6 ms | 18.3 to 19.1 FPS; median 33.4 to 49.9 ms |
+| llvmpipe (CPU) | 432 | 4.4 to 5.0 FPS; median 183 to 217 ms | 6.4 to 7.0 FPS; median 150 ms |
+| llvmpipe (CPU) | 3,000 | 4.8 to 5.1 FPS; median 183 ms | 4.3 to 5.4 FPS; median 167 to 217 ms |
+
+This was again one of the slow WSL sessions (compare the first table), so the
+workstation numbers say little about the viewer and much about the WSL path on a
+shared machine; the native notebook is the reference for the paper. Within the
+session, hiding the labels gains about a third of the frame rate with the GPU.
+
 Reproduce:
 
     npm run build && python app.py           # http://127.0.0.1:3000

@@ -781,6 +781,20 @@ a word already placed, each with a white outline that separates it from
 the dots behind it. A token whose word does not fit keeps only its dot,
 and flying closer spreads the points so that more words fit.
 
+\textbf{Frame rate.} \texttt{docs/bench\_frontend.py} keeps the camera
+moving between tokens for 15\,s and counts the frames drawn (three runs
+per condition; \texttt{docs/benchmarks/}). On a laptop with an AMD Ryzen
+5 5500U and its integrated Radeon GPU (Windows, Edge 159, Direct3D 11),
+the viewer held the 60\,Hz display rate at \(N = 432\) (57.8 to 59.2
+frames per second, median frame time 16.7\,ms, with or without word
+labels) and drew 44.8 to 46.2 frames per second at the import limit of
+3,000 points with labels (52.9 to 53.9 without). On a workstation whose
+browser reaches the GPU only through WSL's translation layer, the same
+protocol gave 21 to 32 frames per second at \(N = 432\) and varied
+between sessions by a factor of about two, so those runs describe the
+translation path rather than the viewer. These are engineering
+measurements on two machines, not a performance claim.
+
 \subsection{Colour layers and probing}\label{sec:colour-layers-probing}
 
 Three layers share the colour channel with a fixed precedence
