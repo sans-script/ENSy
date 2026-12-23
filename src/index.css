@@ -147,13 +147,20 @@ body {
   }
 }
 
-/* Optical vertical centring of short serif labels in boxes (selectors, buttons).
-   With line-height 1 the em box is centred, which centres capitals; the visual mass
-   of mixed-case Times text (x-height, parentheses, descenders) sits about 0.07 em
-   lower, so next to a centred chevron or in a ruled box it reads as low. A bottom
-   padding of 0.14 em moves the centred content up by 0.07 em, in proportion to the
-   font size. */
+/* Vertical centring of short serif labels in boxes (selectors, buttons).
+   line-height 1 alone centres the font's em box, whose position depends on the
+   installed font's metrics (Times New Roman on Windows sits low, its Linux
+   substitute high). text-box trims the label to cap height and baseline, so the
+   flex parent centres the capitals exactly, whatever the font. */
 .optical-center {
   line-height: 1;
-  padding-bottom: 0.14em;
+}
+.cap-box {
+  display: block;
+  text-box: trim-both cap alphabetic;
+  /* the trimmed box is only cap-high: clip sideways only, or descenders would be cut */
+  overflow-x: clip;
+  overflow-y: visible;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

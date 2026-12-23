@@ -237,7 +237,7 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({
             onClick={onImportClick}
             className="col-span-2 flex items-center justify-center bg-white border border-[#111111] rounded-sm h-[29px] px-1 optical-center text-center cursor-pointer font-medium transition-all duration-75 text-[10px] text-[#111111] hover:bg-slate-50 shadow-[0_1.5px_0_0_#111111] active:translate-y-[1.5px] active:shadow-none"
           >
-            Import from TF Embedding Projector…
+            <span className="cap-box">Import from TF Embedding Projector…</span>
           </button>
           <div className="col-span-2 min-w-0">
             <span className="block text-xs font-bold text-[#111111] tracking-wide mb-1.5">Colour Layer:</span>
@@ -266,7 +266,7 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({
               ${probeEnabled ? 'bg-[#009E73]/10 border-[#009E73] text-[#007A5A] font-bold shadow-none translate-y-[1.5px]' : 'hover:bg-slate-50 shadow-[0_1.5px_0_0_#111111] translate-y-0 text-[#111111] border-[#111111]'}`}
           >
             <span className={`w-2 h-2 rounded-full ${probeEnabled ? 'bg-[#009E73]' : 'bg-slate-300'}`} />
-            Neighbourhood probing on reticle target
+            <span className="cap-box">Neighbourhood probing on reticle target</span>
           </button>
           <div className="col-span-2 min-w-0">
             <span className="block text-xs font-bold text-[#111111] tracking-wide mb-1.5">Quadrant Filter:</span>
@@ -363,28 +363,28 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({
                 onClick={() => onApplyPreset('front')}
                 className="flex items-center justify-center gap-1.5 bg-white border border-[#111111] rounded-sm h-[33px] px-1 optical-center text-center cursor-pointer font-medium transition-all duration-75 text-[10px] text-[#111111] hover:bg-slate-50 shadow-[0_1.5px_0_0_#111111] active:translate-y-[1.5px] active:shadow-none"
               >
-                Front (XY)
+                <span className="cap-box">Front (XY)</span>
               </button>
               <button
                 type="button"
                 onClick={() => onApplyPreset('top')}
                 className="flex items-center justify-center gap-1.5 bg-white border border-[#111111] rounded-sm h-[33px] px-1 optical-center text-center cursor-pointer font-medium transition-all duration-75 text-[10px] text-[#111111] hover:bg-slate-50 shadow-[0_1.5px_0_0_#111111] active:translate-y-[1.5px] active:shadow-none"
               >
-                Top (XZ)
+                <span className="cap-box">Top (XZ)</span>
               </button>
               <button
                 type="button"
                 onClick={() => onApplyPreset('side')}
                 className="flex items-center justify-center gap-1.5 bg-white border border-[#111111] rounded-sm h-[33px] px-1 optical-center text-center cursor-pointer font-medium transition-all duration-75 text-[10px] text-[#111111] hover:bg-slate-50 shadow-[0_1.5px_0_0_#111111] active:translate-y-[1.5px] active:shadow-none"
               >
-                Side (YZ)
+                <span className="cap-box">Side (YZ)</span>
               </button>
               <button
                 type="button"
                 onClick={() => onApplyPreset('iso')}
                 className="flex items-center justify-center gap-1.5 bg-white border border-[#111111] rounded-sm h-[33px] px-1 optical-center text-center cursor-pointer font-medium transition-all duration-75 text-[10px] text-[#111111] hover:bg-slate-50 shadow-[0_1.5px_0_0_#111111] active:translate-y-[1.5px] active:shadow-none"
               >
-                Isometric
+                <span className="cap-box">Isometric</span>
               </button>
             </div>
           </div>
@@ -406,7 +406,7 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({
                   ${showXAxis ? 'bg-[#ff0000]/10 border-[#ff0000] text-[#cc0000] font-bold shadow-none translate-y-[1.5px]' : 'hover:bg-slate-50 shadow-[0_1.5px_0_0_#111111] translate-y-0 text-[#111111] border-[#111111]'}`}
               >
                 <span className={`w-2 h-2 rounded-full ${showXAxis ? 'bg-[#ff0000]' : 'bg-slate-300'}`} />
-                X Axis
+                <span className="cap-box">X Axis</span>
               </button>
 
               <button
@@ -416,7 +416,7 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({
                   ${showYAxis ? 'bg-[#00ff00]/10 border-[#00bb00] text-[#008800] font-bold shadow-none translate-y-[1.5px]' : 'hover:bg-slate-50 shadow-[0_1.5px_0_0_#111111] translate-y-0 text-[#111111] border-[#111111]'}`}
               >
                 <span className={`w-2 h-2 rounded-full ${showYAxis ? 'bg-[#00bb00]' : 'bg-slate-300'}`} />
-                Y Axis
+                <span className="cap-box">Y Axis</span>
               </button>
 
               <button
@@ -426,7 +426,7 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({
                   ${showZAxis ? 'bg-[#0000ff]/10 border-[#0000ff] text-[#0000cc] font-bold shadow-none translate-y-[1.5px]' : 'hover:bg-slate-50 shadow-[0_1.5px_0_0_#111111] translate-y-0 text-[#111111] border-[#111111]'}`}
               >
                 <span className={`w-2 h-2 rounded-full ${showZAxis ? 'bg-[#0000ff]' : 'bg-slate-300'}`} />
-                Z Axis
+                <span className="cap-box">Z Axis</span>
               </button>
 
               <button
@@ -436,7 +436,7 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({
                   ${showGridPlanes ? 'bg-[#111111]/15 border-[#111111] text-[#111111] font-bold shadow-none translate-y-[1.5px]' : 'hover:bg-slate-50 shadow-[0_1.5px_0_0_#111111] translate-y-0 text-[#111111] border-[#111111]'}`}
               >
                 <span className={`w-2 h-2 rounded-full ${showGridPlanes ? 'bg-[#111111]' : 'bg-slate-300'}`} />
-                Planes Grid
+                <span className="cap-box">Planes Grid</span>
               </button>
             </div>
 
@@ -447,7 +447,7 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({
                   ${showPlaneBackground ? 'bg-[#111111]/15 border-[#111111] text-[#111111] font-bold shadow-none translate-y-[1.5px]' : 'hover:bg-slate-50 shadow-[0_1.5px_0_0_#111111] translate-y-0 text-[#111111] border-[#111111]'}`}
               >
                 <span className={`w-2 h-2 rounded-full ${showPlaneBackground ? 'bg-[#111111]' : 'bg-slate-300'}`} />
-                Planes Background
+                <span className="cap-box">Planes Background</span>
             </button>
 
           <div className="pt-2 border-t border-dashed border-[#cccccc]">
@@ -485,7 +485,7 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({
                   ${showBottomHud ? 'bg-[#111111]/15 border-[#111111] text-[#111111] font-bold shadow-none translate-y-[1.5px]' : 'hover:bg-slate-50 shadow-[0_1.5px_0_0_#111111] translate-y-0 text-[#111111] border-[#111111]'}`}
               >
                 <span className={`w-2 h-2 rounded-full ${showBottomHud ? 'bg-[#111111]' : 'bg-slate-300'}`} />
-                Bottom HUD (Press H)
+                <span className="cap-box">Bottom HUD (Press H)</span>
             </button>
           </div>
           </div>

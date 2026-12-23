@@ -68,9 +68,9 @@ export function Dropdown<T extends string | number>({ value, options, onChange, 
         onClick={() => setOpen((o) => !o)}
         className={`relative w-full h-[34px] flex items-center bg-white border border-[#111111] font-serif text-[14px] font-semibold text-black pl-2 pr-7 optical-center outline-none cursor-pointer rounded-sm transition-colors text-left ${open ? 'bg-[#eaeaea]' : 'hover:bg-slate-50'}`}
       >
-        {/* line-height 1 centres the em box; optical-center (index.css) lifts it by 0.07 em */}
-        <span className="flex items-center min-w-0 leading-none [&>*]:truncate [&_mjx-container]:!my-0 [&_mjx-container]:align-middle [&_mjx-container]:pointer-events-none [&_mjx-container]:outline-none">
-          <span className="block min-w-0 truncate leading-none">{selected?.label}</span>
+        {/* cap-box (index.css) trims the label to cap height and baseline, so it is centred exactly */}
+        <span className="flex items-center min-w-0 leading-none [&_mjx-container]:!my-0 [&_mjx-container]:align-middle [&_mjx-container]:pointer-events-none [&_mjx-container]:outline-none">
+          <span className="cap-box min-w-0">{selected?.label}</span>
         </span>
         <span className="pointer-events-none absolute inset-y-0 right-2 flex items-center text-[#111111]">
           <IconChevronDown size={15} />

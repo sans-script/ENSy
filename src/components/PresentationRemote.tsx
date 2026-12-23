@@ -235,14 +235,14 @@ export const PresentationRemote: React.FC<PresentationRemoteProps> = ({
               presentationMode ? 'bg-black text-white' : 'bg-white'
             }`}
           >
-            {presentationMode ? 'Exit (Y)' : 'Enter (Y)'}
+            <span className="cap-box">{presentationMode ? 'Exit (Y)' : 'Enter (Y)'}</span>
           </button>
           <button
             onClick={() => setExpanded((e) => !e)}
             className="h-[28px] flex items-center justify-center optical-center border border-[#111111] px-2 rounded-[3px] bg-white"
             aria-label={expanded ? 'Collapse step list' : 'Expand step list'}
           >
-            {expanded ? '▲' : '▼'}
+            <span className="cap-box">{expanded ? '▲' : '▼'}</span>
           </button>
         </div>
 
@@ -258,13 +258,13 @@ export const PresentationRemote: React.FC<PresentationRemoteProps> = ({
               onClick={prev}
               className="flex-1 h-[28px] flex items-center justify-center optical-center border border-[#111111] px-2 rounded-[3px] bg-white"
             >
-              ◀ L1
+              <span className="cap-box">◀ L1</span>
             </button>
             <button
               onClick={next}
               className="flex-1 h-[28px] flex items-center justify-center optical-center border border-[#111111] px-2 rounded-[3px] bg-white"
             >
-              R1 {'▶'}
+              <span className="cap-box">R1 {'▶'}</span>
             </button>
           </div>
         )}

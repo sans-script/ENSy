@@ -129,7 +129,7 @@ export const SidebarRight: React.FC<SidebarRightProps> = ({ activeNode, nodes, m
                 }}
                 className="shrink-0 w-full flex items-center justify-center gap-1.5 bg-white border border-[#111111] hover:bg-[#111111] hover:text-white rounded-sm h-[37px] px-1 optical-center text-center cursor-pointer font-medium transition-all duration-75 text-[10.5px] text-black group uppercase font-bold tracking-wider"
               >
-                Export CSV Dump
+                <span className="cap-box">Export CSV Dump</span>
               </button>
             </div>
           </div>
