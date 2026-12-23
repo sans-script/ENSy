@@ -78,9 +78,9 @@ The full traceability matrix (objective → requirement → feature → algorith
 
 ## 3. Scope and delimitations
 
-- **Static input embeddings only.** The token-to-vector lookup before any attention layer (`get_input_embeddings().weight`, `word_embeddings.weight` for BERT). Contextual hidden states would require choosing layer, context and pooling; they are future work.
-- **Four models, compared descriptively.** The models differ in architecture, dimension, tokenizer, corpus and training recipe at once, so ENSy observes whether distortion patterns hold or vary; it does not attribute causes to architecture.
-- **A frozen lexical sample**, not the full vocabulary: N = 438 English word types (Section 6).
+- **Static input embeddings only.** The token-to-vector lookup before any attention layer (`get_input_embeddings().weight`; for BLOOM, the table before its embedding LayerNorm). Contextual hidden states would require choosing layer, context and pooling; they are future work.
+- **Six causal Transformers from six labs, compared descriptively.** Every model is pre-trained from scratch by next-token prediction, is a base checkpoint (no instruction tuning, no distillation) and has its input matrix tied to the output layer. The models differ in lab, corpus, tokenizer, size and training recipe at once, so ENSy observes whether distortion patterns hold or vary across families; it does not attribute causes. Encoders, state-space models, untied, distilled and instruction-tuned checkpoints are out of scope.
+- **A frozen lexical sample**, not the full vocabulary: N = 432 English word types (Section 6).
 - **A local laboratory tool**: a browser client and a local FastAPI server on one machine, not a hosted multi-user service.
 - **Theoretical only:** the scope's discussion of quantum (complex Hilbert) representations is a section of the paper, with no implementation.
 
@@ -138,18 +138,22 @@ The server keeps the extracted rows on disk (`.cache/embeddings/`) and every com
 
 ## 6. Data flow
 
-1. **Dataset** (`ensy/dataset.py`, run once and frozen). NLTK's Penn Treebank sample (100,676 tokens) → lower-cased alphabetic types, proper nouns removed → tags mapped to a *reference linguistic partition* (`content_noun`, `content_verb`, `function_word`; auxiliaries of *be/have/do* count as function words) → two fixed artefact rules (clitic stems, name-internal forms) → majority category per form, ties excluded → kept only if the form is **exactly one valid token in all four tokenizers** → balanced to the smallest category, most frequent first. Result: `data/dataset.json`, N = 438 (146 per category), with rules, model revisions and SHA-256 hash.
-2. **Extraction** (`ensy/models.py`). Word-initial surface form (`" " + word` for Qwen, GPT-2 and Gemma, `word` for BERT) → token id → that row of the input-embedding matrix, fetched with HTTP range requests → `float32` → **L2 normalisation**. On the unit sphere, Euclidean distance is a monotone function of cosine distance, so both give the same neighbour ranks.
+1. **Dataset** (`ensy/dataset.py`, run once and frozen). NLTK's Penn Treebank sample (100,676 tokens) → lower-cased alphabetic types, proper nouns removed → tags mapped to a *reference linguistic partition* (`content_noun`, `content_verb`, `function_word`; auxiliaries of *be/have/do* count as function words) → two fixed artefact rules (clitic stems, name-internal forms) → majority category per form, ties excluded → kept only if the form is **exactly one valid token in all six tokenizers** → balanced to the smallest category, most frequent first. Result: `data/dataset.json`, N = 432 (144 per category), with rules, model revisions and SHA-256 hash.
+2. **Extraction** (`ensy/models.py`). Word-initial surface form (`" " + word`; every tokenizer marks a word-initial token by its leading space) → token id → that row of the input-embedding matrix, fetched with HTTP range requests → `float32` → **L2 normalisation**. On the unit sphere, Euclidean distance is a monotone function of cosine distance, so both give the same neighbour ranks.
 3. **Projection** (`ensy/projection.py`) to 3D with the frozen parameters of Section 7.
 4. **Evaluation**: ranks in the original space with the cosine distance, in the projection with the Euclidean distance → co-ranking matrix → curves and per-token values (`ensy/coranking.py`); the remaining scope measures (`ensy/quality.py`).
 5. **Rendering**: one similarity transform (median centre, one isotropic scale), so the cloud on screen keeps every ratio of distances of the projection.
 
-| Model | Hugging Face id | Type | d | Vocabulary |
+| Model | Hugging Face id | Lab | d | Tokenizer: vocabulary / matrix rows |
 |---|---|---|---|---|
-| Qwen 2.5 0.5B-Instruct | `Qwen/Qwen2.5-0.5B-Instruct` | decoder | 896 | 151,665 tokens (151,936 matrix rows) |
-| Gemma 2 2B (gated) | `google/gemma-2-2b` | decoder | 2,304 | 256,000 |
-| GPT-2 (124M) | `openai-community/gpt2` | decoder | 768 | 50,257 |
-| BERT base uncased | `bert-base-uncased` | encoder | 768 | 30,522 |
+| GPT-2 (124M) | `openai-community/gpt2` | OpenAI | 768 | byte-level BPE, 50,257 |
+| Qwen 2.5 0.5B (base) | `Qwen/Qwen2.5-0.5B` | Alibaba | 896 | byte-level BPE, 151,665 / 151,936 |
+| Gemma 2B (v1, gated) | `google/gemma-2b` | Google | 2,048 | SentencePiece, 256,000 |
+| OLMo 1B | `allenai/OLMo-1B-hf` | AI2 | 2,048 | GPT-NeoX-derived BPE, 50,280 / 50,304 |
+| SmolLM2 360M | `HuggingFaceTB/SmolLM2-360M` | Hugging Face | 960 | byte-level BPE, 49,152 |
+| BLOOM 560M | `bigscience/bloom-560m` | BigScience | 1,024 | byte-level BPE (multilingual), 250,680 / 250,880 |
+
+All six tie the input matrix to the output layer (`tests/test_models.py::test_input_matrix_is_tied`). GPT-2, OLMo and SmolLM2 have similar tokenizers (about 37k shared tokens, Jaccard about 0.58, `scripts/vocab_overlap.py`); the studied words are one token in every model, so their segmentation is identical everywhere.
 
 ## 7. Dimensionality reduction algorithms
 
@@ -301,7 +305,7 @@ python -m venv .venv
 .venv/bin/pip install -r requirements.txt
 ```
 
-**Gemma 2 is a gated model.** Accept its licence at [huggingface.co/google/gemma-2-2b](https://huggingface.co/google/gemma-2-2b), copy `.env.example` to `.env` (git-ignored) and set `HF_TOKEN=hf_...`. Without a token the other three models still work.
+**Gemma is a gated model.** Accept its licence at [huggingface.co/google/gemma-2b](https://huggingface.co/google/gemma-2b), copy `.env.example` to `.env` (git-ignored) and set `HF_TOKEN=hf_...`. Without a token the other five models still work.
 
 ```bash
 python start.py                  # backend (http://localhost:3000) + frontend (http://localhost:5173)
