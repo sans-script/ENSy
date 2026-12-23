@@ -39,3 +39,4 @@ for i in show:
     p, g, e = trace[i]
     print(f"it {i:4d} params {p} grad {g} err {e!r}")
 print("final", h(Y), "| cpu:", next((l.split(":")[1].strip() for l in open("/proc/cpuinfo") if l.startswith("model name")), "?"))
+
