@@ -76,3 +76,17 @@ def test_pca_matches_centered_svd():
     ref = PCA(n_components=3, svd_solver="full").fit_transform(X)
     np.testing.assert_allclose(np.abs(Y), np.abs(ref), atol=1e-8)  # up to column sign
     assert len(info["explained_variance_ratio"]) == 3
+
+
+@pytest.mark.network
+def test_roberta_uses_gpt2_tokens_and_merges():
+    """The GPT-2 vs RoBERTa contrast holds the tokens fixed: RoBERTa's vocabulary
+    contains every GPT-2 token (ids re-indexed) and the BPE merges are identical."""
+    from huggingface_hub import hf_hub_download
+
+    g, r = M.load_tokenizer("gpt2"), M.load_tokenizer("roberta")
+    vg, vr = g.get_vocab(), r.get_vocab()
+    assert set(vg) <= set(vr) and len(set(vr) - set(vg)) == 8
+    merges = [open(hf_hub_download(M.MODELS[k].hf_id, "merges.txt"), encoding="utf-8").read().splitlines()
+              for k in ("gpt2", "roberta")]
+    assert merges[0] == merges[1]

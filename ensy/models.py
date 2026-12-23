@@ -52,9 +52,12 @@ MODELS: dict[str, ModelSpec] = {
         "bert", "bert-base-uncased", "encoder", False,
         ("embeddings.word_embeddings.weight",),
     ),
-    # Three encoders for three decoders. RoBERTa (Liu et al., 2019) keeps GPT-2's
-    # byte-level BPE vocabulary at a similar size, so GPT-2 vs RoBERTa compares
-    # the training objective (causal vs masked) with the vocabulary held fixed.
+    # Three encoders for three decoders. RoBERTa (Liu et al., 2019, Sec. 4.4:
+    # byte-level BPE "following Radford et al.") ships GPT-2's tokenizer: its
+    # vocabulary holds all 50,257 GPT-2 tokens (plus 8 special or placeholder
+    # entries) and its merges file is identical, with the token ids re-indexed
+    # (tests/test_models.py). GPT-2 vs RoBERTa therefore compares the training
+    # objective (causal vs masked) with the same tokens and a similar size.
     "roberta": ModelSpec(
         "roberta", "FacebookAI/roberta-base", "encoder", True,
         ("embeddings.word_embeddings.weight",),

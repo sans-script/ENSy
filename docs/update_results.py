@@ -487,7 +487,7 @@ def table_ablation(main: dict, abl: dict) -> str:
 # Tokenizer of each checkpoint (its tokenizer.json / model card); the type is the
 # training objective: causal (decoder) or masked language modelling (encoder).
 TOKENIZER = {"gpt2": "byte-level BPE", "qwen": "byte-level BPE", "gemma2": "SentencePiece",
-             "bert": "WordPiece (uncased)", "roberta": "byte-level BPE (GPT-2's)", "modernbert": "BPE"}
+             "bert": "WordPiece (uncased)", "roberta": "byte-level BPE (GPT-2's tokens)", "modernbert": "BPE"}
 
 
 def table_models(r: dict, ds: dict) -> str:
