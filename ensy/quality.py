@@ -85,6 +85,12 @@ def global_structure(X_high: np.ndarray, Y_low: np.ndarray) -> dict:
     """Global distance preservation over all N(N-1)/2 pairs.
 
     * ``stress_sn``: scale-normalised stress (lower is better);
+    * ``distance_pearson``: Pearson correlation of the same distances, which
+      reads the proportions between distances. With concentrated original
+      distances the optimal SNS is sqrt(1 - c^2), c the cosine between the two
+      distance vectors, so SNS mostly measures how uniform the projected
+      distances are; random layouts reach similar values. Report SNS next to a
+      random baseline, and read proportions from this correlation;
     * ``distance_spearman``: Spearman rank correlation between the original and
       projected pairwise distances (higher is better; 1 when the order of all
       distances is kept). This is the "correlation of distances" of the scope
@@ -98,7 +104,9 @@ def global_structure(X_high: np.ndarray, Y_low: np.ndarray) -> dict:
     d_low = pdist(np.asarray(Y_low, dtype=np.float64), metric="euclidean")
     sns, alpha = scale_normalised_stress(d_high, d_low)
     rho = spearmanr(d_high, d_low).statistic
-    return {"stress_sn": sns, "stress_alpha": alpha, "distance_spearman": float(rho)}
+    r = pearsonr(d_high, d_low).statistic
+    return {"stress_sn": sns, "stress_alpha": alpha, "distance_spearman": float(rho),
+            "distance_pearson": float(r)}
 
 
 # ── local density ───────────────────────────────────────────────────────────
@@ -138,9 +146,61 @@ def local_density(X_high: np.ndarray, Y_low: np.ndarray, Ks) -> list[dict]:
     out = []
     for K in Ks:
         rh, rl = np.log(local_radius(Dh, K)), np.log(local_radius(Dl, K))
-        r = pearsonr(rh, rl).statistic if np.std(rh) > 0 and np.std(rl) > 0 else float("nan")
-        out.append({"K": int(K), "density_pearson": float(r)})
+        ok = np.std(rh) > 0 and np.std(rl) > 0
+        r = pearsonr(rh, rl).statistic if ok else float("nan")
+        rs = spearmanr(rh, rl).statistic if ok else float("nan")
+        # Spearman is reported too: one point ejected far from the cloud by
+        # t-SNE at small perplexity dominates the Pearson value.
+        out.append({"K": int(K), "density_pearson": float(r), "density_spearman": float(rs)})
     return out
+
+
+# ── category structure and hubs (same definitions in every space) ──────────
+
+def knn_purity(D: np.ndarray, labels: np.ndarray, K: int = 10) -> float:
+    """Neighbourhood hit: mean fraction of each point's K nearest neighbours
+    that share its category (ESPADOTO et al., 2021). Chance is sum_c p_c^2
+    (1/3 for three balanced categories). Local and scale-free, so it can be
+    compared between the original space and a projection."""
+    D = np.asarray(D, dtype=np.float64).copy()
+    np.fill_diagonal(D, np.inf)
+    nn = np.argsort(D, axis=1, kind="stable")[:, :K]
+    labels = np.asarray(labels)
+    return float((labels[nn] == labels[:, None]).mean())
+
+
+def separation_auc(D: np.ndarray, labels: np.ndarray) -> float:
+    """Global, rank-based and scale-free separation of the categories: the
+    probability that a within-category pair is closer than a between-category
+    pair (area under the ROC curve of the pairwise distances; 0.5 = chance).
+    Unlike the Silhouette, it does not depend on the spread of the distances,
+    which differs between a high-dimensional space and a 3-D layout."""
+    from scipy.stats import rankdata
+
+    D = np.asarray(D, dtype=np.float64)
+    labels = np.asarray(labels)
+    iu = np.triu_indices(len(labels), 1)
+    w = (labels[:, None] == labels[None, :])[iu]
+    r = rankdata(D[iu])
+    n1, n0 = int(w.sum()), int((~w).sum())
+    return float(1.0 - (r[w].sum() - n1 * (n1 + 1) / 2) / (n1 * n0))
+
+
+def hubness(D: np.ndarray, K: int = 10) -> dict:
+    """k-occurrence N_K(x): in how many K-nearest-neighbour lists x appears.
+    Hubness is the skewness of its distribution (RADOVANOVIC; NANOPOULOS;
+    IVANOVIC, 2010); ``max`` is the largest hub."""
+    from scipy.stats import skew
+
+    D = np.asarray(D, dtype=np.float64).copy()
+    np.fill_diagonal(D, np.inf)
+    nn = np.argsort(D, axis=1, kind="stable")[:, :K]
+    occ = np.bincount(nn.ravel(), minlength=D.shape[0])
+    return {"skewness": float(skew(occ)), "max": int(occ.max()), "k_occurrence": occ}
+
+
+def category_structure(D: np.ndarray, labels: np.ndarray, K: int = 10) -> dict:
+    return {"knn_purity": knn_purity(D, labels, K), "separation_auc": separation_auc(D, labels)}
 
 
 def evaluate(X_high: np.ndarray, Y_low: np.ndarray, labels: np.ndarray | None, Ks) -> dict:
@@ -148,4 +208,9 @@ def evaluate(X_high: np.ndarray, Y_low: np.ndarray, labels: np.ndarray | None, K
     and, when a partition is given, the Davies-Bouldin index in the projection."""
     out = {**global_structure(X_high, Y_low), "density": local_density(X_high, Y_low, Ks)}
     out["davies_bouldin"] = davies_bouldin(Y_low, labels) if labels is not None else None
+    if labels is not None:
+        Dl = squareform(pdist(np.asarray(Y_low, dtype=np.float64)))
+        out.update(category_structure(Dl, labels))
+        h = hubness(Dl)
+        out["hubness_skewness"], out["hubness_max"] = h["skewness"], h["max"]
     return out

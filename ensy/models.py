@@ -75,6 +75,25 @@ def load_tokenizer(key: str, revision: str | None = None):
     return AutoTokenizer.from_pretrained(MODELS[key].hf_id, revision=revision, token=hf_token())
 
 
+def config_facts(key: str, revision: str | None = None) -> dict | None:
+    """Facts from the checkpoint's config.json that bear on comparing models:
+    whether the input embedding is tied to the output layer, the vocabulary
+    rows of the matrix, and the width. None when the config cannot be read."""
+    try:
+        from huggingface_hub import hf_hub_download
+
+        path = hf_hub_download(MODELS[key].hf_id, "config.json", revision=revision, token=hf_token())
+        cfg = json.loads(Path(path).read_text(encoding="utf-8"))
+    except Exception:
+        return None
+    width = cfg.get("hidden_size", cfg.get("n_embd"))
+    # GPT-2's config has no tie_word_embeddings key; transformers' default is True.
+    tied = cfg.get("tie_word_embeddings", True)
+    return {"tie_word_embeddings": bool(tied), "tie_word_embeddings_explicit": "tie_word_embeddings" in cfg,
+            "vocab_size": cfg.get("vocab_size"), "hidden_size": width,
+            "model_type": cfg.get("model_type")}
+
+
 def resolved_revision(key: str) -> str | None:
     """Commit SHA of the checkpoint actually used (reproducibility record)."""
     try:

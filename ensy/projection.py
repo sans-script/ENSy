@@ -28,9 +28,15 @@ PARAMS: dict[str, dict] = {
                  "random_state": SEED, "init": "pca", "learning_rate": "auto",
                  "max_iter": 1000, "early_exaggeration": 12.0, "method": "barnes_hut",
                  "angle": 0.5},
+    # UMAP and Isomap: the remaining values are the library defaults of the
+    # pinned versions (umap-learn 0.5, scikit-learn 1.6), written out.
     "umap": {"n_components": N_COMPONENTS, "n_neighbors": 15, "min_dist": 0.1,
-             "metric": "cosine", "random_state": SEED},
-    "isomap": {"n_components": N_COMPONENTS, "n_neighbors": 15, "metric": "cosine"},
+             "metric": "cosine", "random_state": SEED, "init": "spectral",
+             "n_epochs": None, "learning_rate": 1.0, "spread": 1.0,
+             "negative_sample_rate": 5, "repulsion_strength": 1.0,
+             "local_connectivity": 1.0, "set_op_mix_ratio": 1.0},
+    "isomap": {"n_components": N_COMPONENTS, "n_neighbors": 15, "metric": "cosine",
+               "eigen_solver": "auto", "path_method": "auto", "neighbors_algorithm": "auto"},
 }
 
 # Threads for the stochastic projections (BLAS and OpenMP). With a fixed seed,
@@ -91,8 +97,11 @@ def project(X: np.ndarray, algorithm: str, overrides: dict | None = None) -> tup
         if p["perplexity"] >= len(X):
             raise ValueError("t-SNE perplexity must be smaller than N")
         with _pinned_threads():
-            Y = TSNE(**p).fit_transform(X)
+            est = TSNE(**p)
+            Y = est.fit_transform(X)
         diag["threads"] = N_THREADS
+        diag["kl_divergence"] = float(est.kl_divergence_)
+        diag["n_iter"] = int(est.n_iter_)
     elif algorithm == "umap":
         import umap
 

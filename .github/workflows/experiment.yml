@@ -26,11 +26,11 @@ concurrency:
 
 jobs:
   experiment:
-    # Pinned: t-SNE and UMAP depend on the platform even with a fixed seed. The
-    # moving ubuntu-latest image (glibc 2.39 -> 2.43) and a newer Python patch
-    # release changed their metrics by up to 0.05 between October and December
-    # 2026 while PCA, PCA-NC and Isomap stayed identical. The committed results
-    # were produced on ubuntu-24.04 with Python 3.12.14.
+    # Pinned image and Python. t-SNE and UMAP depend on the hardware even with a
+    # fixed seed (docs/AUDIT.md, section 4): the BLAS kernels and the thread
+    # count are fixed below and in ensy/projection.py; UMAP is bit-reproducible
+    # only on processors without AVX-512, so the canonical job refuses to run on
+    # an AVX-512 runner (re-run it; GitHub assigns the processor).
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     env:
@@ -40,10 +40,20 @@ jobs:
       # t-SNE and UMAP depend on the BLAS kernels OpenBLAS picks for the CPU (an
       # AVX-512 runner selects "SkylakeX" and changed their metrics by up to
       # 0.05). ensy/__init__.py sets the same default; it is explicit here so
-      # the workflow documents it. UMAP still differs on AVX-512 runners (cause
-      # not isolated; docs/AUDIT.md, section 4): the compare step reports it.
+      # the workflow documents it.
       OPENBLAS_CORETYPE: Haswell
+    defaults:
+      run:
+        shell: bash  # bash -eo pipefail: a failing command inside a pipe fails the step
     steps:
+      - name: Processor (the canonical run needs one without AVX-512)
+        run: |
+          grep -m1 "model name" /proc/cpuinfo
+          if grep -qw avx512f /proc/cpuinfo; then
+            echo "::error::AVX-512 runner: UMAP would not reproduce the canonical results. Re-run the workflow."
+            exit 1
+          fi
+
       - uses: actions/checkout@v4
 
       - uses: actions/setup-python@v5
@@ -67,7 +77,7 @@ jobs:
           EOF
 
       - name: Validation suite (co-ranking, dataset, extraction)
-        run: python -m pytest tests/test_coranking.py tests/test_dataset.py tests/test_models.py -p no:playwright -q
+        run: python -m pytest tests/test_coranking.py tests/test_quality.py tests/test_projection_threads.py tests/test_projector.py tests/test_interop_api.py tests/test_dataset.py tests/test_models.py -p no:playwright -q
 
       - name: Rebuild the dataset and check it matches the committed one
         run: |
@@ -91,19 +101,26 @@ jobs:
         if: github.event_name == 'push' || inputs.sensitivity
         run: python -m ensy.experiment --sensitivity --out ci-results
 
-      - name: Compare with the committed results (reproducibility check)
+      - name: Robustness to preprocessing (centred vectors, Euclidean metric, exact t-SNE)
+        run: python -m ensy.experiment --robustness --out ci-results
+
+      - name: Compare with the committed results (reproducibility check; fails on a difference)
         run: |
-          for f in ci-results/main_*.json ci-results/ablation_*.json; do
+          status=0
+          for f in ci-results/main_*.json ci-results/ablation_*.json ci-results/sensitivity_*.json ci-results/robustness_*.json; do
+            [ -f "$f" ] || continue
             ref="results/$(basename "$f")"
             if [ -f "$ref" ]; then
-              python -m ensy.compare "$ref" "$f" --markdown | tee -a "$GITHUB_STEP_SUMMARY"
+              python -m ensy.compare "$ref" "$f" --markdown --strict --tol 1e-5 | tee -a "$GITHUB_STEP_SUMMARY" || status=1
             else
               echo "No committed $ref to compare with." >> "$GITHUB_STEP_SUMMARY"
             fi
           done
+          exit $status
 
       - uses: actions/upload-artifact@v4
         with:
           name: ensy-results-${{ github.sha }}
           path: ci-results/
           retention-days: 90
+        if: always()

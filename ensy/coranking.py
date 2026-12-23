@@ -107,6 +107,27 @@ def metrics_from_q(Q: np.ndarray, K: int) -> dict:
     }
 
 
+def full_curves(Q: np.ndarray) -> dict:
+    """Q_NX, B_NX and R_NX for every K = 1..N-2 at once, from 2-D cumulative sums
+    of Q (the same quantities as ``metrics_from_q``, vectorised), plus the
+    area under R_NX on a log K scale (LEE; PELUFFO-ORDONEZ; VERLEYSEN, 2015):
+    AUC_lnK = sum_K R_NX(K)/K / sum_K 1/K. R_NX = 0 is a random layout, 1 a
+    perfect one, at every K.
+    """
+    N = Q.shape[0] + 1
+    Ks = np.arange(1, N - 1)
+    Qf = Q.astype(np.float64)
+    inside = Qf.cumsum(0).cumsum(1)[Ks - 1, Ks - 1]
+    lower = np.tril(Qf, -1).cumsum(0).cumsum(1)[Ks - 1, Ks - 1]  # k > l: LT, mild intrusions
+    upper = np.triu(Qf, 1).cumsum(0).cumsum(1)[Ks - 1, Ks - 1]   # k < l: UT, mild extrusions
+    q_nx = inside / (Ks * N)
+    r_nx = ((N - 1) * q_nx - Ks) / (N - 1 - Ks)
+    b_nx = (upper - lower) / (Ks * N)
+    auc = float(np.sum(r_nx / Ks) / np.sum(1.0 / Ks))
+    return {"K": Ks.tolist(), "Q_NX": q_nx.tolist(), "B_NX": b_nx.tolist(),
+            "R_NX": r_nx.tolist(), "AUC_lnK": auc}
+
+
 def local_b_nx(rho: np.ndarray, r: np.ndarray, K: int) -> dict:
     """Per-point decomposition B_NX,i(K) = U_X,i(K) - U_N,i(K) (plan Sec. 9.4).
 
@@ -140,4 +161,4 @@ def evaluate(X_high: np.ndarray, Y_low: np.ndarray, Ks, high_metric: str = "cosi
     Q = coranking_matrix(rho, r)
     curves = [metrics_from_q(Q, K) for K in Ks]
     local = {K: local_b_nx(rho, r, K)["B_NX_i"] for K in Ks}
-    return {"curves": curves, "local_b_nx": local, "rho": rho, "r": r}
+    return {"curves": curves, "full": full_curves(Q), "local_b_nx": local, "rho": rho, "r": r}
