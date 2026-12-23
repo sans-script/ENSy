@@ -324,46 +324,82 @@ def table_lexical(r: dict) -> str:
                  + provenance(r))
 
 
+Z_RULE = 2.935  # two-sided Bonferroni over the 15 pairs of one configuration: z_(1 - 0.05/30)
+
+
+def _ordered(rep: dict, metric: str = "Q_NX") -> bool:
+    """The review's rule (docs/review/ROUND3_CONSENSUS.md): an ordering is stated
+    only if the re-projection mean +- 2.935 SD excludes zero and the full-sample
+    difference has the same sign."""
+    v = rep[metric]
+    lo, hi = v["mean"] - Z_RULE * v["sd"], v["mean"] + Z_RULE * v["sd"]
+    return not (lo <= 0 <= hi) and (v["full"] > 0) == (v["mean"] > 0)
+
+
 def table_model_comparison(r: dict, resamp: dict | None) -> str:
-    """Differences between models in Q_NX(10): full-sample difference, marked
-    when both subsampling analyses exclude zero."""
+    """Differences between models in Q_NX(10), re-projection analysis."""
+    if not resamp:
+        return ""
+    rep = {(p["a"], p["b"], p["algorithm"]): p for p in resamp["pairs"]}
+    algs = [a for a in ALGOS if any(k[2] == a for k in rep)]
+    pairs = []
+    for k in rep:
+        if k[:2] not in pairs:
+            pairs.append(k[:2])
+
+    def cell(a, b, g):
+        p = rep.get((a, b, g))
+        if not p:
+            return "--"
+        v = p["Q_NX"]
+        k = round(v["share_positive"] * v["reps"])
+        same = k if v["mean"] > 0 else v["reps"] - k
+        mark = ""
+        if _ordered(p):
+            jk = not (v["jk_lo"] <= 0 <= v["jk_hi"])
+            mark = r"$^{\ast\dagger}$" if jk else r"$^\ast$"
+        return f"${v['mean']:+.3f}${mark} {{\\tiny ({same})}}"
+    rows = [[f"{MODELS[a]} $-$ {MODELS[b]}"] + [cell(a, b, g) for g in algs] for a, b in pairs]
+    n = resamp["reps"]
+    return table("modelcomp", "Differences Between Models in $Q_{NX}(10)$",
+                 ["Pair"] + [ALGOS[g] for g in algs], rows,
+                 f"Mean of the paired difference over {n} repetitions; each takes the same random "
+                 f"{int(100 * resamp['fraction'])}\\% of the words for both models, projects them again with seed = "
+                 f"repetition index and evaluates at $K = {resamp['K_subsample']}$ (the same fraction of the other "
+                 f"words as $K = 10$ in the full sample). In brackets: repetitions, of {n}, with the sign of the mean. "
+                 "$^\\ast$: an ordering stated in the text, under the rule mean $\\pm 2.935$ SD excludes zero "
+                 "(Bonferroni over the 15 pairs of a configuration) and the difference on all 438 words has the same "
+                 "sign; $^\\dagger$: the delete-$d$ jackknife interval of the full-sample difference (McINTOSH) also "
+                 "excludes zero. Without a mark the two models are not distinguished. Descriptive intervals, not tests. "
+                 "The analysis with the layouts fixed is in Table~\\ref{tab:modelcomp-fixed}. " + provenance(resamp))
+
+
+def table_model_comparison_fixed(r: dict) -> str:
+    """Appendix: the word-sampling part alone (layouts fixed)."""
     mc = r.get("model_comparison")
     if not mc:
         return ""
     fixed = {(p["a"], p["b"], p["algorithm"]): p for p in mc["pairs"]}
-    rep = {(p["a"], p["b"], p["algorithm"]): p for p in resamp["pairs"]} if resamp else {}
-    algs = [a for a in ALGOS if any(k[2] == a for k in fixed) or any(k[2] == a for k in rep)]
+    algs = [a for a in ALGOS if any(k[2] == a for k in fixed)]
     pairs = []
-    for k in list(fixed) + list(rep):
+    for k in fixed:
         if k[:2] not in pairs:
             pairs.append(k[:2])
-    excl = lambda v, lo="lo", hi="hi": not (v[lo] <= 0 <= v[hi])
 
     def cell(a, b, g):
-        f, q = fixed.get((a, b, g)), rep.get((a, b, g))
-        src = f or q
-        if not src:
+        p = fixed.get((a, b, g))
+        if not p:
             return "--"
-        v = src["Q_NX"]
-        both = all(x is not None and excl(x["Q_NX"]) for x in (f, q))
-        jk = both and all(excl(x["Q_NX"], "jk_lo", "jk_hi") for x in (f, q))
-        mark = r"$^{\ast\dagger}$" if jk else r"$^\ast$" if both else ""
-        return f"${v['full']:+.3f}${mark}"
+        v = p["Q_NX"]
+        return f"${v['full']:+.3f}$" + ("" if v["lo"] <= 0 <= v["hi"] else r"$^\ast$")
     rows = [[f"{MODELS[a]} $-$ {MODELS[b]}"] + [cell(a, b, g) for g in algs] for a, b in pairs]
-    n_rep = resamp["reps"] if resamp else 0
-    ks = mc.get("K_subsample", "?")
-    return table("modelcomp", "Differences Between Models in $Q_{NX}(10)$",
+    return table("modelcomp-fixed", "Differences Between Models in $Q_{NX}(10)$ With the Layouts Fixed",
                  ["Pair"] + [ALGOS[g] for g in algs], rows,
-                 f"Value: difference on all 438 words. Two analyses use random subsets of "
-                 f"{int(100 * mc['fraction'])}\\% of the words, the same subset for both models, evaluated at "
-                 f"$K = {ks}$ (the same fraction of the other words as $K = 10$ in the full sample): "
-                 f"{mc['reps']} subsets with the layouts fixed (variation due to the words), and {n_rep} subsets "
-                 "projected again with a new seed each time (words and projection). $^\\ast$: the interval "
-                 "mean $\\pm 1.96$ SD of the paired differences excludes zero in both analyses; $^\\dagger$: "
-                 "it also does after the delete-$d$ jackknife correction of the variance (McINTOSH), which "
-                 "bounds the sampling error of the full-sample value from above. Without a mark the two models are "
-                 "not distinguished. Descriptive intervals, not tests; not corrected for the number of pairs. "
-                 + provenance(r))
+                 f"Difference on all 438 words. {mc['reps']} random subsets of {int(100 * mc['fraction'])}\\% of the "
+                 f"words with each layout fixed, evaluated at $K = {mc.get('K_subsample', '?')}$: the variation due "
+                 "to the choice of words alone, without the projection's own variability. $^\\ast$: mean "
+                 "$\\pm 1.96$ SD of the paired differences excludes zero. Not used for statements in the text "
+                 "(see Table~\\ref{tab:modelcomp}). " + provenance(r))
 
 
 # Okabe-Ito palette (colour-blind safe); every configuration also has its own
@@ -553,6 +589,7 @@ def main():
         "unambiguous": table_unambiguous(main_r),
         "lexical": table_lexical(main_r),
         "modelcomp": table_model_comparison(main_r, resamp),
+        "modelcomp-fixed": table_model_comparison_fixed(main_r),
         "curves": figure_curves(main_r, sens, "curves_rnx_bnx",
                                 r"Quality $R_{NX}(K)$ (top) and behaviour $B_{NX}(K)$ (bottom) for $K = 1$ to $N-2$, on a "
                                 r"log scale. Bands: range over five seeds for t-SNE and UMAP. Grey band: $\pm 2$ SD of "

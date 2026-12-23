@@ -281,3 +281,109 @@ The paper already argues why the measures, not the viewer, carry the conclusions
 ## Information for the record (memory)
 
 Nothing about the user's preferences was learned in this session beyond the brief's rules.
+
+---
+
+## Round 3 consensus
+
+**Material:** `docs/review/round3_consensus_brief.md`; `reviewerB_round3.md` and `reviewerC_round3.md`; the six-model results `results/{main,sensitivity,robustness,resampling}_ec2845ada9e9.json` (HEAD 9302de0). New scripts are in `/home/claude/review_round3/A/consensus/`, each with a `.txt` output of the same name:
+
+| Script | What it computes |
+|---|---|
+| `rules.py` | how many of the 75 (pair, configuration) cells of Q_NX(10) each proposed rule orders |
+| `c6.py`, `c2_range.py`, `centred_rank.py` | C1 to C4 numbers |
+| `gram_threads.py` | float32 cosine distances under 1 to 4 BLAS threads |
+
+No new literature source was used beyond those listed in the sections above. Where I accept a citation that only B or C opened, I say so.
+
+### Q1. One rule for model differences
+
+`rules.py`, Q_NX(10), 15 pairs × 5 configurations = 75 cells. Both analyses are evaluated at K = 8, with 200 fixed-layout subsets and 50 re-projected subsets; no Isomap repetition was skipped. Number of cells ordered under each rule:
+
+| Rule | Cells ordered |
+|---|---|
+| Fixed layout alone, mean ± 1.96 SD | 51 |
+| Mine (both analyses exclude zero at 1.96) | 41 |
+| B (re-projection alone at 1.96) | 43 |
+| B (sign count 50 of 50) | 39 |
+| C (re-projection, z = 2.935) | 29 |
+| Re-projection with delete-d jackknife | 25 |
+
+The C rule is the strictest of the three, and on these data it implies the other two. Every one of its 29 cells also excludes zero in the fixed-layout analysis (my condition) and has the same sign in 50 of 50 repetitions (B's count).
+
+Two further facts:
+- **Sign disagreements.** In 4 cells the full-sample difference and the subsample mean disagree in sign: t-SNE p = 30 Qwen - GPT-2 (+0.013 against -0.020), t-SNE p = 30 Qwen - ModernBERT, UMAP Qwen - GPT-2, Isomap GPT-2 - ModernBERT. For a stochastic projection the full-sample value is one seed, so it can sit far from the mean over seeds. None of the 29 C-rule cells is among these 4.
+- **Jackknife.** 4 of the 29 C-rule cells are not excluded by the jackknife interval: PCA GPT-2 - BERT, t-SNE p = 5 GPT-2 - Gemma 2, t-SNE p = 5 GPT-2 - ModernBERT, and Isomap Qwen - BERT.
+
+**Final position:** I withdraw my "both analyses" rule and accept C's rule as the single rule, used everywhere in the text, not only in the Abstract and Conclusion. The rule: an ordering between two models under one configuration and one measure is stated only if (i) the re-projection interval mean ± 2.935 SD (Bonferroni over the 15 pairs of that configuration and measure) excludes zero, and (ii) the full-sample difference has the same sign. Every other cell is "not distinguished", and the word "significant" is never used.
+
+The table keeps three things:
+- the full-sample value, with a mark for the C rule;
+- B's sign count k/50;
+- a dagger where the jackknife interval also excludes zero.
+
+The fixed-layout analysis goes to the appendix as the word-only decomposition, as B proposes. The current table caption (mean ± 1.96 SD in both analyses) marks 41 cells and must be changed to the rule above, which marks 29.
+
+### Q2. Reproducibility wording (B5)
+
+I reproduce C's finding on this 2-core AVX-512 Xeon (`gram_threads.py`). The Qwen float32 cosine-distance matrix that scikit-learn computes gives four different hashes for 1, 2, 3 and 4 BLAS threads, each repeatable over two calls. The largest difference from one thread is 1.2e-7 to 1.8e-7. I also read the installed umap-learn 0.5.7 source. For dense input with fewer than 4,096 points, it calls `pairwise_distances(X[index], metric=self._input_distance_func)` with `dist.named_distances[self.metric]` (`umap_.py` l. 1881 and l. 2550 to 2555), a numba metric, not a BLAS product.
+
+The paper may make exactly these claims:
+1. The last bits of the float32 distances that scikit-learn computes for t-SNE depend on the number of BLAS threads (several thread counts give different matrices on the machines tested). The fix is single-threaded BLAS. No claim is made about OpenBLAS capping threads at the core count, or about 1 and 2 threads agreeing.
+2. umap-learn 0.5.7 computes its cosine distances without BLAS. The UMAP differences came from (a) NumPy's AVX-512 loops in `find_ab_params`, which changed a and b in the 10th digit (my `ab_check.txt`: 1.5769434602697652 against 1.57694346046584), fixed by writing a and b out; and (b) numba compiling for the host CPU, because `NUMBA_CPU_NAME` alone keeps the host feature list. C read this in numba's `config.py` and `codegen.py`; I accept C's reading. The fix is the name plus an explicit feature list. With a and b written out, the NumPy pin is a second guard for UMAP, not a requirement.
+3. Isomap's ARPACK solver started from a random vector on every call. The dense solver computes Tenenbaum et al.'s step 3 exactly.
+4. Barnes-Hut t-SNE sums its normalisation term in an OpenMP reduction whose combination order is not fixed. One OpenMP thread fixes it. This is accepted from C's reading of `_barnes_hut_tsne.pyx` and from the author's observation; it is a diagnosis supported by the bit-identical layouts, not proven to be the only remaining cause.
+5. The scope sentence: "the 30 main layouts were bit-identical on the processors tested (named), with the pinned versions in `requirements.txt`", plus the existing sentence that bit-identity is not stability.
+
+DOCS.tex l. 1587 to 1606 still says "now fixed to four", "the remaining cause was not isolated" and "the canonical run refuses such processors". All three are false now and must be replaced.
+
+### Q3. Other points where decisions differed (final decision I accept)
+
+- **Lemma control:** within-category exclusion as the control (all three reviewers agree; now implemented).
+- **Frequency control:** chance level printed, Zipf primary and PTB secondary (agreed). I also accept B's combined control (unambiguous words, lemma excluded, cross-Zipf-tercile neighbours), one row per model.
+- **0.9 threshold:** stated as a choice, with C's alternative at 0.8 reported in a note.
+- **C2 wording:** B's point stands. Venna et al. (2010) is not support for extrusion, and I cited it only for the trustworthiness and continuity reading. With six models that reading itself fails (see Q4), so Venna et al. is dropped from C2. B's CCA precedent (Lee and Verleysen 2009, Sec. 5) for a sign that changes with scale is accepted as B's citation; I did not open that passage myself.
+- **C3 and Böhm et al.:** I accept B's stricter reading. Böhm et al. concerns cluster compactness and kNN recall, not label purity, so "consistent with Böhm et al." is removed. The UMAP purity result is ENSy's measurement only.
+- **A1:** I add C's caption clause that the t-SNE alignment is weak (relative residual near 1).
+- **B4:** I accept C's evidence that `tests/test_models.py` checks that RoBERTa uses GPT-2's tokens and merges, and B's fairseq recipe, for "RoBERTa uses GPT-2's byte-level BPE, re-indexed". This replaces my "only after checking".
+- **B7:** I accept C's content (iGPU faster than the RTX 4070 Ti, main-thread bound, numbers are telemetry, not a GPU comparison).
+
+### Q4. C1 to C4 against the six-model results
+
+**C1** (`c6.txt`):
+- **Supported:**
+  - t-SNE p = 5 has the highest R_NX(1) in all six models (0.810 to 0.899).
+  - UMAP is best at K = 20, 30 and 50 in all six.
+  - At K = 30 the five-seed ranges of UMAP and t-SNE p = 30 separate in all six (for example RoBERTa 0.434 to 0.437 against 0.386 to 0.410).
+- **Corrected:**
+  - At K = 100 the best is Isomap in GPT-2, Gemma 2 and ModernBERT, PCA in BERT, and a tie at three decimals in Qwen (0.360) and RoBERTa (0.390).
+  - At K = 10 the leader is t-SNE p = 30 in Qwen and UMAP in the other five, tied with t-SNE p = 5 to three decimals in Gemma 2 and BERT.
+  - Wording: "t-SNE at K = 1, UMAP at K = 20 to 50, Isomap or PCA at K ≥ 100, in all six models".
+
+**C2** (`c6.txt`, `c2_range.txt`):
+- **Supported:**
+  - Perplexity 30 gives B_NX(10) < 0 in every model: canonical -0.029 to -0.052, five seeds -0.053 to -0.029, every variant over five seeds -0.068 to -0.018.
+  - In 2-D it stays negative but shrinks to -0.003 (Gemma 2) and -0.007 (Qwen).
+  - In all five seeds B_NX(K) is negative for every K from 5 up to 30 (GPT-2), 37 (Qwen), 42 (Gemma 2), 51 (ModernBERT), 61 (BERT) and 73 (RoBERTa). It turns positive at large K: mean maximum +0.016 to +0.039 at K = 176 to 366.
+- **Corrected:**
+  - Perplexity 5 is now positive at K = 10 in all six models and all five seeds (BERT +0.0005 to +0.0066), and in every variant except BERT with the exact gradient (-0.0021 to +0.0064). Qwen with the exact gradient is now +0.006 to +0.016, so the paper's "the exact gradient removes it in Qwen" is withdrawn and replaced by BERT.
+  - In 2-D, perplexity 5 is negative for BERT (-0.008) and ModernBERT (-0.003).
+  - My statement "M_C ≥ M_T in three models" no longer generalises. At perplexity 30, M_C ≥ M_T only in Qwen, Gemma 2 and BERT (by 0.003 to 0.007); M_T > M_C in GPT-2 (by 0.001), RoBERTa (0.016) and ModernBERT (0.006). Write "trustworthiness and continuity differ by at most 0.016, in no consistent direction".
+  - Final wording: "At perplexity 30, B_NX(K) is negative for K from 5 to between 30 and 73 in every model and seed and in every variant, and positive at large K; at perplexity 5 it is positive but small (+0.0005 to +0.034 at K = 10) and changes sign with the exact gradient (BERT) and in 2-D (BERT, ModernBERT)."
+
+**C3** (`c6.txt`):
+- **Corrected:** the original-space h_10 is 0.768 to 0.859 ("77% to 86%", not "77% to 84%").
+- **Supported:**
+  - The controls keep it far above chance: lemma within category 0.758 to 0.850; unambiguous subset 0.797 to 0.900; across Zipf terciles 0.742 to 0.819, against a chance level of 0.289.
+  - "Only UMAP raises purity in every model" holds in 3-D (0.840 to 0.897). It also holds at every seed (the lowest seed is above the original in all six) and in the centred and Euclidean variants (lowest 0.846). In 2-D, UMAP raises purity in all six too, while t-SNE p = 30 raises it in five. Isomap raises it in five of six in 3-D (not Qwen).
+- **Withdrawn:** "every projection raises BERT's purity" (B's and mine). In 3-D, t-SNE p = 30 lowers it (0.762 against 0.768).
+
+**C4** (`c6.txt`, `rules.txt`, `centred_rank.txt`):
+- **Supported:**
+  - BERT has the strongest hubs (skewness 6.83, largest 10-occurrence 177), then Gemma 2 (5.22, 135).
+  - BERT has the lowest Q_NX(10) under all five configurations, and Gemma 2 the second lowest under all five. Under the Q1 rule the two are never distinguished from each other.
+  - BERT is below all four other models under t-SNE p = 30, UMAP and Isomap; below Qwen, RoBERTa and ModernBERT under t-SNE p = 5; and below GPT-2 only under PCA.
+- **Corrected:**
+  - The six models refute any encoder reading. RoBERTa has the weakest hubs (1.26) and the highest Q_NX(10) under PCA, t-SNE p = 30 and UMAP. ModernBERT has the third strongest hubs (3.73) and has the highest Q_NX(10) under t-SNE p = 5 (0.497) and Isomap (0.267). So "strong hubs, low Q_NX" is not monotone either.
+  - With the mean removed and the layouts re-projected (five-seed means), BERT moves to fourth under both t-SNE perplexities and fifth under UMAP, and stays last under Isomap; Gemma 2 becomes the lowest under t-SNE and UMAP. "Removing the mean removes most of BERT's gap" therefore holds for t-SNE and UMAP only, not for Isomap.
+  - Final wording: "BERT and Gemma 2, the two spaces with the strongest hubs, have the two lowest Q_NX(10) under every projection and are not distinguished from each other; the other two encoders are among the most faithfully projected, so no statement about encoders follows. Removing the sample mean lifts BERT from last to fourth or fifth under t-SNE and UMAP, not under Isomap."

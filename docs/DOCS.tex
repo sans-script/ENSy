@@ -785,7 +785,10 @@ are reported as ties.
 The pipeline yields \(N = 438\) word types (146 per category); the
 function words are the binding category. In the table, each multi-token
 rejection is attributed to the first tokenizer that rejected it, in the
-order Qwen, GPT-2, Gemma 2, BERT.
+order Qwen, GPT-2, Gemma 2, BERT, RoBERTa, ModernBERT. Adding RoBERTa and
+ModernBERT to the four original models changed two words: ModernBERT splits
+\emph{appropriations} and \emph{yen}, which the balancing step replaced by
+the next most frequent nouns, \emph{value} and \emph{world}.
 
 \subsection{The original spaces}\label{sec:results-original}
 
@@ -832,20 +835,35 @@ ModernBERT base & 0.837 & 0.825 & 4.8\% & 0.564 & 0.796 (0.289) & 0.515 & 0.749 
 % END:lexical
 
 Table~\ref{tab:highdim} describes what every projection starts from.
-The pairwise distances are concentrated (coefficient of variation 0.067
-to 0.112): every word is at nearly the same distance from every other.
+The pairwise distances are concentrated (coefficient of variation 0.066
+to 0.111): every word is at nearly the same distance from every other.
 GPT-2 and BERT share a strong common direction (mean pairwise cosine
-0.263 and 0.229, against 0.044 for Qwen and 0.069 for Gemma 2), and BERT
-and Gemma 2 have strong hubs: in BERT one word is among the 10 nearest
-neighbours of 178 of the 438 words. Removing the mean vector reduces
-BERT's largest hub to 37 and changes 29\% of its 10-nearest-neighbour
-sets (8\% in Qwen). The categories are already coherent among nearest
-neighbours: 77\% to 84\% of the 10 nearest neighbours of a word share its
-category, against \(1/3\) by chance, while their global separation is
-moderate (\(A_{\mathrm{sep}}\) 0.656 to 0.703, chance 0.5). This
-structure is not only a frequency structure: counting only neighbours
-from a different frequency tercile, 64\% to 74\% still share the
-category. All four input matrices are tied to the output layer.
+0.263 and 0.228, against 0.043 to 0.070 for the other four models). BERT,
+Gemma 2 and ModernBERT have the strongest hubs: in BERT one word is among
+the 10 nearest neighbours of 177 of the 438 words (Gemma 2: 135;
+ModernBERT: 69; the other three: 39 to 47). Removing the mean vector
+reduces BERT's largest hub to 37 and changes 29\% of its
+10-nearest-neighbour sets (7\% in RoBERTa, 8\% in Qwen). All six input
+matrices are tied to the output layer (Table~\ref{tab:model-checkpoints}).
+
+The categories are already coherent among nearest neighbours: 77\% to
+86\% of the 10 nearest neighbours of a word share its category, against
+\(1/3\) by chance, while their global separation is moderate
+(\(A_{\mathrm{sep}}\) 0.656 to 0.708, chance 0.5).
+Table~\ref{tab:lexical} checks two lexical explanations. Inflections of
+the same lemma (\emph{rise}, \emph{rose}) fill about 5\% of the
+neighbour slots, and removing those of the same category lowers
+\(h_{10}\) by 0.009 to 0.018.
+Frequency is not the explanation either: counting only neighbours from a
+different Zipf-frequency tercile, 74\% to 82\% share the category,
+against a chance level of 29\% for that count. The structure is also
+present among the 380 words whose category is unambiguous in the
+treebank (Table~\ref{tab:unambiguous}), where \(h_{10}\) is higher
+(0.797 to 0.900). That input embeddings carry part-of-speech information is
+documented: a probe trained on the subword embeddings of GPT and BERT
+alone, without context, reaches a part-of-speech F1 of 88.2 and 88.4
+\cite[Sec.~4, Table~2]{r43}. ENSy observes the same property as
+neighbourhood structure.
 
 \subsection{Neighbourhood preservation across scales}\label{sec:neighbourhood-preservation}
 
@@ -931,29 +949,39 @@ ModernBERT base & random linear & 0.553 & 0.052 & $+0.010$ & 0.032 & 0.374 & 0.5
 
 Every projection is far from a random layout (Table~\ref{tab:baselines}:
 \(M_T \approx 0.50\), \(R_{NX} \approx 0\)), and none is uniformly best:
-the most faithful method depends on the neighbourhood size
-(Fig.~\ref{fig:curves-rnx-bnx}). t-SNE keeps the first few neighbours
-best (\(R_{NX}(1)\) 0.769 to 0.904, against 0.240 to 0.346 for UMAP),
-UMAP keeps the most at \(K = 30\), and Isomap or PCA at \(K = 100\). Over all scales (AUC\(_{\ln K}\), which weights small
-\(K\) most), t-SNE at perplexity 30 is highest in Qwen, GPT-2 and Gemma 2
-and tied with perplexity 5 in BERT. At
-\(K = 10\), UMAP has the highest trustworthiness in every model, tied
-with t-SNE at perplexity 30 in GPT-2 (seed ranges overlap). Isomap has
-low trustworthiness and high continuity, which \(B_{TC}\) reports as
-clearly intrusive (\(+0.057\) to \(+0.117\)).
+the most faithful configuration depends on the neighbourhood size
+(Fig.~\ref{fig:curves-rnx-bnx}), as the co-ranking curves of other
+methods cross when the scale changes \cite[Sec.~5.1, Fig.~3]{r1}. In all six models
+t-SNE keeps the first neighbours best (\(R_{NX}(1)\) 0.810 to 0.899,
+against 0.256 to 0.362 for UMAP), t-SNE at perplexity 30 at \(K = 5\),
+UMAP at \(K = 30\), and Isomap or PCA at \(K = 100\) and beyond. Over
+all scales (AUC\(_{\ln K}\), which weights small \(K\) most), t-SNE at
+perplexity 30 is highest in every model. At \(K = 10\), UMAP has the
+highest trustworthiness in every model, and its five-seed range does not
+overlap that of either t-SNE configuration. Isomap has low
+trustworthiness and high continuity, which \(B_{TC}\) reports as clearly
+intrusive (\(+0.058\) to \(+0.120\)). Since the configurations also
+differ in initialisation, these are comparisons of configurations, not of
+algorithms in general \cite{r39}.
 
 The sign of t-SNE's behaviour indicator follows its perplexity. At
-perplexity 30, \(B_{NX}(10)\) is negative in all four models
-(\(-0.046\) to \(-0.032\); no seed above \(-0.026\)), far outside the
-band of random layouts (\(\pm 0.005\)). At perplexity 5 it is
-positive for Qwen, Gemma 2 and GPT-2 (no seed below \(+0.006\)) and
-indistinguishable from zero for BERT. The difference between the two
-perplexities survives every robustness check
-(Section~\ref{sec:results-robustness}); the positive values at
-perplexity 5 are less robust: with the exact gradient instead of
-Barnes--Hut, Qwen's falls to \(+0.000\). Perturbing the reference vectors moves
-\(B_{NX}(10)\) by at most 0.0013 (SD, column \(\sigma_\epsilon\)), so the
-values are not artefacts of near-ties at the \(K\) boundary.
+perplexity 30, \(B_{NX}(10)\) is negative in all six models
+(\(-0.052\) to \(-0.029\); no seed above \(-0.028\)), far outside the
+band of random layouts (\(\pm 0.006\)); it stays negative in every
+robustness variant and seed (none above \(-0.018\),
+Section~\ref{sec:results-robustness}) and in the 2-D layouts
+(\(-0.030\) to \(-0.003\), Table~\ref{tab:twod}). At perplexity 5 it is
+positive in five models (no seed below \(+0.008\)) and close to zero
+in BERT (\(+0.000\) to \(+0.007\) over the seeds, \(-0.002\) to
+\(+0.006\) with the exact gradient). We found no published measurement
+of \(B_{NX}\) for t-SNE to compare with (the study that introduced
+\(B_{NX}\) did not include t-SNE); the closest precedent is its
+observation that a method's behaviour indicator can change sign with the
+scale, as CCA's and the SOM's do \cite[Secs.~5.1--5.2]{r1}. The sign at perplexity 30 is
+therefore a result of this study, on these data. Perturbing the
+reference vectors moves \(B_{NX}(10)\) by at most 0.0010 (SD, column
+\(\sigma_\epsilon\)), so the values are not artefacts of near-ties at the
+\(K\) boundary.
 
 \subsection{Category structure}\label{sec:results-category}
 
@@ -1056,13 +1084,20 @@ ModernBERT base & original ($\mathbb{R}^d$) & 0.837 / 0.878 & 0.680 / 0.699 \\
 Projections separate the categories more globally than the original
 space does, but change their local coherence little
 (Table~\ref{tab:category}). \(A_{\mathrm{sep}}\) rises in every
-nonlinear configuration (to 0.695--0.870), against 0.50--0.53 for random
-layouts. The 10-NN purity changes by \(-0.030\) to \(+0.084\), and only
-UMAP raises it in every model (to 0.852--0.870); PCA lowers it in Qwen
-and GPT-2. The Silhouette, which looked like a large gain in the earlier
-version of this work (from about 0.03 in \(\mathbb{R}^d\) to up to 0.37),
-compares two spaces with very different spreads of distances and
-exaggerates the change; it is kept only for the projections.
+configuration (nonlinear ones: 0.695 to 0.877), against 0.50 to 0.53 for
+random layouts. The 10-NN purity changes by \(-0.028\) to \(+0.071\).
+Only UMAP raises it in every model (to 0.840 to 0.897), and it does so
+for every seed, every robustness variant and in two dimensions (at least
+\(+0.015\) above the original space in each case); Isomap raises it in
+five models, the other configurations in two or three. This is a result
+of this study; we do not test why. Among the words with an unambiguous
+category (Table~\ref{tab:unambiguous}) every value is higher, and every
+change from the original space keeps its direction except one, of
+\(\pm 0.003\) (RoBERTa, t-SNE at perplexity 30). The Silhouette, which looked like a
+large gain in the earlier version of this work (from 0.025 to 0.048 in
+\(\mathbb{R}^d\) to up to 0.39), compares two spaces with very different
+spreads of distances and exaggerates the change; it is kept only for the
+projections.
 
 \subsection{Global structure and local density}\label{sec:results-scope}
 
@@ -1393,24 +1428,24 @@ seed ranges of Tables~\ref{tab:sensitivity} and~\ref{tab:sensitivity-structure} 
 \toprule
 Pair & PCA & t-SNE ($p=5$) & t-SNE ($p=30$) & UMAP & Isomap \\
 \midrule
-Qwen 2.5 0.5B $-$ GPT-2 & $-0.011$ & $+0.021$ & $+0.013$ & $-0.002$ & $-0.023$ \\
-Qwen 2.5 0.5B $-$ Gemma 2 2B & $+0.016$$^\ast$ & $+0.049$$^{\ast\dagger}$ & $+0.068$$^{\ast\dagger}$ & $+0.052$$^{\ast\dagger}$ & $+0.012$ \\
-Qwen 2.5 0.5B $-$ BERT base & $+0.023$$^\ast$ & $+0.053$$^{\ast\dagger}$ & $+0.070$$^{\ast\dagger}$ & $+0.057$$^{\ast\dagger}$ & $+0.041$$^\ast$ \\
-Qwen 2.5 0.5B $-$ RoBERTa base & $-0.016$ & $-0.009$ & $-0.005$ & $-0.024$ & $-0.020$ \\
-Qwen 2.5 0.5B $-$ ModernBERT base & $+0.008$ & $-0.014$$^\ast$ & $+0.001$ & $-0.013$ & $-0.025$ \\
-GPT-2 $-$ Gemma 2 2B & $+0.026$$^\ast$ & $+0.028$$^\ast$ & $+0.055$$^{\ast\dagger}$ & $+0.055$$^{\ast\dagger}$ & $+0.036$ \\
-GPT-2 $-$ BERT base & $+0.034$$^\ast$ & $+0.032$$^\ast$ & $+0.057$$^{\ast\dagger}$ & $+0.059$$^{\ast\dagger}$ & $+0.065$$^{\ast\dagger}$ \\
-GPT-2 $-$ RoBERTa base & $-0.005$ & $-0.030$$^\ast$ & $-0.018$ & $-0.022$$^\ast$ & $+0.003$ \\
-GPT-2 $-$ ModernBERT base & $+0.019$$^\ast$ & $-0.035$$^\ast$ & $-0.012$ & $-0.011$ & $-0.002$ \\
-Gemma 2 2B $-$ BERT base & $+0.007$ & $+0.005$ & $+0.002$ & $+0.005$ & $+0.029$$^\ast$ \\
-Gemma 2 2B $-$ RoBERTa base & $-0.031$$^\ast$ & $-0.058$$^{\ast\dagger}$ & $-0.073$$^{\ast\dagger}$ & $-0.076$$^{\ast\dagger}$ & $-0.033$ \\
-Gemma 2 2B $-$ ModernBERT base & $-0.007$ & $-0.063$$^{\ast\dagger}$ & $-0.066$$^{\ast\dagger}$ & $-0.066$$^{\ast\dagger}$ & $-0.037$ \\
-BERT base $-$ RoBERTa base & $-0.039$$^\ast$ & $-0.062$$^{\ast\dagger}$ & $-0.075$$^{\ast\dagger}$ & $-0.081$$^{\ast\dagger}$ & $-0.062$$^{\ast\dagger}$ \\
-BERT base $-$ ModernBERT base & $-0.015$ & $-0.068$$^{\ast\dagger}$ & $-0.068$$^{\ast\dagger}$ & $-0.071$$^{\ast\dagger}$ & $-0.066$$^{\ast\dagger}$ \\
-RoBERTa base $-$ ModernBERT base & $+0.024$$^\ast$ & $-0.005$ & $+0.007$ & $+0.011$ & $-0.005$ \\
+Qwen 2.5 0.5B $-$ GPT-2 & $-0.013$ {\tiny (49)} & $+0.017$ {\tiny (50)} & $-0.020$ {\tiny (46)} & $+0.013$ {\tiny (41)} & $-0.018$ {\tiny (43)} \\
+Qwen 2.5 0.5B $-$ Gemma 2 2B & $+0.014$ {\tiny (48)} & $+0.050$$^{\ast\dagger}$ {\tiny (50)} & $+0.059$$^{\ast\dagger}$ {\tiny (50)} & $+0.063$$^{\ast\dagger}$ {\tiny (50)} & $+0.007$ {\tiny (35)} \\
+Qwen 2.5 0.5B $-$ BERT base & $+0.025$ {\tiny (50)} & $+0.054$$^{\ast\dagger}$ {\tiny (50)} & $+0.076$$^{\ast\dagger}$ {\tiny (50)} & $+0.073$$^{\ast\dagger}$ {\tiny (50)} & $+0.039$$^\ast$ {\tiny (50)} \\
+Qwen 2.5 0.5B $-$ RoBERTa base & $-0.016$ {\tiny (47)} & $-0.015$ {\tiny (48)} & $-0.033$ {\tiny (50)} & $-0.014$ {\tiny (48)} & $-0.016$ {\tiny (43)} \\
+Qwen 2.5 0.5B $-$ ModernBERT base & $+0.004$ {\tiny (37)} & $-0.020$ {\tiny (50)} & $-0.025$ {\tiny (49)} & $-0.010$ {\tiny (42)} & $-0.016$ {\tiny (48)} \\
+GPT-2 $-$ Gemma 2 2B & $+0.027$ {\tiny (49)} & $+0.033$$^\ast$ {\tiny (50)} & $+0.079$$^{\ast\dagger}$ {\tiny (50)} & $+0.050$$^{\ast\dagger}$ {\tiny (50)} & $+0.026$ {\tiny (49)} \\
+GPT-2 $-$ BERT base & $+0.038$$^\ast$ {\tiny (50)} & $+0.037$ {\tiny (50)} & $+0.096$$^{\ast\dagger}$ {\tiny (50)} & $+0.060$$^{\ast\dagger}$ {\tiny (50)} & $+0.057$$^{\ast\dagger}$ {\tiny (50)} \\
+GPT-2 $-$ RoBERTa base & $-0.003$ {\tiny (34)} & $-0.032$ {\tiny (50)} & $-0.013$ {\tiny (44)} & $-0.027$ {\tiny (49)} & $+0.003$ {\tiny (27)} \\
+GPT-2 $-$ ModernBERT base & $+0.017$ {\tiny (49)} & $-0.037$$^\ast$ {\tiny (50)} & $-0.006$ {\tiny (31)} & $-0.023$ {\tiny (50)} & $+0.002$ {\tiny (28)} \\
+Gemma 2 2B $-$ BERT base & $+0.011$ {\tiny (42)} & $+0.004$ {\tiny (31)} & $+0.017$ {\tiny (44)} & $+0.010$ {\tiny (40)} & $+0.032$ {\tiny (50)} \\
+Gemma 2 2B $-$ RoBERTa base & $-0.029$ {\tiny (49)} & $-0.065$$^{\ast\dagger}$ {\tiny (50)} & $-0.092$$^{\ast\dagger}$ {\tiny (50)} & $-0.077$$^{\ast\dagger}$ {\tiny (50)} & $-0.023$ {\tiny (46)} \\
+Gemma 2 2B $-$ ModernBERT base & $-0.009$ {\tiny (42)} & $-0.070$$^{\ast\dagger}$ {\tiny (50)} & $-0.084$$^{\ast\dagger}$ {\tiny (50)} & $-0.073$$^{\ast\dagger}$ {\tiny (50)} & $-0.023$ {\tiny (48)} \\
+BERT base $-$ RoBERTa base & $-0.040$ {\tiny (50)} & $-0.068$$^{\ast\dagger}$ {\tiny (50)} & $-0.109$$^{\ast\dagger}$ {\tiny (50)} & $-0.087$$^{\ast\dagger}$ {\tiny (50)} & $-0.055$$^{\ast\dagger}$ {\tiny (50)} \\
+BERT base $-$ ModernBERT base & $-0.020$ {\tiny (48)} & $-0.074$$^{\ast\dagger}$ {\tiny (50)} & $-0.101$$^{\ast\dagger}$ {\tiny (50)} & $-0.083$$^{\ast\dagger}$ {\tiny (50)} & $-0.055$$^{\ast\dagger}$ {\tiny (50)} \\
+RoBERTa base $-$ ModernBERT base & $+0.020$ {\tiny (50)} & $-0.005$ {\tiny (35)} & $+0.008$ {\tiny (39)} & $+0.005$ {\tiny (34)} & $-0.000$ {\tiny (28)} \\
 \bottomrule
 \end{tabular*}
-\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Value: difference on all 438 words. Two analyses use random subsets of 80\% of the words, the same subset for both models, evaluated at $K = 8$ (the same fraction of the other words as $K = 10$ in the full sample): 200 subsets with the layouts fixed (variation due to the words), and 50 subsets projected again with a new seed each time (words and projection). $^\ast$: the interval mean $\pm 1.96$ SD of the paired differences excludes zero in both analyses; $^\dagger$: it also does after the delete-$d$ jackknife correction of the variance (McINTOSH), which bounds the sampling error of the full-sample value from above. Without a mark the two models are not distinguished. Descriptive intervals, not tests; not corrected for the number of pairs. Source: \texttt{results/main\_ec2845ada9e9.json}, commit \texttt{4a6cf66a} (clean working tree), Python 3.12.14, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, AMD EPYC 9V74 80-Core Processor, OpenBLAS kernels Haswell.}}
+\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Mean of the paired difference over 50 repetitions; each takes the same random 80\% of the words for both models, projects them again with seed = repetition index and evaluates at $K = 8$ (the same fraction of the other words as $K = 10$ in the full sample). In brackets: repetitions, of 50, with the sign of the mean. $^\ast$: an ordering stated in the text, under the rule mean $\pm 2.935$ SD excludes zero (Bonferroni over the 15 pairs of a configuration) and the difference on all 438 words has the same sign; $^\dagger$: the delete-$d$ jackknife interval of the full-sample difference (McINTOSH) also excludes zero. Without a mark the two models are not distinguished. Descriptive intervals, not tests. The analysis with the layouts fixed is in Table~\ref{tab:modelcomp-fixed}. Source: \texttt{results/resampling\_ec2845ada9e9.json}, commit \texttt{4a6cf66a} (clean working tree), Python 3.12.14, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, Intel(R) Xeon(R) 6975P-C, OpenBLAS kernels Haswell.}}
 \end{table*}
 % END:modelcomp
 
@@ -1601,6 +1636,44 @@ matched in frequency, a user evaluation of the instrument, and the cause
 of UMAP's dependence on AVX-512.
 
 \appendices
+
+\section{Model differences with the layouts fixed}\label{sec:app-modelcomp-fixed}
+
+Table~\ref{tab:modelcomp-fixed} isolates the part of the variation due to
+the choice of words: each layout is kept fixed and only the ranks are
+recomputed inside random subsets. It omits the projection's own
+variability, which the analysis of Table~\ref{tab:modelcomp} includes, and
+is reported for completeness; no statement in the text rests on it.
+
+% BEGIN:modelcomp-fixed
+\begin{table*}[tp]
+\centering
+\caption{Differences Between Models in $Q_{NX}(10)$ With the Layouts Fixed}\label{tab:modelcomp-fixed}
+\footnotesize
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llllll@{}}
+\toprule
+Pair & PCA & t-SNE ($p=5$) & t-SNE ($p=30$) & UMAP & Isomap \\
+\midrule
+Qwen 2.5 0.5B $-$ GPT-2 & $-0.011$ & $+0.021$$^\ast$ & $+0.013$ & $-0.002$ & $-0.023$$^\ast$ \\
+Qwen 2.5 0.5B $-$ Gemma 2 2B & $+0.016$$^\ast$ & $+0.049$$^\ast$ & $+0.068$$^\ast$ & $+0.052$$^\ast$ & $+0.012$ \\
+Qwen 2.5 0.5B $-$ BERT base & $+0.023$$^\ast$ & $+0.053$$^\ast$ & $+0.070$$^\ast$ & $+0.057$$^\ast$ & $+0.041$$^\ast$ \\
+Qwen 2.5 0.5B $-$ RoBERTa base & $-0.016$ & $-0.009$ & $-0.005$ & $-0.024$$^\ast$ & $-0.020$$^\ast$ \\
+Qwen 2.5 0.5B $-$ ModernBERT base & $+0.008$ & $-0.014$$^\ast$ & $+0.001$ & $-0.013$ & $-0.025$$^\ast$ \\
+GPT-2 $-$ Gemma 2 2B & $+0.026$$^\ast$ & $+0.028$$^\ast$ & $+0.055$$^\ast$ & $+0.055$$^\ast$ & $+0.036$$^\ast$ \\
+GPT-2 $-$ BERT base & $+0.034$$^\ast$ & $+0.032$$^\ast$ & $+0.057$$^\ast$ & $+0.059$$^\ast$ & $+0.065$$^\ast$ \\
+GPT-2 $-$ RoBERTa base & $-0.005$ & $-0.030$$^\ast$ & $-0.018$$^\ast$ & $-0.022$$^\ast$ & $+0.003$ \\
+GPT-2 $-$ ModernBERT base & $+0.019$$^\ast$ & $-0.035$$^\ast$ & $-0.012$ & $-0.011$ & $-0.002$ \\
+Gemma 2 2B $-$ BERT base & $+0.007$ & $+0.005$ & $+0.002$ & $+0.005$ & $+0.029$$^\ast$ \\
+Gemma 2 2B $-$ RoBERTa base & $-0.031$$^\ast$ & $-0.058$$^\ast$ & $-0.073$$^\ast$ & $-0.076$$^\ast$ & $-0.033$$^\ast$ \\
+Gemma 2 2B $-$ ModernBERT base & $-0.007$ & $-0.063$$^\ast$ & $-0.066$$^\ast$ & $-0.066$$^\ast$ & $-0.037$$^\ast$ \\
+BERT base $-$ RoBERTa base & $-0.039$$^\ast$ & $-0.062$$^\ast$ & $-0.075$$^\ast$ & $-0.081$$^\ast$ & $-0.062$$^\ast$ \\
+BERT base $-$ ModernBERT base & $-0.015$$^\ast$ & $-0.068$$^\ast$ & $-0.068$$^\ast$ & $-0.071$$^\ast$ & $-0.066$$^\ast$ \\
+RoBERTa base $-$ ModernBERT base & $+0.024$$^\ast$ & $-0.005$ & $+0.007$ & $+0.011$ & $-0.005$ \\
+\bottomrule
+\end{tabular*}
+\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Difference on all 438 words. 200 random subsets of 80\% of the words with each layout fixed, evaluated at $K = 8$: the variation due to the choice of words alone, without the projection's own variability. $^\ast$: mean $\pm 1.96$ SD of the paired differences excludes zero. Not used for statements in the text (see Table~\ref{tab:modelcomp}). Source: \texttt{results/main\_ec2845ada9e9.json}, commit \texttt{4a6cf66a} (clean working tree), Python 3.12.14, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, AMD EPYC 9V74 80-Core Processor, OpenBLAS kernels Haswell.}}
+\end{table*}
+% END:modelcomp-fixed
 
 \section{Reproducing the results}\label{sec:app-reproducing}
 
@@ -1866,6 +1939,11 @@ doi:10.1016/j.cag.2014.01.006.
 scatterplot and dimension reduction technique choices,'' \emph{IEEE
 Trans. Vis. Comput. Graphics}, vol.~19, no.~12, pp.~2634--2643, 2013,
 doi:10.1109/TVCG.2013.153.
+
+\bibitem{r43} I. Tenney, P. Xia, B. Chen, A. Wang, A. Poliak, R. T. McCoy,
+N. Kim, B. Van Durme, S. R. Bowman, D. Das, and E. Pavlick, ``What do you
+learn from context? Probing for sentence structure in contextualized word
+representations,'' in \emph{Proc. ICLR}, 2019, arXiv:1905.06316.
 \end{thebibliography}
 
 \end{document}
