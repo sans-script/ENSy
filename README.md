@@ -310,6 +310,7 @@ python start.py --backend-only   # backend only; it also serves the built fronte
 The canonical run is the GitHub Actions workflow [`.github/workflows/experiment.yml`](.github/workflows/experiment.yml) (*ENSy Experiment*, run manually or on pushes to `ensy-*` branches): clean checkout, pinned dependencies, CPU-only PyTorch. It runs the validation suite, rebuilds the dataset and checks its hash, runs the main matrix, the PCA-NC ablation and the sensitivity analysis, and compares the numbers with the committed `results/`.
 
 ```bash
+export OPENBLAS_CORETYPE=Haswell             # same BLAS kernels as the canonical run (x86-64 with AVX2)
 python -m ensy.dataset                       # rebuild data/dataset.json; the hash must match
 python -m ensy.experiment                    # main matrix → results/main_<hash>.json
 python -m ensy.experiment --ablation         # PCA-NC → results/ablation_<hash>.json
@@ -319,7 +320,7 @@ python docs/update_results.py                # regenerate the paper's tables and
 python docs/build_pdf.py                     # build docs/DOCS.pdf
 ```
 
-PCA, PCA-NC and Isomap reproduce exactly across platforms. t-SNE and UMAP depend on the processor even with a fixed seed (through the BLAS kernels OpenBLAS selects for it), by amounts comparable to their seed-to-seed spread. The workflow therefore pins the runner image, Python and every transitive dependency, forces OpenBLAS's Haswell kernels, and records the processor and kernels in every result file; the paper reports this canonical run and the seed distribution. See [`docs/AUDIT.md`](docs/AUDIT.md#4-reprodutibilidade-o-que-foi-encontrado).
+PCA, PCA-NC and Isomap reproduce exactly across platforms. t-SNE and UMAP change with the hardware even with a fixed seed, by amounts comparable to their seed-to-seed spread: through the BLAS kernels OpenBLAS selects for the processor, and through the number of BLAS and OpenMP threads (parallel sums). The pipeline therefore pins the runner image, Python and every transitive dependency, forces OpenBLAS's Haswell kernels (`OPENBLAS_CORETYPE=Haswell`), runs t-SNE and UMAP with 4 threads (`ensy/projection.py`), and records processor, kernels and threads in every result file. With these settings an Intel i9-13900K reproduced the canonical run (AMD EPYC 7763) exactly for Qwen, GPT-2 and BERT. To reproduce locally, run the experiment with `OPENBLAS_CORETYPE=Haswell`. See [`docs/AUDIT.md`](docs/AUDIT.md#4-reprodutibilidade-o-que-foi-encontrado).
 
 ## 13. Repository layout
 

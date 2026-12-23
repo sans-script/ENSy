@@ -1001,19 +1001,26 @@ metrics by up to 0.05, an amount comparable to the seed-to-seed spread
 of Section~\ref{sec:sensitivity-seed-perplexity}. Pinning the runner
 image, the Python release and every transitive dependency did not remove
 the difference, while two runs on the same processor model agreed to
-\(10^{-6}\): the cause is the processor, through the matrix kernels
-that OpenBLAS selects for it (AVX-512 kernels on one runner, AVX2 on
-another). The canonical run now fixes the kernel family (Haswell) and
-records the processor and kernels with every result; two such runs
-agreed to \(10^{-6}\) but on the same processor model, so independence
-from the processor is expected, not demonstrated. Every quantitative
+\(10^{-6}\). Two hardware choices change a stochastic projection even with
+a fixed seed: the matrix kernels that OpenBLAS selects for the processor
+(AVX-512 kernels on one runner, AVX2 on another), and the number of BLAS
+and OpenMP threads, which changes the order of parallel sums (on Qwen,
+one against four BLAS threads moved t-SNE points by up to 21.7 units).
+The pipeline now fixes both: OpenBLAS's Haswell kernels and four threads
+for t-SNE and UMAP, recorded with every result. Under these settings an
+Intel Core i9-13900K reproduced the canonical run, made on an AMD EPYC
+7763, exactly for every configuration of Qwen, GPT-2 and BERT (largest
+difference \(1.1\times10^{-6}\), in Isomap's continuity; zero for t-SNE
+and UMAP); Gemma 2 was not repeated, as its gated weights were not
+available on that machine. Every quantitative
 statement of the earlier version still holds with the December numbers,
 checked automatically, except two: the sign of \(B_{TC}\) at perplexity
 30, which is no longer claimed, and the bound on BERT's \(B_{NX}\) at
 perplexity 5 in the caption of Fig.~\ref{fig:curves-bnx}, widened from
 0.01 to 0.015. A
-fixed seed therefore guarantees reproducibility only on a fixed software
-and hardware stack, and the seed distribution, not a single seed, is the
+fixed seed therefore reproduces a stochastic projection only together with
+fixed software versions, matrix kernels and thread counts, and the seed
+distribution, not a single seed, is the
 appropriate report for stochastic projections. \textbf{Single-tokenisation bias.}
 Restricting to single-token words favours frequent, short words, whose
 embeddings are typically better trained.
@@ -1047,7 +1054,9 @@ hash prefix.
   licence of \texttt{google/gemma-2-2b}.
 \item \texttt{python -m ensy.dataset}: rebuilds \texttt{data/dataset.json};
   the hash must match.
-\item \texttt{python -m ensy.experiment}: the main matrix, written to
+\item \texttt{OPENBLAS\_CORETYPE=Haswell python -m ensy.experiment}: the
+  main matrix (the kernel setting is needed for t-SNE and UMAP to match
+  bit for bit; Section~\ref{sec:limitations}), written to
   \texttt{results/main\_\textless{}hash\textgreater{}.json}.
 \item \texttt{python -m ensy.experiment -{}-ablation}: PCA-NC, written to
   \texttt{results/ablation\_\textless{}hash\textgreater{}.json}.

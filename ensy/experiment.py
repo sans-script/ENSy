@@ -70,6 +70,7 @@ def environment() -> dict:
         "processor": cpu,
         "cpu_count": os.cpu_count(),
         "threadpools": blas,
+        "projection_threads": P.N_THREADS,  # BLAS and OpenMP threads for t-SNE and UMAP
         "numba": numba.__version__,
         "pynndescent": pynndescent.__version__,
         "numpy": np.__version__,

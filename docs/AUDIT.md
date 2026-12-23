@@ -112,6 +112,18 @@ trabalhos futuros.
 16. **Mensagem do Isomap** dizia que o scikit-learn ligava componentes; o
     código remove os pontos fora da componente gigante. Corrigida e lista as
     palavras removidas.
+17. **Servidor iniciava duas vezes.** `uvicorn.run("app:app")` importava
+    `app.py` uma segunda vez: o dataset era carregado duas vezes e duas threads
+    de aquecimento disputavam a CPU. Agora o objeto é passado direto.
+18. **t-SNE lento e dependente do número de threads.** Numa CPU híbrida de 32
+    threads (i9-13900K, a workstation), o t-SNE do Qwen levou 2,2 s com
+    `OMP_NUM_THREADS=4` e 62,5 s com 8; um t-SNE de 60 pontos levou 0,87 s e
+    37,8 s. Além disso, com semente fixa, o resultado mudava com o número de
+    threads (até 21,7 unidades entre 1 e 4 threads de BLAS; 0,38 entre 1 e 4
+    de OpenMP). t-SNE e UMAP agora rodam com todos os pools de BLAS e OpenMP
+    limitados a 4, o número de núcleos do runner que gera os resultados
+    canônicos (`ensy/projection.py`, `N_THREADS`; teste
+    `tests/test_projection_threads.py`).
 
 ---
 
@@ -136,15 +148,35 @@ Investigação, uma variável por vez (execuções do workflow *ENSy Experiment*
 | 51200246207 | repetição da anterior | n/a | **1,1·10⁻⁶** |
 
 Conclusão: as dependências não eram a causa. Duas execuções na mesma CPU
-concordam a 10⁻⁶ mesmo com versões transitivas diferentes; a diferença vem
-do **processador**, pelos kernels de álgebra linear que o OpenBLAS escolhe
-para ele (a execução 51197014634 caiu num AMD EPYC 9V74 com AVX-512, kernels
-"SkylakeX"). O resultado de outubro não registrava a CPU e não pode ser
-recriado. Ficaram no workflow: imagem e Python fixos, dependências transitivas
-fixas, kernel Haswell forçado e CPU/kernels registrados em cada resultado.
-As duas execuções com Haswell caíram no mesmo modelo de CPU (EPYC 7763), então
-a independência do processador é **esperada, não demonstrada**. Os números
-canônicos do artigo passam a ser os da execução 51198503602.
+concordam a 10⁻⁶ mesmo com versões transitivas diferentes. Duas escolhas de
+hardware mudam uma projeção estocástica com semente fixa:
+
+1. **Os kernels de álgebra linear** que o OpenBLAS escolhe para o processador
+   (a execução 51197014634 caiu num AMD EPYC 9V74 com AVX-512, kernels
+   "SkylakeX"; as outras, em EPYC 7763, kernels "Haswell").
+2. **O número de threads de BLAS e OpenMP**, que muda a ordem das somas
+   paralelas. Medido na workstation, t-SNE do Qwen: 1 contra 4 threads de BLAS
+   moveu pontos em até 21,7 unidades; 1 contra 4 de OpenMP, 0,38.
+
+O resultado de outubro não registrava a CPU e não pode ser recriado. Ficaram
+fixos: imagem e Python, dependências transitivas, kernel Haswell
+(`OPENBLAS_CORETYPE`) e 4 threads para t-SNE e UMAP (`ensy/projection.py`,
+`N_THREADS`, igual ao número de núcleos do runner); CPU, kernels e threads
+ficam registrados em cada resultado. Os números canônicos do artigo são os da
+execução 51198503602.
+
+**Independência do processador, agora demonstrada.** Com esses ajustes, a
+workstation (Intel Core i9-13900K) refez a matriz principal de Qwen, GPT-2 e
+BERT e comparou com a execução canônica (AMD EPYC 7763):
+
+| Configurações | Diferença máxima |
+|---|---|
+| t-SNE p5, t-SNE p30, UMAP (3 modelos) | 0 (idênticos) |
+| PCA | 0 (≤ 2·10⁻¹⁶ nas medidas do escopo) |
+| Isomap | 1,1·10⁻⁶ (continuidade do Qwen) |
+
+O Gemma 2 não foi refeito ali porque os pesos são restritos e a workstation
+não tem o token do Hugging Face.
 
 Conclusão para o artigo: todas as afirmações quantitativas, exceto uma (item 4
 da seção 3), continuaram valendo com os números de dezembro
@@ -240,6 +272,8 @@ fontes primárias listadas acima.
 | `npm run lint` (tsc) | AUT | nuvem | zero erros |
 | `vite build` | AUT | nuvem e workstation | ok |
 | Reprodução local a partir das linhas extraídas | AUT | nuvem | PCA, PCA-NC, Isomap idênticos aos versionados |
+| Reprodução da matriz principal em outro processador (Qwen, GPT-2, BERT; Haswell, 4 threads) | AUT | workstation (i9-13900K) | idêntica à execução canônica (máx. 1,1·10⁻⁶) |
+| `tests/test_projection_threads.py` (limite externo de threads não vaza) | AUT | nuvem | passou |
 | Workflow canônico (CI), 5 execuções | AUT | GitHub Actions | todas verdes (validação, hash do dataset, matriz, ablação, sensibilidade); diferenças na seção 4 |
 | `docs/check_gamepad.py` (DualShock 4 simulado) | AUT | workstation | 16/16 |
 | `docs/bench_frontend.py` | AUT | workstation | seção 6 |
