@@ -74,7 +74,7 @@ The objectives are those of the approved scope document. ENSy is the current nam
 
 | ID | What | Type | Procedure | Criterion |
 |---|---|---|---|---|
-| FLX-1 | Frozen dataset loads and the hash matches | AUT | `GET /api/health` | `dataset_loaded: true`, `frozen: true`, `N: 438` |
+| FLX-1 | Frozen dataset loads and the hash matches | AUT | `GET /api/health` | `dataset_loaded: true`, `frozen: true`, `N: 432` |
 | FLX-2 | Extraction without downloading the whole checkpoint | AUT | AUT-4 | Rows identical bit for bit |
 | FLX-3 | Projection served with all quantities | AUT | AUT-6 | `meta.metrics`, `meta.metrics_all` (K = 1..50), `meta.quality`, `nodes[].b_nx_local` |
 | FLX-4 | Honest error when a model or dataset is missing | AUT | `test_unknown_model_is_400`, `test_invalid_engine_returns_http_error` | HTTP 4xx/5xx with a message; no example data |
@@ -90,7 +90,7 @@ The objectives are those of the approved scope document. ENSy is the current nam
 | UI-2 | Reticle selection | MAN | Aim at a token | The token closest to the centre (25 px radius) appears in the right panel |
 | UI-3 | K slider | MAN | Drag from 1 to 50 | Map, probing and panel follow without waiting for the server; snaps to 5, 10, 15, 20 |
 | UI-4 | Camera presets and modes | MAN | Front, Top, Side, Iso; perspective, parallel, two-point | Smooth transition; the final view corresponds to the preset |
-| UI-5 | Deep links | MAN | Open `?model=bert&algorithm=tsne&k=15&focus=time` | Opens in that state; with `camX..camRZ`, the pose is exact |
+| UI-5 | Deep links | MAN | Open `?model=bloom&algorithm=tsne&k=15&focus=time` | Opens in that state; with `camX..camRZ`, the pose is exact |
 | UI-6 | Settings persist | MAN | Change layer, K and camera; move and stop; reload | Everything restored, including the pose after stopping the camera |
 | UI-7 | Performance in flight | AUT | `python docs/bench_frontend.py` with the server running | `App` renders at most ~15 times/s with the camera moving; compare `script_ms_per_s` and `layout_ms_per_s` with the previous measurement on the **same** machine |
 

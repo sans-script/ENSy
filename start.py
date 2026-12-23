@@ -5,7 +5,7 @@
     python start.py --backend-only   # backend only; it also serves the built
                                      # frontend (npm run build) at http://localhost:3000
 
-HF_TOKEN (needed for the gated google/gemma-2-2b) is read from the environment
+HF_TOKEN (needed for the gated google/gemma-2b) is read from the environment
 or from a .env file in the repository root (git-ignored), e.g.
 
     HF_TOKEN=hf_...

@@ -42,7 +42,7 @@ The thesis is written as a scientific article: [`docs/DOCS.pdf`](docs/DOCS.pdf) 
 
 The embedding spaces of language models have hundreds or thousands of dimensions, so they are usually inspected through two- or three-dimensional projections. No projection can keep every neighbourhood: points far apart can be drawn together (**intrusions**, false neighbours) and true neighbours can be pulled apart (**extrusions**, missing neighbours). Without measuring this, a reader cannot tell which clusters in a picture belong to the model and which were created by the projection.
 
-ENSy projects the **static input-embedding matrices** of four language models with **PCA, t-SNE, UMAP and Isomap**, measures how faithful each projection is, and shows the distortions token by token in a navigable 3D viewer. ENSy is the instrument that produces the thesis evidence; it is not itself the object of study.
+ENSy projects the **static input-embedding matrices** of six language models with **PCA, t-SNE, UMAP and Isomap**, measures how faithful each projection is, and shows the distortions token by token in a navigable 3D viewer. ENSy is the instrument that produces the thesis evidence; it is not itself the object of study.
 
 **Research question** (scope document): how do PCA, t-SNE, UMAP and Isomap reveal or distort the geometric structure of the semantic space of language models?
 
@@ -50,10 +50,10 @@ ENSy projects the **static input-embedding matrices** of four language models wi
 
 **Main findings** (paper, Sections V and VI):
 
-1. The most faithful technique depends on the neighbourhood size K: t-SNE keeps the nearest few neighbours, UMAP neighbourhoods of about thirty words, Isomap and PCA the large-scale arrangement. A ranking at one K is a statement about that scale.
-2. t-SNE at perplexity 30 is extrusive (B_NX < 0) in every model, seed and preprocessing variant; at perplexity 5 its behaviour is small and not robust (it changes with the gradient approximation).
-3. Nouns, verbs and function words are already coherent among nearest neighbours in the original spaces (77% to 84% of the 10 nearest neighbours share the category, chance 33%). Projections increase the global separation; the Silhouette exaggerates the increase.
-4. BERT's input embeddings have a strong common direction and strong hubs (one word is among the 10 nearest neighbours of 178 of 438 words) and are projected least faithfully; removing the mean vector removes most hubs and the gap.
+1. The most faithful technique depends on the neighbourhood size $K$: t-SNE keeps the nearest few neighbours, UMAP neighbourhoods of about 10 to 50 words, Isomap and PCA the large-scale arrangement. A ranking at one $K$ is a statement about that scale.
+2. t-SNE at perplexity 30 is extrusive ($B_{NX}(10) < 0$) in every model, seed and preprocessing variant in 3D (not in every model in 2D); at perplexity 5 its behaviour is small, positive in most cases, and its sign is not robust in Gemma (across seeds) or SmolLM2 (with the exact gradient).
+3. Nouns, verbs and function words are already coherent among nearest neighbours in the original spaces (80% to 85% of the 10 nearest neighbours share the category, chance 33%), beyond what inflection and frequency explain. Projections increase the global separation; only UMAP raises the local purity in every model, and the Silhouette exaggerates the change.
+4. Gemma 2B and BLOOM 560M, the two spaces with the strongest common direction (mean cosine 0.767 and 0.319), are projected least faithfully under every nonlinear configuration; removing the mean vector lifts Gemma to second but not BLOOM. OLMo 1B, with the second strongest hubs, is among the best projected, so the association is partial and descriptive.
 
 ## 2. Objectives
 
@@ -89,7 +89,7 @@ The full traceability matrix (objective → requirement → feature → algorith
 | Feature | Description |
 |---|---|
 | Embedding extraction | Reads only the needed rows of each model's input-embedding matrix from the checkpoint's safetensors file (HTTP range requests); bit-identical to the full matrix |
-| Lexical dataset | Penn Treebank sample → 438 single-token word types, balanced across nouns, verbs and function words, frozen with a SHA-256 hash |
+| Lexical dataset | Penn Treebank sample → 432 single-token word types, balanced across nouns, verbs and function words, frozen with a SHA-256 hash |
 | Projections | PCA, PCA without centring (ablation), t-SNE at perplexity 5 and 30, UMAP, Isomap, all to 3D |
 | Quality measures | Co-ranking curves (trustworthiness, continuity, Q_NX, B_NX, B_TC, LCMC, R_NX) for K = 1…50; Silhouette and Davies-Bouldin; scale-normalised stress and distance correlation; density preservation |
 | 3D viewer | WebGL point cloud, flight camera, camera presets, perspective/parallel/two-point cameras, octant filter, minimap |
@@ -134,7 +134,7 @@ The server keeps the extracted rows on disk (`.cache/embeddings/`) and every com
 | `GET /api/export/projector?model=…` | zip for the TF Embedding Projector |
 | `POST /api/import/projector` · `GET /api/external` | import Projector files as a non-frozen dataset · list imports |
 
-`model` ∈ `qwen`, `gemma2`, `gpt2`, `bert` (or an imported `ext-…`); `algorithm` ∈ `pca`, `pca_nc`, `tsne`, `tsne_p30`, `umap`, `isomap` (or a bookmark `bm0`, `bm1`, … of an import).
+`model` ∈ `gpt2`, `qwen`, `gemma`, `olmo`, `smollm2`, `bloom` (or an imported `ext-…`); `algorithm` ∈ `pca`, `pca_nc`, `tsne`, `tsne_p30`, `umap`, `isomap` (or a bookmark `bm0`, `bm1`, … of an import).
 
 ## 6. Data flow
 
@@ -167,7 +167,7 @@ All algorithms receive the L2-normalised $N \times d$ matrix and return $N \time
 | **UMAP** (McInnes et al., 2018) | Fuzzy $k$-NN graph in the original space, layout optimised by cross-entropy | 15 neighbours; min. distance 0.1; cosine; seed 42; curve parameters $a$, $b$ written out | Local structure with more global arrangement than t-SNE |
 | **Isomap** (Tenenbaum et al., 2000) | Geodesic distances as shortest paths in a $k$-NN graph, embedded by classical MDS | 15 neighbours; cosine; exact (dense) eigendecomposition | Points outside the graph's giant component have no finite geodesic distance and are **removed** (the authors' note 19), never bridged; removed words are reported |
 
-**Reproducibility across machines.** With a fixed seed, t-SNE and UMAP still depend on the processor's numerical kernels and on the number of threads. ENSy pins both (`ensy/__init__.py`, `ensy/projection.py`): OpenBLAS runs single-threaded with its Haswell kernels, NumPy's AVX-512 loops are disabled, numba compiles for a fixed x86-64 target, UMAP's curve parameters are given explicitly, and Isomap uses the deterministic dense eigensolver. The 20 layouts of the four original models were verified bit-identical on an AVX-512 Xeon (2 cores) and an AVX2 Core i9-13900K (32 threads) with `scripts/layout_fingerprint.py`, and the CI checks every layout bit for bit against the committed ones. This holds on Linux only. On Windows (Ryzen 5 5500U, same package versions, pins active), Isomap is identical and PCA differs by at most 2.1e-15, but t-SNE and UMAP, started from these slightly different inputs, converge to different layouts: for Qwen 2.5 at K = 10, T(K) differs by up to 0.0013 and B_NX by up to 0.009 (UMAP: +0.014 on Windows, +0.023 on Linux). The cause of the last-bit PCA difference was not isolated. The published numbers come from Linux; the app run on Windows shows its own, slightly different values. The seed analysis (robustness) gives the scale of variation that a single layout carries.
+**Reproducibility across machines.** With a fixed seed, t-SNE and UMAP still depend on the processor's numerical kernels and on the number of threads. ENSy pins both (`ensy/__init__.py`, `ensy/projection.py`): OpenBLAS runs single-threaded with its Haswell kernels, NumPy's AVX-512 loops are disabled, numba compiles for a fixed x86-64 target, UMAP's curve parameters are given explicitly, and Isomap uses the deterministic dense eigensolver. The 72 layouts of the six-model set (main matrix and ablation) are bit-identical on an Intel Core i9-13900K without AVX-512, where the committed results were computed, and on the CI runner's Intel Xeon Platinum 8573C with AVX-512 (`scripts/layout_fingerprint.py`; the CI checks every layout bit for bit against the committed ones). This holds on Linux only. On Windows (Ryzen 5 5500U, same package versions, pins active), Isomap is identical and PCA differs by at most 2.1e-15, but t-SNE and UMAP, started from these slightly different inputs, converge to different layouts: for Qwen 2.5 at K = 10, T(K) differs by up to 0.0013 and B_NX by up to 0.009 (UMAP: +0.014 on Windows, +0.023 on Linux). The cause of the last-bit PCA difference was not isolated. The published numbers come from Linux; the app run on Windows shows its own, slightly different values. The seed analysis (robustness) gives the scale of variation that a single layout carries.
 
 ![The five projections of Gemma 2B](docs/figures/projections_gemma.png)
 
@@ -391,11 +391,11 @@ notebooks/              Colab notebook
 ## 15. Known limitations
 
 - Static, context-free embeddings only; no causal attribution across models.
-- 438 frequent English word types: the single-token filter favours short, frequent words, whose embeddings are typically better trained; the 146 function words bound the sample.
-- Descriptive statistics: five seeds and 200 paired word subsamples give coarse ranges; no hypothesis tests; the robustness variants use one seed.
-- t-SNE and UMAP results are hardware-dependent (Section 12); one unit in the last place of the input can move a t-SNE layout as much as a change of seed, so seed ranges, not single runs, carry the conclusions.
+- 432 frequent English word types: the single-token filter favours short, frequent words, whose embeddings are typically better trained; the 144 function words that are single tokens in all six tokenizers bound the sample.
+- Descriptive statistics: five seeds, 50 paired re-projections of word subsamples and 200 subsamples with the layouts fixed give coarse ranges; no hypothesis tests.
+- Layouts are bit-identical across the Linux x86-64 machines tested, not across operating systems: on Windows, t-SNE and UMAP reach different layouts (Section 7). One unit in the last place of the input can move a t-SNE layout as much as a change of seed, so seed ranges, not single runs, carry the conclusions.
 - The reference partition is the majority class of each form in the WSJ sample, and frequency is not matched between categories (the paper reports a control).
-- The viewer was not evaluated with users; its frame rate was measured only with software rendering.
+- The viewer was not evaluated with users; its frame rate is engineering telemetry on two machines ([`docs/benchmarks/README.md`](docs/benchmarks/README.md)).
 - Local radius uses uniform kNN weights, a simplification of densMAP's kernel weights (Section 8.4).
 - Gamepad support is verified by code and a simulated controller only; tests with a physical DualShock 4 over USB and Bluetooth are pending.
 - The npm scripts use Windows paths; on Linux/macOS use `python start.py` and `.venv/bin/…` directly.

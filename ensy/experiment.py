@@ -328,8 +328,8 @@ SUBSAMPLE_REPS = 200
 def k_sub(n: int, N: int, K: int = K_MAIN) -> int:
     """Neighbourhood size inside a subsample of n of N words that keeps the
     same fraction of the other words, K (n - 1) / (N - 1): K is a scale
-    (LEE; VERLEYSEN, 2009, Sec. 5.1), and 10 neighbours among 350 words are a
-    coarser neighbourhood than 10 among 438."""
+    (LEE; VERLEYSEN, 2009, Sec. 5.1), and 10 neighbours among 346 words are a
+    coarser neighbourhood than 10 among 432."""
     return max(1, int(round(K * (n - 1) / (N - 1))))
 
 

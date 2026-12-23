@@ -46,9 +46,9 @@ def test_balance_is_equal_and_frequency_ranked():
 
 def test_hash_is_order_sensitive_and_stable():
     items = [{"word": "a"}, {"word": "b"}]
-    h = D.dataset_hash(items, ["qwen", "bert"])
-    assert h == D.dataset_hash(items, ["bert", "qwen"])
-    assert h != D.dataset_hash(items[::-1], ["qwen", "bert"])
+    h = D.dataset_hash(items, ["qwen", "gpt2"])
+    assert h == D.dataset_hash(items, ["gpt2", "qwen"])
+    assert h != D.dataset_hash(items[::-1], ["qwen", "gpt2"])
 
 
 @pytest.mark.network
