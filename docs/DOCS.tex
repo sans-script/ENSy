@@ -788,7 +788,7 @@ order Qwen, GPT-2, Gemma 2, BERT.
 \begin{table*}[tp]
 \centering
 \caption{The Original Spaces: Anisotropy, Hubs, Category Structure and PCA Variance}\label{tab:highdim}
-\footnotesize
+\scriptsize\setlength{\tabcolsep}{3pt}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llllllllllll@{}}
 \toprule
 Model & $d$ & $\overline{\cos}$ & CV$_D$ & Hubs & Hubs, centred & $\Delta$10-NN & $h_{10}$ & $A_{\mathrm{sep}}$ & $s$ (cos / eucl.) & PCA var. & Tied \\
@@ -825,7 +825,7 @@ category. All four input matrices are tied to the output layer.
 \begin{table*}[tp]
 \centering
 \caption{Co-Ranking Metrics at $K = 10$ and Area Under $R_{NX}(K)$ for Every Model and Projection}\label{tab:main}
-\footnotesize
+\scriptsize\setlength{\tabcolsep}{3pt}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llllllllll@{}}
 \toprule
 Model & Algorithm & $M_T$ & $M_C$ & $Q_{NX}$ & $R_{NX}$ & $B_{NX}$ & $B_{TC}$ & AUC$_{\ln K}$ & $\sigma_\epsilon(B_{NX})$ \\
@@ -868,7 +868,7 @@ BERT base & Isomap & 0.794 & 0.860 & 0.201 & 0.182 & $+0.012$ & $+0.066$ & 0.224
 \begin{table*}[tp]
 \centering
 \caption{Every Measure on Layouts Without Learned Structure}\label{tab:baselines}
-\footnotesize
+\scriptsize\setlength{\tabcolsep}{3pt}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lllllllllll@{}}
 \toprule
 Model & Layout & $M_T$ & $Q_{NX}$ & $B_{NX}$ & AUC$_{\ln K}$ & $h_{10}$ & $A_{\mathrm{sep}}$ & $s$ & $\mathrm{SNS}$ & $r_D$ \\
@@ -1051,7 +1051,7 @@ view).}
 \begin{table*}[tp]
 \centering
 \caption{Sensitivity to Seed and Perplexity at $K = 10$}\label{tab:sensitivity}
-\footnotesize
+\scriptsize\setlength{\tabcolsep}{3pt}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lllllllllll@{}}
 \toprule
 Model & Configuration & $M_T$ & $Q_{NX}$ & $B_{NX}$ [min, max] & AUC$_{\ln K}$ & $h_{10}$ & $DB$ & $\mathrm{SNS}$ & $r_D$ & $\rho_{\mathrm{dens}}$ \\

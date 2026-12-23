@@ -65,7 +65,9 @@ def table(name: str, caption: str, header: list[str], rows: list[list[str]], not
     """A full-width booktabs table float, caption above (IEEE), note below the rules."""
     spec = "l" * len(header)
     lines = [r"\begin{table*}[tp]", r"\centering",
-             rf"\caption{{{caption}}}\label{{tab:{name}}}", r"\footnotesize",
+             rf"\caption{{{caption}}}\label{{tab:{name}}}",
+             # wide tables: smaller type and tighter columns so they fit the text width
+             r"\scriptsize\setlength{\tabcolsep}{3pt}" if len(header) > 8 else r"\footnotesize",
              rf"\begin{{tabular*}}{{\textwidth}}{{@{{\extracolsep{{\fill}}}}{spec}@{{}}}}",
              r"\toprule", " & ".join(header) + r" \\", r"\midrule"]
     lines += [" & ".join(r) + r" \\" for r in rows]
