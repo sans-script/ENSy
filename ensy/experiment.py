@@ -22,6 +22,8 @@ from pathlib import Path
 
 import numpy as np
 
+import ensy
+
 from . import coranking, dataset as D, models as M, projection as P, quality as QM
 
 K_MAIN = 10
@@ -89,7 +91,7 @@ def environment() -> dict:
         "cpu_count": os.cpu_count(),
         "threadpools": blas,
         "projection_threads": {"blas": P.BLAS_THREADS, "openmp": P.N_THREADS},  # t-SNE and UMAP
-        "kernel_env": {k: os.environ.get(k) for k in ("OPENBLAS_CORETYPE", "NUMBA_CPU_NAME")},
+        "kernel_env": {k: os.environ.get(k) for k in ensy.KERNEL_ENV},
         "numba_target": _numba_target(),
         "numba": numba.__version__,
         "pynndescent": pynndescent.__version__,

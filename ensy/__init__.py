@@ -1,19 +1,44 @@
 """ENSy: Embedding Navigation System.
 
-Importing the package sets ``OPENBLAS_CORETYPE=Haswell``: OpenBLAS otherwise
-picks its matrix kernels for the processor (AVX-512 kernels on some CPUs, AVX2
-on others), which changes t-SNE and UMAP even with a fixed seed (see
-docs/AUDIT.md, section 4). Haswell is an AVX2 target, so it is set only on
-x86-64 processors with AVX2 and FMA, and only when the variable is unset. It
-acts only if this package is imported before NumPy (``python -m ensy...``,
-``app.py`` and ``docs/make_projection_gif.py`` do so). Set
-``ENSY_NATIVE_KERNELS=1`` to keep OpenBLAS's own choice.
+Importing the package pins every CPU-dependent numerical kernel to one x86-64
+target, so that the projections are bit-identical on any processor with AVX2
+and FMA (an AVX-512 Xeon and an AVX2 Core i9 give the same layouts; see
+docs/AUDIT.md, section 4). Three libraries choose kernels by processor:
+
+* OpenBLAS (matrix products): ``OPENBLAS_CORETYPE=Haswell``.
+* NumPy's own SIMD loops (``exp``, ``power``, ``log``...), which have AVX-512
+  versions whose last bits differ: ``NPY_DISABLE_CPU_FEATURES`` lists the
+  AVX-512 groups. UMAP's curve fit (``find_ab_params``) goes through them.
+* numba, which compiles UMAP's code for the host: ``NUMBA_CPU_NAME=haswell``
+  and an explicit ``NUMBA_CPU_FEATURES`` list. The name alone is not enough:
+  without a feature list numba keeps the host's features (AVX-512 included).
+
+The thread count is pinned separately (``ensy.projection``). The settings are
+applied only on x86-64 processors with AVX2 and FMA, only to variables that
+are unset, and only if this package is imported before NumPy and numba
+(``python -m ensy...``, ``app.py`` and the scripts in ``docs/`` do so). Set
+``ENSY_NATIVE_KERNELS=1`` to keep each library's own choice.
 """
 from __future__ import annotations
 
 import os
 import platform
 import sys
+
+# The x86-64 feature set of an AVX2 + FMA processor (LLVM names). AVX-512 is
+# switched off explicitly so a host that has it does not add it back.
+NUMBA_FEATURES = ("+64bit,+avx,+avx2,+bmi,+bmi2,+cmov,+cx16,+cx8,+f16c,+fma,+fxsr,+lzcnt,+mmx,+movbe,"
+                  "+popcnt,+sahf,+sse,+sse2,+sse3,+sse4.1,+sse4.2,+ssse3,+xsave,"
+                  "-avx512f,-avx512bw,-avx512cd,-avx512dq,-avx512vl,-avx512vnni")
+# NumPy's dispatch groups above AVX2 (numpy/_core/src/common/npy_cpu_features.h)
+NUMPY_DISABLED = "AVX512F AVX512CD AVX512_KNL AVX512_KNM AVX512_SKX AVX512_CLX AVX512_CNL AVX512_ICL AVX512_SPR"
+
+KERNEL_ENV = {
+    "OPENBLAS_CORETYPE": "Haswell",
+    "NPY_DISABLE_CPU_FEATURES": NUMPY_DISABLED,
+    "NUMBA_CPU_NAME": "haswell",
+    "NUMBA_CPU_FEATURES": NUMBA_FEATURES,
+}
 
 
 def _has_avx2_fma() -> bool:
@@ -40,7 +65,8 @@ def _has_avx2_fma() -> bool:
 def _pin_kernels() -> None:
     if os.environ.get("ENSY_NATIVE_KERNELS") == "1" or not _has_avx2_fma():
         return
-    os.environ.setdefault("OPENBLAS_CORETYPE", "Haswell")
+    for k, v in KERNEL_ENV.items():
+        os.environ.setdefault(k, v)
 
 
 _pin_kernels()

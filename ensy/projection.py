@@ -34,7 +34,13 @@ PARAMS: dict[str, dict] = {
              "metric": "cosine", "random_state": SEED, "init": "spectral",
              "n_epochs": None, "learning_rate": 1.0, "spread": 1.0,
              "negative_sample_rate": 5, "repulsion_strength": 1.0,
-             "local_connectivity": 1.0, "set_op_mix_ratio": 1.0},
+             "local_connectivity": 1.0, "set_op_mix_ratio": 1.0,
+             # The curve 1 / (1 + a d^(2b)) that umap-learn fits for spread 1.0 and
+             # min_dist 0.1 (umap.umap_.find_ab_params), written out: the fit runs
+             # through NumPy's processor-specific exp/power and its last digits
+             # change with the CPU (1.5769434602697652 / 0.8950608778515733 on an
+             # AVX-512 Xeon), which changed the whole layout.
+             "a": 1.57694346046584, "b": 0.8950608779639974},
     "isomap": {"n_components": N_COMPONENTS, "n_neighbors": 15, "metric": "cosine",
                "eigen_solver": "auto", "path_method": "auto", "neighbors_algorithm": "auto"},
 }
@@ -101,7 +107,8 @@ def project(X: np.ndarray, algorithm: str, overrides: dict | None = None) -> tup
     p = {**PARAMS[algorithm], **(overrides or {})}
     diag: dict = {}
     if algorithm in ("pca", "pca_nc"):
-        Y, diag = _svd_projection(X, center=p["centering"], n=p["n_components"])
+        with _pinned_threads():
+            Y, diag = _svd_projection(X, center=p["centering"], n=p["n_components"])
     elif algorithm in ("tsne", "tsne_p30"):
         from sklearn.manifold import TSNE
 
@@ -136,7 +143,8 @@ def project(X: np.ndarray, algorithm: str, overrides: dict | None = None) -> tup
         diag["removed"] = np.flatnonzero(labels != giant).tolist()
         with warnings.catch_warnings(record=True) as caught:
             warnings.simplefilter("always")
-            Y = Isomap(**p).fit_transform(X[kept])
+            with _pinned_threads():
+                Y = Isomap(**p).fit_transform(X[kept])
         diag["warnings"] = sorted({str(w.message)[:160] for w in caught})
     else:
         raise KeyError(algorithm)
