@@ -242,7 +242,7 @@ def render_frame(ctx, W, H, P3, alpha_info, words, cats, label_ids, yaw, info, m
         ctx.set_font_size(18 * scale)
         ctx.set_source_rgb(0.33, 0.33, 0.33)
         ctx.move_to(36, 50 + 30 * scale)
-        ctx.show_text(f"{model_name} · input embeddings · N = {len(words)} word types")
+        ctx.show_text(f"{model_name}, input embeddings, N = {len(words)} word types")
 
     # metrics card (alpha fades it during transitions)
     if info.get("metrics") and alpha_info > 0:

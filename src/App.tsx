@@ -437,12 +437,12 @@ export default function App() {
     return `${ext ? ext.name : m}-${alg}`;
   };
   const activeTabId = `${modelKey}|${projectionType}`;
-  const commandText = `${tabLabel(modelKey, projectionType)} · K = ${metricK} · N = ${semanticSpace?.meta?.total_tokens ?? '…'}`;
+  const commandParts = [tabLabel(modelKey, projectionType), `K = ${metricK}`, `N = ${semanticSpace?.meta?.total_tokens ?? '…'}`];
 
   return (
     <>
     <Workbench
-      commandText={commandText}
+      commandParts={commandParts}
       onImportClick={() => setImportOpen(true)}
       onNewTab={() => {
         // open the first projection of the current model that has no tab yet

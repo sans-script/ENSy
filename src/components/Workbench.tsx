@@ -213,7 +213,8 @@ export interface EditorTab {
 }
 
 export interface WorkbenchProps {
-  commandText: string;
+  /** Shown in the title-bar box, separated by thin rules (no symbol that reads as an operator). */
+  commandParts: string[];
   left: ReactNode;
   right: ReactNode;
   editor: ReactNode;
@@ -258,10 +259,12 @@ export function Workbench(p: WorkbenchProps) {
           <div
             className="w-[min(520px,60%)] h-[26px] flex items-center gap-2 px-2.5 border border-[#111111] rounded-[4px] bg-white text-[12.5px] text-[#333] truncate"
             data-region="command"
-            title={p.commandText}
+            title={p.commandParts.join(', ')}
           >
             <IconSearch size={14} className="shrink-0 text-[#555]" />
-            <span className="truncate">{p.commandText}</span>
+            {p.commandParts.map((part, i) => (
+              <span key={i} className={'truncate ' + (i > 0 ? 'pl-2.5 border-l border-[#bbbbbb]' : '')}>{part}</span>
+            ))}
           </div>
         </div>
         <div className="w-[180px] flex justify-end gap-0.5">
