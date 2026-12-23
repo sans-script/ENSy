@@ -1567,11 +1567,11 @@ cause is tested.
 
 \textbf{Which projection is ``most faithful'' depends on the scale.}
 t-SNE preserves the first few neighbours, UMAP the neighbourhoods of
-about ten to thirty words, and the linear or geodesic methods the
-arrangement at large \(K\). A ranking of techniques at a single \(K\),
-including the conventional \(K = 10\) used here, is therefore a statement
-about that scale. The full curves \(R_{NX}(K)\) and their area should
-accompany any such ranking.
+about 20 to 50 words, and Isomap or PCA the arrangement at \(K = 100\),
+in all six models and in two as in three dimensions. A ranking of
+techniques at a single \(K\), including the conventional \(K = 10\) used
+here, is therefore a statement about that scale. The full curves
+\(R_{NX}(K)\) and their area should accompany any such ranking.
 
 \textbf{The sign of t-SNE's behaviour follows the perplexity.} With
 perplexity 30, t-SNE is extrusive in every model, seed and variant
@@ -1596,51 +1596,51 @@ visually clean separation of nouns, verbs and function words in a
 projection is weak evidence about the embedding space; the neighbourhood
 purity computed in both spaces is the appropriate check.
 
-\textbf{Differences between models track the geometry of the original
-space.} BERT's input embeddings carry a strong common direction and the
-strongest hubs; under every projection its \(Q_{NX}\) is the lowest or
-tied with Gemma 2, and removing the mean vector removes most hubs and the
-deficit. Hubs are a known effect of high dimension
-\cite{r35}, and the 3-D layouts have almost none (largest
-10-occurrence 18 to 24), so the neighbours lost by a projection are
-partly the hub's surplus. With four models these are descriptions, not
-causes; the models differ in many factors at once
+\textbf{Differences between models follow the geometry of the original
+space, partly.} BERT and Gemma 2 have the strongest hubs of the six
+spaces, and their projections keep the fewest neighbours under every
+configuration; removing the mean vector removes most of BERT's hubs and
+moves it from last to fourth or fifth under t-SNE and UMAP. Hubs are a known
+effect of high dimension \cite{r35}, and the 3-D layouts have almost none
+(largest 10-occurrence 18 to 26), so the neighbours lost by a projection
+are partly the hub's surplus. The association is not a law: the two
+spaces with a strong common direction (GPT-2 and BERT, mean cosine 0.263
+and 0.228) are projected very differently, and RoBERTa, with GPT-2's
+tokens, is among the best projected. With six models these are
+descriptions, not causes; the models differ in many factors at once
 (Section~\ref{sec:models}).
 
 \textbf{Two behaviour indicators, two views.} \(B_{NX}\) counts mild
 events only; \(B_{TC}\) weights hard events by their rank error. They
 can disagree: with perplexity 30, \(B_{NX}\) is clearly negative for
-t-SNE in all four models, while \(B_{TC}\) stays close to zero
-(\(|B_{TC}| \le 0.03\)). Reporting both avoids over-reading either.
+t-SNE in all six models, while \(B_{TC}\) stays close to zero
+(\(-0.016\) to \(+0.007\)). Reporting both avoids over-reading either.
 
 \textbf{The hypothesis, part by part.} H1 was fixed as a premise more
 than a test: it would be refuted only by a configuration best on every
 measure, and none is (the best configuration changes with \(K\) and with
 the measure). \emph{H2 holds globally, and locally only for UMAP}: by
-the rank separation \(A_{\mathrm{sep}}\), UMAP and t-SNE at perplexity 5
-separate the categories more than PCA in all four models and t-SNE at
-perplexity 30 in three (in BERT within the seed range); by the 10-NN
-purity only UMAP exceeds PCA in every model. As
-reformulated after the review, H2 compares rank-based separation in the
-projection, since the Silhouette comparison originally planned is not
-comparable between spaces. \emph{H3 depends on the measure}: UMAP keeps
-the order of all distances (\(\rho_D\)) better than t-SNE at perplexity
-30 in three models and worse in GPT-2, keeps slightly more neighbours at
-\(K = 100\) in all four, but has a lower area under \(R_{NX}\) in all
-four. The two implementations also start from different initialisations
-(PCA for t-SNE, spectral for UMAP), which Kobak and Linderman show to
-drive most of the difference in global structure \cite{r39}; H3 is
-therefore tested for the implementations as configured, not for the
-algorithms in general.
+the rank separation \(A_{\mathrm{sep}}\), UMAP separates the categories
+more than PCA in all six models beyond its seed range, t-SNE at
+perplexity 5 in four (not RoBERTa and ModernBERT) and at perplexity 30 in
+three (Qwen, GPT-2, Gemma 2); by the 10-NN purity only UMAP exceeds PCA
+in every model. As reformulated after the review, H2 compares rank-based
+separation in the projection, since the Silhouette comparison originally
+planned is not comparable between spaces. \emph{H3 depends on the
+measure}: UMAP keeps the order of all distances (\(\rho_D\)) better than
+t-SNE at perplexity 30 in three models, worse in two and equally in one;
+it keeps more neighbours at \(K = 100\) in all six, but has a lower area
+under \(R_{NX}\) in all six. The two implementations also start from
+different initialisations (PCA for t-SNE, spectral for UMAP), which
+Kobak and Linderman show to drive most of the difference in global
+structure \cite{r39}; H3 is therefore tested for the implementations as
+configured, not for the algorithms in general.
 
 \textbf{PCA reverses local density.} The Spearman density correlation of
-PCA is negative in three models: regions that are dense in the original
-space are sparse in the PCA projection and the reverse. In Qwen, function
-words form the densest region of the original space and nouns the
-sparsest, and the three leading components spread the function words
-over a wide region while compressing the nouns. A dense cluster in a PCA
-picture of an embedding space is therefore not evidence of a dense
-region in the space.
+PCA is negative in five of the six models (all but BERT): regions that
+are dense in the original space are sparse in the PCA projection and the
+reverse. A dense cluster in a PCA picture of an embedding space is
+therefore not evidence of a dense region in the space.
 
 \subsection{A theoretical note: real and complex Hilbert spaces}\label{sec:hilbert}
 
