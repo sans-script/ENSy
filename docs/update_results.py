@@ -312,7 +312,7 @@ def table_sensitivity(s: dict) -> str:
     """Two tables, so that every column of mean +- SD fits the text width:
     co-ranking measures first, then the structure measures."""
     pm = lambda v, signed=False: num(v["mean"], signed) + r"$\pm$" + num(v["sd"])
-    rng = lambda v: f"[{v['min']:+.3f}, {v['max']:+.3f}]"
+    rng = lambda v: f"$[{v['min']:+.3f}, {v['max']:+.3f}]$"
     rows_a, rows_b = [], []
     for model, conf, c in _sens_rows(s):
         m, q = at_k(c["curves"], K_MAIN), c["quality"]
