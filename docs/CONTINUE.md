@@ -1,4 +1,29 @@
-# Where we stopped (23 December 2026, 15:00 BRT)
+# Where we stopped (23 December 2026)
+
+## Done on 23 December, afternoon (no academic sources needed)
+
+- Dependency bump validated: CI 51399839262 reproduced every number and layout of
+  the four-model run with the new pins; `ensy/compare.py` now ignores the library
+  version strings recorded under `lexical`.
+- Six-model set implemented: `ensy/models.py`, tests (tying, ranged rows), UI,
+  docs scripts, README scope/data flow/model table. Dataset rebuilt on the
+  workstation with transformers 5.27.1: N = 432, hash 37ad3d560734.
+- Interface: editor-like workbench (title bar with command box, activity bar,
+  resizable side bars, tabs per model and projection, resizable bottom panel with
+  the metrics; sizes remembered per browser). Screenshot script clips to the
+  editor area.
+- README GIF: title fades with the metrics card (regenerate after the new run).
+- Workstation benchmarks (labels on/off) committed; notebook runs excluded.
+- Workstation: new venv `.venv-new` (current pins); `~/nltk_data` made private
+  (nltk 3.10 refuses world-writable data folders) and re-downloaded.
+
+## Still to do that depends on sources (NotebookLM / papers)
+
+- DOCS.tex rewrite for the six models (methods, results, discussion, model
+  descriptions with citations), check_claims.py, reviewers and source audit.
+- README findings section (numbers + claims).
+
+# Earlier state (23 December 2026, 15:00 BRT)
 
 Paused because the notebook "alex" is on battery (12%). Work branch: `dev`.
 
