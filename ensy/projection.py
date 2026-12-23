@@ -41,8 +41,13 @@ PARAMS: dict[str, dict] = {
              # change with the CPU (1.5769434602697652 / 0.8950608778515733 on an
              # AVX-512 Xeon), which changed the whole layout.
              "a": 1.57694346046584, "b": 0.8950608779639974},
+    # eigen_solver "dense": the exact eigendecomposition of classical MDS on the
+    # geodesic distances (TENENBAUM et al., 2000). "auto" picks ARPACK for three
+    # components, and Isomap gives ARPACK no random state, so its starting vector
+    # and the last digits of the layout changed on every call (1.5e-6 on Qwen);
+    # the dense result agrees with ARPACK's to 3e-6 and is the same on every run.
     "isomap": {"n_components": N_COMPONENTS, "n_neighbors": 15, "metric": "cosine",
-               "eigen_solver": "auto", "path_method": "auto", "neighbors_algorithm": "auto"},
+               "eigen_solver": "dense", "path_method": "auto", "neighbors_algorithm": "auto"},
 }
 
 # Threads for the stochastic projections.

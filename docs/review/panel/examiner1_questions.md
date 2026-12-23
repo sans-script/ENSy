@@ -1,222 +1,222 @@
-# Examinador 1: arguição (aprendizado de máquina, redução de dimensionalidade e avaliação de projeções)
+# Examiner 1: oral examination (machine learning, dimensionality reduction and evaluation of projections)
 
-Material lido: `/home/claude/review/CONTEXTO.md`; `docs/DOCS.tex` inteiro; `ensy/coranking.py`, `ensy/quality.py`, `ensy/projection.py`, `ensy/experiment.py` (linhas 1 a 130), `docs/make_projection_gif.py` (alinhamento das figuras); `results/main_c2416895b599.json`; figuras `projections_gemma2_print.png` e `curves_bnx.png`.
+Material read: `/home/claude/review/CONTEXT.md`; the whole of `docs/DOCS.tex`; `ensy/coranking.py`, `ensy/quality.py`, `ensy/projection.py`, `ensy/experiment.py` (lines 1 to 130), `docs/make_projection_gif.py` (alignment of the figures); `results/main_c2416895b599.json`; figures `projections_gemma2_print.png` and `curves_bnx.png`.
 
-Cálculos que rodei (scripts em `/tmp/ex1.py` e `/tmp/ex2.py`, Python `-I`, sobre `/mnt/user-data/uploads/embeddings/*.npy`, normalizados em L2, rótulos de `data/dataset.json`). Nada em `/home/claude/ensy` foi alterado.
-- Silhouette no espaço original com cosseno vs. euclidiana: BERT 0,025 vs 0,014; Gemma 0,044 vs 0,023; GPT-2 0,048 vs 0,026; Qwen 0,031 vs 0,016.
-- Hubness (Radovanović et al., 2010): assimetria da k-ocorrência com K=10 (cosseno) igual a 6,85 no BERT ("disclosed" aparece em 178 das 438 listas de 10-NN, "expects" em 176), 5,21 no Gemma ("in": 135), 1,58 no GPT-2 (máximo 47) e 1,36 no Qwen (máximo 39).
-- Fragilidade das ordens perto da fronteira K: a diferença relativa mediana entre a 10ª e a 11ª distância de vizinho fica entre 0,34% e 0,63%; a razão d1/d10 mediana fica em torno de 0,65 a 0,71.
-- Linha de base nula (layout gaussiano 3D aleatório, 3 repetições, K=10): M_T ≈ 0,50 a 0,51, Q_NX ≈ 0,023 a 0,025 (≈ K/(N−1)), B_NX ≈ 0.
-- Do JSON principal: R_NX(10) e LCMC estão calculados mas não aparecem no artigo; a Silhouette 2D (`silhouette_projected_2d`) também está calculada e não aparece. A Isomap não removeu nenhum ponto (1 componente).
-- TwoNN (estimativa grosseira, N=438): dimensão intrínseca entre ≈ 3,6 (Qwen) e ≈ 5,4 (GPT-2). É só uma indicação, não uma medida confiável com este N.
-
----
-
-## 1. Parecer (curto)
-
-**Mais forte.** A implementação do co-ranking é cuidadosa: confere com o `sklearn.manifold.trustworthiness`, tem testes sintéticos de sinal e a decomposição B_NX,i é exata. A convenção de sinal de B_NX bate com a versão de conferência (Lee & Verleysen 2008, eq. 14), que conferi. O SNS foi usado no lugar do stress não normalizado, e o artigo é honesto sobre a reprodutibilidade (AVX-512, threads). O relato de t-SNE nas duas perplexidades e a seção de limitações também são pontos maduros.
-
-**Mais fraco.** As conclusões comparativas (H1 a H3, "UMAP tem a maior trustworthiness em todos os modelos", "GPT-2 é o mais fiel") se apoiam numa única semente, sem teste inferencial e sem variação sobre a amostra de palavras. A faixa de K (5 a 20 em N=438) é estreita e favorece os métodos locais. Não há linha de base nula que dê escala a M_T e Q_NX. As grandezas de B_NX (0,01 a 0,04) estão na ordem do erro da aproximação Barnes-Hut. H1 é praticamente infalsificável, e H3 está confundida pela inicialização. O espaço original tem hubness forte em BERT e Gemma, que não foi medida e é um candidato óbvio a explicar a diferença "entre modelos". A escolha de 3D para a avaliação não tem justificativa empírica, e as figuras são vistas únicas de layouts 3D alinhados à PCA.
+Computations I ran (scripts in `/tmp/ex1.py` and `/tmp/ex2.py`, Python `-I`, on `/mnt/user-data/uploads/embeddings/*.npy`, L2-normalised, labels from `data/dataset.json`). Nothing in `/home/claude/ensy` was changed.
+- Silhouette in the original space with cosine vs. Euclidean: BERT 0.025 vs 0.014; Gemma 0.044 vs 0.023; GPT-2 0.048 vs 0.026; Qwen 0.031 vs 0.016.
+- Hubness (Radovanović et al., 2010): skewness of the k-occurrence with K=10 (cosine) equal to 6.85 in BERT ("disclosed" appears in 178 of the 438 10-NN lists, "expects" in 176), 5.21 in Gemma ("in": 135), 1.58 in GPT-2 (maximum 47) and 1.36 in Qwen (maximum 39).
+- Fragility of the orderings near the K boundary: the median relative difference between the 10th and the 11th neighbour distance lies between 0.34% and 0.63%; the median ratio d1/d10 is around 0.65 to 0.71.
+- Null baseline (random 3D Gaussian layout, 3 repetitions, K=10): M_T ≈ 0.50 to 0.51, Q_NX ≈ 0.023 to 0.025 (≈ K/(N−1)), B_NX ≈ 0.
+- From the main JSON: R_NX(10) and LCMC are computed but do not appear in the paper; the 2D Silhouette (`silhouette_projected_2d`) is also computed and does not appear. Isomap removed no point (1 component).
+- TwoNN (rough estimate, N=438): intrinsic dimension between ≈ 3.6 (Qwen) and ≈ 5.4 (GPT-2). It is only an indication, not a reliable measurement with this N.
 
 ---
 
-## 2. Perguntas (da mais difícil para a mais fácil)
+## 1. Opinion (short)
 
-### P1. "GPT-2 é o mais fiel e BERT o menos fiel": isso é propriedade do modelo ou da hubness do espaço original?
-**Prioridade: alta. Tipo: (a) e (b).**
+**Strongest.** The co-ranking implementation is careful: it agrees with `sklearn.manifold.trustworthiness`, has synthetic sign tests and the B_NX,i decomposition is exact. The B_NX sign convention matches the conference version (Lee & Verleysen 2008, eq. 14), which I checked. SNS was used instead of the non-normalised stress, and the paper is honest about reproducibility (AVX-512, threads). Reporting t-SNE at both perplexities and the limitations section are also mature points.
 
-**Como seria dita.** "Você conclui que a fidelidade difere entre modelos 'independentemente da dimensão'. Eu calculei a k-ocorrência com K=10 nos seus embeddings: no BERT, duas palavras ('disclosed' e 'expects') estão entre os 10 vizinhos de cerca de 40% de todos os pontos, e a assimetria é 6,85. No GPT-2 ela é 1,58. Um hub não pode ser vizinho de 178 pontos num layout 3D. Você não estaria medindo a hubness do espaço original, e não algo sobre o 'treinamento' do modelo?"
-
-**Por que pergunto.** `DOCS.tex` l. 906–913 ("Faithfulness differs between models, independently of dimension ... GPT-2 ... has the highest trustworthiness, and BERT the lowest") e o resumo, l. 70–72. O artigo não mede nenhuma propriedade do espaço original além da Silhouette e da variância da PCA (Tabela `tab:highdim`), mas a métrica é toda baseada em listas de K-NN. Pelos meus cálculos, a ordem da hubness (BERT > Gemma > GPT-2 ≈ Qwen) acompanha boa parte da ordem de M_T na t-SNE e na UMAP. Qwen é a exceção parcial, o que já mostra que a explicação não é trivial.
-
-**Boa resposta.** Reconhecer o confundidor e relatar a distribuição da k-ocorrência (assimetria e N_k máximo) e uma estimativa de dimensão intrínseca por modelo. Idealmente, repetir as métricas após uma redução de hubness (por exemplo, centralização ou remoção das direções dominantes, como em Mu, Bhat & Viswanath, "All-but-the-top") e verificar se a ordem entre modelos se mantém. Se não houver tempo, rebaixar a frase para "a fidelidade difere entre modelos; a dimensão nominal não explica a diferença, e a hubness do espaço original é uma explicação candidata não testada".
-
-**Fontes.** Radovanović, Nanopoulos & Ivanović (2010), "Hubs in Space", JMLR 11: https://jmlr.org/papers/v11/radovanovic10a.html (o resumo diz que a distribuição da k-ocorrência "becomes considerably skewed as dimensionality increases, causing the emergence of hubs"). Mu, Bhat & Viswanath, "All-but-the-Top": https://arxiv.org/abs/1702.01417.
+**Weakest.** The comparative conclusions (H1 to H3, "UMAP has the highest trustworthiness in every model", "GPT-2 is the most faithful") rest on a single seed, without an inferential test and without variation over the sample of words. The range of K (5 to 20 at N=438) is narrow and favours the local methods. There is no null baseline that gives a scale to M_T and Q_NX. The magnitudes of B_NX (0.01 to 0.04) are of the order of the error of the Barnes-Hut approximation. H1 is practically unfalsifiable, and H3 is confounded by the initialisation. The original space has strong hubness in BERT and Gemma, which was not measured and is an obvious candidate to explain the difference "between models". The choice of 3D for the evaluation has no empirical justification, and the figures are single views of 3D layouts aligned to the PCA.
 
 ---
 
-### P2. Uma semente, nenhum teste e nenhuma variação sobre a amostra: quais afirmações comparativas resistem?
-**Prioridade: alta. Tipo: (a) metodológico.**
+## 2. Questions (from hardest to easiest)
 
-**Como seria dita.** "A matriz principal usa só a semente 42. Na sua própria Tabela de sensibilidade, a UMAP no GPT-2 tem M_T = 0,917 ± 0,003 e a t-SNE p=30 tem 0,915 ± 0,003. Com que base você escreve que 'UMAP reaches the highest trustworthiness in every model'? E o B_NX da UMAP no Gemma é +0,004 ± 0,011: qual é o sinal dele?"
+### Q1. "GPT-2 is the most faithful and BERT the least faithful": is this a property of the model or of the hubness of the original space?
+**Priority: high. Type: (a) and (b).**
 
-**Por que pergunto.**
-- l. 899–900 ("UMAP reaches the highest trustworthiness in every model") contra a Tabela `tab:sensitivity`, l. 842–843.
-- l. 66–68 do resumo ("by margins well beyond the seed-to-seed variation"): afirmação de significância sem teste.
-- l. 991–993 admite "no hypothesis tests are performed", mas a Discussão faz comparações ordinais, modelo a modelo, como se fossem firmes.
-- No valor da semente 42, o B_NX do GPT-2 t-SNE p=5 é +0,015 na Tabela `tab:main`, mas a média em 5 sementes é +0,024. A semente única nem sequer é representativa da média.
-- Há duas fontes de variância e só uma foi considerada. A semente cobre a variância do algoritmo; a amostra de 438 palavras é fixa, e nenhuma reamostragem (bootstrap de palavras) foi feita.
+**How it would be put.** "You conclude that fidelity differs between models 'independently of dimension'. I computed the k-occurrence with K=10 on your embeddings: in BERT, two words ('disclosed' and 'expects') are among the 10 neighbours of about 40% of all points, and the skewness is 6.85. In GPT-2 it is 1.58. A hub cannot be a neighbour of 178 points in a 3D layout. Would you not be measuring the hubness of the original space, and not something about the model's 'training'?"
 
-**Boa resposta.** Rodar a matriz principal com as 5 sementes (ou mais, por exemplo 10 a 20, já que N=438 é barato) e relatar média ± DP ou IC por configuração. Para ordenações de várias configurações em vários "conjuntos" (modelos), usar Friedman com post-hoc e diagrama de diferença crítica, ou Wilcoxon pareado entre pares, como recomenda Demšar. Acrescentar um bootstrap sobre palavras para a comparação entre modelos. Reescrever toda frase "em todo modelo" como "na semente 42" ou como "em média, com DP x".
+**Why I ask.** `DOCS.tex` l. 906–913 ("Faithfulness differs between models, independently of dimension ... GPT-2 ... has the highest trustworthiness, and BERT the lowest") and the abstract, l. 70–72. The paper measures no property of the original space besides the Silhouette and the PCA variance (Table `tab:highdim`), but the metric is entirely based on K-NN lists. By my computations, the order of hubness (BERT > Gemma > GPT-2 ≈ Qwen) follows much of the order of M_T in t-SNE and UMAP. Qwen is the partial exception, which already shows that the explanation is not trivial.
 
-**Fonte.** Demšar (2006), "Statistical Comparisons of Classifiers over Multiple Data Sets", JMLR 7: https://jmlr.org/papers/v7/demsar06a.html (recomenda Wilcoxon para dois métodos, e Friedman com post-hoc e diagramas CD para vários).
+**Good answer.** Acknowledge the confounder and report the distribution of the k-occurrence (skewness and maximum N_k) and an estimate of intrinsic dimension per model. Ideally, repeat the metrics after a hubness reduction (for example, centring or removal of the dominant directions, as in Mu, Bhat & Viswanath, "All-but-the-top") and check whether the order between models holds. If there is no time, downgrade the sentence to "fidelity differs between models; nominal dimension does not explain the difference, and the hubness of the original space is an untested candidate explanation".
+
+**Sources.** Radovanović, Nanopoulos & Ivanović (2010), "Hubs in Space", JMLR 11: https://jmlr.org/papers/v11/radovanovic10a.html (the abstract says that the distribution of the k-occurrence "becomes considerably skewed as dimensionality increases, causing the emergence of hubs"). Mu, Bhat & Viswanath, "All-but-the-Top": https://arxiv.org/abs/1702.01417.
 
 ---
 
-### P3. B_NX da ordem de 0,01 a 0,04 com Barnes-Hut: isso é sinal da t-SNE ou erro da aproximação?
-**Prioridade: alta. Tipo: (a) e (b).**
+### Q2. One seed, no test and no variation over the sample: which comparative claims hold up?
+**Priority: high. Type: (a) methodological.**
 
-**Como seria dita.** "Seu achado principal é o sinal de B_NX da t-SNE. Os valores são ±0,01 a ±0,04, ou seja, um saldo de 1 a 4% dos pares K·N. A documentação do scikit-learn diz que o método exato deve ser usado quando os erros de vizinho mais próximo precisam ser menores que 3%. Com N=438, o método exato custa nada. Por que Barnes-Hut? E por que a taxa de aprendizado 'auto', que com N=438 vale o piso de 50, abaixo do valor que Kobak & Berens mantêm para conjuntos pequenos (200)? Você verificou a convergência (KL final) com 1000 iterações?"
+**How it would be put.** "The main matrix uses only seed 42. In your own sensitivity Table, UMAP on GPT-2 has M_T = 0.917 ± 0.003 and t-SNE p=30 has 0.915 ± 0.003. On what basis do you write that 'UMAP reaches the highest trustworthiness in every model'? And the UMAP B_NX on Gemma is +0.004 ± 0.011: what is its sign?"
 
-**Por que pergunto.** Tabela `tab:projection-parameters`, l. 464–466 ("learning rate 'auto'; 1000 iterations; Barnes–Hut, θ=0.5"), e `projection.py` l. 20–29. Conta: learning_rate = max(N/early_exaggeration/4, 50) = max(438/12/4, 50) = max(9,1; 50) = 50. Na Discussão, l. 886–889, há ainda um "numerical artefact" (uma palavra ejetada com p=5) que não foi investigado; isso é compatível com otimização mal condicionada.
+**Why I ask.**
+- l. 899–900 ("UMAP reaches the highest trustworthiness in every model") against Table `tab:sensitivity`, l. 842–843.
+- l. 66–68 of the abstract ("by margins well beyond the seed-to-seed variation"): a claim of significance without a test.
+- l. 991–993 admits "no hypothesis tests are performed", but the Discussion makes ordinal comparisons, model by model, as if they were firm.
+- At the value of seed 42, the B_NX of GPT-2 t-SNE p=5 is +0.015 in Table `tab:main`, but the mean over 5 seeds is +0.024. The single seed is not even representative of the mean.
+- There are two sources of variance and only one was considered. The seed covers the variance of the algorithm; the sample of 438 words is fixed, and no resampling (bootstrap of words) was done.
 
-**Boa resposta.** Repetir t-SNE com `method="exact"` (ou θ menor) e learning rate 200 e/ou N/12, relatar a KL final e mostrar que o sinal de B_NX(K) se mantém. Se se mantiver, o achado fica muito mais forte. O artefato da palavra ejetada deveria ser diagnosticado (variância σ_i obtida pela busca binária da perplexidade para aquele ponto, gradiente).
+**Good answer.** Run the main matrix with the 5 seeds (or more, for example 10 to 20, since N=438 is cheap) and report mean ± SD or CI per configuration. For orderings of several configurations over several "sets" (models), use Friedman with post-hoc and a critical difference diagram, or paired Wilcoxon between pairs, as Demšar recommends. Add a bootstrap over words for the comparison between models. Rewrite every sentence "in every model" as "at seed 42" or as "on average, with SD x".
 
-**Fontes.**
+**Source.** Demšar (2006), "Statistical Comparisons of Classifiers over Multiple Data Sets", JMLR 7: https://jmlr.org/papers/v7/demsar06a.html (recommends Wilcoxon for two methods, and Friedman with post-hoc and CD diagrams for several).
+
+---
+
+### Q3. B_NX of the order of 0.01 to 0.04 with Barnes-Hut: is this a signal of t-SNE or an error of the approximation?
+**Priority: high. Type: (a) and (b).**
+
+**How it would be put.** "Your main finding is the sign of the t-SNE B_NX. The values are ±0.01 to ±0.04, that is, a balance of 1 to 4% of the K·N pairs. The scikit-learn documentation says that the exact method should be used when nearest-neighbour errors need to be below 3%. With N=438, the exact method costs nothing. Why Barnes-Hut? And why the 'auto' learning rate, which at N=438 equals the floor of 50, below the value that Kobak & Berens keep for small datasets (200)? Did you check convergence (final KL) with 1000 iterations?"
+
+**Why I ask.** Table `tab:projection-parameters`, l. 464–466 ("learning rate 'auto'; 1000 iterations; Barnes–Hut, θ=0.5"), and `projection.py` l. 20–29. Calculation: learning_rate = max(N/early_exaggeration/4, 50) = max(438/12/4, 50) = max(9.1, 50) = 50. In the Discussion, l. 886–889, there is also a "numerical artefact" (a word ejected with p=5) that was not investigated; this is compatible with ill-conditioned optimisation.
+
+**Good answer.** Repeat t-SNE with `method="exact"` (or a smaller θ) and learning rate 200 and/or N/12, report the final KL and show that the sign of B_NX(K) holds. If it holds, the finding becomes much stronger. The artefact of the ejected word should be diagnosed (variance σ_i obtained by the perplexity binary search for that point, gradient).
+
+**Sources.**
 - scikit-learn 1.6, `TSNE`: https://scikit-learn.org/1.6/modules/generated/sklearn.manifold.TSNE.html ("The 'auto' option sets the learning_rate to max(N / early_exaggeration / 4, 50)"; "The exact algorithm should be used when nearest-neighbor errors need to be better than 3%").
-- Kobak & Berens (2019), Nat. Commun.: https://pmc.ncbi.nlm.nih.gov/articles/PMC6882829 (learning rate n/12 adotado só quando passa de 200; o padrão 200 é mantido para conjuntos menores).
+- Kobak & Berens (2019), Nat. Commun.: https://pmc.ncbi.nlm.nih.gov/articles/PMC6882829 (learning rate n/12 adopted only when it exceeds 200; the default of 200 is kept for smaller datasets).
 
 ---
 
-### P4. H3 compara UMAP e t-SNE em "estrutura global", mas a diferença não seria da inicialização?
-**Prioridade: alta. Tipo: (a) desenho experimental.**
+### Q4. H3 compares UMAP and t-SNE in "global structure", but would the difference not come from the initialisation?
+**Priority: high. Type: (a) experimental design.**
 
-**Como seria dita.** "A t-SNE começa da PCA e a UMAP da inicialização espectral (padrão do umap-learn). Kobak & Linderman mostraram que a vantagem global atribuída à UMAP vem da inicialização, não da otimização. O que H3 testa, então: os algoritmos ou as inicializações? E por que o protocolo diz que H3 compara 'with t-SNE at both perplexities', mas a Discussão compara só com p=30?"
+**How it would be put.** "t-SNE starts from PCA and UMAP from spectral initialisation (the umap-learn default). Kobak & Linderman showed that the global advantage attributed to UMAP comes from the initialisation, not from the optimisation. What does H3 test, then: the algorithms or the initialisations? And why does the protocol say that H3 compares 'with t-SNE at both perplexities', but the Discussion compares only with p=30?"
 
-**Por que pergunto.**
-- l. 115 (H3) e l. 492–494 (critério: "at both perplexities ... against the seed-to-seed spread").
-- l. 936–941: a conclusão de H3 usa só p=30, e a Tabela de sensibilidade não traz SNS. Logo, o critério "against the seed-to-seed spread" não pode ser aplicado ao SNS.
-- A Tabela de parâmetros (l. 467) não declara `init` da UMAP. `projection.py` l. 30–31 também não declara, então vale o padrão da biblioteca, em contradição com a promessa da l. 450–451 ("library defaults are written out").
+**Why I ask.**
+- l. 115 (H3) and l. 492–494 (criterion: "at both perplexities ... against the seed-to-seed spread").
+- l. 936–941: the conclusion on H3 uses only p=30, and the sensitivity Table has no SNS. Hence the criterion "against the seed-to-seed spread" cannot be applied to SNS.
+- The Table of parameters (l. 467) does not declare the UMAP `init`. `projection.py` l. 30–31 does not declare it either, so the library default applies, contradicting the promise of l. 450–451 ("library defaults are written out").
 
-**Boa resposta.** Declarar `init="spectral"` da UMAP. Rodar uma condição controlada (mesma inicialização para ambas, por exemplo PCA escalonada) e relatar SNS e ρ_D com DP nas 5 sementes. Reformular H3 como "sob inicializações padrão".
+**Good answer.** Declare the UMAP `init="spectral"`. Run a controlled condition (the same initialisation for both, for example scaled PCA) and report SNS and ρ_D with SD over the 5 seeds. Reformulate H3 as "under default initialisations".
 
-**Fonte.** Kobak & Linderman, "Initialization is critical for preserving global data structure in both t-SNE and UMAP", Nat. Biotechnol. 2021: https://www.nature.com/articles/s41587-020-00809-z. A pré-publicação está em https://www.biorxiv.org/content/10.1101/2019.12.19.877522v1.full.pdf ("t-SNE and UMAP with random initializations perform similarly poorly", "with LE/PCA initializations perform similarly well").
-
----
-
-### P5. Por que K ∈ {5, 10, 15, 20} em N = 438, e por que Q_NX em vez de R_NX e da área sob a curva em log K?
-**Prioridade: alta. Tipo: (b) e (c).**
-
-**Como seria dita.** "Lee & Verleysen traçam as curvas em toda a faixa 1 ≤ K ≤ N−1. Você olha até K=20, menos de 5% de N. Nessa faixa, t-SNE (p=30, ~30 vizinhos efetivos) e UMAP (15 vizinhos) estão no regime para o qual foram otimizados, e a PCA é penalizada por construção. Seu código já calcula R_NX e LCMC; por que eles não estão no artigo? E qual é o valor de M_T de um layout aleatório? Sem isso, como o leitor interpreta 0,82 vs 0,92?"
-
-**Por que pergunto.**
-- l. 479–484 (justificativa de K=10 por uma frase de Venna & Kaski sobre "a handful (say 10)").
-- `coranking.py` l. 90–91 (R_NX e LCMC calculados) e `results/main_*.json` (por exemplo, Qwen UMAP R_NX(10) = 0,474).
-- Pelos meus cálculos, um layout gaussiano aleatório dá M_T ≈ 0,50 e Q_NX ≈ 0,024, nenhum dos dois relatado.
-- O sinal de B_NX muda com K na própria Fig. `curves_bnx`: GPT-2 UMAP e Isomap negativos em K=5 e positivos a partir de 10; BERT PCA muda de sinal entre 10 e 15. Ou seja, "o sinal" não é uma propriedade escalar da projeção.
-
-**Boa resposta.** Relatar R_NX(K) para K de 1 a N−2 em eixo log e o escalar AUC_lnK. Mostrar as linhas de base (K/(N−1) para Q_NX, ~0,5 para M_T aleatório). Restringir as afirmações de sinal de B_NX à faixa em que ele é estável.
-
-**Fontes.**
-- Lee & Verleysen (2008), JMLR W&CP 4: http://proceedings.mlr.press/v4/lee08a/lee08a.pdf (curvas para 1 ≤ K ≤ N−1; Q_NX = LCMC + K/(N−1), eq. 13; B_NX, eq. 14).
-- Documentação de `AUC_ln_K` (pacote coRanking), que cita Lee, Peluffo-Ordóñez & Verleysen (2015), Neurocomputing 169, 246–261: https://rdrr.io/cran/coRanking/man/AUC_ln_K.html. Não abri o artigo de 2015 em si: a referência primária não foi verificada.
+**Source.** Kobak & Linderman, "Initialization is critical for preserving global data structure in both t-SNE and UMAP", Nat. Biotechnol. 2021: https://www.nature.com/articles/s41587-020-00809-z. The preprint is at https://www.biorxiv.org/content/10.1101/2019.12.19.877522v1.full.pdf ("t-SNE and UMAP with random initializations perform similarly poorly", "with LE/PCA initializations perform similarly well").
 
 ---
 
-### P6. H1 é falsificável? E o protocolo foi de fato fixado antes da medição?
-**Prioridade: média-alta. Tipo: (b).**
+### Q5. Why K ∈ {5, 10, 15, 20} at N = 438, and why Q_NX instead of R_NX and the area under the curve in log K?
+**Priority: high. Type: (b) and (c).**
 
-**Como seria dita.** "H1 diz que nenhuma configuração é a melhor em todas as medidas. Com cinco configurações e uns nove critérios que medem propriedades sabidamente em tensão (local vs. global, densidade), que resultado refutaria H1? E você escreve que as hipóteses foram fixadas antes de qualquer medição, mas a configuração t-SNE p=30 entrou na matriz principal porque a análise de sensibilidade mostrou que o sinal mudava. Isso não é uma decisão tomada depois de ver os dados?"
+**How it would be put.** "Lee & Verleysen plot the curves over the whole range 1 ≤ K ≤ N−1. You look up to K=20, less than 5% of N. In that range, t-SNE (p=30, ~30 effective neighbours) and UMAP (15 neighbours) are in the regime for which they were optimised, and PCA is penalised by construction. Your code already computes R_NX and LCMC; why are they not in the paper? And what is the M_T value of a random layout? Without that, how does the reader interpret 0.82 vs 0.92?"
 
-**Por que pergunto.**
+**Why I ask.**
+- l. 479–484 (justification of K=10 by a sentence of Venna & Kaski about "a handful (say 10)").
+- `coranking.py` l. 90–91 (R_NX and LCMC computed) and `results/main_*.json` (for example, Qwen UMAP R_NX(10) = 0.474).
+- By my computations, a random Gaussian layout gives M_T ≈ 0.50 and Q_NX ≈ 0.024, neither of them reported.
+- The sign of B_NX changes with K in Fig. `curves_bnx` itself: GPT-2 UMAP and Isomap negative at K=5 and positive from 10 on; BERT PCA changes sign between 10 and 15. That is, "the sign" is not a scalar property of the projection.
+
+**Good answer.** Report R_NX(K) for K from 1 to N−2 on a log axis and the scalar AUC_lnK. Show the baselines (K/(N−1) for Q_NX, ~0.5 for random M_T). Restrict the claims about the sign of B_NX to the range in which it is stable.
+
+**Sources.**
+- Lee & Verleysen (2008), JMLR W&CP 4: http://proceedings.mlr.press/v4/lee08a/lee08a.pdf (curves for 1 ≤ K ≤ N−1; Q_NX = LCMC + K/(N−1), eq. 13; B_NX, eq. 14).
+- Documentation of `AUC_ln_K` (coRanking package), which cites Lee, Peluffo-Ordóñez & Verleysen (2015), Neurocomputing 169, 246–261: https://rdrr.io/cran/coRanking/man/AUC_ln_K.html. I did not open the 2015 paper itself: the primary reference was not verified.
+
+---
+
+### Q6. Is H1 falsifiable? And was the protocol really fixed before the measurement?
+**Priority: medium-high. Type: (b).**
+
+**How it would be put.** "H1 says that no configuration is the best in every measure. With five configurations and some nine criteria that measure properties known to be in tension (local vs. global, density), what result would refute H1? And you write that the hypotheses were fixed before any measurement, but the t-SNE p=30 configuration entered the main matrix because the sensitivity analysis showed that the sign changed. Is that not a decision taken after seeing the data?"
+
+**Why I ask.**
 - l. 110–112 ("fixed in the research proposal before any measurement").
 - l. 473–475 ("t-SNE is reported at both perplexities because the sensitivity analysis ... shows that the sign of its behaviour indicator depends on this choice").
-- l. 490–491 (critério de H1).
+- l. 490–491 (criterion of H1).
 
-**Boa resposta.** Admitir que H1, como formulada, é quase tautológica (o teorema "no free lunch" das projeções é conhecido), e reformulá-la como hipótese ordinal específica, ou apresentá-la como premissa. Separar explicitamente o que foi pré-especificado (p=5) do que é exploratório (p=30), rotulando o segundo como análise pós-hoc.
+**Good answer.** Admit that H1, as formulated, is almost tautological (the "no free lunch" theorem of projections is known), and reformulate it as a specific ordinal hypothesis, or present it as a premise. Explicitly separate what was pre-specified (p=5) from what is exploratory (p=30), labelling the second as a post-hoc analysis.
 
-**Fonte.** Sem fonte externa: a objeção é lógica, sobre o próprio texto.
-
----
-
-### P7. A "inflação da separação das categorias" compara Silhouettes comparáveis?
-**Prioridade: média-alta. Tipo: (a) e (b).**
-
-**Como seria dita.** "No espaço original você calcula a Silhouette com cosseno; na projeção, com distância euclidiana. A distância de cosseno é d²/2 da distância de corda, e a Silhouette não é invariante a transformações monótonas, porque usa médias. Eu recalculei: com distância euclidiana no espaço original, a Silhouette cai pela metade (BERT 0,025 → 0,014). Além disso, Silhouettes calculadas em 768 a 2304 dimensões e em 3 dimensões estão sob regimes de concentração de distâncias muito diferentes. A Silhouette de uma t-SNE é sequer interpretável, se a t-SNE não preserva tamanhos e distâncias entre grupos?"
-
-**Por que pergunto.**
-- l. 296–298 (cosseno no original, euclidiana na projeção; `experiment.py` l. 135 vs l. 120).
-- l. 891–897 ("Projections inflate category separation"); l. 934–936 sobre H2.
-- A Silhouette 2D calculada (`silhouette_projected_2d`) inverte ordens relatadas em 3D. Exemplos: no Qwen, t-SNE p=5 vs p=30 dá 0,247 > 0,203 em 3D e 0,295 < 0,318 em 2D; a Isomap do BERT cai de 0,166 em 3D para 0,056 em 2D. Esses números estão no JSON e não no artigo.
-
-**Boa resposta.** Usar a mesma métrica dos dois lados. Interpretar a Silhouette da t-SNE e da UMAP como medida de agrupamento produzido pelo layout, não de estrutura do dado. Para H2, preferir uma medida baseada em vizinhança e independente da escala, por exemplo a pureza de rótulos dos K-NN (acurácia kNN) no original e na projeção, que é comparável entre dimensões. Relatar a Silhouette 2D ou justificar a omissão.
-
-**Fonte.** Wattenberg, Viégas & Johnson (2016), "How to Use t-SNE Effectively", Distill: https://distill.pub/2016/misread-tsne/ ("you cannot see relative sizes of clusters in a t-SNE plot"; "distances between well-separated clusters in a t-SNE plot may mean nothing").
+**Source.** No external source: the objection is logical, about the text itself.
 
 ---
 
-### P8. Por que 3D? A literatura empírica não sustenta 3D para separação de classes
-**Prioridade: média. Tipo: (b) e (c).**
+### Q7. Does the "inflation of category separation" compare comparable Silhouettes?
+**Priority: medium-high. Type: (a) and (b).**
 
-**Como seria dita.** "Toda a avaliação é em 3D, mas a maior parte da literatura de avaliação de projeções, e o seu próprio documento de escopo, segundo o comentário em `experiment.py`, trabalha em 2D. Sedlmair, Munzner & Tory concluíram que scatterplots 3D interativos raramente ajudam e frequentemente atrapalham a separação de classes. Qual é o argumento científico para 3D? E as métricas que você relata (todas em 3D) correspondem ao que o usuário vê na tela, que é sempre uma vista 2D?"
+**How it would be put.** "In the original space you compute the Silhouette with cosine; in the projection, with Euclidean distance. The cosine distance is d²/2 of the chord distance, and the Silhouette is not invariant to monotone transformations, because it uses means. I recomputed it: with Euclidean distance in the original space, the Silhouette drops by half (BERT 0.025 → 0.014). Moreover, Silhouettes computed in 768 to 2304 dimensions and in 3 dimensions are under very different regimes of distance concentration. Is the Silhouette of a t-SNE even interpretable, if t-SNE does not preserve sizes and distances between groups?"
 
-**Por que pergunto.**
-- `projection.py` l. 14 (`N_COMPONENTS = 3`) e `experiment.py` l. 112–113 ("the scope document's setting" é 2D, e mesmo assim o artigo relata só o 3D).
-- l. 796–798 admite que cada painel é uma vista única de um layout 3D.
+**Why I ask.**
+- l. 296–298 (cosine in the original, Euclidean in the projection; `experiment.py` l. 135 vs l. 120).
+- l. 891–897 ("Projections inflate category separation"); l. 934–936 on H2.
+- The computed 2D Silhouette (`silhouette_projected_2d`) inverts orderings reported in 3D. Examples: in Qwen, t-SNE p=5 vs p=30 gives 0.247 > 0.203 in 3D and 0.295 < 0.318 in 2D; the BERT Isomap drops from 0.166 in 3D to 0.056 in 2D. These numbers are in the JSON and not in the paper.
 
-**Boa resposta.** Justificar 3D pelo instrumento (navegação imersiva), mas relatar também M_T, M_C e B_NX em 2D, que já são baratos de calcular, porque é a comparação que a literatura usa. Discutir que a fidelidade medida em 3D é um limite superior para o que uma vista 2D mostra.
+**Good answer.** Use the same metric on both sides. Interpret the Silhouette of t-SNE and UMAP as a measure of the grouping produced by the layout, not of the structure of the data. For H2, prefer a neighbourhood-based, scale-independent measure, for example the label purity of the K-NN (kNN accuracy) in the original and in the projection, which is comparable across dimensions. Report the 2D Silhouette or justify its omission.
 
-**Fonte.** Sedlmair, Munzner & Tory (2013), IEEE TVCG (InfoVis): https://www.cs.ubc.ca/labs/imager/tr/2013/ScatterplotEval/ (3D interativo "rarely helps but often hurts in terms of poorer class separation and usability"; 2D é frequentemente "good enough").
+**Source.** Wattenberg, Viégas & Johnson (2016), "How to Use t-SNE Effectively", Distill: https://distill.pub/2016/misread-tsne/ ("you cannot see relative sizes of clusters in a t-SNE plot"; "distances between well-separated clusters in a t-SNE plot may mean nothing").
 
 ---
 
-### P9. B_NX e B_TC discordam: em qual você acredita, e o que B_NX realmente mede?
-**Prioridade: média. Tipo: (b).**
+### Q8. Why 3D? The empirical literature does not support 3D for class separation
+**Priority: medium. Type: (b) and (c).**
 
-**Como seria dita.** "Você mesmo mostra que, com p=30, B_NX é claramente negativo (extrusivo) enquanto B_TC é positivo em três modelos (+0,005, +0,001, +0,010 na Tabela principal). B_NX só conta eventos brandos dentro do bloco K×K. Ele chega a 'ver' as intrusões duras, que são o que o usuário percebe como falsos vizinhos? A frase do resumo 'extrusive at 30 in all four models' não deveria ser 'B_NX negativo'?"
+**How it would be put.** "The whole evaluation is in 3D, but most of the literature on the evaluation of projections, and your own scope document, according to the comment in `experiment.py`, works in 2D. Sedlmair, Munzner & Tory concluded that interactive 3D scatterplots rarely help and often hurt class separation. What is the scientific argument for 3D? And do the metrics you report (all in 3D) correspond to what the user sees on the screen, which is always a 2D view?"
 
-**Por que pergunto.**
-- l. 66–68 (resumo).
+**Why I ask.**
+- `projection.py` l. 14 (`N_COMPONENTS = 3`) and `experiment.py` l. 112–113 ("the scope document's setting" is 2D, and even so the paper reports only 3D).
+- l. 796–798 admits that each panel is a single view of a 3D layout.
+
+**Good answer.** Justify 3D by the instrument (immersive navigation), but also report M_T, M_C and B_NX in 2D, which are cheap to compute, because that is the comparison the literature uses. Discuss that the fidelity measured in 3D is an upper bound on what a 2D view shows.
+
+**Source.** Sedlmair, Munzner & Tory (2013), IEEE TVCG (InfoVis): https://www.cs.ubc.ca/labs/imager/tr/2013/ScatterplotEval/ (interactive 3D "rarely helps but often hurts in terms of poorer class separation and usability"; 2D is often "good enough").
+
+---
+
+### Q9. B_NX and B_TC disagree: which one do you believe, and what does B_NX really measure?
+**Priority: medium. Type: (b).**
+
+**How it would be put.** "You yourself show that, with p=30, B_NX is clearly negative (extrusive) while B_TC is positive in three models (+0.005, +0.001, +0.010 in the main Table). B_NX only counts mild events within the K×K block. Does it actually 'see' the hard intrusions, which are what the user perceives as false neighbours? Should the abstract's sentence 'extrusive at 30 in all four models' not be 'negative B_NX'?"
+
+**Why I ask.**
+- l. 66–68 (abstract).
 - l. 915–921 ("Two behaviour indicators, two views").
-- Tabela `tab:main`, coluna B_TC para t-SNE p=30.
-- l. 258–262 (o argumento de que uma intrusão dura gera K−r extrusões brandas é um argumento, não uma identidade: um par de trocas também gera eventos brandos sem nenhuma intrusão dura).
+- Table `tab:main`, column B_TC for t-SNE p=30.
+- l. 258–262 (the argument that a hard intrusion generates K−r mild extrusions is an argument, not an identity: a pair of swaps also generates mild events without any hard intrusion).
 
-**Boa resposta.** Explicar que B_NX é um saldo de eventos brandos e um indicador indireto do tipo de erro. Relatar as contagens brutas de intrusões e extrusões duras ponderadas (os somandos de M_T e M_C) ou, melhor, precisão e recuperação de vizinhança (Venna et al., 2010), que correspondem diretamente a "falsos vizinhos" e "vizinhos perdidos". Trocar "intrusive/extrusive" por "B_NX positivo/negativo" onde não houver concordância dos dois indicadores.
+**Good answer.** Explain that B_NX is a balance of mild events and an indirect indicator of the type of error. Report the raw counts of weighted hard intrusions and extrusions (the summands of M_T and M_C) or, better, neighbourhood precision and recall (Venna et al., 2010), which correspond directly to "false neighbours" and "missed neighbours". Replace "intrusive/extrusive" by "positive/negative B_NX" where the two indicators do not agree.
 
-**Fontes.**
-- Lee & Verleysen (2008): http://proceedings.mlr.press/v4/lee08a/lee08a.pdf (verifiquei: U_N e U_X são somados sobre os triângulos que o artigo diz, e B_NX = U_N − U_X com "positivo = intrusivo"; a afirmação do artigo, l. 253–256, de que a versão de 2008 dá o mesmo valor está correta).
-- Venna, Peltonen, Nybo, Aidos & Kaski (2010), JMLR 11: https://jmlr.org/papers/v11/venna10a.html (equilíbrio entre precisão e recuperação na visualização).
-- Não consegui abrir Lee & Verleysen (2009) em Neurocomputing (ScienceDirect recusou): a citação da l. 257–258 não foi verificada por mim.
-
----
-
-### P10. O que as figuras alinhadas por Procrustes à PCA podem e não podem mostrar?
-**Prioridade: média. Tipo: (b) e (d).**
-
-**Como seria dita.** "Você rotaciona todo layout para a PCA do modelo e desenha os eixos PC1, PC2 e PC3. Mas a t-SNE já é inicializada pela PCA, então o alinhamento favorece a semelhança visual da t-SNE com a PCA. E, num layout de t-SNE rotacionado, os eixos 'PC1' a 'PC3' não significam nada. Além disso, o texto diz que a cauda de palavras funcionais do Qwen está 'visível na Fig. projections-gemma', que é a figura do Gemma. Que afirmações do texto se apoiam em impressão visual de uma única vista 2D de uma nuvem 3D?"
-
-**Por que pergunto.**
-- l. 792–801 (o alinhamento "changes neither the neighbour ranks nor any measure", o que é correto, porque Procrustes ortogonal com reflexão preserva distâncias; ver `make_projection_gif.py` l. 64–67).
-- Legendas das Figs. `projections-gemma` e `umap-models` (l. 809–823), com afirmações qualitativas: "evenly filled ball", "separate island", "overlap the most".
-- l. 945–948: incoerência entre o Qwen no texto e a figura do Gemma.
-- Escalas diferentes: o viewer usa o percentil 99 e as figuras o percentil 90 (`make_projection_gif.py` l. 5–8).
-
-**Boa resposta.** Rotular os eixos como "orientação da PCA de referência" ou retirá-los dos painéis não-PCA. Corrigir a referência Qwen/Gemma. Ancorar cada afirmação visual de legenda num número (por exemplo, "ilha" ↔ acurácia kNN das palavras funcionais), ou marcar como ilustrativa. Mostrar 2 a 3 vistas ortogonais ou a vista 2D nativa.
-
-**Fonte.** Sem fonte externa: a crítica é sobre o próprio texto e o código.
+**Sources.**
+- Lee & Verleysen (2008): http://proceedings.mlr.press/v4/lee08a/lee08a.pdf (I checked: U_N and U_X are summed over the triangles the paper says, and B_NX = U_N − U_X with "positive = intrusive"; the paper's claim, l. 253–256, that the 2008 version gives the same value is correct).
+- Venna, Peltonen, Nybo, Aidos & Kaski (2010), JMLR 11: https://jmlr.org/papers/v11/venna10a.html (balance between precision and recall in visualisation).
+- I could not open Lee & Verleysen (2009) in Neurocomputing (ScienceDirect refused): the citation at l. 257–258 was not verified by me.
 
 ---
 
-### P11. Perplexidade 5 "congelada" e UMAP/Isomap com 15 vizinhos: as escalas de vizinhança são comparáveis?
-**Prioridade: média. Tipo: (c).**
+### Q10. What can and cannot the figures aligned by Procrustes to the PCA show?
+**Priority: medium. Type: (b) and (d).**
 
-**Como seria dita.** "Qual foi o critério para congelar p=5 na proposta? Kobak & Berens sugerem combinar 30 com perplexidade ≈ N/100 em amostras pequenas. A UMAP com n_neighbors=15 e a Isomap com 15 operam em outra escala. Comparar 'algoritmos' com escalas de vizinhança diferentes não mistura algoritmo com hiperparâmetro, exatamente o problema que você denuncia para a t-SNE? Por que não há varredura de n_neighbors e min_dist da UMAP, se a própria documentação diz que n_neighbors controla o equilíbrio local/global e que min_dist controla o empacotamento (e, portanto, sua medida de densidade)?"
+**How it would be put.** "You rotate every layout to the model's PCA and draw the axes PC1, PC2 and PC3. But t-SNE is already initialised by PCA, so the alignment favours the visual similarity of t-SNE to PCA. And, in a rotated t-SNE layout, the axes 'PC1' to 'PC3' mean nothing. Moreover, the text says that the Qwen function-word tail is 'visible in Fig. projections-gemma', which is the Gemma figure. Which claims of the text rest on the visual impression of a single 2D view of a 3D cloud?"
 
-**Por que pergunto.** Tabela `tab:projection-parameters`; l. 882–885 ("a statement ... is a statement about a hyperparameter as much as about the algorithm"), que vale igualmente para UMAP e Isomap. A Discussão sobre densidade (l. 943–951) compara UMAP com min_dist=0,1 sem variar min_dist.
+**Why I ask.**
+- l. 792–801 (the alignment "changes neither the neighbour ranks nor any measure", which is correct, because orthogonal Procrustes with reflection preserves distances; see `make_projection_gif.py` l. 64–67).
+- Captions of Figs. `projections-gemma` and `umap-models` (l. 809–823), with qualitative claims: "evenly filled ball", "separate island", "overlap the most".
+- l. 945–948: inconsistency between Qwen in the text and the Gemma figure.
+- Different scales: the viewer uses the 99th percentile and the figures the 90th percentile (`make_projection_gif.py` l. 5–8).
 
-**Boa resposta.** Justificar p=5 e reconhecer a assimetria. Acrescentar uma pequena grade (por exemplo, UMAP n_neighbors ∈ {5, 15, 30} e min_dist ∈ {0,01; 0,1; 0,5}) ou ao menos limitar as conclusões a "nos parâmetros padrão".
+**Good answer.** Label the axes as "orientation of the reference PCA" or remove them from the non-PCA panels. Fix the Qwen/Gemma reference. Anchor each visual claim of a caption in a number (for example, "island" ↔ kNN accuracy of the function words), or mark it as illustrative. Show 2 to 3 orthogonal views or the native 2D view.
 
-**Fontes.**
-- Documentação da UMAP: https://umap-learn.readthedocs.io/en/latest/parameters.html ("This parameter controls how UMAP balances local versus global structure"; min_dist "controls how tightly UMAP is allowed to pack points together").
+**Source.** No external source: the criticism is about the text and the code themselves.
+
+---
+
+### Q11. "Frozen" perplexity 5 and UMAP/Isomap with 15 neighbours: are the neighbourhood scales comparable?
+**Priority: medium. Type: (c).**
+
+**How it would be put.** "What was the criterion for freezing p=5 in the proposal? Kobak & Berens suggest combining 30 with perplexity ≈ N/100 in small samples. UMAP with n_neighbors=15 and Isomap with 15 operate at another scale. Does comparing 'algorithms' with different neighbourhood scales not mix algorithm with hyperparameter, exactly the problem you denounce for t-SNE? Why is there no sweep of the UMAP n_neighbors and min_dist, if the documentation itself says that n_neighbors controls the local/global balance and that min_dist controls the packing (and, therefore, your density measure)?"
+
+**Why I ask.** Table `tab:projection-parameters`; l. 882–885 ("a statement ... is a statement about a hyperparameter as much as about the algorithm"), which applies equally to UMAP and Isomap. The Discussion on density (l. 943–951) compares UMAP with min_dist=0.1 without varying min_dist.
+
+**Good answer.** Justify p=5 and acknowledge the asymmetry. Add a small grid (for example, UMAP n_neighbors ∈ {5, 15, 30} and min_dist ∈ {0.01, 0.1, 0.5}) or at least limit the conclusions to "at the default parameters".
+
+**Sources.**
+- UMAP documentation: https://umap-learn.readthedocs.io/en/latest/parameters.html ("This parameter controls how UMAP balances local versus global structure"; min_dist "controls how tightly UMAP is allowed to pack points together").
 - Kobak & Berens (2019): https://pmc.ncbi.nlm.nih.gov/articles/PMC6882829.
 
 ---
 
-### P12. As ordens de vizinhos no espaço original são estáveis o suficiente para a métrica?
-**Prioridade: baixa-média. Tipo: (b) e (c).**
+### Q12. Are the neighbour orderings in the original space stable enough for the metric?
+**Priority: low-medium. Type: (b) and (c).**
 
-**Como seria dita.** "Com distâncias de cosseno tão concentradas, a diferença mediana entre o 10º e o 11º vizinho é de 0,3 a 0,6% da distância. Pequenas perturbações trocariam quem está dentro de N_K. Você desempata por índice. Quanto de M_T(10) é ruído de ordenação perto da fronteira? Você testou a estabilidade de ρ, por exemplo com float32 vs float64 ou com pequeno ruído?"
+**How it would be put.** "With cosine distances so concentrated, the median difference between the 10th and the 11th neighbour is 0.3 to 0.6% of the distance. Small perturbations would swap who is inside N_K. You break ties by index. How much of M_T(10) is ordering noise near the boundary? Did you test the stability of ρ, for example with float32 vs float64 or with small noise?"
 
-**Por que pergunto.** `coranking.py` l. 24–33 (desempate por índice) e l. 202–203 do artigo; meus cálculos de gap relativo e d1/d10 ≈ 0,7. Os embeddings são convertidos para float32 (l. 394), mas as distâncias são calculadas em float64.
+**Why I ask.** `coranking.py` l. 24–33 (tie-breaking by index) and l. 202–203 of the paper; my computations of the relative gap and d1/d10 ≈ 0.7. The embeddings are converted to float32 (l. 394), but the distances are computed in float64.
 
-**Boa resposta.** Mostrar que M_T e Q_NX mudam muito pouco sob ruído pequeno e reamostragem, ou relatar a métrica num intervalo de K (AUC) que é menos sensível à fronteira exata. Citar a concentração de distâncias como limitação.
+**Good answer.** Show that M_T and Q_NX change very little under small noise and resampling, or report the metric over a range of K (AUC), which is less sensitive to the exact boundary. Cite distance concentration as a limitation.
 
-**Fonte.** Radovanović et al. (2010): https://jmlr.org/papers/v11/radovanovic10a.html, sobre o comportamento do K-NN em alta dimensão.
+**Source.** Radovanović et al. (2010): https://jmlr.org/papers/v11/radovanovic10a.html, on the behaviour of K-NN in high dimension.
 
 ---
 
-## Observações menores (para a ata, não para arguição oral)
-- (d) l. 450–451 promete escrever todos os padrões, mas `init`, `n_epochs`, `spread` e `negative_sample_rate` da UMAP, e `eigen_solver`/`path_method` da Isomap, não estão na Tabela de parâmetros.
-- (c) As curvas da Fig. `curves_bnx` não têm faixas de DP, embora as 5 sementes existam para t-SNE e UMAP.
-- (d) A legenda da Fig. `curves_bnx` diz "|B_NX| ≤ 0.015" para BERT p=5. Na figura, o valor em K=20 parece próximo de −0,012, dentro do limite, mas o limite foi ajustado depois (l. 1026–1028). Isso deveria ser dito explicitamente como reformulação pós-hoc.
-- (c) A Isomap com métrica de cosseno no grafo k-NN merece uma frase: a geodésica é calculada sobre distâncias de cosseno, que não são uma métrica (falha a desigualdade triangular). A distância de corda, que é monótona e métrica, seria mais limpa.
+## Minor remarks (for the minutes, not for the oral examination)
+- (d) l. 450–451 promises to write out all the defaults, but the UMAP `init`, `n_epochs`, `spread` and `negative_sample_rate`, and the Isomap `eigen_solver`/`path_method`, are not in the Table of parameters.
+- (c) The curves of Fig. `curves_bnx` have no SD bands, although the 5 seeds exist for t-SNE and UMAP.
+- (d) The caption of Fig. `curves_bnx` says "|B_NX| ≤ 0.015" for BERT p=5. In the figure, the value at K=20 seems close to −0.012, within the limit, but the limit was adjusted afterwards (l. 1026–1028). This should be stated explicitly as a post-hoc reformulation.
+- (c) Isomap with the cosine metric in the k-NN graph deserves a sentence: the geodesic is computed over cosine distances, which are not a metric (they fail the triangle inequality). The chord distance, which is monotone and a metric, would be cleaner.

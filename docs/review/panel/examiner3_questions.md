@@ -1,227 +1,227 @@
-# Examinador 3: arguição preparada
+# Examiner 3: prepared oral examination
 
-Perfil: engenharia de software e computação científica (reprodutibilidade, visualização interativa WebGL/three.js, avaliação de ferramentas, IHC).
-Material lido: `docs/DOCS.tex` (inteiro), `README.md`, `docs/AUDIT.md`, `docs/TEST_PLAN.md`, `.github/workflows/experiment.yml` e `figures.yml`, `app.py`, `ensy/*.py`, `src/` (App, gamepad, SpaceVisualizer, types), `tests/`, `docs/check_gamepad.py`, `docs/bench_frontend.py`, `results/*.json`.
-Repositório conferido em `c9be343` (o `git status` mostra a branch `dev`, não `production` como diz o CONTEXTO; o commit é o mesmo).
+Profile: software engineering and scientific computing (reproducibility, interactive WebGL/three.js visualisation, evaluation of tools, HCI).
+Material read: `docs/DOCS.tex` (in full), `README.md`, `docs/AUDIT.md`, `docs/TEST_PLAN.md`, `.github/workflows/experiment.yml` and `figures.yml`, `app.py`, `ensy/*.py`, `src/` (App, gamepad, SpaceVisualizer, types), `tests/`, `docs/check_gamepad.py`, `docs/bench_frontend.py`, `results/*.json`.
+Repository checked at `c9be343` (`git status` shows the `dev` branch, not `production` as CONTEXT says; the commit is the same).
 
-## O que eu rodei (sem alterar nada no repositório)
+## What I ran (without changing anything in the repository)
 
-1. `pytest -q -p no:playwright tests/test_coranking.py tests/test_quality.py tests/test_projection_threads.py tests/test_projector.py`: **51 passaram** em 2,3 s.
-2. Recálculo independente (script meu, em /tmp) de M_T, Q_NX e B_NX em K = 10 para o PCA dos quatro modelos, a partir de `/mnt/user-data/uploads/embeddings/*.npy`: `sklearn.manifold.trustworthiness` para M_T, interseção de conjuntos de vizinhos para Q_NX e um laço explícito par a par para U_N e U_X. **Bate com `results/main_c2416895b599.json` em 6 casas** (ex.: Qwen M_T 0,829865, Q_NX 0,205023, B_NX −0,006849).
-3. `python -m ensy.compare` entre o resultado canônico e os artefatos das execuções de CI 51204333839 (Xeon 8370C, AVX-512, já com kernels e threads fixos) e 51197014634 (EPYC 9V74, kernels SkylakeX, antes da fixação).
-4. Leitura do `environment` gravado nos três JSON canônicos e dos desvios por semente das medidas do escopo em `results/sensitivity_c2416895b599.json`.
-5. Verificação, no scikit-learn 1.6.1 instalado, de que `Isomap` com N = 438 e 3 componentes usa ARPACK com vetor inicial não semeado (`KernelPCA` sem `random_state`). Três execuções seguidas no Qwen deram coordenadas iguais a 4·10⁻¹⁵: o efeito prático é desprezível, mas o parâmetro não está "escrito por extenso".
+1. `pytest -q -p no:playwright tests/test_coranking.py tests/test_quality.py tests/test_projection_threads.py tests/test_projector.py`: **51 passed** in 2.3 s.
+2. Independent recomputation (my own script, in /tmp) of M_T, Q_NX and B_NX at K = 10 for the PCA of the four models, from `/mnt/user-data/uploads/embeddings/*.npy`: `sklearn.manifold.trustworthiness` for M_T, intersection of neighbour sets for Q_NX and an explicit pair-by-pair loop for U_N and U_X. **It matches `results/main_c2416895b599.json` to 6 decimal places** (e.g. Qwen M_T 0.829865, Q_NX 0.205023, B_NX −0.006849).
+3. `python -m ensy.compare` between the canonical result and the artefacts of CI runs 51204333839 (Xeon 8370C, AVX-512, already with fixed kernels and threads) and 51197014634 (EPYC 9V74, SkylakeX kernels, before the pinning).
+4. Reading of the `environment` recorded in the three canonical JSON files and of the per-seed deviations of the scope measures in `results/sensitivity_c2416895b599.json`.
+5. Check, in the installed scikit-learn 1.6.1, that `Isomap` with N = 438 and 3 components uses ARPACK with an unseeded initial vector (`KernelPCA` without `random_state`). Three consecutive runs on Qwen gave coordinates equal to 4·10⁻¹⁵: the practical effect is negligible, but the parameter is not "written out".
 
-## 1. Parecer (curto)
+## 1. Opinion (short)
 
-O ENSy é um trabalho de engenharia acima da média para um TCC: pipeline com hash de dataset, revisões de modelo fixadas, extração por HTTP Range testada bit a bit, `check_claims.py` que confere os números citados no texto, e uma investigação de reprodutibilidade honesta e bem documentada (AUDIT, seção 4). O co-ranking está correto: recalculei M_T, Q_NX e B_NX de forma independente e bateu. As fragilidades estão em três frentes. (i) A contribuição "instrumento interativo" (título e contribuição 3) não tem nenhuma avaliação: nem estudo com usuários, nem estudo de caso, nem desempenho reportado no artigo, e o trabalho não se posiciona frente a ferramentas anteriores que já mostram vizinhos falsos e ausentes. (ii) "Reproduzível" está usado de forma mais forte do que os dados sustentam: os números canônicos vêm de um commit anterior à fixação de threads, o arquivo não registra o que o artigo diz que registra, o CI compara mas nunca reprova, e "bit a bit" convive com diferenças de 10⁻⁶ na mesma CPU. (iii) O aparato protege a exatidão de uma semente cuja própria variância (e a variância entre plataformas que o próprio autor mediu) é da ordem das diferenças usadas em H1 e H2. Nada disso invalida o trabalho, mas a banca vai explorar cada ponto. Recomendo aprovação condicionada a ajustes de redação e escopo das afirmações.
+ENSy is a piece of engineering above the average for a TCC (undergraduate thesis): pipeline with a dataset hash, pinned model revisions, extraction by HTTP Range tested bit for bit, `check_claims.py` checking the numbers cited in the text, and an honest and well-documented reproducibility investigation (AUDIT, section 4). The co-ranking is correct: I recomputed M_T, Q_NX and B_NX independently and it matched. The weaknesses are on three fronts. (i) The "interactive instrument" contribution (title and contribution 3) has no evaluation at all: no user study, no case study, no performance reported in the paper, and the work does not position itself relative to earlier tools that already show false and missing neighbours. (ii) "Reproducible" is used more strongly than the data support: the canonical numbers come from a commit prior to the pinning of threads, the file does not record what the paper says it records, the CI compares but never fails, and "bit for bit" coexists with differences of 10⁻⁶ on the same CPU. (iii) The apparatus protects the exactness of a seed whose own variance (and the cross-platform variance the author themself measured) is of the order of the differences used in H1 and H2. None of this invalidates the work, but the examination panel will exploit each point. I recommend approval conditional on adjustments to the wording and scope of the claims.
 
-## 2. Perguntas (da mais difícil para a mais fácil)
+## 2. Questions (from hardest to easiest)
 
-Legenda: (a) erro factual ou metodológico; (b) fragilidade que a banca exploraria; (c) sugestão de melhoria; (d) redação. Prioridade entre colchetes.
-
----
-
-### P1. Qual é exatamente a contribuição de engenharia, e o que o ENSy faz que o estado da arte de visualização de qualidade de projeções não fazia? (b) [alta]
-
-**Pergunta.** O artigo diz que o ENSy "não é o objeto de estudo, mas o instrumento", e ao mesmo tempo o título e a contribuição 3 o apresentam como contribuição. O probing com vizinhos verdadeiros, falsos e ausentes e a coloração por ponto de uma medida de qualidade já existem na literatura de visual analytics de projeções, por exemplo em Martins et al. (2014), que trata explicitamente de "finding false and missing neighbors" em projeções 2D e 3D e da dependência desses erros em relação ao algoritmo e aos parâmetros. Não há seção de trabalhos relacionados no artigo. O que é novo: a decomposição B_NX,i? a integração? a aplicação a input embeddings? a interoperabilidade com o TF Projector?
-
-**Trecho que motiva.**
-- `DOCS.tex` l. 40 a 41 (título: "An Interactive Instrument for Measuring...").
-- l. 101 a 106: "ENSy addresses this gap. It is not the object of study of the thesis but the instrument that produces its evidence".
-- l. 135 a 138: contribuição 3, "An interactive instrument: a WebGL viewer with a reference-partition colouring, a behaviour map of B_NX,i(K) and neighbourhood probing".
-- Seção 2 (l. 145 a 343) é só "Background" de métodos; nenhuma ferramenta de diagnóstico de projeção é citada além do TF Embedding Projector (l. 577, 642).
-
-**Boa resposta.** Reconhecer a linha anterior (Martins et al. 2014; Nonato e Aupetit, já citado como r3, é um survey que cobre essas técnicas de "layout enrichment") e delimitar a novidade com precisão. Por exemplo: (1) a decomposição exata B_NX,i com média igual a B_NX, testada, como camada visual, coisa que não aparece nas fontes citadas; (2) o pipeline reprodutível integrado ao visualizador (os números da tela vêm do mesmo código das tabelas); (3) ida e volta com o TF Projector medindo layouts externos; (4) a aplicação a input embeddings de quatro LMs. Ideal: acrescentar uma subseção curta "Related tools" com 3 ou 4 referências e uma tabela comparando ENSy, TF Projector, ZADU e Martins et al. por recurso (métricas por ponto, 3D, probing, reprodutibilidade, importação externa).
-
-**Fontes (abertas).**
-- Martins, Coimbra, Minghim, Telea, "Visual analysis of dimensionality reduction quality for parameterized projections", *Computers & Graphics* 41:26 a 42, 2014, doi:10.1016/j.cag.2014.01.006: https://research.ucc.ie/en/publications/visual-analysis-of-dimensionality-reduction-quality-for-parameter/
-- Jeon et al., ZADU (r26), lista medidas locais, de cluster e globais implementadas: https://arxiv.org/abs/2308.00282
+Legend: (a) factual or methodological error; (b) weakness the examination panel would exploit; (c) suggestion for improvement; (d) wording. Priority in brackets.
 
 ---
 
-### P2. Onde está a avaliação da ferramenta interativa? E por que 3D, se a literatura empírica indica que 3D interativo raramente ajuda? (b) [alta]
+### Q1. What exactly is the engineering contribution, and what does ENSy do that the state of the art in visualising projection quality did not? (b) [high]
 
-**Pergunta.** Não há estudo com usuários, nem teste de usabilidade, nem estudo de caso com um analista externo, nem sequer um relato estruturado de uso. Os critérios de aceite do TEST_PLAN para a interface (UI-1 a UI-7, OBJ-1, OBJ-4) são funcionais ("carrega sem erro", "a câmera se move"), não de eficácia. Como o senhor sabe que o behaviour map e o probing ajudam alguém a não ser enganado por uma projeção, que é a motivação declarada na introdução? E qual foi a justificativa para 3D com voo 6-DOF, dado que Sedlmair, Munzner e Tory (2013) concluem que 2D costuma ser "good enough" e que 3D interativo "rarely helps but often hurts in terms of poorer class separation and usability"?
+**Question.** The paper says that ENSy "is not the object of study, but the instrument", and at the same time the title and contribution 3 present it as a contribution. Probing with true, false and missing neighbours and per-point colouring by a quality measure already exist in the visual analytics literature on projections, for example in Martins et al. (2014), which deals explicitly with "finding false and missing neighbors" in 2D and 3D projections and with the dependence of these errors on the algorithm and the parameters. There is no related work section in the paper. What is new: the decomposition B_NX,i? the integration? the application to input embeddings? the interoperability with the TF Projector?
 
-**Trecho que motiva.**
-- `DOCS.tex` l. 96 a 99: "Without measuring these distortions, a reader cannot tell which visual clusters belong to the model and which were created by the projection." (motivação centrada no leitor humano).
-- l. 626 a 640 (voo 6-DOF, três câmeras, minimapa, gamepad): só descrição, sem avaliação.
-- `TEST_PLAN.md` l. 48 e 51 (OBJ-1 e OBJ-4, tipo MAN, critério funcional).
-- Busca no `.tex` por "usab", "user stud", "participant": zero ocorrências.
+**Passage that motivates it.**
+- `DOCS.tex` l. 40 to 41 (title: "An Interactive Instrument for Measuring...").
+- l. 101 to 106: "ENSy addresses this gap. It is not the object of study of the thesis but the instrument that produces its evidence".
+- l. 135 to 138: contribution 3, "An interactive instrument: a WebGL viewer with a reference-partition colouring, a behaviour map of B_NX,i(K) and neighbourhood probing".
+- Section 2 (l. 145 to 343) is only "Background" on methods; no projection diagnosis tool is cited besides the TF Embedding Projector (l. 577, 642).
 
-**Boa resposta.** Admitir que a ferramenta não foi avaliada com usuários e escolher uma de duas saídas honestas: (1) rebaixar a contribuição 3 para "instrumento de inspeção usado pelo autor para produzir e auditar a evidência", com as métricas calculadas sem interface (o que é verdade: `ensy.experiment` não depende do frontend); ou (2) fazer, antes da versão final, uma avaliação pequena e bem desenhada, por exemplo 5 a 8 participantes com tarefas definidas ("qual destes agrupamentos é artefato da projeção?") com e sem as camadas de diagnóstico, mais o SUS ao final. Enquadrar no modelo aninhado de Munzner: o trabalho valida bem os níveis de algoritmo e de codificação (métricas testadas), mas não o nível de tarefa e domínio. Para o 3D, justificar com o fato de as métricas serem calculadas em 3D e de o artigo reportar também a projeção 2D (ver P8), ou declarar o 3D como escolha não validada.
+**Good answer.** Acknowledge the earlier line of work (Martins et al. 2014; Nonato and Aupetit, already cited as r3, is a survey that covers these "layout enrichment" techniques) and delimit the novelty precisely. For example: (1) the exact decomposition B_NX,i with mean equal to B_NX, tested, as a visual layer, something that does not appear in the cited sources; (2) the reproducible pipeline integrated with the viewer (the numbers on the screen come from the same code as the tables); (3) round trip with the TF Projector measuring external layouts; (4) the application to input embeddings of four LMs. Ideally: add a short subsection "Related tools" with 3 or 4 references and a table comparing ENSy, TF Projector, ZADU and Martins et al. by feature (per-point metrics, 3D, probing, reproducibility, external import).
 
-**Fontes (abertas).**
+**Sources (opened).**
+- Martins, Coimbra, Minghim, Telea, "Visual analysis of dimensionality reduction quality for parameterized projections", *Computers & Graphics* 41:26 to 42, 2014, doi:10.1016/j.cag.2014.01.006: https://research.ucc.ie/en/publications/visual-analysis-of-dimensionality-reduction-quality-for-parameter/
+- Jeon et al., ZADU (r26), lists implemented local, cluster and global measures: https://arxiv.org/abs/2308.00282
+
+---
+
+### Q2. Where is the evaluation of the interactive tool? And why 3D, if the empirical literature indicates that interactive 3D rarely helps? (b) [high]
+
+**Question.** There is no user study, no usability test, no case study with an external analyst, not even a structured report of use. The TEST_PLAN acceptance criteria for the interface (UI-1 to UI-7, OBJ-1, OBJ-4) are functional ("loads without error", "the camera moves"), not of effectiveness. How do you know that the behaviour map and probing help anyone not to be misled by a projection, which is the motivation declared in the introduction? And what was the justification for 3D with 6-DOF flight, given that Sedlmair, Munzner and Tory (2013) conclude that 2D is usually "good enough" and that interactive 3D "rarely helps but often hurts in terms of poorer class separation and usability"?
+
+**Passage that motivates it.**
+- `DOCS.tex` l. 96 to 99: "Without measuring these distortions, a reader cannot tell which visual clusters belong to the model and which were created by the projection." (motivation centred on the human reader).
+- l. 626 to 640 (6-DOF flight, three cameras, minimap, gamepad): description only, no evaluation.
+- `TEST_PLAN.md` l. 48 and 51 (OBJ-1 and OBJ-4, type MAN, functional criterion).
+- Search of the `.tex` for "usab", "user stud", "participant": zero occurrences.
+
+**Good answer.** Admit that the tool was not evaluated with users and choose one of two honest ways out: (1) downgrade contribution 3 to "inspection instrument used by the author to produce and audit the evidence", with the metrics computed without the interface (which is true: `ensy.experiment` does not depend on the frontend); or (2) carry out, before the final version, a small, well-designed evaluation, for example 5 to 8 participants with defined tasks ("which of these groupings is an artefact of the projection?") with and without the diagnostic layers, plus the SUS at the end. Frame it in Munzner's nested model: the work validates the algorithm and encoding levels well (tested metrics), but not the task and domain level. For 3D, justify it by the fact that the metrics are computed in 3D and that the paper also reports the 2D projection (see Q8), or declare 3D as an unvalidated choice.
+
+**Sources (opened).**
 - Sedlmair, Munzner, Tory, "Empirical Guidance on Scatterplot and Dimension Reduction Technique Choices", IEEE TVCG (InfoVis 2013): https://www.tableau.com/research/publications/empirical-guidance-scatterplot-and-dimension-reduction-technique-choices
-- Munzner, "A Nested Model for Visualization Design and Validation", IEEE TVCG 15(6):921 a 928, 2009: https://www.cs.ubc.ca/labs/imager/tr/2009/NestedModel/
-- Brooke, "SUS: A Retrospective" (origem do SUS; cita Tullis e Stetson 2004: resultados confiáveis com cerca de 8 a 12 usuários): https://uxpa.org/?p=3799
+- Munzner, "A Nested Model for Visualization Design and Validation", IEEE TVCG 15(6):921 to 928, 2009: https://www.cs.ubc.ca/labs/imager/tr/2009/NestedModel/
+- Brooke, "SUS: A Retrospective" (origin of the SUS; cites Tullis and Stetson 2004: reliable results with about 8 to 12 users): https://uxpa.org/?p=3799
 
 ---
 
-### P3. O que "reproduzível" significa neste trabalho, e as afirmações do artigo sobre o pipeline são verdadeiras para os números publicados? (a) [alta]
+### Q3. What does "reproducible" mean in this work, and are the paper's claims about the pipeline true for the published numbers? (a) [high]
 
-**Pergunta.** Pela terminologia da ACM, há repetibilidade (mesma equipe, mesmo sistema), reprodutibilidade (outra equipe, mesmos artefatos) e replicabilidade (outra equipe, outro sistema). Em qual nível o ENSy está, e com que precisão? Quatro inconsistências concretas:
-1. Os números canônicos vêm do commit `62263974` ("ci: fix OpenBLAS kernel family"), **anterior** ao commit `c0df84a` ("fix: pin threads for stochastic projections"). O artigo diz "The pipeline now fixes both [...] and records them with every result", mas o `environment` dos três JSON canônicos não tem os campos `projection_threads` nem `kernel_env` (que `experiment.py` l. 82 a 83 grava hoje), e registra um pool OpenMP com `num_threads: 2` ao lado de outro com 4, além de duas cópias de OpenBLAS (0.3.27 e 0.3.28). Ou seja: os números publicados não foram produzidos pelo pipeline descrito.
-2. "Bit for bit" (Apêndice A, passo 4) e "exactly" contra o próprio AUDIT: duas execuções no mesmo modelo de CPU diferem em 1,1·10⁻⁶; o i9 difere do canônico em 2,1·10⁻⁶ no Isomap, enquanto a l. 996 diz que Isomap "reproduce[s] exactly everywhere".
-3. O passo de comparação do CI chama `ensy.compare` **sem `--strict`**, logo nunca falha: o workflow fica verde com UMAP diferindo em 0,07. As medidas da sensibilidade não são comparadas, e `tests/test_quality.py`, `test_projector.py` e `test_projection_threads.py` não fazem parte da "validation suite" do CI.
-4. "Library defaults are written out so that results do not depend on the installed version's defaults": não vale para UMAP (`n_epochs`, `init`, `learning_rate`, `negative_sample_rate` etc. não estão em `PARAMS`) nem para Isomap (`eigen_solver='auto'` resolve para ARPACK com vetor inicial não semeado).
+**Question.** In the ACM terminology, there is repeatability (same team, same system), reproducibility (another team, same artefacts) and replicability (another team, another system). At which level is ENSy, and with what precision? Four concrete inconsistencies:
+1. The canonical numbers come from commit `62263974` ("ci: fix OpenBLAS kernel family"), **prior** to commit `c0df84a` ("fix: pin threads for stochastic projections"). The paper says "The pipeline now fixes both [...] and records them with every result", but the `environment` of the three canonical JSON files has neither the `projection_threads` nor the `kernel_env` fields (which `experiment.py` l. 82 to 83 records today), and it records an OpenMP pool with `num_threads: 2` next to another with 4, as well as two copies of OpenBLAS (0.3.27 and 0.3.28). That is: the published numbers were not produced by the pipeline described.
+2. "Bit for bit" (Appendix A, step 4) and "exactly" against the AUDIT itself: two runs on the same CPU model differ by 1.1·10⁻⁶; the i9 differs from the canonical one by 2.1·10⁻⁶ in Isomap, while l. 996 says that Isomap "reproduce[s] exactly everywhere".
+3. The CI comparison step calls `ensy.compare` **without `--strict`**, so it never fails: the workflow stays green with UMAP differing by 0.07. The sensitivity measures are not compared, and `tests/test_quality.py`, `test_projector.py` and `test_projection_threads.py` are not part of the CI "validation suite".
+4. "Library defaults are written out so that results do not depend on the installed version's defaults": this does not hold for UMAP (`n_epochs`, `init`, `learning_rate`, `negative_sample_rate` etc. are not in `PARAMS`) nor for Isomap (`eigen_solver='auto'` resolves to ARPACK with an unseeded initial vector).
 
-Além disso, as capturas de tela do artigo foram feitas em outubro num Windows, e o próprio texto admite que os valores visíveis nos painéis de t-SNE e UMAP podem não bater com as tabelas.
+In addition, the paper's screenshots were taken in October on Windows, and the text itself admits that the values visible in the t-SNE and UMAP panels may not match the tables.
 
-**Trecho que motiva.**
-- `DOCS.tex` l. 130 a 134 (contribuição 2: "a continuous-integration run that rebuilds the dataset and reproduces the results"); l. 449 a 451 (defaults); l. 498 a 503 ("compares its numbers with the committed results"); l. 547 a 552 (capturas); l. 996 ("reproduce exactly everywhere"); l. 1009 a 1011 ("now fixes both [...] and records them with every result"); l. 1065 a 1067 ("match bit for bit").
-- Rodapé das Tabelas IV, V e VI: "commit 62263974".
-- `.github/workflows/experiment.yml` l. 69 a 70 (suíte do CI) e l. 94 a 103 (compare sem `--strict`); `ensy/compare.py` l. 72 a 73.
-- `docs/AUDIT.md` l. 164 (1,1·10⁻⁶ na repetição), l. 213 (Isomap ≤ 2,1·10⁻⁶), l. 334 (capturas pendentes).
-- `ensy/projection.py` l. 77 a 79 (UMAP e Isomap com poucos parâmetros explícitos).
+**Passage that motivates it.**
+- `DOCS.tex` l. 130 to 134 (contribution 2: "a continuous-integration run that rebuilds the dataset and reproduces the results"); l. 449 to 451 (defaults); l. 498 to 503 ("compares its numbers with the committed results"); l. 547 to 552 (screenshots); l. 996 ("reproduce exactly everywhere"); l. 1009 to 1011 ("now fixes both [...] and records them with every result"); l. 1065 to 1067 ("match bit for bit").
+- Footer of Tables IV, V and VI: "commit 62263974".
+- `.github/workflows/experiment.yml` l. 69 to 70 (CI suite) and l. 94 to 103 (compare without `--strict`); `ensy/compare.py` l. 72 to 73.
+- `docs/AUDIT.md` l. 164 (1.1·10⁻⁶ on the repetition), l. 213 (Isomap ≤ 2.1·10⁻⁶), l. 334 (pending screenshots).
+- `ensy/projection.py` l. 77 to 79 (UMAP and Isomap with few explicit parameters).
 
-**Boa resposta.** Definir o nível com precisão: repetibilidade bit a bit para t-SNE e UMAP só no mesmo stack de software, kernels e threads, em CPU sem AVX-512; reprodutibilidade dentro de uma tolerância declarada (por exemplo 10⁻⁵ nas métricas) para PCA e Isomap em qualquer plataforma; replicabilidade não reivindicada. Corrigir os itens: (1) reexecutar a matriz canônica no commit atual (ou mostrar que a execução 51210234106 do workflow de figuras, já com o código atual, bateu a 10⁻⁶) e regerar os JSON com `projection_threads`; (2) trocar "bit for bit" por "to 10⁻⁶"; (3) `--strict` no CI para PCA, PCA-NC e Isomap, e para t-SNE quando o runner não tiver AVX-512; incluir `test_quality.py` na suíte; (4) escrever todos os parâmetros do UMAP e o `eigen_solver` do Isomap; (5) regerar as capturas.
+**Good answer.** Define the level precisely: bit-for-bit repeatability for t-SNE and UMAP only on the same software stack, kernels and threads, on a CPU without AVX-512; reproducibility within a declared tolerance (for example 10⁻⁵ on the metrics) for PCA and Isomap on any platform; replicability not claimed. Fix the items: (1) rerun the canonical matrix at the current commit (or show that run 51210234106 of the figures workflow, already with the current code, matched to 10⁻⁶) and regenerate the JSON files with `projection_threads`; (2) replace "bit for bit" by "to 10⁻⁶"; (3) `--strict` in CI for PCA, PCA-NC and Isomap, and for t-SNE when the runner has no AVX-512; include `test_quality.py` in the suite; (4) write out all the UMAP parameters and the Isomap `eigen_solver`; (5) regenerate the screenshots.
 
-**Fontes (abertas).**
-- ACM, "Artifact Review and Badging" (definições de repeatability, reproducibility, replicability): https://www.acm.org/publications/policies/artifact-review-and-badging-current
-- Documentação do UMAP sobre reprodutibilidade (a compatibilidade com a série 0.5.x vale "provided that the platform and dependency versions are the same"; cita Numba, NumPy e seu BLAS, SciPy, scikit-learn e PyNNDescent): https://umap-learn.readthedocs.io/en/latest/reproducibility.html
-
----
-
-### P4. As conclusões de H1 e H2 resistem à variação que o próprio senhor mediu (entre sementes e entre plataformas)? (a) [alta]
-
-**Pergunta.** Todo o esforço de reprodutibilidade garante a exatidão de **uma** semente (42). Mas:
-- O artigo diz que a mudança entre plataformas foi "comparable to the seed-to-seed spread". Rodei `ensy.compare` contra a execução 51204333839 (AVX-512, já com threads e kernels fixos): no UMAP do Qwen, B_NX(10) muda 0,0365, contra uma **amplitude** de 0,0119 entre as cinco sementes (desvio 0,0046). É três vezes a amplitude, não "comparável".
-- Nas medidas do escopo a sensibilidade é muito maior e não aparece no artigo: o JSON de sensibilidade dá, para r_dens(10), Gemma t-SNE p30 0,468 ± 0,164 e GPT-2 t-SNE p5 0,379 ± 0,136; para DB, BERT t-SNE p30 2,302 ± 0,420 e Gemma t-SNE p30 1,456 ± 0,101.
-- A H1 usa "in Gemma 2, Isomap's [density correlation] is 0.01 higher" que a do t-SNE p30, cujo desvio entre sementes é 0,164. Na execução 51197014634 (kernels SkylakeX) essa ordem se inverte (t-SNE p30 passa a ser o maior nos quatro modelos) e r_dens do GPT-2 t-SNE p5 vai de 0,28 para 0,52.
-- A H2 usa "t-SNE at perplexity 30 has a higher (worse) DB than PCA in three of the four models": no Gemma, PCA 1,409 contra t-SNE p30 1,345 (semente 42), mas a média entre sementes é 1,456 ± 0,101; na execução SkylakeX o valor é 1,564, e a frase viraria "quatro de quatro".
-
-O protocolo (l. 493 a 494) diz que H3 seria lida "against the seed-to-seed spread". Por que H1 e H2 não?
-
-**Trecho que motiva.**
-- `DOCS.tex` l. 923 a 941 (H1 a H3 por partes); l. 999 a 1001 ("changed their metrics by up to 0.05, an amount comparable to the seed-to-seed spread"); Tabela VII (l. 829 a 854), que mostra M_T, B_NX, s e ρ_D, mas omite DB, SNS e r_dens, cujos desvios estão no JSON.
-- `results/sensitivity_c2416895b599.json`, campo `quality` de cada configuração.
-
-**Boa resposta.** Reconhecer que as afirmações ordinais de H1 e H2 que dependem de diferenças menores que um desvio entre sementes não são sustentadas; reescrevê-las com médias e desvios (ou amplitudes) das cinco sementes; acrescentar DB, SNS e r_dens à Tabela VII; e corrigir a frase "comparable to the seed-to-seed spread" com os números. A conclusão qualitativa de H1 ("nenhuma técnica é a melhor em tudo") provavelmente continua de pé; a de H3 também (UMAP SNS 0,456 ± 0,013 contra t-SNE p30 0,351 ± 0,009 no GPT-2, por exemplo). O ponto de engenharia: reprodutibilidade bit a bit de uma semente não substitui a quantificação da variância, como o próprio artigo diz na l. 1031 a 1032.
-
-**Fonte.** Não aplicável (os números são do próprio repositório; comando declarado na seção "O que eu rodei").
+**Sources (opened).**
+- ACM, "Artifact Review and Badging" (definitions of repeatability, reproducibility, replicability): https://www.acm.org/publications/policies/artifact-review-and-badging-current
+- UMAP documentation on reproducibility (compatibility within the 0.5.x series holds "provided that the platform and dependency versions are the same"; it cites Numba, NumPy and its BLAS, SciPy, scikit-learn and PyNNDescent): https://umap-learn.readthedocs.io/en/latest/reproducibility.html
 
 ---
 
-### P5. A limitação do UMAP em AVX-512: qual é a hipótese de causa, e por que fixar 4 threads para um UMAP que, com semente fixa, já otimiza o layout numa thread só? (b) [média alta]
+### Q4. Do the conclusions of H1 and H2 withstand the variation that you yourself measured (between seeds and between platforms)? (a) [high]
 
-**Pergunta.** O artigo e o AUDIT registram o que foi tentado (kernels OpenBLAS, `NUMBA_CPU_NAME`, `NPY_DISABLE_CPU_FEATURES`) e que a causa "was not isolated". A documentação do UMAP diz que, com `random_state` fixo, a otimização do layout é single threaded. Então o que exatamente o `N_THREADS = 4` controla no UMAP? E qual etapa diverge: o grafo de k vizinhos aproximado (PyNNDescent), a inicialização espectral (autovetores, com BLAS e ARPACK) ou as épocas de SGD (código Numba)? O senhor comparou os intermediários?
+**Question.** All the reproducibility effort guarantees the exactness of **one** seed (42). But:
+- The paper says that the change between platforms was "comparable to the seed-to-seed spread". I ran `ensy.compare` against run 51204333839 (AVX-512, already with fixed threads and kernels): in Qwen UMAP, B_NX(10) changes by 0.0365, against a **range** of 0.0119 across the five seeds (deviation 0.0046). It is three times the range, not "comparable".
+- In the scope measures the sensitivity is much greater and does not appear in the paper: the sensitivity JSON gives, for r_dens(10), Gemma t-SNE p30 0.468 ± 0.164 and GPT-2 t-SNE p5 0.379 ± 0.136; for DB, BERT t-SNE p30 2.302 ± 0.420 and Gemma t-SNE p30 1.456 ± 0.101.
+- H1 uses "in Gemma 2, Isomap's [density correlation] is 0.01 higher" than that of t-SNE p30, whose deviation between seeds is 0.164. In run 51197014634 (SkylakeX kernels) this order inverts (t-SNE p30 becomes the largest in all four models) and the r_dens of GPT-2 t-SNE p5 goes from 0.28 to 0.52.
+- H2 uses "t-SNE at perplexity 30 has a higher (worse) DB than PCA in three of the four models": in Gemma, PCA 1.409 against t-SNE p30 1.345 (seed 42), but the mean across seeds is 1.456 ± 0.101; in the SkylakeX run the value is 1.564, and the sentence would become "four of four".
 
-**Trecho que motiva.**
-- `DOCS.tex` l. 1016 a 1023 ("fixing the instruction set for which Numba compiles UMAP did not remove the difference. Its remaining cause was not isolated").
-- `ensy/projection.py` l. 82 a 89 (comentário justifica 4 threads com o t-SNE) e l. 142 a 150 (o mesmo limite aplicado ao UMAP).
-- `docs/AUDIT.md` l. 186 a 200.
+The protocol (l. 493 to 494) says that H3 would be read "against the seed-to-seed spread". Why not H1 and H2?
 
-**Boa resposta.** Uma estratégia de bissecção, não mais variáveis de ambiente: rodar o UMAP por etapas nas duas CPUs e comparar (1) o grafo k-NN (índices e pesos), (2) o embedding inicial, (3) o embedding após N épocas. Se o grafo divergir, testar com vizinhos exatos pré-computados (`precomputed_knn` ou matriz de distâncias), que elimina o PyNNDescent; se divergir só no SGD, a suspeita é aritmética de ponto flutuante dependente de vetorização no código compilado. Isso é hipótese a testar, não conclusão. Sobre as threads, a resposta honesta é que no UMAP elas afetam BLAS e o PyNNDescent, não o laço de SGD, e o comentário do código deveria dizer isso. Alternativa defensável: declarar UMAP como "reprodutível em distribuição" e reportar média e desvio entre sementes como estimativa principal, ficando a semente 42 apenas como exemplo visual.
+**Passage that motivates it.**
+- `DOCS.tex` l. 923 to 941 (H1 to H3 in parts); l. 999 to 1001 ("changed their metrics by up to 0.05, an amount comparable to the seed-to-seed spread"); Table VII (l. 829 to 854), which shows M_T, B_NX, s and ρ_D, but omits DB, SNS and r_dens, whose deviations are in the JSON.
+- `results/sensitivity_c2416895b599.json`, field `quality` of each configuration.
 
-**Fonte (aberta).** https://umap-learn.readthedocs.io/en/latest/reproducibility.html (trecho: "a fixed `random_state` makes layout optimization single threaded so that its immediate updates remain reproducible"). Observação: a página aberta é a versão atual da documentação; não verifiquei se o texto é idêntico para a 0.5.7.
+**Good answer.** Acknowledge that the ordinal claims of H1 and H2 that depend on differences smaller than one deviation between seeds are not supported; rewrite them with means and deviations (or ranges) of the five seeds; add DB, SNS and r_dens to Table VII; and correct the sentence "comparable to the seed-to-seed spread" with the numbers. The qualitative conclusion of H1 ("no technique is the best at everything") probably still stands; that of H3 too (UMAP SNS 0.456 ± 0.013 against t-SNE p30 0.351 ± 0.009 in GPT-2, for example). The engineering point: bit-for-bit reproducibility of one seed does not replace the quantification of variance, as the paper itself says at l. 1031 to 1032.
 
----
-
-### P6. A implementação do co-ranking foi validada contra uma implementação independente em tudo, ou só em M_T e M_C? (b) [média]
-
-**Pergunta.** O resumo e a contribuição 1 dizem "validated against an independent library". Lendo `tests/test_coranking.py`, só M_T e M_C são comparados com código de terceiros (`sklearn.manifold.trustworthiness`). Q_NX é conferido contra uma segunda definição escrita pelo próprio autor; B_NX, B_TC e B_NX,i são conferidos contra casos sintéticos construídos pelo próprio autor e contra uma âncora de sinal. Isso é verificação interna, não validação independente. Por que não comparar Q_NX e R_NX com um pacote existente, por exemplo o pacote R `coRanking`? E como fica o empate de ranks no espaço projetado (desempate por índice), que pode importar em layouts com pontos coincidentes ou importados do TF Projector?
-
-**Trecho que motiva.**
-- `DOCS.tex` l. 63 a 64 ("validated against an independent library and synthetic rank permutations"); l. 121 a 126; l. 510 a 532.
-- `tests/test_coranking.py` l. 81 a 86 (único teste contra biblioteca externa) e l. 89 a 100 (Q_NX contra definição própria).
-
-**Boa resposta.** Precisar a redação: "M_T e M_C idênticos a uma biblioteca independente; Q_NX, B_NX e B_NX,i verificados contra a definição de Lee e Verleysen por permutações sintéticas e uma âncora de sinal". Citar que eu (examinador) recalculei M_T, Q_NX e B_NX para os quatro PCA com código independente e bateu em 6 casas, o que reforça, mas não substitui, um teste versionado contra pacote externo. Para empates: medir quantos empates existem nos 20 layouts (provavelmente zero em float64) e declarar.
-
-**Fonte (aberta).** Pacote `coRanking` (R): "An implementation of the Co-Ranking matrix and derived methods to assess the quality of dimensionality reductions": https://github.com/gdkrmr/coRanking (não verifiquei a lista de funções; a página não a mostra).
+**Source.** Not applicable (the numbers are from the repository itself; command declared in the section "What I ran").
 
 ---
 
-### P7. Qual é a natureza e a cobertura dos testes? O frontend, que tem a maior parte do código, tem algum teste? (b) [média]
+### Q5. The UMAP limitation on AVX-512: what is the causal hypothesis, and why pin 4 threads for a UMAP that, with a fixed seed, already optimises the layout on a single thread? (b) [medium-high]
 
-**Pergunta.** O backend científico tem testes bons e rápidos. Mas:
-- O frontend tem cerca de 5.300 linhas TypeScript (só `SpaceVisualizer.tsx` tem 2.878) e nenhum teste unitário; a verificação é `tsc --noEmit`. Funções que carregam semântica científica foram reimplementadas em TypeScript e não são testadas: `probeSets` (`src/types.ts` l. 128 a 139) duplica `coranking.neighbourhood_probe`; `heatStep` e `heatScale` (`SpaceVisualizer.tsx` l. 67 a 73) definem o arredondamento e o teto ±0,3 descritos no artigo.
-- `tests/test_api.py` faz `pytest.skip` quando o servidor não responde (l. 37 a 38), então "passou" pode significar "não rodou"; ainda há testes herdados do template (`test_embedding_dim_is_896`, cabeçalho "SMVV").
-- `docs/check_gamepad.py` tem verificações dependentes de tempo que falharam sob carga (AUDIT l. 317).
-- Não há medida de cobertura em nenhuma camada.
+**Question.** The paper and the AUDIT record what was tried (OpenBLAS kernels, `NUMBA_CPU_NAME`, `NPY_DISABLE_CPU_FEATURES`) and that the cause "was not isolated". The UMAP documentation says that, with a fixed `random_state`, the layout optimisation is single threaded. So what exactly does `N_THREADS = 4` control in UMAP? And which stage diverges: the approximate k-nearest-neighbour graph (PyNNDescent), the spectral initialisation (eigenvectors, with BLAS and ARPACK) or the SGD epochs (Numba code)? Did you compare the intermediates?
 
-**Trecho que motiva.** `DOCS.tex` l. 589 a 603 (regras do behaviour map e do probing, implementadas só no cliente); `docs/TEST_PLAN.md` l. 32 (AUT-7: "zero erros" de tipagem como critério); `docs/AUDIT.md` l. 317.
+**Passage that motivates it.**
+- `DOCS.tex` l. 1016 to 1023 ("fixing the instruction set for which Numba compiles UMAP did not remove the difference. Its remaining cause was not isolated").
+- `ensy/projection.py` l. 82 to 89 (the comment justifies 4 threads with t-SNE) and l. 142 to 150 (the same limit applied to UMAP).
+- `docs/AUDIT.md` l. 186 to 200.
 
-**Boa resposta.** Separar o que é ciência (testado, com oráculos) do que é interface (verificado manualmente). Assumir a lacuna e propor o mínimo: testes unitários com Vitest para `probeSets`, `heatStep` e a transformação de similaridade da l. 568 a 571 (oráculo: as listas e os valores do backend); um teste de contrato que confira que `/api/projection` devolve os mesmos números de `results/main_*.json` para as configurações determinísticas; `--cov` no pytest para reportar cobertura; tornar os testes que dependem do servidor explícitos (falhar, não pular, quando marcados como `api`).
+**Good answer.** A bisection strategy, not more environment variables: run UMAP stage by stage on the two CPUs and compare (1) the k-NN graph (indices and weights), (2) the initial embedding, (3) the embedding after N epochs. If the graph diverges, test with precomputed exact neighbours (`precomputed_knn` or a distance matrix), which eliminates PyNNDescent; if it diverges only in the SGD, the suspicion is vectorisation-dependent floating-point arithmetic in the compiled code. This is a hypothesis to be tested, not a conclusion. On the threads, the honest answer is that in UMAP they affect BLAS and PyNNDescent, not the SGD loop, and the code comment should say so. A defensible alternative: declare UMAP as "reproducible in distribution" and report the mean and deviation across seeds as the main estimate, with seed 42 kept only as a visual example.
 
-**Fonte.** Não aplicável.
-
----
-
-### P8. A "renderização fiel" é fiel ao quê? O que o usuário vê é uma segunda projeção, não medida. (a) [média]
-
-**Pergunta.** A l. 568 a 571 diz que a transformação de similaridade "preserves all ratios of distances". Isso vale no espaço 3D do mundo, mas a tela é uma projeção perspectiva 3D para 2D, com névoa dependente da profundidade e rótulos colocados só onde não colidem, mais próximos primeiro. Essa segunda redução cria intrusões próprias (a l. 795 a 797 até admite: "points that look close may be apart in depth") e não é medida. Além disso, `experiment.py` calcula a Silhouette numa projeção 2D genuína ("the scope document's setting", l. 110 a 111), o JSON a contém (`silhouette_projected_2d`), o README diz que ela é reportada, mas o artigo não a reporta. Por que o 3D é o caso principal se o documento de escopo previa 2D?
-
-**Trecho que motiva.** `DOCS.tex` l. 566 a 582 ("Faithful rendering"); l. 795 a 797; Tabela de API l. 1123 a 1124 ("a 2D value on request"); `ensy/experiment.py` l. 110 a 121; `README.md` l. 192.
-
-**Boa resposta.** Renomear a seção para algo como "Undistorted placement" e dizer que a fidelidade é do posicionamento 3D, não da imagem; reportar a Silhouette 2D (e idealmente as métricas de co-ranking da projeção 2D) numa tabela suplementar, já que está calculada; justificar o 3D como escolha de inspeção, citando o resultado de Sedlmair et al. (P2) como limitação.
-
-**Fonte (aberta).** Sedlmair, Munzner, Tory 2013 (link em P2).
+**Source (opened).** https://umap-learn.readthedocs.io/en/latest/reproducibility.html (passage: "a fixed `random_state` makes layout optimization single threaded so that its immediate updates remain reproducible"). Remark: the page opened is the current version of the documentation; I did not check whether the text is identical for 0.5.7.
 
 ---
 
-### P9. Desempenho: o único FPS medido é de renderização por software. O ENSy é interativo na máquina de apresentação? E até que N ele escala? (b) [média]
+### Q6. Was the co-ranking implementation validated against an independent implementation in everything, or only in M_T and M_C? (b) [medium]
 
-**Pergunta.** O AUDIT mede 3,7 a 8,7 FPS depois das correções, com WebGL em software ("o WSL não expõe o driver D3D12 ao Mesa"), e marca "A medir: FPS na máquina de apresentação, com GPU". O artigo, que vende um visualizador interativo com voo 6-DOF e "live profiling" (legenda da Fig. 1), não reporta nenhum número de desempenho. Ainda: o servidor limita importações a 3.000 pontos (`EXT_MAX_POINTS`, porque o co-ranking é N × N), limite que não aparece no artigo; a afirmação "about 0.25 s per projection" não tem benchmark versionado; e há uma inconsistência sobre o renderizador (TEST_PLAN l. 158 fala em SwiftShader, `bench_frontend.py` l. 40 a 42 diz que cai no llvmpipe do Mesa).
+**Question.** The abstract and contribution 1 say "validated against an independent library". Reading `tests/test_coranking.py`, only M_T and M_C are compared with third-party code (`sklearn.manifold.trustworthiness`). Q_NX is checked against a second definition written by the author themself; B_NX, B_TC and B_NX,i are checked against synthetic cases built by the author themself and against a sign anchor. This is internal verification, not independent validation. Why not compare Q_NX and R_NX with an existing package, for example the R package `coRanking`? And what about rank ties in the projected space (tie-breaking by index), which may matter in layouts with coincident points or imported from the TF Projector?
 
-**Trecho que motiva.** `DOCS.tex` l. 543 a 546 ("about 0.25 s per projection"), l. 557 a 562 (legenda da Fig. 1), l. 572 a 574 ("one draw call for the cloud regardless of N"); `docs/AUDIT.md` l. 248 a 266 e l. 332; `app.py` l. 58 e l. 369 a 371.
+**Passage that motivates it.**
+- `DOCS.tex` l. 63 to 64 ("validated against an independent library and synthetic rank permutations"); l. 121 to 126; l. 510 to 532.
+- `tests/test_coranking.py` l. 81 to 86 (the only test against an external library) and l. 89 to 100 (Q_NX against the author's own definition).
 
-**Boa resposta.** Rodar `docs/bench_frontend.py` com GPU antes da defesa e reportar FPS mediano e percentil 5, com hardware e navegador, numa tabela pequena (ou num apêndice); explicar que "one draw call regardless of N" vale para os pontos, mas que o custo dos rótulos (canvas 2D por quadro, até 450 rótulos) e do co-ranking (memória O(N²): para N = 3.000, cada matriz de ranks int64 tem cerca de 72 MB) define o limite prático; declarar o limite de 3.000 no artigo; uniformizar o nome do renderizador por software.
+**Good answer.** Make the wording precise: "M_T and M_C identical to an independent library; Q_NX, B_NX and B_NX,i verified against the definition of Lee and Verleysen by synthetic permutations and a sign anchor". Mention that I (the examiner) recomputed M_T, Q_NX and B_NX for the four PCAs with independent code and it matched to 6 decimal places, which reinforces, but does not replace, a versioned test against an external package. For ties: measure how many ties exist in the 20 layouts (probably zero in float64) and declare it.
 
-**Fonte.** Não aplicável (números do próprio repositório).
-
----
-
-### P10. Qual é o propósito científico do controle por gamepad, e por que ele está documentado no artigo se só foi testado com um controle simulado? (b) [média baixa]
-
-**Pergunta.** O apêndice D descreve o mapeamento do DualShock 4 como funcionalidade estabelecida. O próprio README diz "Physical tests are pending". `docs/check_gamepad.py` substitui `navigator.getGamepads` por um objeto JavaScript que já declara `mapping: 'standard'`; portanto ele testa a lógica do ENSy, mas não testa a premissa central do apêndice, que é o navegador aplicar o layout padrão ao DS4 por USB e Bluetooth. A especificação W3C diz que o remapeamento é RECOMMENDED, não obrigatório. Que pergunta de pesquisa o gamepad ajuda a responder?
-
-**Trecho que motiva.** `DOCS.tex` l. 635 a 638 e l. 1160 a 1183 ("which Chromium-based browsers apply to the Sony DualShock 4 over USB and Bluetooth"); `README.md` l. 270; `docs/check_gamepad.py` l. 8 a 11 e l. 30 a 35; `docs/AUDIT.md` l. 349 a 351 ("Não verificado com o controle físico").
-
-**Boa resposta.** Assumir que o gamepad é um recurso de apresentação, não de pesquisa, e que por isso cabe no README e não no artigo (ou num apêndice marcado como "não verificado em hardware"). Antes da defesa, executar GP-1 a GP-11 por USB e Bluetooth no Chrome e registrar o resultado no AUDIT; se não der, retirar do apêndice a afirmação sobre o que o Chromium faz, ou citar a fonte que a sustente.
-
-**Fonte (aberta).** W3C Gamepad, seção de mapeamento padrão ("it is RECOMMENDED that it be remapped to a canonical ordering when possible"; a API não expõe tipo de conexão): https://www.w3.org/TR/gamepad/
+**Source (opened).** `coRanking` package (R): "An implementation of the Co-Ranking matrix and derived methods to assess the quality of dimensionality reductions": https://github.com/gdkrmr/coRanking (I did not check the list of functions; the page does not show it).
 
 ---
 
-### P11. O behaviour map é "colour-blind-safe", mas o probing usa verde e vermelho. Foi verificado? (c) [baixa]
+### Q7. What is the nature and coverage of the tests? Does the frontend, which holds most of the code, have any test? (b) [medium]
 
-**Pergunta.** A l. 591 a 592 descreve a paleta divergente do behaviour map como segura para daltônicos (ColorBrewer RdBu, de fato adequada). O probing, porém, distingue vizinhos verdadeiros e falsos por verde `#16a34a` e vermelho `#dc2626` (`SpaceVisualizer.tsx` l. 58 a 60), justamente o par mais problemático para protanopes e deuteranopes. Foi testado com simulador de daltonismo?
+**Question.** The scientific backend has good, fast tests. But:
+- The frontend has about 5,300 lines of TypeScript (`SpaceVisualizer.tsx` alone has 2,878) and no unit test; the check is `tsc --noEmit`. Functions that carry scientific semantics were reimplemented in TypeScript and are not tested: `probeSets` (`src/types.ts` l. 128 to 139) duplicates `coranking.neighbourhood_probe`; `heatStep` and `heatScale` (`SpaceVisualizer.tsx` l. 67 to 73) define the rounding and the ±0.3 cap described in the paper.
+- `tests/test_api.py` calls `pytest.skip` when the server does not respond (l. 37 to 38), so "passed" may mean "did not run"; there are still tests inherited from the template (`test_embedding_dim_is_896`, header "SMVV").
+- `docs/check_gamepad.py` has time-dependent checks that failed under load (AUDIT l. 317).
+- There is no coverage measurement in any layer.
 
-**Trecho que motiva.** `DOCS.tex` l. 599 a 603 e legenda da Fig. 3 (l. 619 a 622); `src/components/SpaceVisualizer.tsx` l. 58 a 61.
+**Passage that motivates it.** `DOCS.tex` l. 589 to 603 (rules of the behaviour map and of probing, implemented only in the client); `docs/TEST_PLAN.md` l. 32 (AUT-7: "zero errors" of typing as the criterion); `docs/AUDIT.md` l. 317.
 
-**Boa resposta.** Reconhecer; trocar por um par da paleta de Okabe e Ito (por exemplo verde azulado e vermelhão) ou acrescentar uma codificação redundante (forma ou contorno) para "falso"; conferir num simulador e declarar. Não verifiquei se o contraste de luminância entre os dois tons atuais basta; essa é a pergunta.
+**Good answer.** Separate what is science (tested, with oracles) from what is interface (verified manually). Accept the gap and propose the minimum: unit tests with Vitest for `probeSets`, `heatStep` and the similarity transformation of l. 568 to 571 (oracle: the lists and values of the backend); a contract test checking that `/api/projection` returns the same numbers as `results/main_*.json` for the deterministic configurations; `--cov` in pytest to report coverage; make the tests that depend on the server explicit (fail, not skip, when marked as `api`).
 
-**Fonte (aberta).** Okabe e Ito, "Color Universal Design" (vermelho e verde de brilho semelhante são difíceis para protanopes e deuteranopes; recomenda vermelhão e verde azulado): https://jfly.uni-koeln.de/color/
-
----
-
-### P12. Escopo: o que ficou de fora, e o que deveria ter ficado de fora? (d) [baixa]
-
-**Pergunta.** Em uma frase cada: por que embeddings contextuais, a projeção 2D, a avaliação com usuários e o empacotamento desktop ficaram fora; e, no sentido inverso, por que a nota teórica sobre espaços de Hilbert complexos (seção VI A, sem nada implementado ou medido) e o gamepad ficaram dentro de um artigo de 17 páginas? Pequenas inconsistências de identificação: `package.json` diz versão 1.0.0, o artigo 2.2.0; o README cita o escopo com o nome antigo "Semantic Manifold Vector Visualizer", que persiste em `tests/conftest.py` e `tests/test_api.py`.
-
-**Trecho que motiva.** `DOCS.tex` l. 953 a 981 (nota teórica) e l. 983 a 1034 (limitações); `README.md` l. 71 a 77 (escopo); `docs/AUDIT.md` l. 52 a 55 e l. 335; `package.json` campo `version`.
-
-**Boa resposta.** Ligar cada exclusão a uma decisão de método (contextual: exigiria escolher camada, contexto e pooling, l. 150 a 153; distribuição desktop: não objetivo do plano v2.1.2) e admitir que a nota teórica atende ao documento de escopo, não à pergunta de pesquisa, e que poderia ir para um apêndice. Alinhar a versão e o nome em todos os artefatos.
-
-**Fonte.** Não aplicável.
+**Source.** Not applicable.
 
 ---
 
-## Resumo das prioridades
+### Q8. The "faithful rendering" is faithful to what? What the user sees is a second projection, not measured. (a) [medium]
 
-| # | Tema | Tipo | Prioridade |
+**Question.** L. 568 to 571 says that the similarity transformation "preserves all ratios of distances". This holds in the 3D world space, but the screen is a 3D-to-2D perspective projection, with depth-dependent fog and labels placed only where they do not collide, nearest first. This second reduction creates intrusions of its own (l. 795 to 797 even admits: "points that look close may be apart in depth") and is not measured. Moreover, `experiment.py` computes the Silhouette on a genuine 2D projection ("the scope document's setting", l. 110 to 111), the JSON contains it (`silhouette_projected_2d`), the README says it is reported, but the paper does not report it. Why is 3D the main case if the scope document foresaw 2D?
+
+**Passage that motivates it.** `DOCS.tex` l. 566 to 582 ("Faithful rendering"); l. 795 to 797; API Table l. 1123 to 1124 ("a 2D value on request"); `ensy/experiment.py` l. 110 to 121; `README.md` l. 192.
+
+**Good answer.** Rename the section to something like "Undistorted placement" and say that the fidelity is of the 3D placement, not of the image; report the 2D Silhouette (and ideally the co-ranking metrics of the 2D projection) in a supplementary table, since it is computed; justify 3D as an inspection choice, citing the result of Sedlmair et al. (Q2) as a limitation.
+
+**Source (opened).** Sedlmair, Munzner, Tory 2013 (link in Q2).
+
+---
+
+### Q9. Performance: the only FPS measured is under software rendering. Is ENSy interactive on the presentation machine? And up to what N does it scale? (b) [medium]
+
+**Question.** The AUDIT measures 3.7 to 8.7 FPS after the fixes, with WebGL in software ("WSL does not expose the D3D12 driver to Mesa"), and marks "To be measured: FPS on the presentation machine, with a GPU". The paper, which sells an interactive viewer with 6-DOF flight and "live profiling" (caption of Fig. 1), reports no performance number. Also: the server limits imports to 3,000 points (`EXT_MAX_POINTS`, because co-ranking is N × N), a limit that does not appear in the paper; the claim "about 0.25 s per projection" has no versioned benchmark; and there is an inconsistency about the renderer (TEST_PLAN l. 158 speaks of SwiftShader, `bench_frontend.py` l. 40 to 42 says it falls back to Mesa's llvmpipe).
+
+**Passage that motivates it.** `DOCS.tex` l. 543 to 546 ("about 0.25 s per projection"), l. 557 to 562 (caption of Fig. 1), l. 572 to 574 ("one draw call for the cloud regardless of N"); `docs/AUDIT.md` l. 248 to 266 and l. 332; `app.py` l. 58 and l. 369 to 371.
+
+**Good answer.** Run `docs/bench_frontend.py` with a GPU before the defence and report the median FPS and 5th percentile, with hardware and browser, in a small table (or in an appendix); explain that "one draw call regardless of N" holds for the points, but that the cost of the labels (2D canvas per frame, up to 450 labels) and of co-ranking (O(N²) memory: for N = 3,000, each int64 rank matrix takes about 72 MB) defines the practical limit; declare the 3,000 limit in the paper; make the name of the software renderer uniform.
+
+**Source.** Not applicable (numbers from the repository itself).
+
+---
+
+### Q10. What is the scientific purpose of the gamepad control, and why is it documented in the paper if it was only tested with a simulated controller? (b) [medium-low]
+
+**Question.** Appendix D describes the DualShock 4 mapping as an established feature. The README itself says "Physical tests are pending". `docs/check_gamepad.py` replaces `navigator.getGamepads` by a JavaScript object that already declares `mapping: 'standard'`; therefore it tests ENSy's logic, but it does not test the central premise of the appendix, which is that the browser applies the standard layout to the DS4 over USB and Bluetooth. The W3C specification says that the remapping is RECOMMENDED, not mandatory. What research question does the gamepad help to answer?
+
+**Passage that motivates it.** `DOCS.tex` l. 635 to 638 and l. 1160 to 1183 ("which Chromium-based browsers apply to the Sony DualShock 4 over USB and Bluetooth"); `README.md` l. 270; `docs/check_gamepad.py` l. 8 to 11 and l. 30 to 35; `docs/AUDIT.md` l. 349 to 351 ("Not verified with the physical controller").
+
+**Good answer.** Accept that the gamepad is a presentation feature, not a research one, and that it therefore belongs in the README and not in the paper (or in an appendix marked as "not verified on hardware"). Before the defence, run GP-1 to GP-11 over USB and Bluetooth in Chrome and record the result in the AUDIT; if that is not possible, remove from the appendix the claim about what Chromium does, or cite the source that supports it.
+
+**Source (opened).** W3C Gamepad, standard mapping section ("it is RECOMMENDED that it be remapped to a canonical ordering when possible"; the API does not expose the connection type): https://www.w3.org/TR/gamepad/
+
+---
+
+### Q11. The behaviour map is "colour-blind-safe", but probing uses green and red. Was this checked? (c) [low]
+
+**Question.** L. 591 to 592 describes the diverging palette of the behaviour map as safe for colour-blind people (ColorBrewer RdBu, indeed suitable). Probing, however, distinguishes true and false neighbours by green `#16a34a` and red `#dc2626` (`SpaceVisualizer.tsx` l. 58 to 60), precisely the most problematic pair for protanopes and deuteranopes. Was it tested with a colour blindness simulator?
+
+**Passage that motivates it.** `DOCS.tex` l. 599 to 603 and caption of Fig. 3 (l. 619 to 622); `src/components/SpaceVisualizer.tsx` l. 58 to 61.
+
+**Good answer.** Acknowledge it; switch to a pair from the Okabe and Ito palette (for example bluish green and vermilion) or add a redundant encoding (shape or outline) for "false"; check in a simulator and declare it. I did not check whether the luminance contrast between the two current hues is enough; that is the question.
+
+**Source (opened).** Okabe and Ito, "Color Universal Design" (red and green of similar brightness are difficult for protanopes and deuteranopes; recommends vermilion and bluish green): https://jfly.uni-koeln.de/color/
+
+---
+
+### Q12. Scope: what was left out, and what should have been left out? (d) [low]
+
+**Question.** In one sentence each: why contextual embeddings, the 2D projection, the user evaluation and desktop packaging were left out; and, in the opposite direction, why the theoretical note on complex Hilbert spaces (section VI A, with nothing implemented or measured) and the gamepad stayed in a 17-page paper. Small identification inconsistencies: `package.json` says version 1.0.0, the paper 2.2.0; the README cites the scope with the old name "Semantic Manifold Vector Visualizer", which persists in `tests/conftest.py` and `tests/test_api.py`.
+
+**Passage that motivates it.** `DOCS.tex` l. 953 to 981 (theoretical note) and l. 983 to 1034 (limitations); `README.md` l. 71 to 77 (scope); `docs/AUDIT.md` l. 52 to 55 and l. 335; `package.json` field `version`.
+
+**Good answer.** Link each exclusion to a method decision (contextual: it would require choosing layer, context and pooling, l. 150 to 153; desktop distribution: a non-goal of the v2.1.2 plan) and admit that the theoretical note serves the scope document, not the research question, and that it could go to an appendix. Align the version and the name in all artefacts.
+
+**Source.** Not applicable.
+
+---
+
+## Summary of priorities
+
+| # | Topic | Type | Priority |
 |---|---|---|---|
-| P1 | Novidade da contribuição de engenharia, sem trabalhos relacionados | (b) | alta |
-| P2 | Nenhuma avaliação da ferramenta interativa; justificativa do 3D | (b) | alta |
-| P3 | "Reproduzível": números de commit anterior à fixação de threads, campos não registrados, CI que não reprova, "bit a bit" contra 10⁻⁶, defaults não escritos | (a) | alta |
-| P4 | H1 e H2 apoiadas em diferenças menores que a variância entre sementes e plataformas | (a) | alta |
-| P5 | Causa do UMAP em AVX-512; papel das threads no UMAP | (b) | média alta |
-| P6 | "Validado contra biblioteca independente" vale só para M_T e M_C | (b) | média |
-| P7 | Frontend sem testes; testes que pulam em silêncio; sem cobertura | (b) | média |
-| P8 | "Renderização fiel" e a segunda projeção 3D para 2D; Silhouette 2D calculada e não reportada | (a) | média |
-| P9 | FPS só em software, ausente do artigo; limite de N não declarado | (b) | média |
-| P10 | Gamepad sem teste físico e sem propósito científico declarado | (b) | média baixa |
-| P11 | Probing em verde e vermelho | (c) | baixa |
-| P12 | Escopo e consistência de versão e nome | (d) | baixa |
+| Q1 | Novelty of the engineering contribution, without related work | (b) | high |
+| Q2 | No evaluation of the interactive tool; justification of 3D | (b) | high |
+| Q3 | "Reproducible": numbers from a commit prior to the pinning of threads, fields not recorded, CI that does not fail, "bit for bit" against 10⁻⁶, defaults not written out | (a) | high |
+| Q4 | H1 and H2 supported by differences smaller than the variance between seeds and platforms | (a) | high |
+| Q5 | Cause of the UMAP difference on AVX-512; role of the threads in UMAP | (b) | medium-high |
+| Q6 | "Validated against an independent library" holds only for M_T and M_C | (b) | medium |
+| Q7 | Frontend without tests; tests that skip silently; no coverage | (b) | medium |
+| Q8 | "Faithful rendering" and the second 3D-to-2D projection; 2D Silhouette computed and not reported | (a) | medium |
+| Q9 | FPS only in software, absent from the paper; N limit not declared | (b) | medium |
+| Q10 | Gamepad without a physical test and without a declared scientific purpose | (b) | medium-low |
+| Q11 | Probing in green and red | (c) | low |
+| Q12 | Scope and consistency of version and name | (d) | low |

@@ -1,506 +1,505 @@
-# Respostas do candidato à banca (defesa simulada do TCC, ENSy)
+# Candidate's answers to the examination panel (mock TCC (undergraduate thesis) defence, ENSy)
 
-Repositório conferido: `/home/claude/ensy`, branch `dev`, commit `c5b40dc` (dois commits depois do `c9be343` lido pela banca; a única mudança de conteúdo é a reprodução do Gemma 2 na workstation e a correção da leitura do token do Hugging Face em `ensy/models.py` l. 58 a 69). Por causa disso, as linhas do `DOCS.tex` depois da l. 1009 estão deslocadas uma linha para cima em relação às citadas pela banca; uso aqui as linhas atuais. Nada em `/home/claude/ensy` foi alterado.
+Repository checked: `/home/claude/ensy`, branch `dev`, commit `c5b40dc` (two commits after the `c9be343` read by the examination panel; the only change of content is the reproduction of Gemma 2 on the workstation and the fix to reading the Hugging Face token in `ensy/models.py` l. 58 to 69). Because of this, the lines of `DOCS.tex` after l. 1009 are shifted one line up relative to those cited by the panel; I use the current lines here. Nothing in `/home/claude/ensy` was changed.
 
-## Verificações que rodei para preparar as respostas
+## Checks I ran to prepare the answers
 
-Todas com `/home/claude/venv/bin/python`, scripts meus em `/tmp/cand/` (fora do repositório), importando `ensy` sem modificá-lo, sobre `/mnt/user-data/uploads/embeddings/*.npy` normalizados em L2. Os layouts "canônicos" usados são os do workflow de figuras (`/mnt/user-data/uploads/embeddings/layouts-f49da0f/layouts_*.npz`, código posterior à fixação de threads). As saídas estão em `/tmp/cand/t*.out`.
+All with `/home/claude/venv/bin/python`, my own scripts in `/tmp/cand/` (outside the repository), importing `ensy` without modifying it, on `/mnt/user-data/uploads/embeddings/*.npy` L2-normalised. The "canonical" layouts used are those of the figures workflow (`/mnt/user-data/uploads/embeddings/layouts-f49da0f/layouts_*.npz`, code later than the pinning of threads). The outputs are in `/tmp/cand/t*.out`.
 
-| Script | O que faz | Resultado principal |
+| Script | What it does | Main result |
 |---|---|---|
-| `t0.py` | Recalcula M_T e B_NX(10) dos 20 layouts do workflow de figuras e compara com `results/main_c2416895b599.json` | diferença 0 (até 9 casas) nas 20 configurações, inclusive UMAP |
-| `t1.py` | Linha de base nula (layout gaussiano 3D, 5 sorteios), hubness, Silhouette euclidiana no original, pureza 10-NN, R_NX(K) para K = 1 a 436 e AUC em log K, empates, sinal de B_NX(K) para K = 1 a 50 | ver respostas E1-P1, E1-P5, E1-P7, E2-P1, E2-P4, E3-P6 |
-| `t3.py` | t-SNE com Barnes-Hut θ = 0,5, θ = 0,2 e `method="exact"`, ambas as perplexidades, semente 42, KL final | ver E1-P3 |
-| `t4.py` | (A) referência centralizada (X menos a média, depois L2) com as projeções congeladas; (B) H3 com a mesma inicialização para UMAP e t-SNE | ver E1-P1, E1-P4, E2-P3 |
-| `t5.py` | Reamostragem de palavras: 10 subamostras balanceadas de 351 itens (117 por categoria, sem reposição), PCA, t-SNE p30 e UMAP | ver E1-P2, E2-P8 |
-| `t6.py`, `t7.py` | cos versus cos², prefixo de 4 letras, pureza por tercil de frequência, pureza sem vizinhos do mesmo prefixo, ruído na referência, float32 versus float64 | ver E1-P12, E2-P5, E2-P9, E2-P10 |
-| `t8.py` | As 20 configurações em 2D genuíno (`n_components=2`) | ver E1-P8, E3-P8 |
-| `t9.py` | Grade da UMAP: n_neighbors ∈ {5, 15, 30} × min_dist ∈ {0,01; 0,1; 0,5} | ver E1-P11 |
-| `pytest` | `tests/test_coranking.py` e `tests/test_quality.py` | 38 passaram |
+| `t0.py` | Recomputes M_T and B_NX(10) of the 20 layouts of the figures workflow and compares with `results/main_c2416895b599.json` | difference 0 (to 9 decimal places) in the 20 configurations, UMAP included |
+| `t1.py` | Null baseline (3D Gaussian layout, 5 draws), hubness, Euclidean Silhouette in the original, 10-NN purity, R_NX(K) for K = 1 to 436 and AUC in log K, ties, sign of B_NX(K) for K = 1 to 50 | see answers E1-Q1, E1-Q5, E1-Q7, E2-Q1, E2-Q4, E3-Q6 |
+| `t3.py` | t-SNE with Barnes-Hut θ = 0.5, θ = 0.2 and `method="exact"`, both perplexities, seed 42, final KL | see E1-Q3 |
+| `t4.py` | (A) centred reference (X minus the mean, then L2) with the frozen projections; (B) H3 with the same initialisation for UMAP and t-SNE | see E1-Q1, E1-Q4, E2-Q3 |
+| `t5.py` | Resampling of words: 10 balanced subsamples of 351 items (117 per category, without replacement), PCA, t-SNE p30 and UMAP | see E1-Q2, E2-Q8 |
+| `t6.py`, `t7.py` | cos versus cos², 4-letter prefix, purity by frequency tercile, purity without neighbours of the same prefix, noise in the reference, float32 versus float64 | see E1-Q12, E2-Q5, E2-Q9, E2-Q10 |
+| `t8.py` | The 20 configurations in genuine 2D (`n_components=2`) | see E1-Q8, E3-Q8 |
+| `t9.py` | UMAP grid: n_neighbors ∈ {5, 15, 30} × min_dist ∈ {0.01, 0.1, 0.5} | see E1-Q11 |
+| `pytest` | `tests/test_coranking.py` and `tests/test_quality.py` | 38 passed |
 
-Ressalva: esta máquina tem AVX-512 e 2 núcleos. t-SNE e PCA batem com o canônico; as execuções novas de UMAP (t4, t5, t9) não batem bit a bit com o canônico (por exemplo, UMAP do Qwen M_T 0,903 aqui contra 0,899 no artigo), o que é a limitação já declarada. Por isso uso essas execuções só para conclusões qualitativas, nunca para substituir números do artigo. Não consegui abrir páginas externas nesta sessão (o Hugging Face está bloqueado pelo proxy e a busca web atingiu o limite); onde precisei de uma fonte externa que não abri, escrevo "não verificado".
-
----
-
-## Examinador 1 (redução de dimensionalidade e avaliação de projeções)
-
-### E1-P1. GPT-2 mais fiel e BERT menos fiel: propriedade do modelo ou hubness?
-
-**Resposta oral.** "O senhor tem razão, e eu fiz a verificação que faltava. Confirmo a hubness: assimetria da k-ocorrência com K = 10 de 6,85 no BERT ('disclosed' em 178 listas), 5,21 no Gemma, 1,58 no GPT-2 e 1,36 no Qwen. Depois repeti a matriz com a referência centralizada (subtraio o vetor médio e renormalizo). A hubness do BERT cai para 1,58, e o BERT deixa de ser o menos fiel: t-SNE p30 vai de 0,876 para 0,915 e UMAP de 0,895 para 0,922, acima de Qwen e Gemma. O GPT-2 continua o mais alto. Então a frase 'BERT é o menos fiel' descreve o espaço não centralizado, e a direção média, que cria os hubs, é a explicação mais provável. O que sobrevive é: a fidelidade difere entre modelos e a dimensão nominal não explica essa diferença. Vou reescrever a frase do resumo e da Discussão."
-
-**Evidência.** `DOCS.tex` l. 70 a 72 e l. 906 a 913. `t1.out` (hubness). `t4.out`, parte A: com referência centralizada, M_T(10) t-SNE p30: Qwen 0,893, GPT-2 0,936, Gemma 0,908, BERT 0,915; UMAP: 0,907, 0,937, 0,927, 0,922; assimetria N_10: Qwen 2,65, GPT-2 1,60, Gemma 3,34, BERT 1,58.
-
-**Classificação.** Concedida.
-
-**Correção proposta.** (1) Acrescentar à Tabela `tab:highdim` a assimetria e o N_k máximo da k-ocorrência e o cosseno médio entre pares. (2) Nova ablação "referência centralizada" ao lado da PCA-NC, com M_T, B_NX e a ordem entre modelos. (3) Trocar l. 906 a 913 por: "A fidelidade difere entre modelos, e a dimensão nominal não explica a diferença. A ordem entre modelos muda quando o vetor médio é removido da referência (BERT passa de último a segundo), o que aponta a anisotropia e a hubness do espaço original como explicação candidata." Mesma troca no resumo, l. 70 a 72.
+Caveat: this machine has AVX-512 and 2 cores. t-SNE and PCA match the canonical run; the new UMAP runs (t4, t5, t9) do not match the canonical run bit for bit (for example, Qwen UMAP M_T 0.903 here against 0.899 in the paper), which is the limitation already declared. That is why I use these runs only for qualitative conclusions, never to replace numbers of the paper. I could not open external pages in this session (Hugging Face is blocked by the proxy and web search reached its limit); where I needed an external source that I did not open, I write "not verified".
 
 ---
 
-### E1-P2. Uma semente, nenhum teste, nenhuma variação sobre a amostra
+## Examiner 1 (dimensionality reduction and evaluation of projections)
 
-**Resposta oral.** "Separo o que resiste do que não resiste. Resiste o achado principal: as faixas de B_NX(10) sobre as cinco sementes em p = 5 e em p = 30 não se tocam em nenhum modelo; no Qwen, por exemplo, p5 vai de +0,006 a +0,016 e p30 de −0,037 a −0,026. Também resiste a diferença GPT-2 contra BERT quando reamostro as palavras: em 10 subamostras balanceadas a menor diferença foi 0,032 na t-SNE p30 e 0,027 na UMAP. Não resiste 'UMAP tem a maior trustworthiness em todo modelo': no GPT-2, UMAP vai de 0,913 a 0,919 e t-SNE p30 de 0,912 a 0,920. E o sinal do B_NX da UMAP no GPT-2 e no Gemma não está determinado, porque a faixa cruza o zero. Vou reescrever essas frases com média e desvio, e rodar a matriz principal com as cinco sementes."
+### E1-Q1. GPT-2 most faithful and BERT least faithful: property of the model or hubness?
 
-**Evidência.** `results/sensitivity_c2416895b599.json`, campos `min` e `max` de B_NX e M_T em K = 10 (lidos agora): GPT-2 UMAP B_NX de −0,009 a +0,014; Gemma UMAP de −0,006 a +0,023; GPT-2 t-SNE p5 B_NX de +0,015 a +0,032 (a semente 42 é o mínimo). `t5.out`: t-SNE p30, GPT-2 0,907 ± 0,007 contra BERT 0,862 ± 0,007, GPT-2 melhor em 10 de 10 e BERT pior em 9 de 10; UMAP, GPT-2 melhor em 7 de 10 (Gemma em 3), BERT pior em 10 de 10. `DOCS.tex` l. 66 a 68, l. 899 a 900, l. 991 a 993.
+**Oral answer.** "You are right, and I did the check that was missing. I confirm the hubness: skewness of the k-occurrence with K = 10 of 6.85 in BERT ('disclosed' in 178 lists), 5.21 in Gemma, 1.58 in GPT-2 and 1.36 in Qwen. Then I repeated the matrix with the centred reference (I subtract the mean vector and renormalise). BERT's hubness drops to 1.58, and BERT stops being the least faithful: t-SNE p30 goes from 0.876 to 0.915 and UMAP from 0.895 to 0.922, above Qwen and Gemma. GPT-2 remains the highest. So the sentence 'BERT is the least faithful' describes the uncentred space, and the mean direction, which creates the hubs, is the most likely explanation. What survives is: fidelity differs between models and nominal dimension does not explain this difference. I will rewrite the sentence of the abstract and of the Discussion."
 
-**Classificação.** Parcial.
+**Evidence.** `DOCS.tex` l. 70 to 72 and l. 906 to 913. `t1.out` (hubness). `t4.out`, part A: with the centred reference, M_T(10) t-SNE p30: Qwen 0.893, GPT-2 0.936, Gemma 0.908, BERT 0.915; UMAP: 0.907, 0.937, 0.927, 0.922; skewness of N_10: Qwen 2.65, GPT-2 1.60, Gemma 3.34, BERT 1.58.
 
-**Correção proposta.** (1) Rodar a matriz principal para as cinco sementes (já existe `run_sensitivity`, `ensy/experiment.py` l. 158 a 195; basta estender a grade a todas as medidas) e reportar média ± DP e amplitude. (2) Bootstrap de palavras para as comparações entre modelos. (3) Teste pareado (Wilcoxon) sobre sementes para pares de configurações; com só quatro modelos, um Friedman com diagrama de diferença crítica teria pouco poder, então prefiro intervalos. (4) Reescrever l. 899 a 900 como "UMAP tem a maior trustworthiness em três modelos; no GPT-2 empata com a t-SNE p30 dentro da variação entre sementes". (5) O "by margins well beyond the seed-to-seed variation" do resumo fica restrito explicitamente ao contraste p5 contra p30.
+**Classification.** Conceded.
 
----
-
-### E1-P3. B_NX de 0,01 a 0,04 com Barnes-Hut: sinal ou erro da aproximação? Taxa de aprendizado
-
-**Resposta oral.** "Sobre a taxa de aprendizado, há uma questão de unidades: o scikit-learn define a taxa quatro vezes maior que as outras implementações, e a própria documentação diz que o 200 dele equivale a 800 no openTSNE. O 'auto' dá max(N/48, 50) = 50, que corresponde a 200 nas unidades de Kobak e Berens, exatamente o padrão que eles mantêm para conjuntos pequenos. Sobre o Barnes-Hut, rodei agora o método exato. Com p = 30 o B_NX continua negativo em K = 5, 10, 15 e 20 nos quatro modelos. Com p = 5 o exato dá positivo no GPT-2 e no Gemma, mas praticamente zero no Qwen (0,000 em K = 10) e no BERT. Ou seja, o contraste entre perplexidades resiste; a 'leve intrusão em três modelos' com p = 5 está na ordem do erro da aproximação. O exato também baixa o M_T em 0,01 a 0,03. A palavra ejetada eu não diagnostiquei."
-
-**Evidência.** `sklearn/manifold/_t_sne.py` instalado (1.6.1), l. 610 a 611 ("our learning_rate=200 corresponds to learning_rate=800") e l. 876 a 877 (fórmula do "auto"). `t3.out`, K = 10: Qwen p5 BH +0,013, exato +0,000; GPT-2 p5 +0,015 contra +0,024; Gemma p5 +0,024 contra +0,008; BERT p5 −0,006 contra +0,001; p30 exato: −0,041, −0,021, −0,040, −0,023. KL final: exato sempre menor (por exemplo, Qwen p5 0,437 contra 0,734). GPT-2 p30 com BH parou em 799 iterações. `DOCS.tex` l. 464 a 466, l. 878 a 889.
-
-**Classificação.** Parcial.
-
-**Correção proposta.** (1) Explicar na Tabela `tab:projection-parameters` a convenção de unidades da taxa do scikit-learn. (2) Acrescentar uma tabela de robustez (BH contra exato, KL final e número de iterações). (3) Reescrever l. 878 a 881: "com p = 30, B_NX negativo nos quatro modelos, também com o gradiente exato; com p = 5, positivo ou próximo de zero, com magnitude da ordem da diferença entre Barnes-Hut e o método exato". (4) Diagnosticar a palavra ejetada (σ_i da busca binária, gradiente) ou retirar a frase das l. 886 a 889.
+**Proposed correction.** (1) Add to Table `tab:highdim` the skewness and the maximum N_k of the k-occurrence and the mean cosine between pairs. (2) New ablation "centred reference" next to PCA-NC, with M_T, B_NX and the order between models. (3) Replace l. 906 to 913 by: "Fidelity differs between models, and nominal dimension does not explain the difference. The order between models changes when the mean vector is removed from the reference (BERT moves from last to second), which points to the anisotropy and hubness of the original space as a candidate explanation." Same replacement in the abstract, l. 70 to 72.
 
 ---
 
-### E1-P4. H3: diferença dos algoritmos ou da inicialização? Por que só p = 30 na Discussão?
+### E1-Q2. One seed, no test, no variation over the sample
 
-**Resposta oral.** "Fiz o controle que Kobak e Linderman sugerem: mesma inicialização para os dois métodos, PCA e depois aleatória. A conclusão de H3 não muda: com qualquer das três inicializações, o SNS da UMAP é maior que o da t-SNE p30 nos quatro modelos, e o ρ_D da UMAP é maior em Qwen, Gemma e BERT e menor no GPT-2. Então, neste conjunto, H3 não é um artefato da inicialização. Mas o senhor tem razão em duas coisas do texto. A inicialização da UMAP não está declarada, o que contradiz a promessa de escrever os padrões. E o protocolo diz 'nas duas perplexidades' enquanto a Discussão usa só p = 30. Contra p = 5 o quadro é outro: o SNS da UMAP é maior em três modelos e menor no BERT, e o ρ_D empata no GPT-2."
+**Oral answer.** "I separate what holds up from what does not. The main finding holds up: the ranges of B_NX(10) over the five seeds at p = 5 and at p = 30 do not touch in any model; in Qwen, for example, p5 goes from +0.006 to +0.016 and p30 from −0.037 to −0.026. The GPT-2 versus BERT difference also holds up when I resample the words: in 10 balanced subsamples the smallest difference was 0.032 in t-SNE p30 and 0.027 in UMAP. 'UMAP has the highest trustworthiness in every model' does not hold up: in GPT-2, UMAP goes from 0.913 to 0.919 and t-SNE p30 from 0.912 to 0.920. And the sign of the UMAP B_NX in GPT-2 and Gemma is not determined, because the range crosses zero. I will rewrite these sentences with mean and deviation, and run the main matrix with the five seeds."
 
-**Evidência.** `t4.out`, parte B (execução nesta máquina): por exemplo, GPT-2 SNS t-SNE p30 com PCA 0,349 e aleatória 0,348, UMAP espectral 0,441, PCA 0,465, aleatória 0,457. `ensy/projection.py` l. 31 a 32 (UMAP sem `init`). `DOCS.tex` l. 492 a 494 contra l. 936 a 941. Tabela `tab:scope` e `results/sensitivity_*.json`: BERT SNS t-SNE p5 0,500 ± 0,092 contra UMAP 0,412 ± 0,010; GPT-2 ρ_D p5 0,354 ± 0,021 contra UMAP 0,347 ± 0,031.
+**Evidence.** `results/sensitivity_c2416895b599.json`, fields `min` and `max` of B_NX and M_T at K = 10 (read now): GPT-2 UMAP B_NX from −0.009 to +0.014; Gemma UMAP from −0.006 to +0.023; GPT-2 t-SNE p5 B_NX from +0.015 to +0.032 (seed 42 is the minimum). `t5.out`: t-SNE p30, GPT-2 0.907 ± 0.007 against BERT 0.862 ± 0.007, GPT-2 best in 10 of 10 and BERT worst in 9 of 10; UMAP, GPT-2 best in 7 of 10 (Gemma in 3), BERT worst in 10 of 10. `DOCS.tex` l. 66 to 68, l. 899 to 900, l. 991 to 993.
 
-**Classificação.** Parcial (o resultado se mantém; o texto precisa mudar).
+**Classification.** Partial.
 
-**Correção proposta.** Declarar `init="spectral"` em `PARAMS` e na Tabela. Incluir a condição de inicialização comum como análise de robustez. Reescrever a conclusão de H3 comparando com as duas perplexidades, com média ± DP do SNS e do ρ_D, e reformular H3 como "sob as inicializações padrão; o resultado se mantém com inicialização comum".
-
----
-
-### E1-P5. Por que K de 5 a 20? Por que não R_NX, AUC em log K e linha de base?
-
-**Resposta oral.** "K = 10 segue Venna e Kaski, mas aceito que a faixa de 5 a 20 é estreita e que eu não dei escala às medidas. Calculei agora. Um layout aleatório dá M_T de cerca de 0,50 e Q_NX de cerca de 0,023, que é K/(N−1). E o resultado mais importante: com a curva R_NX completa, de K = 1 a 436, e a AUC em log K, a ordem muda. A t-SNE p30 tem a maior AUC nos quatro modelos, cerca de 0,45 a 0,51, e a UMAP fica abaixo das duas t-SNE, cerca de 0,36 a 0,38. Então 'UMAP é a mais fiel' é uma afirmação sobre K perto de 10. Também confirmo que o sinal de B_NX da t-SNE p30 vira positivo a partir de K de 34 a 39 em três modelos. Vou relatar as curvas completas e restringir as afirmações de sinal à faixa em que ele é estável."
-
-**Evidência.** `t1.out`: linha de base M_T 0,502 a 0,507, Q_NX 0,022 a 0,025, R_NX ≈ 0, B_NX ≈ 0. AUC_lnK(R_NX): Qwen PCA 0,217, p5 0,478, p30 0,487, UMAP 0,381, Isomap 0,235; GPT-2 0,198, 0,462, 0,507, 0,368, 0,245; Gemma 0,237, 0,472, 0,485, 0,379, 0,273; BERT 0,227, 0,439, 0,448, 0,360, 0,224. `t2.py`: K com B_NX > 0 para t-SNE p30: Qwen e Gemma de 39 a 50, GPT-2 de 34 a 50, BERT nenhum. R_NX e LCMC já estão no JSON (`ensy/coranking.py` l. 90 a 91). `DOCS.tex` l. 479 a 484.
-
-**Classificação.** Concedida.
-
-**Correção proposta.** Figura nova com R_NX(K) em eixo log para K = 1 a N−2 e a AUC na Tabela `tab:main`; linhas de base nas tabelas; reescrever "UMAP reaches the highest trustworthiness" como "na vizinhança de referência K = 10"; legenda da Fig. `curves_bnx` dizendo "para K de 5 a 20" e citando a mudança de sinal em K maiores.
+**Proposed correction.** (1) Run the main matrix for the five seeds (`run_sensitivity` already exists, `ensy/experiment.py` l. 158 to 195; it suffices to extend the grid to all measures) and report mean ± SD and range. (2) Bootstrap of words for the comparisons between models. (3) Paired test (Wilcoxon) over seeds for pairs of configurations; with only four models, a Friedman test with a critical difference diagram would have little power, so I prefer intervals. (4) Rewrite l. 899 to 900 as "UMAP has the highest trustworthiness in three models; in GPT-2 it ties with t-SNE p30 within the variation between seeds". (5) The abstract's "by margins well beyond the seed-to-seed variation" is explicitly restricted to the p5 versus p30 contrast.
 
 ---
 
-### E1-P6. H1 é falsificável? O protocolo foi fixado antes da medição?
+### E1-Q3. B_NX of 0.01 to 0.04 with Barnes-Hut: signal or error of the approximation? Learning rate
 
-**Resposta oral.** "Concordo. Como está escrita, H1 só seria refutada se uma configuração ganhasse em todas as medidas, e as medidas foram escolhidas justamente por medirem propriedades em tensão; ela funciona mais como premissa do que como hipótese. Sobre o protocolo: a perplexidade 5 estava fixada no plano, e o plano justifica só pelo tamanho pequeno da amostra. A perplexidade 30 entrou depois de ver a análise de sensibilidade; é o padrão da biblioteca, mas a decisão de colocá-la na matriz principal é posterior aos dados. Isso precisa estar rotulado como exploratório, e a frase 'fixed before any measurement' precisa dizer o que foi fixado."
+**Oral answer.** "On the learning rate, there is a question of units: scikit-learn defines the rate four times larger than the other implementations, and its own documentation says that its 200 is equivalent to 800 in openTSNE. 'auto' gives max(N/48, 50) = 50, which corresponds to 200 in the units of Kobak and Berens, exactly the default they keep for small datasets. On Barnes-Hut, I have now run the exact method. With p = 30 B_NX remains negative at K = 5, 10, 15 and 20 in all four models. With p = 5 the exact method gives positive values in GPT-2 and Gemma, but practically zero in Qwen (0.000 at K = 10) and in BERT. That is, the contrast between perplexities holds up; the 'slight intrusion in three models' with p = 5 is of the order of the error of the approximation. The exact method also lowers M_T by 0.01 to 0.03. I did not diagnose the ejected word."
 
-**Evidência.** `DOCS.tex` l. 110 a 112, l. 473 a 475, l. 490 a 491. `docs/notes/v2.1.2_plano_implementacao.md` l. 178 (perplexidade 5 "adotada devido ao pequeno tamanho amostral").
+**Evidence.** Installed `sklearn/manifold/_t_sne.py` (1.6.1), l. 610 to 611 ("our learning_rate=200 corresponds to learning_rate=800") and l. 876 to 877 (formula of "auto"). `t3.out`, K = 10: Qwen p5 BH +0.013, exact +0.000; GPT-2 p5 +0.015 against +0.024; Gemma p5 +0.024 against +0.008; BERT p5 −0.006 against +0.001; p30 exact: −0.041, −0.021, −0.040, −0.023. Final KL: exact always smaller (for example, Qwen p5 0.437 against 0.734). GPT-2 p30 with BH stopped at 799 iterations. `DOCS.tex` l. 464 to 466, l. 878 to 889.
 
-**Classificação.** Concedida.
+**Classification.** Partial.
 
-**Correção proposta.** Reescrever H1 como hipótese ordinal específica (por exemplo, "o método com maior M_T(10) não tem o menor SNS em nenhum modelo") ou apresentá-la como premissa. Na Seção `sec:evaluation-protocol`, uma frase separando o pré-especificado (p = 5, medidas, K = 10) do exploratório (p = 30, ablação de centralização).
-
----
-
-### E1-P7. A "inflação da separação" compara Silhouettes comparáveis?
-
-**Resposta oral.** "Não compara, e a crítica procede. Confirmo os números: com distância euclidiana no espaço original a Silhouette cai pela metade, de 0,025 para 0,014 no BERT. E, como a Silhouette depende da escala e da concentração de distâncias, comparar 768 dimensões com 3 não é legítimo. A medida coerente com o resto do trabalho é de vizinhança: a pureza dos 10 vizinhos já é de 0,77 a 0,84 no espaço original, contra 0,33 do acaso, e nas projeções fica entre 0,78 e 0,87. A PCA até reduz a pureza no Qwen e no GPT-2. Então a frase correta é: as categorias já estão separadas localmente no original; as projeções transformam essa separação local em grupos compactos, e a UMAP aumenta um pouco a pureza. Também omiti a Silhouette 2D, que inverte ordens; ela vai para o suplemento."
-
-**Evidência.** `t1.out`: Silhouette original cosseno contra euclidiana: Qwen 0,031/0,016, GPT-2 0,048/0,026, Gemma 0,044/0,023, BERT 0,025/0,014. Pureza 10-NN original: 0,830, 0,836, 0,822, 0,768; UMAP 0,870, 0,854, 0,852, 0,852; PCA 0,800 (Qwen) e 0,817 (GPT-2). `results/main_*.json`, `silhouette_projected_2d` (por exemplo, Qwen p5 0,295 contra p30 0,318; BERT Isomap 0,056). `ensy/experiment.py` l. 135 contra l. 120. `DOCS.tex` l. 296 a 298, l. 891 a 897, l. 934 a 936.
-
-**Classificação.** Concedida.
-
-**Correção proposta.** Calcular a Silhouette do original também com a distância euclidiana na esfera (a mesma métrica dos dois lados) e acrescentar a pureza de k-NN, nos dois espaços e com o mesmo K, às Tabelas `tab:main` e `tab:highdim`. Reescrever o parágrafo "Projections inflate category separation" e a frase do resumo (l. 69 a 70) conforme a resposta. Reportar a Silhouette 2D numa tabela suplementar.
+**Proposed correction.** (1) Explain in Table `tab:projection-parameters` the unit convention of the scikit-learn rate. (2) Add a robustness table (BH against exact, final KL and number of iterations). (3) Rewrite l. 878 to 881: "with p = 30, negative B_NX in all four models, also with the exact gradient; with p = 5, positive or close to zero, with a magnitude of the order of the difference between Barnes-Hut and the exact method". (4) Diagnose the ejected word (σ_i of the binary search, gradient) or remove the sentence at l. 886 to 889.
 
 ---
 
-### E1-P8. Por que 3D?
+### E1-Q4. H3: difference of the algorithms or of the initialisation? Why only p = 30 in the Discussion?
 
-**Resposta oral.** "O 3D é uma escolha do instrumento, que é de navegação, e não foi validado empiricamente; aceito o resultado de Sedlmair, Munzner e Tory como limitação. O que posso dizer agora com números: rodei as 20 configurações em 2D genuíno. O M_T(10) cai em todas as 20, de 0,005 a 0,09, e o B_NX da t-SNE p30 continua negativo nos quatro modelos. Ou seja, a fidelidade medida em 3D é um limite superior para o 2D, e o achado de sinal se mantém no 2D. Uma vista da tela, que é sempre 2D, não é medida, e isso precisa ser dito."
+**Oral answer.** "I did the control that Kobak and Linderman suggest: the same initialisation for both methods, PCA and then random. The conclusion of H3 does not change: with any of the three initialisations, the UMAP SNS is larger than that of t-SNE p30 in all four models, and the UMAP ρ_D is larger in Qwen, Gemma and BERT and smaller in GPT-2. So, in this set, H3 is not an artefact of the initialisation. But you are right about two things in the text. The UMAP initialisation is not declared, which contradicts the promise to write out the defaults. And the protocol says 'at both perplexities' while the Discussion uses only p = 30. Against p = 5 the picture is different: the UMAP SNS is larger in three models and smaller in BERT, and ρ_D ties in GPT-2."
 
-**Evidência.** `t8.out`: por exemplo, GPT-2 PCA M_T 0,827 → 0,741; GPT-2 t-SNE p5 0,896 → 0,890; B_NX t-SNE p30 em 2D: −0,021, −0,013, −0,016, −0,019. `ensy/projection.py` l. 15; `ensy/experiment.py` l. 110 a 113; `DOCS.tex` l. 796 a 798.
+**Evidence.** `t4.out`, part B (run on this machine): for example, GPT-2 SNS t-SNE p30 with PCA 0.349 and random 0.348, UMAP spectral 0.441, PCA 0.465, random 0.457. `ensy/projection.py` l. 31 to 32 (UMAP without `init`). `DOCS.tex` l. 492 to 494 against l. 936 to 941. Table `tab:scope` and `results/sensitivity_*.json`: BERT SNS t-SNE p5 0.500 ± 0.092 against UMAP 0.412 ± 0.010; GPT-2 ρ_D p5 0.354 ± 0.021 against UMAP 0.347 ± 0.031.
 
-**Classificação.** Parcial.
+**Classification.** Partial (the result holds; the text needs to change).
 
-**Correção proposta.** Tabela suplementar com M_T, M_C, B_NX e Silhouette em 2D; uma frase nas Limitações: "as medidas são do layout 3D; a imagem na tela é uma segunda projeção, não medida; em 2D a trustworthiness é menor em todas as configurações". Citar Sedlmair et al. (2013).
-
----
-
-### E1-P9. B_NX e B_TC discordam: o que B_NX mede?
-
-**Resposta oral.** "B_NX é um saldo de eventos brandos dentro do bloco K por K; ele não vê as intrusões duras diretamente, e o argumento da l. 259 é uma intuição, não uma identidade. Concordo que o resumo deveria dizer 'B_NX negativo' em vez de 'extrusive', porque o B_TC não confirma. Sobre contar intrusões e extrusões duras: as contagens brutas são sempre iguais por construção, porque cada linha tem exatamente K vizinhos nos dois espaços; o próprio artigo diz isso na validação. As versões ponderadas já são M_T e M_C. Precisão e recuperação com vizinhanças do mesmo tamanho K também coincidem, ambas iguais a Q_NX; para separá-las seria preciso usar raios diferentes ou as versões suavizadas de Venna et al., o que posso acrescentar."
-
-**Evidência.** `DOCS.tex` l. 66 a 68, l. 256 a 262, l. 517 a 518 ("hard intrusions equal hard extrusions"), l. 915 a 921. `ensy/coranking.py` l. 105 a 106. Tabela `tab:main`, coluna B_TC (t-SNE p30: +0,005, +0,001, +0,010, −0,025).
-
-**Classificação.** Parcial.
-
-**Correção proposta.** Resumo: "B_NX negativo em p = 30 nos quatro modelos" e usar "intrusivo/extrusivo" só onde B_NX e B_TC concordam. Trocar o "so the number of mild extrusions measures the severity of the intrusions" por uma formulação condicional. Opcional: precisão e recuperação suavizadas (Venna et al., 2010; não reabri o artigo, então a forma exata fica a verificar).
+**Proposed correction.** Declare `init="spectral"` in `PARAMS` and in the Table. Include the common-initialisation condition as a robustness analysis. Rewrite the conclusion of H3 comparing with both perplexities, with mean ± SD of SNS and ρ_D, and reformulate H3 as "under the default initialisations; the result holds with a common initialisation".
 
 ---
 
-### E1-P10. O que as figuras alinhadas por Procrustes podem mostrar?
+### E1-Q5. Why K from 5 to 20? Why not R_NX, AUC in log K and a baseline?
 
-**Resposta oral.** "O alinhamento é ortogonal, então não muda nenhuma distância nem medida; isso está correto. Mas concordo com o resto: nos painéis que não são PCA, os eixos 'PC1 a PC3' são só a orientação de referência e não têm significado; e a t-SNE começa da PCA, o que favorece a semelhança visual. Há também um erro meu: o texto fala da cauda de palavras funcionais do Qwen e aponta para a figura do Gemma. E as legendas fazem afirmações visuais, como 'ilha' e 'sobreposição', sem número. Vou ancorar cada uma num número, como a pureza de k-NN das palavras funcionais, ou marcá-las como ilustrativas."
+**Oral answer.** "K = 10 follows Venna and Kaski, but I accept that the range from 5 to 20 is narrow and that I did not give a scale to the measures. I have computed it now. A random layout gives M_T of about 0.50 and Q_NX of about 0.023, which is K/(N−1). And the most important result: with the full R_NX curve, from K = 1 to 436, and the AUC in log K, the order changes. t-SNE p30 has the largest AUC in all four models, about 0.45 to 0.51, and UMAP sits below both t-SNEs, about 0.36 to 0.38. So 'UMAP is the most faithful' is a statement about K near 10. I also confirm that the sign of the t-SNE p30 B_NX turns positive from K of 34 to 39 on in three models. I will report the full curves and restrict the sign claims to the range in which it is stable."
 
-**Evidência.** `DOCS.tex` l. 792 a 801, legendas l. 809 a 824, l. 945 a 948 (Qwen no texto, Fig. `projections-gemma`). `docs/make_projection_gif.py` (percentil 90 nas figuras contra 99 no visualizador, `DOCS.tex` l. 570).
+**Evidence.** `t1.out`: baseline M_T 0.502 to 0.507, Q_NX 0.022 to 0.025, R_NX ≈ 0, B_NX ≈ 0. AUC_lnK(R_NX): Qwen PCA 0.217, p5 0.478, p30 0.487, UMAP 0.381, Isomap 0.235; GPT-2 0.198, 0.462, 0.507, 0.368, 0.245; Gemma 0.237, 0.472, 0.485, 0.379, 0.273; BERT 0.227, 0.439, 0.448, 0.360, 0.224. `t2.py`: K with B_NX > 0 for t-SNE p30: Qwen and Gemma from 39 to 50, GPT-2 from 34 to 50, BERT none. R_NX and LCMC are already in the JSON (`ensy/coranking.py` l. 90 to 91). `DOCS.tex` l. 479 to 484.
 
-**Classificação.** Parcial.
+**Classification.** Conceded.
 
-**Correção proposta.** Rotular a tríade como "orientação da PCA de referência"; corrigir l. 945 a 948 (citar a figura certa ou incluir a do Qwen); acrescentar à legenda um número por afirmação visual; uniformizar ou declarar o percentil de escala; incluir uma segunda vista ortogonal.
-
----
-
-### E1-P11. Escalas de vizinhança diferentes; nenhuma varredura de UMAP
-
-**Resposta oral.** "A perplexidade 5 veio do plano, justificada só pelo tamanho da amostra; é uma justificativa fraca e eu digo isso. Rodei agora uma grade pequena da UMAP, n_neighbors 5, 15 e 30 e min_dist 0,01, 0,1 e 0,5. A conclusão de H3 sobre SNS se mantém em toda a grade: o menor SNS da UMAP, cerca de 0,36 a 0,38, ainda é maior que o da t-SNE p30. Mas 'UMAP tem a maior trustworthiness' depende do padrão de 15 vizinhos: com 5 vizinhos o M_T cai para 0,87 a 0,90, abaixo da t-SNE p30 nos quatro modelos. E o min_dist mexe na densidade, como o senhor disse. Então as afirmações sobre a UMAP ficam restritas aos parâmetros padrão."
-
-**Evidência.** `t9.out` (UMAP nesta máquina com AVX-512, uso qualitativo): menor SNS da grade: Qwen 0,381, GPT-2 0,369, Gemma 0,367, BERT 0,364, contra t-SNE p30 0,345, 0,349, 0,334, 0,332 (`tab:scope`); M_T com n_neighbors = 5: Qwen 0,878 a 0,882, GPT-2 0,887 a 0,891, Gemma 0,882 a 0,895, BERT 0,866 a 0,871. r_dens varia de 0,09 a 0,45 no Qwen ao longo da grade. `docs/notes/v2.1.2_plano_implementacao.md` l. 178; `DOCS.tex` l. 882 a 885.
-
-**Classificação.** Parcial.
-
-**Correção proposta.** Acrescentar a grade como análise de sensibilidade da UMAP (com as cinco sementes no ponto padrão) e uma frase em `sec:evaluation-protocol` dizendo que as comparações entre algoritmos valem para as escalas de vizinhança padrão; declarar a justificativa real da perplexidade 5.
+**Proposed correction.** New figure with R_NX(K) on a log axis for K = 1 to N−2 and the AUC in Table `tab:main`; baselines in the tables; rewrite "UMAP reaches the highest trustworthiness" as "in the reference neighbourhood K = 10"; caption of Fig. `curves_bnx` saying "for K from 5 to 20" and citing the change of sign at larger K.
 
 ---
 
-### E1-P12. As ordens de vizinhos no original são estáveis?
+### E1-Q6. Is H1 falsifiable? Was the protocol fixed before the measurement?
 
-**Resposta oral.** "Testei agora. Com ruído gaussiano de norma 0,03 nos vetores originais, cinco a dez vezes a diferença típica entre o 10º e o 11º vizinho, o M_T(10) dos layouts canônicos da t-SNE p30 e da UMAP muda no máximo 0,0003 nos quatro modelos. Trocar float32 por float64 não muda nada, e não há nenhum empate de distância nos 20 layouts, então o desempate por índice nunca é acionado no espaço projetado. Isso acontece porque M_T pondera os erros pela distância ao limite K: trocas na fronteira custam quase nada. Fica como frase nas Limitações, com a concentração de distâncias citada."
+**Oral answer.** "I agree. As written, H1 would only be refuted if one configuration won in every measure, and the measures were chosen precisely because they measure properties in tension; it works more as a premise than as a hypothesis. On the protocol: perplexity 5 was fixed in the plan, and the plan justifies it only by the small size of the sample. Perplexity 30 came in after seeing the sensitivity analysis; it is the library default, but the decision to put it in the main matrix is later than the data. This needs to be labelled as exploratory, and the sentence 'fixed before any measurement' needs to say what was fixed."
 
-**Evidência.** `t7.out` (ε = 0,01 e 0,03: máx |ΔM_T| ≤ 3·10⁻⁴); `t6.out` (float64: ΔM_T = 0; ruído 10⁻³: < 10⁻⁴); `t1.out` (empates: 0 em todas as configurações). `ensy/coranking.py` l. 24 a 33.
+**Evidence.** `DOCS.tex` l. 110 to 112, l. 473 to 475, l. 490 to 491. `docs/notes/v2.1.2_implementation_plan.md` l. 178 (perplexity 5 "adopted because of the small sample size").
 
-**Classificação.** Defendida (com verificação nova; o artigo ainda não traz esse número).
+**Classification.** Conceded.
 
-**Correção proposta.** Uma frase e o número na Seção `sec:validation-implementation`.
-
----
-
-## Examinador 2 (PLN e linguística)
-
-### E2-P1. A inflação é das projeções ou da Silhouette?
-
-**Resposta oral.** "É da Silhouette, e eu aceito a reformulação que o senhor propôs. Reproduzi seus números: pureza dos 10 vizinhos de 0,77 a 0,84 no original e de 0,78 a 0,87 nas projeções, com a PCA reduzindo a pureza no Qwen e no GPT-2. Também reproduzi que uma projeção aleatória não infla a Silhouette; quem produz os grupos compactos é a projeção estruturada. A frase passa a ser: as categorias já estão separadas localmente; as projeções as transformam em grupos compactos, e a UMAP aumenta ligeiramente a pureza local. Isso também muda a leitura de H2."
-
-**Evidência.** `t1.out` (pureza original e projetada); ver E1-P7. `DOCS.tex` l. 69 a 70, l. 891 a 897, l. 929 a 936.
-
-**Classificação.** Concedida.
-
-**Correção proposta.** A mesma de E1-P7, mais: reler H2 com a pureza (a UMAP é a única que aumenta a pureza nos quatro modelos; t-SNE e Isomap aumentam em alguns e reduzem em outros, segundo `t1.out`).
+**Proposed correction.** Rewrite H1 as a specific ordinal hypothesis (for example, "the method with the largest M_T(10) does not have the smallest SNS in any model") or present it as a premise. In Section `sec:evaluation-protocol`, a sentence separating the pre-specified (p = 5, measures, K = 10) from the exploratory (p = 30, centring ablation).
 
 ---
 
-### E2-P2. Onde está o "conhecimento"?
+### E1-Q7. Does the "inflation of separation" compare comparable Silhouettes?
 
-**Resposta oral.** "O artigo não afirma medir conhecimento, e por isso o título dele fala de geometria dos input embeddings. O problema é o título do TCC, herdado da linha de pesquisa, e aí a crítica procede. O que eu meço é similaridade lexical distribucional estática: quais palavras o modelo trata como próximas na entrada. Conhecimento factual ou relacional, no sentido de Petroni et al., não está no escopo, e a camada de entrada é onde menos se espera encontrá-lo. A escolha da camada de entrada é deliberada: é a única representação comparável entre os quatro modelos sem escolher camada, contexto e pooling. Proponho ajustar o título do TCC ou definir 'conhecimento' de forma operacional e estreita na introdução."
+**Oral answer.** "It does not, and the criticism is valid. I confirm the numbers: with Euclidean distance in the original space the Silhouette drops by half, from 0.025 to 0.014 in BERT. And, since the Silhouette depends on scale and on distance concentration, comparing 768 dimensions with 3 is not legitimate. The measure coherent with the rest of the work is one of neighbourhood: the purity of the 10 neighbours is already 0.77 to 0.84 in the original space, against 0.33 by chance, and in the projections it lies between 0.78 and 0.87. PCA even reduces the purity in Qwen and GPT-2. So the correct sentence is: the categories are already locally separated in the original; the projections turn this local separation into compact groups, and UMAP increases the purity a little. I also omitted the 2D Silhouette, which inverts orderings; it goes to the supplement."
 
-**Evidência.** `DOCS.tex` l. 40 a 41 (título do artigo), l. 149 a 153; `README.md` l. 6 ("Representação Geométrica do Conhecimento").
+**Evidence.** `t1.out`: original Silhouette cosine against Euclidean: Qwen 0.031/0.016, GPT-2 0.048/0.026, Gemma 0.044/0.023, BERT 0.025/0.014. Original 10-NN purity: 0.830, 0.836, 0.822, 0.768; UMAP 0.870, 0.854, 0.852, 0.852; PCA 0.800 (Qwen) and 0.817 (GPT-2). `results/main_*.json`, `silhouette_projected_2d` (for example, Qwen p5 0.295 against p30 0.318; BERT Isomap 0.056). `ensy/experiment.py` l. 135 against l. 120. `DOCS.tex` l. 296 to 298, l. 891 to 897, l. 934 to 936.
 
-**Classificação.** Parcial.
+**Classification.** Conceded.
 
-**Correção proposta.** Título do TCC, por exemplo: "Geometria dos embeddings de entrada de modelos de linguagem e as distorções da redução de dimensionalidade"; ou um parágrafo na Introdução definindo "conhecimento lexical distribucional" e excluindo explicitamente o conhecimento factual. Decisão do autor com o orientador.
-
----
-
-### E2-P3. Por que a referência não é centralizada? A citação de Ethayarajh
-
-**Resposta oral.** "Defendo a escolha como 'a geometria que o modelo usa', porque é essa matriz que entra na rede. Mas a crítica é procedente em dois pontos. Primeiro, a ablação centraliza só a PCA, não a referência; rodei agora a referência centralizada e a ordem entre modelos muda, com o BERT passando de último a segundo, enquanto o sinal de B_NX da t-SNE (positivo em p = 5, negativo em p = 30) se mantém nos quatro modelos. Segundo, Ethayarajh e Cai et al. tratam de representações contextuais; para a matriz de entrada eu devo citar trabalho sobre ela, como Gao et al. sobre degeneração e Mu et al. sobre o vetor médio. Não reabri esses artigos nesta sessão, então confirmo as citações antes de mudar o texto."
-
-**Evidência.** `t4.out`, parte A: B_NX(10) com referência centralizada, t-SNE p5: +0,008, +0,008, +0,023, +0,003; p30: −0,048, −0,068, −0,038, −0,057. `DOCS.tex` l. 168 a 173; bibliografia l. 1195 a 1200 (r4 e r5, ambos sobre espaços contextuais).
-
-**Classificação.** Concedida.
-
-**Correção proposta.** Ablação "referência centralizada" (ver E1-P1). Reescrever l. 168 a 173 para separar a anisotropia (que a normalização L2 não remove) da centralização (que muda as vizinhanças) e trocar ou complementar r4 e r5 por referências sobre a matriz de entrada, depois de verificá-las.
+**Proposed correction.** Compute the Silhouette of the original also with the Euclidean distance on the sphere (the same metric on both sides) and add the k-NN purity, in both spaces and with the same K, to Tables `tab:main` and `tab:highdim`. Rewrite the paragraph "Projections inflate category separation" and the sentence of the abstract (l. 69 to 70) according to the answer. Report the 2D Silhouette in a supplementary table.
 
 ---
 
-### E2-P4. Partição por rótulo majoritário num corpus financeiro
+### E1-Q8. Why 3D?
 
-**Resposta oral.** "A partição é 'classe gramatical majoritária no WSJ de 1989', e vou chamá-la assim. No trabalho ela é camada de cor e referência para Silhouette, DB e pureza; nenhuma métrica de co-ranking depende dela. Fiz a análise de sensibilidade que o senhor sugeriu, com os 380 itens cuja categoria majoritária tem pelo menos 90% das ocorrências: a pureza sobe um pouco em todos os casos, de 0,02 a 0,03, e a ordem entre projeções não muda. Os casos que o senhor citou, como 'trading', 'according' e 'rose', são reais; a polissemia de tipo é inevitável num vetor estático."
+**Oral answer.** "3D is a choice of the instrument, which is one of navigation, and it was not validated empirically; I accept the result of Sedlmair, Munzner and Tory as a limitation. What I can say now with numbers: I ran the 20 configurations in genuine 2D. M_T(10) drops in all 20, by 0.005 to 0.09, and the t-SNE p30 B_NX remains negative in all four models. That is, the fidelity measured in 3D is an upper bound for 2D, and the sign finding holds in 2D. A view on the screen, which is always 2D, is not measured, and this needs to be said."
 
-**Evidência.** `t1.out`: pureza com `category_share ≥ 0,9` (n = 380): original Qwen 0,859, GPT-2 0,864, Gemma 0,848, BERT 0,789 (contra 0,830, 0,836, 0,822, 0,768 com todos); UMAP 0,899, 0,881, 0,879, 0,874. `ensy/dataset.py` l. 99 a 115; `DOCS.tex` l. 403 a 414.
+**Evidence.** `t8.out`: for example, GPT-2 PCA M_T 0.827 → 0.741; GPT-2 t-SNE p5 0.896 → 0.890; B_NX t-SNE p30 in 2D: −0.021, −0.013, −0.016, −0.019. `ensy/projection.py` l. 15; `ensy/experiment.py` l. 110 to 113; `DOCS.tex` l. 796 to 798.
 
-**Classificação.** Parcial.
+**Classification.** Partial.
 
-**Correção proposta.** Renomear a partição no texto; acrescentar a análise com `category_share ≥ 0,9`; marcar os itens ambíguos no visualizador; uma frase sobre polissemia de tipo nas Limitações (Arora et al. citado pelo examinador; não reabri).
+**Proposed correction.** Supplementary table with M_T, M_C, B_NX and Silhouette in 2D; a sentence in the Limitations: "the measures are of the 3D layout; the image on the screen is a second projection, not measured; in 2D the trustworthiness is lower in all configurations". Cite Sedlmair et al. (2013).
+---
+
+### E1-Q9. B_NX and B_TC disagree: what does B_NX measure?
+
+**Oral answer.** "B_NX is a balance of mild events within the K by K block; it does not see the hard intrusions directly, and the argument of l. 259 is an intuition, not an identity. I agree that the abstract should say 'negative B_NX' instead of 'extrusive', because B_TC does not confirm it. On counting hard intrusions and extrusions: the raw counts are always equal by construction, because each row has exactly K neighbours in both spaces; the paper itself says this in the validation. The weighted versions are already M_T and M_C. Precision and recall with neighbourhoods of the same size K also coincide, both equal to Q_NX; to separate them one would need to use different radii or the smoothed versions of Venna et al., which I can add."
+
+**Evidence.** `DOCS.tex` l. 66 to 68, l. 256 to 262, l. 517 to 518 ("hard intrusions equal hard extrusions"), l. 915 to 921. `ensy/coranking.py` l. 105 to 106. Table `tab:main`, column B_TC (t-SNE p30: +0.005, +0.001, +0.010, −0.025).
+
+**Classification.** Partial.
+
+**Proposed correction.** Abstract: "negative B_NX at p = 30 in all four models" and use "intrusive/extrusive" only where B_NX and B_TC agree. Replace the "so the number of mild extrusions measures the severity of the intrusions" by a conditional formulation. Optional: smoothed precision and recall (Venna et al., 2010; I did not reopen the paper, so the exact form remains to be checked).
 
 ---
 
-### E2-P5. Frequência como confundidor
+### E1-Q10. What can the figures aligned by Procrustes show?
 
-**Resposta oral.** "O desenho não controla a frequência entre categorias, e isso tem de estar nas Limitações; hoje só está o viés do token único. Mas a sua própria verificação, que eu reproduzi, ajuda a separar os dois efeitos: a pureza dos 10 vizinhos por categoria é de 0,77 a 0,84, e por tercil de frequência é de 0,51 a 0,53, contra 0,33 do acaso nos dois casos. A frequência explica uma parte da vizinhança, mas bem menos que a categoria. Também concordo que a frequência do PTB, com 100 mil tokens, é um indicador pobre da frequência de pré-treino."
+**Oral answer.** "The alignment is orthogonal, so it changes no distance nor measure; that is correct. But I agree with the rest: in the panels that are not PCA, the axes 'PC1 to PC3' are only the reference orientation and have no meaning; and t-SNE starts from PCA, which favours the visual similarity. There is also an error of mine: the text speaks of the Qwen function-word tail and points to the Gemma figure. And the captions make visual claims, such as 'island' and 'overlap', without a number. I will anchor each one in a number, such as the k-NN purity of the function words, or mark them as illustrative."
 
-**Evidência.** `t6.out` (pureza por tercil: 0,510, 0,525, 0,525, 0,529); `t1.out` (pureza por categoria). `ensy/dataset.py` l. 136 a 149; `DOCS.tex` l. 415 a 416, l. 1031 a 1033.
+**Evidence.** `DOCS.tex` l. 792 to 801, captions l. 809 to 824, l. 945 to 948 (Qwen in the text, Fig. `projections-gemma`). `docs/make_projection_gif.py` (90th percentile in the figures against 99th in the viewer, `DOCS.tex` l. 570).
 
-**Classificação.** Parcial.
+**Classification.** Partial.
 
-**Correção proposta.** Incluir as duas purezas como linha de base; reportar Silhouette e pureza dentro de faixas de frequência; trocar a fonte de frequência por uma lista externa ampla; nova limitação "frequência não pareada entre categorias".
-
----
-
-### E2-P6. É "a mesma palavra" nos quatro tokenizadores?
-
-**Resposta oral.** "A comparabilidade é de procedimento, não de objeto: mesmo conjunto de palavras, mesma métrica baseada em postos. 'Directly comparable' é forte demais e vou trocar. Os 932 descartes do Qwen vêm da ordem de atribuição, que o artigo declara: o Qwen é verificado primeiro. E 'independently of dimension' é uma generalização com dois modelos de 768 dimensões; depois da análise com referência centralizada (E1-P1), a frase fica ainda mais fraca e será rebaixada. Sobre Qwen Instruct contra os outros modelos base, não tenho justificativa melhor do que a herança do escopo; o certo é repetir com o Qwen base. A coluna 'Vocabulary' é o tamanho do tokenizador; o README já diz 151.665 tokens e 151.936 linhas da matriz, e o artigo deve dizer o mesmo."
-
-**Evidência.** `DOCS.tex` l. 150 a 153, l. 360 a 365, l. 432, l. 667 a 670, l. 906 a 913; `README.md` l. 141.
-
-**Classificação.** Parcial.
-
-**Correção proposta.** Trocar "directly comparable" por "comparable in procedure"; acrescentar uma linha com quantas formas cada tokenizador rejeitaria isoladamente; repetir com `Qwen/Qwen2.5-0.5B` base; corrigir a coluna da Tabela `tab:model-checkpoints`; frase do resumo como em E1-P1.
+**Proposed correction.** Label the triad as "orientation of the reference PCA"; correct l. 945 to 948 (cite the right figure or include the Qwen one); add to the caption a number per visual claim; make the scale percentile uniform or declare it; include a second orthogonal view.
 
 ---
 
-### E2-P7. Input ou output? Weight tying
+### E1-Q11. Different neighbourhood scales; no UMAP sweep
 
-**Resposta oral.** "Não registrei isso, e deveria. No Qwen 2.5 0.5B a matriz é compartilhada com a saída, segundo o config.json que o senhor abriu. Para GPT-2, BERT e Gemma 2 eu acredito que também é compartilhada pela configuração padrão da biblioteca, mas não verifiquei nesta preparação, então não afirmo. Se for o caso nos quatro, a geometria medida é a de uma matriz moldada principalmente pelo objetivo de previsão, o que é coerente com a anisotropia e com a ligação à frequência. Isso não invalida a comparação, mas muda a interpretação e entra na Seção 2.1 e nas Limitações."
+**Oral answer.** "Perplexity 5 came from the plan, justified only by the size of the sample; it is a weak justification and I say so. I have now run a small UMAP grid, n_neighbors 5, 15 and 30 and min_dist 0.01, 0.1 and 0.5. The conclusion of H3 on SNS holds over the whole grid: the smallest UMAP SNS, about 0.36 to 0.38, is still larger than that of t-SNE p30. But 'UMAP has the highest trustworthiness' depends on the default of 15 neighbours: with 5 neighbours M_T drops to 0.87 to 0.90, below t-SNE p30 in all four models. And min_dist affects the density, as you said. So the claims about UMAP are restricted to the default parameters."
 
-**Evidência.** `ensy/models.py` l. 37 a 55 (nenhum campo de tying). Verificação de tying: não verificado por mim (o proxy desta sessão bloqueia huggingface.co).
+**Evidence.** `t9.out` (UMAP on this machine with AVX-512, qualitative use): smallest SNS of the grid: Qwen 0.381, GPT-2 0.369, Gemma 0.367, BERT 0.364, against t-SNE p30 0.345, 0.349, 0.334, 0.332 (`tab:scope`); M_T with n_neighbors = 5: Qwen 0.878 to 0.882, GPT-2 0.887 to 0.891, Gemma 0.882 to 0.895, BERT 0.866 to 0.871. r_dens varies from 0.09 to 0.45 in Qwen across the grid. `docs/notes/v2.1.2_implementation_plan.md` l. 178; `DOCS.tex` l. 882 to 885.
 
-**Classificação.** Concedida.
+**Classification.** Partial.
 
-**Correção proposta.** Campo `tied_output` por modelo, lido do `config.json` da revisão fixada e gravado em `data/dataset.json` e na Tabela `tab:model-checkpoints`; um parágrafo na Seção 2.1 citando Press e Wolf (citado pelo examinador; eu não reabri).
-
----
-
-### E2-P8. Tamanho e representatividade da amostra
-
-**Resposta oral.** "O escopo é descritivo e as Limitações dizem que os resultados descrevem estas 438 formas. Mas eu variei sementes e nunca palavras, e fiz isso agora: 10 subamostras balanceadas de 351 palavras. A diferença entre GPT-2 e BERT resiste: GPT-2 acima de BERT em todas as subamostras, com diferença mínima de 0,027 na UMAP e 0,032 na t-SNE p30. Concordo também que as vizinhanças são relativas à amostra: o vizinho de 'rose' no vocabulário inteiro provavelmente não está entre as 438. Isso é uma escolha por comparabilidade, com esse custo, e precisa estar escrito."
-
-**Evidência.** `t5.out` (PCA, t-SNE p30 e UMAP, média ± DP sobre subamostras; UMAP desta máquina). `DOCS.tex` l. 988 a 993.
-
-**Classificação.** Parcial.
-
-**Correção proposta.** Bootstrap de palavras no pipeline e intervalos nas comparações entre modelos; frase nas Limitações sobre vizinhanças relativas à amostra; segunda amostra de outro domínio como extensão.
+**Proposed correction.** Add the grid as a sensitivity analysis of UMAP (with the five seeds at the default point) and a sentence in `sec:evaluation-protocol` saying that the comparisons between algorithms hold for the default neighbourhood scales; declare the real justification of perplexity 5.
 
 ---
 
-### E2-P9. A nota sobre espaços de Hilbert complexos
+### E1-Q12. Are the neighbour orderings in the original stable?
 
-**Resposta oral.** "A nota atende ao documento de escopo, não às hipóteses, e o senhor mostrou que a única consequência que eu tiro dela é testável hoje. Reproduzi: ranqueando por cos², os 10 vizinhos coincidem 100% no BERT e no GPT-2, 99,5% no Qwen e 97,3% no Gemma, porque quase não há cossenos negativos. A previsão é praticamente nula nestes dados. Sobre 'phases', não consegui verificar no texto completo de Wang et al. nesta preparação. Proponho reduzir a seção a um parágrafo de trabalhos futuros, com essa verificação clássica, ou movê-la para um apêndice."
+**Oral answer.** "I have tested it now. With Gaussian noise of norm 0.03 on the original vectors, five to ten times the typical difference between the 10th and the 11th neighbour, the M_T(10) of the canonical t-SNE p30 and UMAP layouts changes by at most 0.0003 in all four models. Switching float32 for float64 changes nothing, and there is no distance tie in the 20 layouts, so the tie-breaking by index is never triggered in the projected space. This happens because M_T weights the errors by the distance to the K boundary: swaps at the boundary cost almost nothing. It stays as a sentence in the Limitations, with distance concentration cited."
 
-**Evidência.** `t6.out` (sobreposição cos contra cos²: 0,995, 1,000, 0,973, 1,000). `DOCS.tex` l. 953 a 981, em especial l. 960 a 961 e l. 975 a 981. Wang et al.: não verificado.
+**Evidence.** `t7.out` (ε = 0.01 and 0.03: max |ΔM_T| ≤ 3·10⁻⁴); `t6.out` (float64: ΔM_T = 0; noise 10⁻³: < 10⁻⁴); `t1.out` (ties: 0 in all configurations). `ensy/coranking.py` l. 24 to 33.
 
-**Classificação.** Concedida.
+**Classification.** Defended (with a new check; the paper does not yet have this number).
 
-**Correção proposta.** Cortar a seção para um parágrafo em Trabalhos futuros (ou apêndice), com o número acima; retirar "whose phases allow" até conferir o texto de Wang et al.
-
----
-
-### E2-P10. "Verbo" é categoria ou família flexional?
-
-**Resposta oral.** "A unidade é a forma, por causa do critério de token único, e isso cria famílias como 'say, said, says'. Confirmo que em 21% a 26% das palavras o primeiro vizinho tem o mesmo prefixo de quatro letras. Testei se a coesão das categorias depende disso: refiz a pureza ignorando os vizinhos com o mesmo prefixo, e ela praticamente não muda, por exemplo 0,830 para 0,829 no Qwen e 0,768 para 0,762 no BERT. Então a separação de categorias não é coesão de lema. O que não testei é quanto do M_T preservado depende desses pares."
-
-**Evidência.** `t6.out` (primeiro vizinho com mesmo prefixo: 0,26, 0,21, 0,25, 0,23; pureza sem mesmo prefixo: 0,829, 0,836, 0,817, 0,762). Prefixo é heurística grosseira de lema.
-
-**Classificação.** Parcial.
-
-**Correção proposta.** Acrescentar o controle por lema (com lematizador, não prefixo) para a pureza e para M_T e Q_NX, descontando pares do mesmo lema.
+**Proposed correction.** A sentence and the number in Section `sec:validation-implementation`.
 
 ---
 
-### E2-P11. A classe "palavra funcional" é homogênea?
+## Examiner 2 (NLP and linguistics)
 
-**Resposta oral.** "Não é, e eu não espero um aglomerado único. A divisão conteúdo contra função é a mais robusta e a mais estudada, e com 146 itens não dá para subdividir sem ficar com grupos de dez palavras. Mas a Silhouette de três classes trata a classe como um grupo convexo, o que reforça o argumento de usar a pureza local em vez dela. Proponho uma camada de cor opcional com a etiqueta PTB majoritária, que custa pouco."
+### E2-Q1. Is the inflation due to the projections or to the Silhouette?
 
-**Evidência.** `DOCS.tex` l. 404 a 409; `ensy/dataset.py` l. 25 a 42; legenda da Fig. `umap-models` (l. 821 a 823).
+**Oral answer.** "It is due to the Silhouette, and I accept the reformulation you proposed. I reproduced your numbers: purity of the 10 neighbours from 0.77 to 0.84 in the original and from 0.78 to 0.87 in the projections, with PCA reducing the purity in Qwen and GPT-2. I also reproduced that a random projection does not inflate the Silhouette; what produces the compact groups is the structured projection. The sentence becomes: the categories are already locally separated; the projections turn them into compact groups, and UMAP slightly increases the local purity. This also changes the reading of H2."
 
-**Classificação.** Parcial.
+**Evidence.** `t1.out` (original and projected purity); see E1-Q7. `DOCS.tex` l. 69 to 70, l. 891 to 897, l. 929 to 936.
 
-**Correção proposta.** Camada de cor por etiqueta PTB no visualizador; frase na Seção 3.3 reconhecendo a heterogeneidade; pureza por subclasse como dado suplementar.
+**Classification.** Conceded.
 
----
-
-### E2-P12. Por que token único?
-
-**Resposta oral.** "Uma linha da matriz é uma representação do modelo. A média das subpalavras é uma representação construída por mim, que não existe no modelo e mistura a geometria do tokenizador. O custo está declarado: viés para formas curtas e frequentes, e a classe funcional limita N a 146 por categoria. Acrescento que esse viés interage com a frequência, que é a pergunta E2-P5."
-
-**Evidência.** `DOCS.tex` l. 384 a 387, l. 441, l. 1031 a 1033.
-
-**Classificação.** Defendida.
-
-**Correção proposta.** Só ligar a limitação do token único à limitação nova de frequência (E2-P5).
+**Proposed correction.** The same as E1-Q7, plus: reread H2 with the purity (UMAP is the only one that increases the purity in all four models; t-SNE and Isomap increase it in some and reduce it in others, according to `t1.out`).
 
 ---
 
-## Examinador 3 (engenharia, reprodutibilidade, interação)
+### E2-Q2. Where is the "knowledge"?
 
-### E3-P1. Qual é a contribuição de engenharia frente ao estado da arte?
+**Oral answer.** "The paper does not claim to measure knowledge, and that is why its title speaks of the geometry of input embeddings. The problem is the title of the TCC, inherited from the research line, and there the criticism is valid. What I measure is static distributional lexical similarity: which words the model treats as close at the input. Factual or relational knowledge, in the sense of Petroni et al., is not in the scope, and the input layer is where one least expects to find it. The choice of the input layer is deliberate: it is the only representation comparable across the four models without choosing layer, context and pooling. I propose to adjust the title of the TCC or to define 'knowledge' operationally and narrowly in the introduction."
 
-**Resposta oral.** "O artigo não tem seção de ferramentas relacionadas, e deveria ter. Probing de vizinhos verdadeiros, falsos e ausentes já existe, por exemplo em Martins et al. 2014. O que eu reivindico de novo é mais estreito: a decomposição exata B_NX,i com média igual a B_NX, testada e usada como camada visual; o mesmo código produzindo as tabelas e os números da tela; a ida e volta com o TF Projector medindo layouts externos; e a aplicação a input embeddings de quatro modelos com protocolo congelado. Vou escrever isso assim, com uma tabela comparando recursos."
+**Evidence.** `DOCS.tex` l. 40 to 41 (title of the paper), l. 149 to 153; `README.md` l. 6 ("Representação Geométrica do Conhecimento").
 
-**Evidência.** `DOCS.tex` l. 101 a 106, l. 121 a 143, Seção 2 (l. 145 a 343) sem ferramentas relacionadas; l. 266 a 280 e l. 530 a 531 (decomposição e teste); l. 652 a 653 (ida e volta a 10⁻⁹).
+**Classification.** Partial.
 
-**Classificação.** Concedida.
-
-**Correção proposta.** Subseção "Related tools" com Martins et al. (2014), ZADU (r26), TF Projector e o survey r3, e uma tabela de recursos; reescrever a contribuição 3 delimitando a novidade.
+**Proposed correction.** Title of the TCC, for example: "Geometry of the input embeddings of language models and the distortions of dimensionality reduction"; or a paragraph in the Introduction defining "distributional lexical knowledge" and explicitly excluding factual knowledge. Decision of the author with the supervisor.
 
 ---
 
-### E3-P2. Onde está a avaliação da ferramenta? Por que 3D?
+### E2-Q3. Why is the reference not centred? The citation of Ethayarajh
 
-**Resposta oral.** "Não há avaliação com usuários, e eu não vou fingir que há. Os critérios do plano de testes para a interface são funcionais. A saída honesta é rebaixar a contribuição 3: o ENSy é o instrumento que eu usei para produzir e auditar a evidência, e as métricas são calculadas sem a interface. No modelo aninhado de Munzner, validei os níveis de algoritmo e de codificação, não o de tarefa. Se houver tempo antes da versão final, faço uma avaliação pequena com tarefas definidas, com e sem as camadas de diagnóstico, mais o SUS. Sobre o 3D, ver E1-P8: agora tenho os números 2D, e o 3D fica declarado como escolha não validada."
+**Oral answer.** "I defend the choice as 'the geometry the model uses', because it is this matrix that enters the network. But the criticism is valid on two points. First, the ablation centres only the PCA, not the reference; I have now run the centred reference and the order between models changes, with BERT moving from last to second, while the sign of the t-SNE B_NX (positive at p = 5, negative at p = 30) holds in all four models. Second, Ethayarajh and Cai et al. deal with contextual representations; for the input matrix I should cite work on it, such as Gao et al. on degeneration and Mu et al. on the mean vector. I did not reopen these papers in this session, so I will confirm the citations before changing the text."
 
-**Evidência.** `DOCS.tex` l. 96 a 99, l. 135 a 138, l. 626 a 640 (nenhuma avaliação); `docs/TEST_PLAN.md` (critérios UI e OBJ funcionais, segundo o examinador); `t8.out`.
+**Evidence.** `t4.out`, part A: B_NX(10) with the centred reference, t-SNE p5: +0.008, +0.008, +0.023, +0.003; p30: −0.048, −0.068, −0.038, −0.057. `DOCS.tex` l. 168 to 173; bibliography l. 1195 to 1200 (r4 and r5, both on contextual spaces).
 
-**Classificação.** Concedida.
+**Classification.** Conceded.
 
-**Correção proposta.** Reescrever a contribuição 3 e acrescentar nas Limitações "a interface não foi avaliada com usuários"; opcionalmente, estudo de 5 a 8 participantes com protocolo pré-registrado.
-
----
-
-### E3-P3. O que "reproduzível" significa? As afirmações valem para os números publicados?
-
-**Resposta oral.** "No vocabulário da ACM, afirmo repetibilidade e reprodutibilidade com os mesmos artefatos, não replicabilidade. Sobre o item principal, tenho uma evidência que o senhor não viu: os layouts do workflow de figuras, gerados com o código atual, já com threads fixas, reproduzem as 20 configurações canônicas com diferença zero; e a workstation, com o código atual, reproduziu os quatro modelos. Então os números publicados são os que o pipeline atual produz numa CPU sem AVX-512. Mas aceito o resto: o JSON canônico vem do commit 62263974 e não registra threads nem kernels, apesar do que diz a l. 1010; 'bit for bit' e 'exactly' convivem com 2,1·10⁻⁶ no Isomap; o CI não usa `--strict`; e os padrões da UMAP e do Isomap não estão escritos por extenso."
-
-**Evidência.** `t0.py`: |ΔM_T| = |ΔB_NX| = 0 nas 20 configurações (layouts `layouts-f49da0f`). `git merge-base --is-ancestor 62263974 c0df84a` confirma que o commit canônico é anterior à fixação de threads. Os três JSON canônicos: sem `projection_threads` e `kernel_env`, com pools OpenMP de 2 e 4 threads e OpenBLAS 0.3.27 e 0.3.28. `.github/workflows/experiment.yml` (passo de comparação sem `--strict`; suíte sem `test_quality.py`). `docs/AUDIT.md` (tabela da workstation: Isomap ≤ 2,1·10⁻⁶; Gemma máx. 8,4·10⁻⁸). `DOCS.tex` l. 449 a 451, l. 996, l. 1009 a 1011, l. 1064 a 1067.
-
-**Classificação.** Parcial.
-
-**Correção proposta.** (1) Regerar os três JSON canônicos no commit atual, num runner sem AVX-512, para que registrem threads e kernels (a verificação acima indica que os números não mudam). (2) "bit for bit" → "idênticos para t-SNE e UMAP; Isomap a 2·10⁻⁶" e corrigir a l. 996. (3) `--strict` no CI para PCA, PCA-NC e Isomap, e para t-SNE e UMAP quando o runner não expuser AVX-512; incluir `test_quality.py`, `test_projector.py` e `test_projection_threads.py`. (4) Escrever em `PARAMS` `init`, `n_epochs`, `learning_rate`, `negative_sample_rate`, `spread` da UMAP e `eigen_solver` e `path_method` do Isomap. (5) Regerar as capturas de tela.
+**Proposed correction.** "Centred reference" ablation (see E1-Q1). Rewrite l. 168 to 173 to separate anisotropy (which L2 normalisation does not remove) from centring (which changes the neighbourhoods) and replace or complement r4 and r5 by references on the input matrix, after verifying them.
 
 ---
 
-### E3-P4. H1 e H2 resistem à variação entre sementes e plataformas?
+### E2-Q4. Partition by majority label in a financial corpus
 
-**Resposta oral.** "Em parte. Usei os desvios e amplitudes do JSON de sensibilidade. Resistem: o SNS de H3; o contraste de sinal de B_NX entre perplexidades; t-SNE p30 com a maior correlação de densidade no Qwen, GPT-2 e BERT; e o DB da t-SNE p30 pior que o da PCA no Qwen e no GPT-2 (no BERT, por pouco mais de um desvio). Não resistem as frases que dependem de diferenças menores que um desvio: no Gemma, 'Isomap 0,01 acima' contra um desvio de 0,164, e o DB da t-SNE p30 contra a PCA, 1,456 ± 0,101 contra 1,409. E a frase 'comparable to the seed-to-seed spread' está errada para a UMAP do Qwen em AVX-512: o B_NX foi 0,0087, fora da faixa de 0,020 a 0,032 das cinco sementes. Vou reescrever H1 e H2 com média e desvio e acrescentar DB, SNS e r_dens à tabela de sensibilidade."
+**Oral answer.** "The partition is 'majority grammatical class in the 1989 WSJ', and I will call it that. In the work it is a colour layer and a reference for Silhouette, DB and purity; no co-ranking metric depends on it. I did the sensitivity analysis you suggested, with the 380 items whose majority category has at least 90% of the occurrences: the purity rises a little in every case, by 0.02 to 0.03, and the order between projections does not change. The cases you cited, such as 'trading', 'according' and 'rose', are real; type polysemy is unavoidable in a static vector."
 
-**Evidência.** `results/sensitivity_c2416895b599.json` (lido agora): Gemma t-SNE p30 r_dens 0,468 ± 0,164, DB 1,456 ± 0,101; BERT p30 DB 2,302 ± 0,420; Qwen p30 r_dens 0,604 ± 0,028; GPT-2 p30 0,727 ± 0,019. `python -m ensy.compare results/main_c2416895b599.json .../ci-51204333839/.../main_c2416895b599.json`: UMAP Qwen ΔB_NX = 3,65·10⁻²; valor AVX-512 0,0087. `DOCS.tex` l. 923 a 941, l. 999 a 1001.
+**Evidence.** `t1.out`: purity with `category_share ≥ 0.9` (n = 380): original Qwen 0.859, GPT-2 0.864, Gemma 0.848, BERT 0.789 (against 0.830, 0.836, 0.822, 0.768 with all); UMAP 0.899, 0.881, 0.879, 0.874. `ensy/dataset.py` l. 99 to 115; `DOCS.tex` l. 403 to 414.
 
-**Classificação.** Parcial.
+**Classification.** Partial.
 
-**Correção proposta.** Reescrever "The hypothesis, part by part" só com afirmações que resistem à amplitude das cinco sementes, marcando as indeterminadas; acrescentar DB, SNS e r_dens à Tabela `tab:sensitivity`; corrigir l. 999 a 1001 com os números (até 3 vezes a amplitude entre sementes na UMAP em AVX-512).
-
----
-
-### E3-P5. Causa da diferença da UMAP em AVX-512; papel das threads na UMAP
-
-**Resposta oral.** "A causa não foi isolada, e o artigo diz isso. Concordo que a estratégia certa é bissecção por etapas, não mais variáveis de ambiente: comparar nas duas CPUs o grafo de k vizinhos, a inicialização espectral e o layout após as épocas. Se o grafo divergir, testo com vizinhos exatos pré-computados, o que elimina o PyNNDescent; se divergir só no SGD, a suspeita é aritmética dependente de vetorização no código compilado. Isso é hipótese. Sobre as threads, o comentário do código justifica o número 4 com medições da t-SNE; na UMAP, com semente fixa, a otimização do layout roda numa thread só, então as 4 threads só podem afetar BLAS e etapas anteriores. O comentário precisa dizer isso. Enquanto a causa não for isolada, a estimativa principal da UMAP deve ser a distribuição sobre sementes."
-
-**Evidência.** `ensy/projection.py` l. 36 a 43 (comentário só sobre t-SNE) e l. 96 a 104; `docs/AUDIT.md`, seção 4; `DOCS.tex` l. 1015 a 1022. Documentação da UMAP sobre reprodutibilidade: citada pelo examinador, não reaberta por mim.
-
-**Classificação.** Concedida.
-
-**Correção proposta.** Script de bissecção que salva os intermediários (grafo fuzzy, embedding inicial, embedding final) e os compara entre execuções; corrigir o comentário de `N_THREADS`; tratar a UMAP como "reprodutível em distribuição" no texto e usar média ± DP como valor principal.
+**Proposed correction.** Rename the partition in the text; add the analysis with `category_share ≥ 0.9`; mark the ambiguous items in the viewer; a sentence on type polysemy in the Limitations (Arora et al. cited by the examiner; I did not reopen it).
 
 ---
 
-### E3-P6. Validação independente só de M_T e M_C?
+### E2-Q5. Frequency as a confounder
 
-**Resposta oral.** "O senhor tem razão sobre a redação. Só M_T e M_C são comparados com código de terceiros, o `sklearn.manifold.trustworthiness`. Q_NX é conferido contra uma segunda definição escrita por mim, e B_NX e B_NX,i contra permutações sintéticas e uma âncora de sinal: isso é verificação interna. O seu recálculo independente, que bateu em seis casas, reforça, mas não substitui um teste versionado. Sobre empates no espaço projetado, conferi: não há nenhum empate de distância nos 20 layouts, então o desempate por índice não atua. Para layouts importados do TF Projector ele pode atuar, e isso deve ser declarado."
+**Oral answer.** "The design does not control frequency between categories, and that has to be in the Limitations; today only the single-token bias is there. But your own check, which I reproduced, helps to separate the two effects: the purity of the 10 neighbours by category is 0.77 to 0.84, and by frequency tercile it is 0.51 to 0.53, against 0.33 by chance in both cases. Frequency explains part of the neighbourhood, but much less than category. I also agree that the PTB frequency, with 100 thousand tokens, is a poor indicator of the pre-training frequency."
 
-**Evidência.** `tests/test_coranking.py` l. 81 a 86 (único teste contra biblioteca externa) e l. 89 a 100; `t1.out` (empates = 0); `DOCS.tex` l. 63 a 64, l. 121 a 126, l. 513 a 531, l. 1038 a 1039.
+**Evidence.** `t6.out` (purity by tercile: 0.510, 0.525, 0.525, 0.529); `t1.out` (purity by category). `ensy/dataset.py` l. 136 to 149; `DOCS.tex` l. 415 to 416, l. 1031 to 1033.
 
-**Classificação.** Parcial.
+**Classification.** Partial.
 
-**Correção proposta.** Redação: "M_T e M_C idênticos a uma implementação independente; Q_NX, B_NX e B_NX,i verificados contra a definição de Lee e Verleysen por permutações sintéticas e uma âncora de sinal" (resumo, contribuição 1, Conclusão). Teste versionado contra o pacote R `coRanking` ou contra um laço par a par independente. Contar empates na importação e avisar o usuário.
-
----
-
-### E3-P7. Natureza e cobertura dos testes; frontend sem testes
-
-**Resposta oral.** "O backend científico tem testes com oráculos; o frontend não tem teste unitário, e isso é uma lacuna real, porque funções com semântica científica foram reimplementadas em TypeScript, como `probeSets`, `heatStep` e `heatScale`. Também há testes que pulam em silêncio quando o servidor não responde, e restos do template com o nome antigo e a dimensão 896 fixa. Não medi cobertura. Proponho o mínimo: testes com Vitest para essas funções usando o backend como oráculo, um teste de contrato que confira a API contra os JSON canônicos nas configurações determinísticas, `--cov` no pytest e testes de API que falhem, não pulem, quando marcados."
-
-**Evidência.** `src/components/SpaceVisualizer.tsx` l. 59 a 60 e l. 69 a 73; `tests/test_api.py` l. 30 a 38 (`pytest.skip`), l. 2 ("SMVV") e l. 79 a 83 (`test_embedding_dim_is_896`); `tests/conftest.py` l. 3; `package.json` sem executor de testes.
-
-**Classificação.** Concedida.
-
-**Correção proposta.** A da resposta, mais limpar os restos do template.
+**Proposed correction.** Include both purities as a baseline; report Silhouette and purity within frequency bands; replace the frequency source by a broad external list; new limitation "frequency not matched across categories".
 
 ---
 
-### E3-P8. "Renderização fiel" é fiel ao quê?
+### E2-Q6. Is it "the same word" in the four tokenizers?
 
-**Resposta oral.** "A transformação de semelhança preserva as razões de distância no espaço 3D do mundo, e só lá. A tela é uma segunda projeção, perspectiva, com névoa e rótulos selecionados, e não é medida. O próprio texto admite que pontos próximos na imagem podem estar longe em profundidade. Vou renomear a seção para algo como 'Undistorted placement'. Sobre o 2D: a Silhouette 2D está calculada e não está no artigo, e agora tenho também as métricas de co-ranking 2D das 20 configurações; vão para uma tabela suplementar."
+**Oral answer.** "The comparability is one of procedure, not of object: the same set of words, the same rank-based metric. 'Directly comparable' is too strong and I will change it. The 932 drops of Qwen come from the order of attribution, which the paper declares: Qwen is checked first. And 'independently of dimension' is a generalisation with two models of 768 dimensions; after the analysis with the centred reference (E1-Q1), the sentence becomes even weaker and will be downgraded. On Qwen Instruct against the other base models, I have no better justification than the inheritance from the scope; the right thing is to repeat with the base Qwen. The 'Vocabulary' column is the size of the tokenizer; the README already says 151,665 tokens and 151,936 matrix rows, and the paper should say the same."
 
-**Evidência.** `DOCS.tex` l. 566 a 582, l. 796 a 798; `ensy/experiment.py` l. 110 a 121; `results/main_*.json` (`silhouette_projected_2d`); `t8.out`.
+**Evidence.** `DOCS.tex` l. 150 to 153, l. 360 to 365, l. 432, l. 667 to 670, l. 906 to 913; `README.md` l. 141.
 
-**Classificação.** Parcial.
+**Classification.** Partial.
 
-**Correção proposta.** Renomear a seção e dizer que a fidelidade é do posicionamento 3D; tabela suplementar 2D (ver E1-P8).
-
----
-
-### E3-P9. Desempenho e escala
-
-**Resposta oral.** "O artigo não reporta desempenho, e o único número medido, de 3,7 a 8,7 quadros por segundo, é com WebGL por software, porque o WSL não expôs a GPU. Antes da defesa preciso rodar o `bench_frontend.py` com GPU e reportar mediana e percentil 5, com hardware e navegador. O 'uma draw call independente de N' vale para os pontos; o limite prático vem dos rótulos e do co-ranking, que é N por N em memória, por isso o servidor limita importações a 3.000 pontos, e esse limite não está no artigo. Os 0,25 s por projeção também precisam de um benchmark versionado, e o nome do renderizador por software tem de ser uniformizado."
-
-**Evidência.** `docs/AUDIT.md`, seção 6 (1,3 a 1,4 → 3,7 a 8,7 FPS, Chromium sem GPU); `app.py` l. 58 e l. 370 a 371 (`EXT_MAX_POINTS = 3000`); `DOCS.tex` l. 543 a 546, l. 572 a 573.
-
-**Classificação.** Concedida.
-
-**Correção proposta.** Tabela pequena de desempenho com GPU (ou apêndice); declarar o limite de 3.000 pontos e a memória O(N²); benchmark versionado do tempo por projeção.
+**Proposed correction.** Replace "directly comparable" by "comparable in procedure"; add a row with how many forms each tokenizer would reject in isolation; repeat with base `Qwen/Qwen2.5-0.5B`; correct the column of Table `tab:model-checkpoints`; sentence of the abstract as in E1-Q1.
 
 ---
 
-### E3-P10. Propósito científico do gamepad
+### E2-Q7. Input or output? Weight tying
 
-**Resposta oral.** "O gamepad não responde a nenhuma pergunta de pesquisa; é recurso de apresentação. O teste atual simula o controle já com mapeamento padrão, então testa a lógica do ENSy, não a premissa de que o navegador aplica esse mapeamento ao DualShock 4, e a especificação W3C só recomenda o remapeamento. O README já diz que os testes físicos estão pendentes. Vou mover a descrição para o README, ou manter o apêndice marcado como não verificado em hardware e retirar a afirmação sobre o que o Chromium faz até testar por USB e Bluetooth."
+**Oral answer.** "I did not record this, and I should have. In Qwen 2.5 0.5B the matrix is shared with the output, according to the config.json you opened. For GPT-2, BERT and Gemma 2 I believe it is also shared by the library's default configuration, but I did not verify it in this preparation, so I do not claim it. If that is the case in all four, the geometry measured is that of a matrix shaped mainly by the prediction objective, which is consistent with the anisotropy and with the link to frequency. This does not invalidate the comparison, but it changes the interpretation and goes into Section 2.1 and the Limitations."
 
-**Evidência.** `README.md` l. 270 e l. 377 ("Physical tests are pending"); `DOCS.tex` l. 635 a 638 e apêndice do gamepad.
+**Evidence.** `ensy/models.py` l. 37 to 55 (no tying field). Tying check: not verified by me (this session's proxy blocks huggingface.co).
 
-**Classificação.** Concedida.
+**Classification.** Conceded.
 
-**Correção proposta.** A da resposta; registrar GP-1 a GP-11 no AUDIT quando houver o controle físico.
-
----
-
-### E3-P11. Probing em verde e vermelho
-
-**Resposta oral.** "A paleta do behaviour map é segura para daltônicos, mas o probing usa verde `#16a34a` e vermelho `#dc2626`, que é o par problemático para protanopes e deuteranopes. Não testei com simulador. Troco por um par de Okabe e Ito, verde azulado e vermelhão, e acrescento uma codificação redundante para 'falso', como contorno ou forma, e confiro num simulador."
-
-**Evidência.** `src/components/SpaceVisualizer.tsx` l. 59 a 60; `DOCS.tex` l. 591 a 603 e legenda da Fig. `probing` (l. 618 a 622).
-
-**Classificação.** Concedida.
-
-**Correção proposta.** A da resposta, com a legenda da figura atualizada.
+**Proposed correction.** A `tied_output` field per model, read from the `config.json` of the pinned revision and recorded in `data/dataset.json` and in Table `tab:model-checkpoints`; a paragraph in Section 2.1 citing Press and Wolf (cited by the examiner; I did not reopen it).
 
 ---
 
-### E3-P12. Escopo: o que ficou de fora e o que deveria ter ficado de fora
+### E2-Q8. Size and representativeness of the sample
 
-**Resposta oral.** "Embeddings contextuais ficaram de fora porque exigiriam escolher camada, contexto e pooling, o que muda o objeto medido; avaliação com usuários e empacotamento desktop não eram objetivos do plano. No sentido inverso, concordo: a nota sobre espaços de Hilbert atende ao documento de escopo, não à pergunta de pesquisa, e vai para um apêndice ou trabalhos futuros; o gamepad vai para o README. E vou alinhar versão e nome em todos os artefatos: o `package.json` diz 1.0.0, o artigo 2.2.0, e o nome antigo persiste nos testes."
+**Oral answer.** "The scope is descriptive and the Limitations say that the results describe these 438 forms. But I varied seeds and never words, and I have now done it: 10 balanced subsamples of 351 words. The difference between GPT-2 and BERT holds up: GPT-2 above BERT in all subsamples, with a minimum difference of 0.027 in UMAP and 0.032 in t-SNE p30. I also agree that the neighbourhoods are relative to the sample: the neighbour of 'rose' in the whole vocabulary is probably not among the 438. This is a choice for comparability, with that cost, and it needs to be written down."
 
-**Evidência.** `DOCS.tex` l. 149 a 153, l. 953 a 981; `package.json` l. 4; `tests/conftest.py` l. 3; `README.md` l. 10.
+**Evidence.** `t5.out` (PCA, t-SNE p30 and UMAP, mean ± SD over subsamples; UMAP from this machine). `DOCS.tex` l. 988 to 993.
 
-**Classificação.** Parcial.
+**Classification.** Partial.
 
-**Correção proposta.** Mover a nota teórica e o gamepad; versão 2.2.0 no `package.json`; trocar "SMVV" e "Semantic Manifold Vector Visualizer" por ENSy nos testes (mantendo no README só a frase histórica).
+**Proposed correction.** Bootstrap of words in the pipeline and intervals in the comparisons between models; a sentence in the Limitations on neighbourhoods relative to the sample; a second sample from another domain as an extension.
 
 ---
 
-## Tabela-resumo
+### E2-Q9. The note on complex Hilbert spaces
 
-| Pergunta | Tema | Classificação |
+**Oral answer.** "The note serves the scope document, not the hypotheses, and you showed that the only consequence I draw from it is testable today. I reproduced it: ranking by cos², the 10 neighbours coincide 100% in BERT and GPT-2, 99.5% in Qwen and 97.3% in Gemma, because there are almost no negative cosines. The prediction is practically null on these data. On 'phases', I could not verify it in the full text of Wang et al. in this preparation. I propose to reduce the section to a paragraph of future work, with this classical check, or to move it to an appendix."
+
+**Evidence.** `t6.out` (overlap cos against cos²: 0.995, 1.000, 0.973, 1.000). `DOCS.tex` l. 953 to 981, in particular l. 960 to 961 and l. 975 to 981. Wang et al.: not verified.
+
+**Classification.** Conceded.
+
+**Proposed correction.** Cut the section to a paragraph in Future work (or an appendix), with the number above; remove "whose phases allow" until the text of Wang et al. is checked.
+
+---
+
+### E2-Q10. Is "verb" a category or an inflectional family?
+
+**Oral answer.** "The unit is the form, because of the single-token criterion, and this creates families such as 'say, said, says'. I confirm that in 21% to 26% of the words the first neighbour has the same four-letter prefix. I tested whether the cohesion of the categories depends on this: I redid the purity ignoring the neighbours with the same prefix, and it practically does not change, for example 0.830 to 0.829 in Qwen and 0.768 to 0.762 in BERT. So the separation of categories is not lemma cohesion. What I did not test is how much of the preserved M_T depends on these pairs."
+
+**Evidence.** `t6.out` (first neighbour with the same prefix: 0.26, 0.21, 0.25, 0.23; purity without the same prefix: 0.829, 0.836, 0.817, 0.762). The prefix is a rough heuristic for the lemma.
+
+**Classification.** Partial.
+
+**Proposed correction.** Add the lemma control (with a lemmatiser, not a prefix) for the purity and for M_T and Q_NX, discounting pairs of the same lemma.
+
+---
+
+### E2-Q11. Is the "function word" class homogeneous?
+
+**Oral answer.** "It is not, and I do not expect a single cluster. The content versus function division is the most robust and the most studied, and with 146 items it is not possible to subdivide without ending up with groups of ten words. But the three-class Silhouette treats the class as a convex group, which reinforces the argument for using the local purity instead. I propose an optional colour layer with the majority PTB tag, which costs little."
+
+**Evidence.** `DOCS.tex` l. 404 to 409; `ensy/dataset.py` l. 25 to 42; caption of Fig. `umap-models` (l. 821 to 823).
+
+**Classification.** Partial.
+
+**Proposed correction.** Colour layer by PTB tag in the viewer; a sentence in Section 3.3 acknowledging the heterogeneity; purity by subclass as supplementary data.
+
+---
+
+### E2-Q12. Why a single token?
+
+**Oral answer.** "A row of the matrix is a representation of the model. The mean of the subwords is a representation built by me, which does not exist in the model and mixes in the geometry of the tokenizer. The cost is declared: a bias towards short and frequent forms, and the function class limits N to 146 per category. I add that this bias interacts with frequency, which is question E2-Q5."
+
+**Evidence.** `DOCS.tex` l. 384 to 387, l. 441, l. 1031 to 1033.
+
+**Classification.** Defended.
+
+**Proposed correction.** Only link the single-token limitation to the new frequency limitation (E2-Q5).
+
+---
+
+## Examiner 3 (engineering, reproducibility, interaction)
+
+### E3-Q1. What is the engineering contribution relative to the state of the art?
+
+**Oral answer.** "The paper has no section on related tools, and it should. Probing of true, false and missing neighbours already exists, for example in Martins et al. 2014. What I claim as new is narrower: the exact decomposition B_NX,i with mean equal to B_NX, tested and used as a visual layer; the same code producing the tables and the numbers on the screen; the round trip with the TF Projector measuring external layouts; and the application to input embeddings of four models with a frozen protocol. I will write it that way, with a table comparing features."
+
+**Evidence.** `DOCS.tex` l. 101 to 106, l. 121 to 143, Section 2 (l. 145 to 343) without related tools; l. 266 to 280 and l. 530 to 531 (decomposition and test); l. 652 to 653 (round trip to 10⁻⁹).
+
+**Classification.** Conceded.
+
+**Proposed correction.** Subsection "Related tools" with Martins et al. (2014), ZADU (r26), TF Projector and the survey r3, and a table of features; rewrite contribution 3 delimiting the novelty.
+
+---
+
+### E3-Q2. Where is the evaluation of the tool? Why 3D?
+
+**Oral answer.** "There is no user evaluation, and I am not going to pretend there is. The criteria of the test plan for the interface are functional. The honest way out is to downgrade contribution 3: ENSy is the instrument I used to produce and audit the evidence, and the metrics are computed without the interface. In Munzner's nested model, I validated the algorithm and encoding levels, not the task level. If there is time before the final version, I will do a small evaluation with defined tasks, with and without the diagnostic layers, plus the SUS. On 3D, see E1-Q8: I now have the 2D numbers, and 3D is declared as an unvalidated choice."
+
+**Evidence.** `DOCS.tex` l. 96 to 99, l. 135 to 138, l. 626 to 640 (no evaluation); `docs/TEST_PLAN.md` (functional UI and OBJ criteria, according to the examiner); `t8.out`.
+
+**Classification.** Conceded.
+
+**Proposed correction.** Rewrite contribution 3 and add to the Limitations "the interface was not evaluated with users"; optionally, a study of 5 to 8 participants with a pre-registered protocol.
+
+---
+
+### E3-Q3. What does "reproducible" mean? Do the claims hold for the published numbers?
+
+**Oral answer.** "In the ACM vocabulary, I claim repeatability and reproducibility with the same artefacts, not replicability. On the main item, I have evidence you did not see: the layouts of the figures workflow, generated with the current code, already with fixed threads, reproduce the 20 canonical configurations with zero difference; and the workstation, with the current code, reproduced the four models. So the published numbers are those the current pipeline produces on a CPU without AVX-512. But I accept the rest: the canonical JSON comes from commit 62263974 and records neither threads nor kernels, despite what l. 1010 says; 'bit for bit' and 'exactly' coexist with 2.1·10⁻⁶ in Isomap; the CI does not use `--strict`; and the UMAP and Isomap defaults are not written out."
+
+**Evidence.** `t0.py`: |ΔM_T| = |ΔB_NX| = 0 in the 20 configurations (layouts `layouts-f49da0f`). `git merge-base --is-ancestor 62263974 c0df84a` confirms that the canonical commit precedes the pinning of threads. The three canonical JSON files: without `projection_threads` and `kernel_env`, with OpenMP pools of 2 and 4 threads and OpenBLAS 0.3.27 and 0.3.28. `.github/workflows/experiment.yml` (comparison step without `--strict`; suite without `test_quality.py`). `docs/AUDIT.md` (workstation table: Isomap ≤ 2.1·10⁻⁶; Gemma max. 8.4·10⁻⁸). `DOCS.tex` l. 449 to 451, l. 996, l. 1009 to 1011, l. 1064 to 1067.
+
+**Classification.** Partial.
+
+**Proposed correction.** (1) Regenerate the three canonical JSON files at the current commit, on a runner without AVX-512, so that they record threads and kernels (the check above indicates that the numbers do not change). (2) "bit for bit" → "identical for t-SNE and UMAP; Isomap to 2·10⁻⁶" and correct l. 996. (3) `--strict` in CI for PCA, PCA-NC and Isomap, and for t-SNE and UMAP when the runner does not expose AVX-512; include `test_quality.py`, `test_projector.py` and `test_projection_threads.py`. (4) Write in `PARAMS` the UMAP `init`, `n_epochs`, `learning_rate`, `negative_sample_rate`, `spread` and the Isomap `eigen_solver` and `path_method`. (5) Regenerate the screenshots.
+
+---
+
+### E3-Q4. Do H1 and H2 withstand the variation between seeds and platforms?
+
+**Oral answer.** "In part. I used the deviations and ranges of the sensitivity JSON. These hold up: the SNS of H3; the contrast of the B_NX sign between perplexities; t-SNE p30 with the highest density correlation in Qwen, GPT-2 and BERT; and the DB of t-SNE p30 worse than that of PCA in Qwen and GPT-2 (in BERT, by a little more than one deviation). The sentences that depend on differences smaller than one deviation do not hold up: in Gemma, 'Isomap 0.01 above' against a deviation of 0.164, and the DB of t-SNE p30 against PCA, 1.456 ± 0.101 against 1.409. And the sentence 'comparable to the seed-to-seed spread' is wrong for Qwen UMAP on AVX-512: the B_NX was 0.0087, outside the range of 0.020 to 0.032 of the five seeds. I will rewrite H1 and H2 with mean and deviation and add DB, SNS and r_dens to the sensitivity table."
+
+**Evidence.** `results/sensitivity_c2416895b599.json` (read now): Gemma t-SNE p30 r_dens 0.468 ± 0.164, DB 1.456 ± 0.101; BERT p30 DB 2.302 ± 0.420; Qwen p30 r_dens 0.604 ± 0.028; GPT-2 p30 0.727 ± 0.019. `python -m ensy.compare results/main_c2416895b599.json .../ci-51204333839/.../main_c2416895b599.json`: UMAP Qwen ΔB_NX = 3.65·10⁻²; AVX-512 value 0.0087. `DOCS.tex` l. 923 to 941, l. 999 to 1001.
+
+**Classification.** Partial.
+
+**Proposed correction.** Rewrite "The hypothesis, part by part" only with claims that withstand the range of the five seeds, marking the undetermined ones; add DB, SNS and r_dens to Table `tab:sensitivity`; correct l. 999 to 1001 with the numbers (up to 3 times the range between seeds in UMAP on AVX-512).
+
+---
+
+### E3-Q5. Cause of the UMAP difference on AVX-512; role of the threads in UMAP
+
+**Oral answer.** "The cause was not isolated, and the paper says so. I agree that the right strategy is stage-by-stage bisection, not more environment variables: compare on the two CPUs the k-nearest-neighbour graph, the spectral initialisation and the layout after the epochs. If the graph diverges, I test with precomputed exact neighbours, which eliminates PyNNDescent; if it diverges only in the SGD, the suspicion is vectorisation-dependent arithmetic in the compiled code. This is a hypothesis. On the threads, the code comment justifies the number 4 with t-SNE measurements; in UMAP, with a fixed seed, the layout optimisation runs on a single thread, so the 4 threads can only affect BLAS and earlier stages. The comment needs to say this. Until the cause is isolated, the main UMAP estimate should be the distribution over seeds."
+
+**Evidence.** `ensy/projection.py` l. 36 to 43 (comment only about t-SNE) and l. 96 to 104; `docs/AUDIT.md`, section 4; `DOCS.tex` l. 1015 to 1022. UMAP documentation on reproducibility: cited by the examiner, not reopened by me.
+
+**Classification.** Conceded.
+
+**Proposed correction.** A bisection script that saves the intermediates (fuzzy graph, initial embedding, final embedding) and compares them between runs; correct the `N_THREADS` comment; treat UMAP as "reproducible in distribution" in the text and use mean ± SD as the main value.
+
+---
+
+### E3-Q6. Independent validation only of M_T and M_C?
+
+**Oral answer.** "You are right about the wording. Only M_T and M_C are compared with third-party code, `sklearn.manifold.trustworthiness`. Q_NX is checked against a second definition written by me, and B_NX and B_NX,i against synthetic permutations and a sign anchor: that is internal verification. Your independent recomputation, which matched to six decimal places, reinforces, but does not replace a versioned test. On ties in the projected space, I checked: there is no distance tie in the 20 layouts, so the tie-breaking by index does not act. For layouts imported from the TF Projector it may act, and this should be declared."
+
+**Evidence.** `tests/test_coranking.py` l. 81 to 86 (the only test against an external library) and l. 89 to 100; `t1.out` (ties = 0); `DOCS.tex` l. 63 to 64, l. 121 to 126, l. 513 to 531, l. 1038 to 1039.
+
+**Classification.** Partial.
+
+**Proposed correction.** Wording: "M_T and M_C identical to an independent implementation; Q_NX, B_NX and B_NX,i verified against the definition of Lee and Verleysen by synthetic permutations and a sign anchor" (abstract, contribution 1, Conclusion). Versioned test against the R package `coRanking` or against an independent pair-by-pair loop. Count ties on import and warn the user.
+
+---
+
+### E3-Q7. Nature and coverage of the tests; frontend without tests
+
+**Oral answer.** "The scientific backend has tests with oracles; the frontend has no unit test, and that is a real gap, because functions with scientific semantics were reimplemented in TypeScript, such as `probeSets`, `heatStep` and `heatScale`. There are also tests that skip silently when the server does not respond, and leftovers from the template with the old name and the dimension 896 hard-coded. I did not measure coverage. I propose the minimum: Vitest tests for these functions using the backend as the oracle, a contract test checking the API against the canonical JSON files for the deterministic configurations, `--cov` in pytest and API tests that fail, not skip, when marked."
+
+**Evidence.** `src/components/SpaceVisualizer.tsx` l. 59 to 60 and l. 69 to 73; `tests/test_api.py` l. 30 to 38 (`pytest.skip`), l. 2 ("SMVV") and l. 79 to 83 (`test_embedding_dim_is_896`); `tests/conftest.py` l. 3; `package.json` without a test runner.
+
+**Classification.** Conceded.
+
+**Proposed correction.** The one in the answer, plus cleaning up the template leftovers.
+
+---
+
+### E3-Q8. "Faithful rendering" is faithful to what?
+
+**Oral answer.** "The similarity transformation preserves the ratios of distances in the 3D world space, and only there. The screen is a second, perspective projection, with fog and selected labels, and it is not measured. The text itself admits that points close in the image may be far apart in depth. I will rename the section to something like 'Undistorted placement'. On 2D: the 2D Silhouette is computed and is not in the paper, and I now also have the 2D co-ranking metrics of the 20 configurations; they go into a supplementary table."
+
+**Evidence.** `DOCS.tex` l. 566 to 582, l. 796 to 798; `ensy/experiment.py` l. 110 to 121; `results/main_*.json` (`silhouette_projected_2d`); `t8.out`.
+
+**Classification.** Partial.
+
+**Proposed correction.** Rename the section and say that the fidelity is of the 3D placement; supplementary 2D table (see E1-Q8).
+
+---
+
+### E3-Q9. Performance and scale
+
+**Oral answer.** "The paper does not report performance, and the only number measured, 3.7 to 8.7 frames per second, is with software WebGL, because WSL did not expose the GPU. Before the defence I need to run `bench_frontend.py` with a GPU and report the median and 5th percentile, with hardware and browser. The 'one draw call independent of N' holds for the points; the practical limit comes from the labels and from co-ranking, which is N by N in memory, which is why the server limits imports to 3,000 points, and this limit is not in the paper. The 0.25 s per projection also needs a versioned benchmark, and the name of the software renderer has to be made uniform."
+
+**Evidence.** `docs/AUDIT.md`, section 6 (1.3 to 1.4 → 3.7 to 8.7 FPS, Chromium without GPU); `app.py` l. 58 and l. 370 to 371 (`EXT_MAX_POINTS = 3000`); `DOCS.tex` l. 543 to 546, l. 572 to 573.
+
+**Classification.** Conceded.
+
+**Proposed correction.** A small performance table with a GPU (or an appendix); declare the 3,000-point limit and the O(N²) memory; a versioned benchmark of the time per projection.
+
+---
+
+### E3-Q10. Scientific purpose of the gamepad
+
+**Oral answer.** "The gamepad answers no research question; it is a presentation feature. The current test simulates the controller already with the standard mapping, so it tests ENSy's logic, not the premise that the browser applies this mapping to the DualShock 4, and the W3C specification only recommends the remapping. The README already says that the physical tests are pending. I will move the description to the README, or keep the appendix marked as not verified on hardware and remove the claim about what Chromium does until it is tested over USB and Bluetooth."
+
+**Evidence.** `README.md` l. 270 and l. 377 ("Physical tests are pending"); `DOCS.tex` l. 635 to 638 and the gamepad appendix.
+
+**Classification.** Conceded.
+
+**Proposed correction.** The one in the answer; record GP-1 to GP-11 in the AUDIT when the physical controller is available.
+
+---
+
+### E3-Q11. Probing in green and red
+
+**Oral answer.** "The behaviour map palette is colour-blind safe, but probing uses green `#16a34a` and red `#dc2626`, which is the problematic pair for protanopes and deuteranopes. I did not test with a simulator. I will switch to an Okabe and Ito pair, bluish green and vermilion, and add a redundant encoding for 'false', such as an outline or a shape, and check in a simulator."
+
+**Evidence.** `src/components/SpaceVisualizer.tsx` l. 59 to 60; `DOCS.tex` l. 591 to 603 and caption of Fig. `probing` (l. 618 to 622).
+
+**Classification.** Conceded.
+
+**Proposed correction.** The one in the answer, with the figure caption updated.
+
+---
+
+### E3-Q12. Scope: what was left out and what should have been left out
+
+**Oral answer.** "Contextual embeddings were left out because they would require choosing layer, context and pooling, which changes the object measured; user evaluation and desktop packaging were not objectives of the plan. In the opposite direction, I agree: the note on Hilbert spaces serves the scope document, not the research question, and goes to an appendix or future work; the gamepad goes to the README. And I will align version and name in all artefacts: `package.json` says 1.0.0, the paper 2.2.0, and the old name persists in the tests."
+
+**Evidence.** `DOCS.tex` l. 149 to 153, l. 953 to 981; `package.json` l. 4; `tests/conftest.py` l. 3; `README.md` l. 10.
+
+**Classification.** Partial.
+
+**Proposed correction.** Move the theoretical note and the gamepad; version 2.2.0 in `package.json`; replace "SMVV" and "Semantic Manifold Vector Visualizer" by ENSy in the tests (keeping only the historical sentence in the README).
+
+---
+
+## Summary table
+
+| Question | Topic | Classification |
 |---|---|---|
-| E1-P1 | Hubness como explicação da diferença entre modelos | Concedida |
-| E1-P2 | Uma semente, sem teste, sem reamostrar palavras | Parcial |
-| E1-P3 | Barnes-Hut e taxa de aprendizado da t-SNE | Parcial |
-| E1-P4 | H3 e a inicialização | Parcial |
-| E1-P5 | Faixa de K, R_NX, AUC e linha de base | Concedida |
-| E1-P6 | Falsificabilidade de H1; p = 30 pós-hoc | Concedida |
-| E1-P7 | Silhouettes não comparáveis entre espaços | Concedida |
-| E1-P8 | Justificativa do 3D | Parcial |
-| E1-P9 | B_NX contra B_TC | Parcial |
-| E1-P10 | Figuras alinhadas por Procrustes | Parcial |
-| E1-P11 | Escalas de vizinhança e grade da UMAP | Parcial |
-| E1-P12 | Estabilidade das ordens de vizinhos | Defendida |
-| E2-P1 | Inflação da separação | Concedida |
-| E2-P2 | "Conhecimento" no título | Parcial |
-| E2-P3 | Referência não centralizada; citação de Ethayarajh | Concedida |
-| E2-P4 | Partição por rótulo majoritário no WSJ | Parcial |
-| E2-P5 | Frequência como confundidor | Parcial |
-| E2-P6 | Comparabilidade entre tokenizadores | Parcial |
-| E2-P7 | Weight tying | Concedida |
-| E2-P8 | Tamanho e representatividade da amostra | Parcial |
-| E2-P9 | Nota sobre espaços de Hilbert | Concedida |
-| E2-P10 | Famílias flexionais | Parcial |
-| E2-P11 | Heterogeneidade das palavras funcionais | Parcial |
-| E2-P12 | Critério de token único | Defendida |
-| E3-P1 | Novidade frente às ferramentas existentes | Concedida |
-| E3-P2 | Avaliação da ferramenta; 3D | Concedida |
-| E3-P3 | Significado de "reproduzível" | Parcial |
-| E3-P4 | H1 e H2 contra a variância medida | Parcial |
-| E3-P5 | Causa da diferença da UMAP em AVX-512; threads | Concedida |
-| E3-P6 | Validação independente só de M_T e M_C | Parcial |
-| E3-P7 | Testes do frontend e cobertura | Concedida |
-| E3-P8 | "Renderização fiel" e a segunda projeção | Parcial |
-| E3-P9 | Desempenho e escala | Concedida |
-| E3-P10 | Gamepad | Concedida |
-| E3-P11 | Cores do probing | Concedida |
-| E3-P12 | Escopo, versão e nome | Parcial |
+| E1-Q1 | Hubness as the explanation of the difference between models | Conceded |
+| E1-Q2 | One seed, no test, no resampling of words | Partial |
+| E1-Q3 | Barnes-Hut and the t-SNE learning rate | Partial |
+| E1-Q4 | H3 and the initialisation | Partial |
+| E1-Q5 | Range of K, R_NX, AUC and baseline | Conceded |
+| E1-Q6 | Falsifiability of H1; post-hoc p = 30 | Conceded |
+| E1-Q7 | Silhouettes not comparable between spaces | Conceded |
+| E1-Q8 | Justification of 3D | Partial |
+| E1-Q9 | B_NX against B_TC | Partial |
+| E1-Q10 | Figures aligned by Procrustes | Partial |
+| E1-Q11 | Neighbourhood scales and UMAP grid | Partial |
+| E1-Q12 | Stability of the neighbour orderings | Defended |
+| E2-Q1 | Inflation of separation | Conceded |
+| E2-Q2 | "Knowledge" in the title | Partial |
+| E2-Q3 | Uncentred reference; citation of Ethayarajh | Conceded |
+| E2-Q4 | Partition by majority label in the WSJ | Partial |
+| E2-Q5 | Frequency as a confounder | Partial |
+| E2-Q6 | Comparability between tokenizers | Partial |
+| E2-Q7 | Weight tying | Conceded |
+| E2-Q8 | Size and representativeness of the sample | Partial |
+| E2-Q9 | Note on Hilbert spaces | Conceded |
+| E2-Q10 | Inflectional families | Partial |
+| E2-Q11 | Heterogeneity of the function words | Partial |
+| E2-Q12 | Single-token criterion | Defended |
+| E3-Q1 | Novelty relative to existing tools | Conceded |
+| E3-Q2 | Evaluation of the tool; 3D | Conceded |
+| E3-Q3 | Meaning of "reproducible" | Partial |
+| E3-Q4 | H1 and H2 against the measured variance | Partial |
+| E3-Q5 | Cause of the UMAP difference on AVX-512; threads | Conceded |
+| E3-Q6 | Independent validation only of M_T and M_C | Partial |
+| E3-Q7 | Frontend tests and coverage | Conceded |
+| E3-Q8 | "Faithful rendering" and the second projection | Partial |
+| E3-Q9 | Performance and scale | Conceded |
+| E3-Q10 | Gamepad | Conceded |
+| E3-Q11 | Probing colours | Conceded |
+| E3-Q12 | Scope, version and name | Partial |
 
-Totais: 2 defendidas, 19 parciais, 15 concedidas.
+Totals: 2 defended, 19 partial, 15 conceded.
 
-Prioridade de correção, na minha avaliação de candidato: (1) rebaixar ou reescrever "BERT é o menos fiel" e "independently of dimension" (E1-P1, E2-P3, E2-P6); (2) reescrever a inflação da separação com a pureza de k-NN (E1-P7, E2-P1); (3) curvas R_NX completas e AUC, que mudam a ordem entre UMAP e t-SNE (E1-P5); (4) matriz principal com cinco sementes e frases ordinais com média ± DP (E1-P2, E3-P4); (5) consistência das afirmações de reprodutibilidade e regeração dos JSON no commit atual (E3-P3).
+Priority of correction, in my assessment as the candidate: (1) downgrade or rewrite "BERT is the least faithful" and "independently of dimension" (E1-Q1, E2-Q3, E2-Q6); (2) rewrite the inflation of separation with the k-NN purity (E1-Q7, E2-Q1); (3) full R_NX curves and AUC, which change the order between UMAP and t-SNE (E1-Q5); (4) main matrix with five seeds and ordinal sentences with mean ± SD (E1-Q2, E3-Q4); (5) consistency of the reproducibility claims and regeneration of the JSON files at the current commit (E3-Q3).

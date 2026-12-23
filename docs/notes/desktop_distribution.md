@@ -1,77 +1,77 @@
-# Avaliação: ENSy como software instalável
+# Assessment: ENSy as installable software
 
-Dezembro de 2026. Pedido: além do site, ter um aplicativo instalável ou portátil,
-com tela de abertura 16:9 no estilo de softwares acadêmicos (Code::Blocks), sem
-disputar memória com as abas do navegador e sem criar outro repositório.
+December 2026. Request: in addition to the website, have an installable or portable application,
+with a 16:9 splash screen in the style of academic software (Code::Blocks), without
+competing for memory with the browser tabs and without creating another repository.
 
-## 1. Resolve a lentidão?
+## 1. Does it solve the slowness?
 
-**Não por si só.** A lentidão medida era um defeito do código: o React
-re-renderizava a árvore inteira a cada frame, os rótulos eram redesenhados como
-texto e os shaders recompilavam (`docs/AUDIT.md`, seção 6). Um aplicativo
-desktop com Tauri ou Electron roda o mesmo código no mesmo motor (Chromium /
-WebView2 no Windows) e teria a mesma lentidão.
+**Not by itself.** The measured slowness was a defect in the code: React
+re-rendered the whole tree every frame, the labels were redrawn as
+text and the shaders recompiled (`docs/AUDIT.md`, section 6). A desktop
+application with Tauri or Electron runs the same code on the same engine (Chromium /
+WebView2 on Windows) and would have the same slowness.
 
-O que um aplicativo dedicado dá de fato: uma janela e um processo só do ENSy,
-sem extensões do navegador, com o servidor Python iniciado e encerrado junto.
-O Chrome já isola cada aba num processo de renderização próprio; o que se
-compartilha com as outras abas é o processo de GPU e a memória total da máquina.
-O ganho é real, mas pequeno comparado às correções já feitas.
+What a dedicated application actually provides: a window and a process for ENSy alone,
+without browser extensions, with the Python server started and stopped together with it.
+Chrome already isolates each tab in its own renderer process; what is
+shared with the other tabs is the GPU process and the machine's total memory.
+The gain is real, but small compared with the fixes already made.
 
-## 2. Faz sentido mesmo assim?
+## 2. Does it make sense anyway?
 
-**Sim, como distribuição, não como otimização.** O ganho principal é que quem
-for usar (banca, orientador, outros pesquisadores) não precisa instalar Python,
-Node, criar ambiente virtual e rodar dois servidores. Isso é valor de produto.
+**Yes, as distribution, not as optimisation.** The main gain is that whoever
+uses it (examination panel, supervisor, other researchers) does not need to install Python,
+Node, create a virtual environment and run two servers. That is product value.
 
-Ponto de atenção: o plano v2.1.2 lista "sem empacotamento desktop" como
-não-objetivo congelado. Incluir isso muda o escopo do software (não o da
-pesquisa). Convém registrar a decisão com o orientador.
+Point of attention: the v2.1.2 plan lists "no desktop packaging" as a
+frozen non-goal. Including it changes the scope of the software (not that of the
+research). The decision should be recorded with the supervisor.
 
-## 3. Como empacotar
+## 3. How to package
 
-O que o aplicativo precisa em tempo de execução: o frontend compilado (`dist/`),
-o FastAPI e a pilha científica (NumPy, SciPy, scikit-learn, umap-learn com numba
-e llvmlite). **PyTorch e Transformers não são necessários para usar o ENSy**:
-só servem para reconstruir o dataset e registrar versões. Isso corta gigabytes.
+What the application needs at run time: the compiled frontend (`dist/`),
+FastAPI and the scientific stack (NumPy, SciPy, scikit-learn, umap-learn with numba
+and llvmlite). **PyTorch and Transformers are not needed to use ENSy**:
+they only serve to rebuild the dataset and record versions. That cuts gigabytes.
 
-| Opção | Como | Prós | Contras |
+| Option | How | Pros | Cons |
 |---|---|---|---|
-| **A. PyInstaller + pywebview** (recomendada para começar) | Um executável Python que sobe o FastAPI numa porta local e abre uma janela nativa com WebView2; tela de abertura pelo `--splash` do PyInstaller | Tudo em Python, que já é a pilha do backend; menor esforço; versão portátil num `.zip` | Tela de abertura do PyInstaller só no Windows e no Linux; instalador precisa de ferramenta à parte (Inno Setup) |
-| **B. Tauri v2 + sidecar** | O backend vira um executável PyInstaller que o Tauri inicia como *sidecar*; o Tauri gera instalador `.msi` / NSIS e tem janela de splash | Instalador profissional, atualização automática, janela leve | Exige Rust no build; dois empacotamentos (PyInstaller e Tauri); problemas conhecidos de substituição do sidecar em reinstalação |
-| C. Electron | Como B, com Chromium embutido | Comportamento idêntico em todo sistema | +150 MB só do Chromium; mais memória, o oposto do pedido |
+| **A. PyInstaller + pywebview** (recommended to start) | A Python executable that starts FastAPI on a local port and opens a native window with WebView2; splash screen through PyInstaller's `--splash` | Everything in Python, which is already the backend stack; least effort; portable version in a `.zip` | PyInstaller splash screen only on Windows and Linux; installer needs a separate tool (Inno Setup) |
+| **B. Tauri v2 + sidecar** | The backend becomes a PyInstaller executable that Tauri starts as a *sidecar*; Tauri generates an `.msi` / NSIS installer and has a splash window | Professional installer, automatic update, lightweight window | Requires Rust in the build; two packagings (PyInstaller and Tauri); known problems replacing the sidecar on reinstallation |
+| C. Electron | Like B, with embedded Chromium | Identical behaviour on every system | +150 MB for Chromium alone; more memory, the opposite of the request |
 
-Tamanho estimado do pacote sem PyTorch: algumas centenas de MB (numba e llvmlite
-são as maiores partes). A medir no primeiro build.
+Estimated package size without PyTorch: a few hundred MB (numba and llvmlite
+are the largest parts). To be measured in the first build.
 
-## 4. Onde fica no repositório
+## 4. Where it lives in the repository
 
-- **Código de empacotamento** numa pasta `desktop/` deste repositório (spec do
-  PyInstaller, tela de abertura, ícone, script de build).
-- **Binários fora do Git**: o GitHub bloqueia arquivos acima de 100 MiB, e um
-  executável não deve ir para o histórico. Os pacotes vão como anexos de uma
-  **GitHub Release** (até 2 GiB por arquivo), gerados por um workflow do GitHub
-  Actions num runner Windows a cada tag `v*`. Mesmo repositório, sem inflar o
+- **Packaging code** in a `desktop/` folder of this repository (PyInstaller
+  spec, splash screen, icon, build script).
+- **Binaries outside Git**: GitHub blocks files above 100 MiB, and an
+  executable should not go into the history. The packages go as attachments of a
+  **GitHub Release** (up to 2 GiB per file), generated by a GitHub
+  Actions workflow on a Windows runner at every `v*` tag. Same repository, without inflating the
   clone.
 
-## 5. Dados dos modelos
+## 5. Model data
 
-O aplicativo pode embutir as 438 linhas de embedding de Qwen, GPT-2 e BERT
-(alguns MB; licenças Apache-2.0 e MIT). O Gemma 2 é restrito: embutir as linhas
-depende dos termos de uso do Gemma; o caminho seguro é baixá-las no primeiro uso
-com o token do usuário, como hoje.
+The application can embed the 438 embedding rows of Qwen, GPT-2 and BERT
+(a few MB; Apache-2.0 and MIT licences). Gemma 2 is restricted: embedding the rows
+depends on the Gemma terms of use; the safe path is to download them on first use
+with the user's token, as today.
 
-## 6. Tela de abertura
+## 6. Splash screen
 
-16:9 pequena, fundo branco, nome "ENSy: Embedding Navigation System", versão,
-UFMA e autor, com um gráfico da própria pesquisa (por exemplo, a nuvem do UMAP
-de `docs/figures/umap_models.png` em miniatura) e uma linha de progresso
-("carregando embeddings…", "pronto"), fechando quando o servidor responde em
+Small 16:9, white background, name "ENSy: Embedding Navigation System", version,
+UFMA and author, with a chart from the research itself (for example, the UMAP cloud
+from `docs/figures/umap_models.png` as a thumbnail) and a progress line
+("loading embeddings…", "ready"), closing when the server responds at
 `/api/health`.
 
-## 7. Recomendação
+## 7. Recommendation
 
-1. Primeiro a opção A, versão portátil (`ENSy-portable-win64.zip`) publicada
-   numa Release.
-2. Se o portátil funcionar bem na banca, migrar para B só se o instalador e a
-   atualização automática forem necessários.
+1. First option A, portable version (`ENSy-portable-win64.zip`) published
+   in a Release.
+2. If the portable version works well at the examination panel, migrate to B only if the installer and
+   automatic update are needed.

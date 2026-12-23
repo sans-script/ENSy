@@ -1,112 +1,112 @@
-# Examinador 3: avaliação das respostas do candidato (E3-P1 a E3-P12)
+# Examiner 3: evaluation of the candidate's answers (E3-Q1 to E3-Q12)
 
-Material: `/home/claude/review/banca/respostas_candidato.md` (seção "Examinador 3" e tabela-resumo). Repositório em `c5b40dc` (branch `dev`), dois commits depois do lido na arguição; nada foi alterado.
+Material: `/home/claude/review/panel/candidate_answers.md` (section "Examiner 3" and summary table). Repository at `c5b40dc` (branch `dev`), two commits after the one read in the examination; nothing was changed.
 
-## Conferências que fiz antes de dar as notas
+## Checks I made before giving the grades
 
-1. **Afirmação nova do candidato em E3-P3** (os layouts do workflow de figuras, gerados com o código atual e threads fixas, reproduzem as 20 configurações canônicas). Recalculei M_T(10) e B_NX(10) a partir de `layouts-f49da0f/layouts_*.npz` com `ensy.coranking.evaluate` sobre os embeddings L2-normalizados e comparei com `results/main_c2416895b599.json`: **diferença máxima 0 nas 20 configurações**. A afirmação procede. O script `t0.py` do candidato existe em `/tmp/cand/`, mas a saída `t0.out` não está lá; a conferência acima é minha.
-2. **Número corrigido pelo candidato em E3-P4.** Na minha pergunta usei 0,0365, que é o máximo sobre K. O candidato usou K = 10: o UMAP do Qwen em AVX-512 dá B_NX(10) = 0,0087, fora da faixa das cinco sementes [0,0196; 0,0315]. Conferi nos dois JSON. O número dele é o mais adequado (K = 10 é o valor de referência do artigo). Em K = 5 o valor AVX-512 também fica fora da faixa (0,0005 contra [0,0123; 0,037]).
-3. **Gemma 2 na workstation.** `docs/AUDIT.md` l. 214 a 219 registra agora as cinco configurações do Gemma reproduzidas (máx. 8,4·10⁻⁸) e o defeito corrigido na leitura do token. Isso fecha a lacuna "Gemma 2 was not repeated" do artigo, que o texto ainda não reflete.
+1. **New claim of the candidate in E3-Q3** (the layouts of the figures workflow, generated with the current code and fixed threads, reproduce the 20 canonical configurations). I recomputed M_T(10) and B_NX(10) from `layouts-f49da0f/layouts_*.npz` with `ensy.coranking.evaluate` on the L2-normalised embeddings and compared with `results/main_c2416895b599.json`: **maximum difference 0 in the 20 configurations**. The claim holds. The candidate's script `t0.py` exists in `/tmp/cand/`, but the output `t0.out` is not there; the check above is mine.
+2. **Number corrected by the candidate in E3-Q4.** In my question I used 0.0365, which is the maximum over K. The candidate used K = 10: Qwen UMAP on AVX-512 gives B_NX(10) = 0.0087, outside the range of the five seeds [0.0196, 0.0315]. I checked it in both JSON files. Their number is the more appropriate one (K = 10 is the paper's reference value). At K = 5 the AVX-512 value also falls outside the range (0.0005 against [0.0123, 0.037]).
+3. **Gemma 2 on the workstation.** `docs/AUDIT.md` l. 214 to 219 now records the five Gemma configurations reproduced (max. 8.4·10⁻⁸) and the defect fixed in reading the token. This closes the gap "Gemma 2 was not repeated" of the paper, which the text does not yet reflect.
 
-## Avaliação por pergunta
+## Evaluation per question
 
-Escala: 10 = resposta que eu aceitaria sem réplica; 5 = reconhece o problema, mas não traz nada além do que eu já disse; abaixo de 5 = evasiva ou incorreta.
+Scale: 10 = an answer I would accept without a rejoinder; 5 = acknowledges the problem, but brings nothing beyond what I already said; below 5 = evasive or incorrect.
 
-| Pergunta | Classificação do candidato | Justa? | Nota |
+| Question | Candidate's classification | Fair? | Grade |
 |---|---|---|---|
-| E3-P1 Novidade frente ao estado da arte | Concedida | Sim | 7 |
-| E3-P2 Avaliação da ferramenta; 3D | Concedida | Sim | 6 |
-| E3-P3 "Reproduzível" | Parcial | Sim | 8 |
-| E3-P4 H1 e H2 contra a variância | Parcial | Sim | 8 |
-| E3-P5 UMAP em AVX-512; threads | Concedida | Sim | 5 |
-| E3-P6 Validação independente | Parcial | Sim | 8 |
-| E3-P7 Testes do frontend | Concedida | Sim | 6 |
-| E3-P8 "Renderização fiel"; 2D | Parcial | Sim, com ressalva | 7 |
-| E3-P9 Desempenho e escala | Concedida | Sim | 5 |
-| E3-P10 Gamepad | Concedida | Sim | 7 |
-| E3-P11 Cores do probing | Concedida | Sim | 7 |
-| E3-P12 Escopo, versão, nome | Parcial | Sim | 7 |
+| E3-Q1 Novelty relative to the state of the art | Conceded | Yes | 7 |
+| E3-Q2 Evaluation of the tool; 3D | Conceded | Yes | 6 |
+| E3-Q3 "Reproducible" | Partial | Yes | 8 |
+| E3-Q4 H1 and H2 against the variance | Partial | Yes | 8 |
+| E3-Q5 UMAP on AVX-512; threads | Conceded | Yes | 5 |
+| E3-Q6 Independent validation | Partial | Yes | 8 |
+| E3-Q7 Frontend tests | Conceded | Yes | 6 |
+| E3-Q8 "Faithful rendering"; 2D | Partial | Yes, with a reservation | 7 |
+| E3-Q9 Performance and scale | Conceded | Yes | 5 |
+| E3-Q10 Gamepad | Conceded | Yes | 7 |
+| E3-Q11 Probing colours | Conceded | Yes | 7 |
+| E3-Q12 Scope, version, name | Partial | Yes | 7 |
 
-Média das notas: 6,75.
+Mean of the grades: 6.75.
 
-### E3-P1 (nota 7, concedida: justa)
-Boa resposta: reconhece Martins et al. (2014) e estreita a novidade a quatro pontos concretos e verificáveis. O que falta é sustentar o primeiro deles. "A decomposição exata B_NX,i usada como camada visual" é apresentada como inédita sem nenhuma busca declarada.
+### E3-Q1 (grade 7, conceded: fair)
+Good answer: it acknowledges Martins et al. (2014) and narrows the novelty to four concrete and verifiable points. What is missing is support for the first of them. "The exact decomposition B_NX,i used as a visual layer" is presented as unprecedented without any declared search.
 
-**Réplica.** "O senhor diz que a decomposição por ponto do B_NX é sua contribuição. Procurou se ela já existe? Medidas de qualidade por ponto derivadas do co-ranking são uma ideia natural. Se não fez a busca, a frase correta é 'não encontramos nas fontes consultadas', com as fontes listadas, e não 'é nova'."
+**Rejoinder.** "You say that the per-point decomposition of B_NX is your contribution. Did you search whether it already exists? Per-point quality measures derived from co-ranking are a natural idea. If you did not do the search, the correct sentence is 'we did not find it in the sources consulted', with the sources listed, and not 'it is new'."
 
-### E3-P2 (nota 6, concedida: justa)
-A resposta é honesta e usa bem o modelo aninhado. Mas "se houver tempo, faço uma avaliação pequena" não é compromisso: a contribuição 3 e o título continuam prometendo um instrumento interativo.
+### E3-Q2 (grade 6, conceded: fair)
+The answer is honest and uses the nested model well. But "if there is time, I will do a small evaluation" is not a commitment: contribution 3 and the title still promise an interactive instrument.
 
-**Réplica.** "Escolha agora. Ou o título e a contribuição 3 deixam de vender a interatividade como resultado, ou o estudo é feito antes do depósito. As duas coisas ao mesmo tempo, não. E o 'se houver tempo' sai da versão final."
+**Rejoinder.** "Choose now. Either the title and contribution 3 stop selling interactivity as a result, or the study is done before deposit. Not both at once. And the 'if there is time' goes out of the final version."
 
-### E3-P3 (nota 8, parcial: justa)
-Esta é a melhor resposta do bloco. Traz evidência nova e correta (conferida acima: 20 de 20, diferença zero), separa o que afirma (repetibilidade e reprodutibilidade com os mesmos artefatos) do que não afirma (replicabilidade) e aceita todos os itens factuais. Não dou mais porque a evidência decisiva está num artefato de CI com retenção de 90 dias, fora do repositório.
+### E3-Q3 (grade 8, partial: fair)
+This is the best answer of the block. It brings new and correct evidence (checked above: 20 of 20, zero difference), separates what it claims (repeatability and reproducibility with the same artefacts) from what it does not claim (replicability) and accepts all the factual items. I do not give more because the decisive evidence is in a CI artefact with 90-day retention, outside the repository.
 
-**Réplica.** "A prova de que os números publicados são os do pipeline atual está num artefato que expira. Os JSON regerados no commit atual, com `projection_threads` e `kernel_env`, são condição, não sugestão. E o artigo ainda diz que o Gemma não foi repetido, o que o seu próprio AUDIT já desmente."
+**Rejoinder.** "The proof that the published numbers are those of the current pipeline is in an artefact that expires. The JSON files regenerated at the current commit, with `projection_threads` and `kernel_env`, are a condition, not a suggestion. And the paper still says that Gemma was not repeated, which your own AUDIT already contradicts."
 
-### E3-P4 (nota 8, parcial: justa)
-A resposta é precisa, separa o que resiste do que não resiste e corrige um número meu com o K certo. Dois reparos. Primeiro, "no BERT, por pouco mais de um desvio" não é robustez com n = 5 sementes. Segundo, a resposta não trata o ponto de plataforma em H1: na execução SkylakeX, a ordem da correlação de densidade no Gemma se inverte e o r_dens do GPT-2 t-SNE p5 vai de 0,28 para 0,52.
+### E3-Q4 (grade 8, partial: fair)
+The answer is precise, separates what holds from what does not and corrects a number of mine with the right K. Two remarks. First, "in BERT, by a little more than one deviation" is not robustness with n = 5 seeds. Second, the answer does not treat the platform point in H1: in the SkylakeX run, the order of the density correlation in Gemma inverts and the r_dens of GPT-2 t-SNE p5 goes from 0.28 to 0.52.
 
-**Réplica.** "Com cinco sementes, um desvio padrão não separa nada. Use a amplitude ou um intervalo, e escreva 'indeterminado' quando as faixas se sobrepõem. E diga no texto que as medidas de densidade e de DB são muito mais sensíveis à plataforma do que as de co-ranking; isso é um resultado, não um detalhe."
+**Rejoinder.** "With five seeds, one standard deviation separates nothing. Use the range or an interval, and write 'undetermined' when the ranges overlap. And say in the text that the density and DB measures are much more sensitive to the platform than the co-ranking ones; that is a result, not a detail."
 
-### E3-P5 (nota 5, concedida: justa)
-A resposta repete a estratégia que eu propus, sem nenhum passo executado. O candidato tinha à mão uma máquina com AVX-512 (declara isso no cabeçalho), os layouts canônicos de UMAP e os embeddings. Comparar o grafo k-NN do PyNNDescent entre esta máquina e o layout canônico era viável na própria preparação. A parte sobre as threads está correta, mas também veio da pergunta.
+### E3-Q5 (grade 5, conceded: fair)
+The answer repeats the strategy I proposed, without any step carried out. The candidate had at hand a machine with AVX-512 (they declare this in the header), the canonical UMAP layouts and the embeddings. Comparing the PyNNDescent k-NN graph between this machine and the canonical layout was feasible during the preparation itself. The part about the threads is correct, but it also came from the question.
 
-**Réplica.** "O senhor tinha uma máquina com AVX-512 e os dados canônicos nesta mesma sessão. Uma hora de bissecção teria dito se o problema está no grafo ou no SGD. Por que não fez? Enquanto não fizer, a UMAP tem de ser tratada como reprodutível só em distribuição, e o valor principal é média e amplitude, não a semente 42."
+**Rejoinder.** "You had a machine with AVX-512 and the canonical data in this very session. One hour of bisection would have told whether the problem is in the graph or in the SGD. Why did you not do it? Until you do, UMAP has to be treated as reproducible only in distribution, and the main value is the mean and range, not seed 42."
 
-### E3-P6 (nota 8, parcial: justa)
-A resposta aceita a correção de redação e traz um dado novo (zero empates de distância nos 20 layouts), que encerra a parte de empates para os resultados do artigo. O que falta é o teste versionado contra código de terceiros, que não foi escrito.
+### E3-Q6 (grade 8, partial: fair)
+The answer accepts the wording correction and brings a new datum (zero distance ties in the 20 layouts), which closes the question of ties for the paper's results. What is missing is the versioned test against third-party code, which was not written.
 
-**Réplica.** Nenhuma necessária. A condição é a redação, mais um teste versionado contra o pacote R `coRanking` ou contra um laço par a par independente.
+**Rejoinder.** None needed. The condition is the wording, plus a versioned test against the R package `coRanking` or against an independent pair-by-pair loop.
 
-### E3-P7 (nota 6, concedida: justa)
-Diagnóstico completo e plano adequado, mas nada executado: nem um teste Vitest para `probeSets`, que caberia em minutos.
+### E3-Q7 (grade 6, conceded: fair)
+Complete diagnosis and adequate plan, but nothing carried out: not even a Vitest test for `probeSets`, which would take minutes.
 
-**Réplica.** "A lógica que decide qual palavra aparece em vermelho na sua Fig. 3 nunca foi testada. Esse é o tipo de função que se testa antes de imprimir a figura, não depois."
+**Rejoinder.** "The logic that decides which word appears in red in your Fig. 3 was never tested. That is the kind of function one tests before printing the figure, not afterwards."
 
-### E3-P8 (nota 7, parcial: justa, com ressalva)
-Os números 2D (M_T cai nas 20 configurações; o sinal do B_NX da t-SNE p30 se mantém) são bom trabalho. A ressalva vem da resposta ligada (E1-P8): "a fidelidade medida em 3D é um limite superior para o 2D" generaliza uma observação em 20 casos como se fosse propriedade. Não é um teorema. Uma t-SNE 2D otimizada separadamente pode, em princípio, preservar vizinhanças melhor que uma 3D de outra execução.
+### E3-Q8 (grade 7, partial: fair, with a reservation)
+The 2D numbers (M_T drops in the 20 configurations; the sign of the t-SNE p30 B_NX holds) are good work. The reservation comes from the linked answer (E1-Q8): "the fidelity measured in 3D is an upper bound for 2D" generalises an observation in 20 cases as if it were a property. It is not a theorem. A 2D t-SNE optimised separately can, in principle, preserve neighbourhoods better than a 3D one from another run.
 
-**Réplica.** "Escreva 'em todas as 20 configurações medidas, a trustworthiness 2D foi menor', e não 'limite superior'."
+**Rejoinder.** "Write 'in all 20 configurations measured, the 2D trustworthiness was lower', and not 'upper bound'."
 
-### E3-P9 (nota 5, concedida: justa)
-A concessão está correta e nada foi medido. Reconheço que a GPU não era acessível nesta sessão; mesmo assim, a saída mínima (retirar do artigo o que não está medido) poderia ter sido assumida já na resposta.
+### E3-Q9 (grade 5, conceded: fair)
+The concession is correct and nothing was measured. I acknowledge that the GPU was not accessible in this session; even so, the minimum way out (removing from the paper what is not measured) could have been accepted already in the answer.
 
-**Réplica.** "Se o FPS com GPU não for medido até a defesa, a legenda da Fig. 1 deixa de mencionar 'live profiling' como recurso, e os '0,25 s por projeção' saem ou ganham benchmark. Não se publica número de desempenho sem medição."
+**Rejoinder.** "If the FPS with a GPU is not measured before the defence, the caption of Fig. 1 stops mentioning 'live profiling' as a feature, and the '0.25 s per projection' goes out or gets a benchmark. One does not publish a performance number without a measurement."
 
-### E3-P10 (nota 7, concedida: justa)
-Resposta correta e honesta: o gamepad é recurso de apresentação e sai do artigo, ou fica marcado como não verificado.
+### E3-Q10 (grade 7, conceded: fair)
+Correct and honest answer: the gamepad is a presentation feature and leaves the paper, or stays marked as not verified.
 
-### E3-P11 (nota 7, concedida: justa)
-A correção proposta está certa (par de Okabe e Ito mais codificação redundante). Correção barata, não bloqueante.
+### E3-Q11 (grade 7, conceded: fair)
+The proposed correction is right (Okabe and Ito pair plus redundant encoding). A cheap correction, not blocking.
 
-### E3-P12 (nota 7, parcial: justa)
-Justifica cada exclusão por método e aceita mover a nota teórica e o gamepad. Coerente.
+### E3-Q12 (grade 7, partial: fair)
+It justifies each exclusion by method and accepts moving the theoretical note and the gamepad. Coherent.
 
-## Observação sobre as classificações
+## Remark on the classifications
 
-As classificações do candidato são justas nas doze perguntas: ele não inflou nenhuma para "defendida". Se houver viés, é no sentido conservador (E3-P3 e E3-P6 poderiam ser lidas como quase defendidas, dada a evidência nova). O padrão do bloco é claro: o candidato diagnostica muito bem e executa pouco. Onde havia algo verificável com os recursos da sessão (E3-P3, E3-P4, E3-P6, E3-P8), ele verificou e as notas sobem. Onde exigia construir algo (bissecção, testes de frontend, benchmark), ficou na promessa.
+The candidate's classifications are fair in all twelve questions: they did not inflate any to "defended". If there is a bias, it is in the conservative direction (E3-Q3 and E3-Q6 could be read as almost defended, given the new evidence). The pattern of the block is clear: the candidate diagnoses very well and carries out little. Where there was something verifiable with the session's resources (E3-Q3, E3-Q4, E3-Q6, E3-Q8), they verified it and the grades go up. Where it required building something (bisection, frontend tests, benchmark), it stayed as a promise.
 
-## Parecer final
+## Final opinion
 
-**Aprovado com ressalvas.**
+**Approved with reservations.**
 
-**Nota final do trabalho (perspectiva do Examinador 3): 7,5.**
+**Final grade of the work (Examiner 3's perspective): 7.5.**
 
-**Justificativa.** O núcleo científico é sólido. O co-ranking está correto (recalculado de forma independente na arguição) e os números publicados são os que o pipeline atual produz numa CPU sem AVX-512 (conferido nesta etapa, 20 de 20). A investigação de reprodutibilidade está acima do que se espera de um TCC. A postura na defesa foi exemplar em honestidade: nenhuma concessão disfarçada e duas correções de número a favor da precisão. O que impede nota mais alta: (i) a contribuição "instrumento interativo" não tem nenhuma avaliação e não se posiciona frente ao estado da arte; (ii) o texto afirma sobre reprodutibilidade, parâmetros e validação mais do que os artefatos sustentam; (iii) partes de H1 e H2 dependem de diferenças menores que a variância medida pelo próprio autor. Os três problemas se resolvem com redação e com execuções que o pipeline já sabe fazer, por isso são ressalvas e não reprovação.
+**Justification.** The scientific core is solid. The co-ranking is correct (recomputed independently in the examination) and the published numbers are those the current pipeline produces on a CPU without AVX-512 (checked in this stage, 20 of 20). The reproducibility investigation is above what is expected of a TCC (undergraduate thesis). The posture at the defence was exemplary in honesty: no disguised concession and two number corrections in favour of precision. What prevents a higher grade: (i) the "interactive instrument" contribution has no evaluation at all and does not position itself relative to the state of the art; (ii) the text claims more about reproducibility, parameters and validation than the artefacts support; (iii) parts of H1 and H2 depend on differences smaller than the variance measured by the author themself. The three problems are solved by rewording and by runs that the pipeline already knows how to do, which is why they are reservations and not a failure.
 
-### Condições obrigatórias de correção (antes do depósito)
+### Mandatory conditions for correction (before deposit)
 
-1. **Resultados canônicos regerados no commit atual**, num runner sem AVX-512, com `projection_threads` e `kernel_env` no `environment`, e rodapés das tabelas atualizados. Atualizar as Limitações com a reprodução do Gemma na workstation.
-2. **Afirmações de reprodutibilidade consistentes com os dados.** Trocar "bit for bit" e "exactly" pela precisão real (t-SNE e UMAP idênticos sem AVX-512; Isomap a cerca de 2·10⁻⁶) e corrigir a l. 996. Escrever por extenso todos os parâmetros efetivos da UMAP e do Isomap em `PARAMS` e na Tabela III. Corrigir "comparable to the seed-to-seed spread" com os números (B_NX(10) da UMAP do Qwen em AVX-512 fora da faixa das cinco sementes).
-3. **CI que reprova.** `--strict` no passo de comparação para PCA, PCA-NC e Isomap, e para t-SNE e UMAP em runner sem AVX-512; `test_quality.py`, `test_projector.py` e `test_projection_threads.py` na suíte. Sem isso, a frase "a continuous-integration run that [...] reproduces the results" não pode ficar no artigo.
-4. **H1 e H2 reescritas com média e amplitude das cinco sementes**, marcando como indeterminadas as comparações cujas faixas se sobrepõem. DB, SNS e r_dens acrescentados à tabela de sensibilidade, com uma frase sobre a sensibilidade dessas medidas à plataforma.
-5. **Contribuição 3 e título coerentes com a ausência de avaliação.** Subseção "Related tools" (Martins et al. 2014, ZADU, TF Projector, r3) com a novidade delimitada; "a interface não foi avaliada com usuários" nas Limitações; justificativa do 3D citando Sedlmair et al. (2013) como limitação.
-6. **"Validated against an independent library" restrito a M_T e M_C** no resumo, na contribuição 1 e na Conclusão.
-7. **Seção "Faithful rendering" renomeada**, dizendo que a fidelidade é do posicionamento 3D e não da imagem, mais a tabela suplementar 2D sem a expressão "limite superior".
-8. **Nenhum número de desempenho sem medição.** Ou FPS com GPU (mediana e percentil 5, hardware e navegador), ou retirar "live profiling" como recurso e os "0,25 s"; declarar o limite de 3.000 pontos e o custo O(N²).
-9. **Apêndice do gamepad** movido para o README ou marcado "não verificado em hardware", sem a afirmação sobre o comportamento do Chromium.
+1. **Canonical results regenerated at the current commit**, on a runner without AVX-512, with `projection_threads` and `kernel_env` in the `environment`, and table footers updated. Update the Limitations with the reproduction of Gemma on the workstation.
+2. **Reproducibility claims consistent with the data.** Replace "bit for bit" and "exactly" by the real precision (t-SNE and UMAP identical without AVX-512; Isomap to about 2·10⁻⁶) and correct l. 996. Write out all the effective parameters of UMAP and Isomap in `PARAMS` and in Table III. Correct "comparable to the seed-to-seed spread" with the numbers (the Qwen UMAP B_NX(10) on AVX-512 outside the range of the five seeds).
+3. **CI that fails.** `--strict` in the comparison step for PCA, PCA-NC and Isomap, and for t-SNE and UMAP on a runner without AVX-512; `test_quality.py`, `test_projector.py` and `test_projection_threads.py` in the suite. Without this, the sentence "a continuous-integration run that [...] reproduces the results" cannot stay in the paper.
+4. **H1 and H2 rewritten with the mean and range of the five seeds**, marking as undetermined the comparisons whose ranges overlap. DB, SNS and r_dens added to the sensitivity table, with a sentence on the sensitivity of these measures to the platform.
+5. **Contribution 3 and title consistent with the absence of evaluation.** Subsection "Related tools" (Martins et al. 2014, ZADU, TF Projector, r3) with the novelty delimited; "the interface was not evaluated with users" in the Limitations; justification of 3D citing Sedlmair et al. (2013) as a limitation.
+6. **"Validated against an independent library" restricted to M_T and M_C** in the abstract, in contribution 1 and in the Conclusion.
+7. **Section "Faithful rendering" renamed**, saying that the fidelity is of the 3D placement and not of the image, plus the supplementary 2D table without the expression "upper bound".
+8. **No performance number without a measurement.** Either FPS with a GPU (median and 5th percentile, hardware and browser), or remove "live profiling" as a feature and the "0.25 s"; declare the 3,000-point limit and the O(N²) cost.
+9. **Gamepad appendix** moved to the README or marked "not verified on hardware", without the claim about Chromium's behaviour.
 
-### Recomendadas (não bloqueiam a aprovação)
+### Recommended (do not block approval)
 
-Bissecção da UMAP por etapas; testes Vitest para `probeSets` e `heatStep` e teste de contrato da API contra os JSON; cobertura no pytest; teste versionado do co-ranking contra pacote externo; par de cores do probing seguro para daltônicos; nota teórica de Hilbert para apêndice; versão e nome alinhados (`package.json`, testes); estudo de usabilidade pequeno (5 a 8 participantes, tarefas definidas, SUS), se o título mantiver "interactive instrument".
+Stage-by-stage bisection of UMAP; Vitest tests for `probeSets` and `heatStep` and an API contract test against the JSON files; coverage in pytest; versioned test of co-ranking against an external package; colour-blind-safe pair of probing colours; Hilbert theoretical note to an appendix; version and name aligned (`package.json`, tests); a small usability study (5 to 8 participants, defined tasks, SUS), if the title keeps "interactive instrument".

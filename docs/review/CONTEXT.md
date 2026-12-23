@@ -1,43 +1,43 @@
-# Contexto comum para os agentes (banca e revisores)
+# Shared context for the agents (examination panel and reviewers)
 
-Trabalho: TCC de Alexandre (BICT / Engenharia da Computação, UFMA, São Luís), título
-"Representação Geométrica do Conhecimento" / sistema **ENSy (Embedding Navigation System)**.
-O ENSy projeta as matrizes de *input embeddings* (estáticas) de quatro modelos de linguagem
-(Qwen 2.5 0.5B-Instruct, Gemma 2 2B, GPT-2, BERT base uncased) sobre um conjunto léxico de
-438 palavras derivado do Penn Treebank (substantivos, verbos e palavras funcionais), com
-cinco configurações de projeção para 3D (PCA, t-SNE perplexidade 5, t-SNE perplexidade 30,
-UMAP, Isomap), e mede a fidelidade com o arcabouço de co-ranking (Lee & Verleysen 2009:
-trustworthiness/continuity M_T e M_C, Q_NX, B_NX, B_NX por token), mais Silhouette,
-Davies-Bouldin, stress normalizado por escala, correlação de Spearman das distâncias e
-preservação de densidade local. Hipóteses H1 a H3 estão no artigo.
+Work: TCC (undergraduate thesis) by Alexandre (BICT / Computer Engineering, UFMA, São Luís), title
+"Representação Geométrica do Conhecimento" (geometric representation of knowledge) / system **ENSy (Embedding Navigation System)**.
+ENSy projects the (static) *input embedding* matrices of four language models
+(Qwen 2.5 0.5B-Instruct, Gemma 2 2B, GPT-2, BERT base uncased) over a lexical set of
+438 words derived from the Penn Treebank (nouns, verbs and function words), with
+five projection configurations to 3D (PCA, t-SNE perplexity 5, t-SNE perplexity 30,
+UMAP, Isomap), and measures fidelity with the co-ranking framework (Lee & Verleysen 2009:
+trustworthiness/continuity M_T and M_C, Q_NX, B_NX, per-token B_NX), plus Silhouette,
+Davies-Bouldin, scale-normalised stress, Spearman correlation of distances and
+local density preservation. Hypotheses H1 to H3 are in the paper.
 
-## Onde está tudo (somente leitura)
+## Where everything is (read only)
 
-- Repositório (branch `production`, commit c9be343): `/home/claude/ensy`
-- Artigo: `/home/claude/ensy/docs/DOCS.tex` (fonte) e `/home/claude/ensy/docs/DOCS.pdf` (17 páginas)
-- Figuras do artigo: `/home/claude/ensy/docs/figures/` (versões `_print.png` estão no artigo)
-- Resultados canônicos: `/home/claude/ensy/results/main_c2416895b599.json`,
+- Repository (branch `production`, commit c9be343): `/home/claude/ensy`
+- Paper: `/home/claude/ensy/docs/DOCS.tex` (source) and `/home/claude/ensy/docs/DOCS.pdf` (17 pages)
+- Paper figures: `/home/claude/ensy/docs/figures/` (the `_print.png` versions are in the paper)
+- Canonical results: `/home/claude/ensy/results/main_c2416895b599.json`,
   `ablation_...json`, `sensitivity_...json`
-- Código científico: `/home/claude/ensy/ensy/` (coranking.py, quality.py, projection.py,
+- Scientific code: `/home/claude/ensy/ensy/` (coranking.py, quality.py, projection.py,
   experiment.py, dataset.py, models.py)
-- Testes: `/home/claude/ensy/tests/`
+- Tests: `/home/claude/ensy/tests/`
 - README: `/home/claude/ensy/README.md`
-- Relatório de auditoria anterior: `/home/claude/ensy/docs/AUDIT.md`
-- Plano de testes: `/home/claude/ensy/docs/TEST_PLAN.md`
-- Python com as dependências: `/home/claude/venv/bin/python` (sem torch/transformers; os
-  embeddings brutos estão em `/mnt/user-data/uploads/embeddings/*.npy`, 438 linhas cada, na
-  ordem de `data/dataset.json`). Atenção: esta máquina tem AVX-512, então t-SNE bate com o
-  canônico mas UMAP não bate bit a bit (limitação documentada).
+- Previous audit report: `/home/claude/ensy/docs/AUDIT.md`
+- Test plan: `/home/claude/ensy/docs/TEST_PLAN.md`
+- Python with the dependencies: `/home/claude/venv/bin/python` (no torch/transformers; the
+  raw embeddings are in `/mnt/user-data/uploads/embeddings/*.npy`, 438 rows each, in the
+  order of `data/dataset.json`). Note: this machine has AVX-512, so t-SNE matches the
+  canonical run but UMAP does not match bit for bit (documented limitation).
 
-## Regras
+## Rules
 
-- **Não altere nada em `/home/claude/ensy`.** Escreva só no arquivo de saída indicado.
-- Toda crítica deve apontar o trecho exato (arquivo e linha, seção do artigo, tabela ou figura).
-- Toda afirmação sobre a literatura deve ter fonte pública consultável que você **abriu**
-  (DOI, arXiv, página oficial), com URL. Não invente referências, números ou citações. Se não
-  conseguiu verificar, diga "não verificado".
-- Distinga: (a) erro factual ou metodológico, (b) fragilidade que a banca exploraria,
-  (c) sugestão de melhoria, (d) questão de redação. Dê prioridade (alta/média/baixa).
-- Pode rodar código para conferir números (ex.: recalcular uma métrica a partir dos
-  embeddings), mas declare o que rodou.
-- Escreva em português do Brasil, sem travessão (use vírgula, dois-pontos ou parênteses).
+- **Do not change anything in `/home/claude/ensy`.** Write only to the indicated output file.
+- Every criticism must point to the exact passage (file and line, section of the paper, table or figure).
+- Every statement about the literature must have a consultable public source that you **opened**
+  (DOI, arXiv, official page), with URL. Do not invent references, numbers or quotations. If you
+  could not verify it, say "not verified".
+- Distinguish: (a) factual or methodological error, (b) weakness the examination panel would exploit,
+  (c) suggestion for improvement, (d) writing issue. Give a priority (high/medium/low).
+- You may run code to check numbers (e.g. recompute a metric from the
+  embeddings), but state what you ran.
+- Write in Brazilian Portuguese, without em dashes (use a comma, a colon or parentheses).

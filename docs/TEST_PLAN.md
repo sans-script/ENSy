@@ -1,160 +1,160 @@
-# ENSy: plano de testes e critérios de validação
+# ENSy: test plan and validation criteria
 
-Este documento define, para cada objetivo, funcionalidade, algoritmo e mecanismo
-de interação, **como** verificar que funciona. Ele não registra resultados: o
-que já foi executado, e com qual resultado, está no relatório de auditoria
-([`AUDIT.md`](AUDIT.md), seção 7).
+This document defines, for each objective, functionality, algorithm and interaction
+mechanism, **how** to verify that it works. It does not record results: what
+has already been run, and with which result, is in the audit report
+([`AUDIT.md`](AUDIT.md), section 7).
 
-Cada teste tem um tipo:
+Each test has a type:
 
-| Tipo | Significado |
+| Type | Meaning |
 |---|---|
-| **INS** | Inspeção de código ou de documento. Não executa nada. |
-| **AUT** | Teste automatizado (Pytest ou script). Reproduzível por comando. |
-| **MAN** | Teste manual na interface, com navegador. |
-| **HW** | Depende de hardware físico (DualShock 4). |
+| **INS** | Inspection of code or of a document. Runs nothing. |
+| **AUT** | Automated test (Pytest or script). Reproducible by command. |
+| **MAN** | Manual test in the interface, with a browser. |
+| **HW** | Depends on physical hardware (DualShock 4). |
 
-Comandos assumem a raiz do repositório e o ambiente virtual em `.venv/`
-(`.venv\Scripts\python` no Windows, `.venv/bin/python` no Linux).
+Commands assume the repository root and the virtual environment in `.venv/`
+(`.venv\Scripts\python` on Windows, `.venv/bin/python` on Linux).
 
 ---
 
-## 1. Suítes automatizadas
+## 1. Automated suites
 
-| ID | O que | Pré-condições | Comando | Critério de aprovação |
+| ID | What | Preconditions | Command | Pass criterion |
 |---|---|---|---|---|
-| AUT-1 | Co-ranking: Q, M_T, M_C, Q_NX, B_NX, B_NX,i, sinal, consistência local/global | nenhuma | `pytest tests/test_coranking.py -p no:playwright` | todos passam |
-| AUT-2 | Métricas do escopo: Davies-Bouldin, stress normalizado por escala, correlação de distâncias, densidade local | nenhuma | `pytest tests/test_quality.py -p no:playwright` | todos passam |
-| AUT-3 | Dataset: regras do PTB, desambiguação, balanceamento, hash | `nltk` instalado; os testes `network` baixam tokenizers | `pytest tests/test_dataset.py -p no:playwright` | todos passam |
-| AUT-4 | Extração: linhas via HTTP Range idênticas à matriz completa; bf16; L2; PCA; Isomap | acesso ao Hugging Face (`network`) | `pytest tests/test_models.py -p no:playwright` | todos passam |
-| AUT-5 | Interoperabilidade com o TF Embedding Projector (formatos e ida e volta) | nenhuma | `pytest tests/test_projector.py tests/test_interop_api.py -p no:playwright` | todos passam; ida e volta reproduz as métricas a 1e-9 |
-| AUT-6 | Contrato da API | servidor em `http://localhost:3000` | `npm run test:api` | todos passam |
-| AUT-7 | Tipagem do frontend | `npm install` | `npm run lint` | zero erros |
-| AUT-8 | Reprodutibilidade canônica | segredo `HF_TOKEN` no GitHub | workflow *ENSy Experiment* (Actions, `workflow_dispatch`) | hash do dataset reconstruído igual ao versionado; `ensy.compare` com diferença ≤ 1e-3 para PCA, PCA-NC e Isomap |
+| AUT-1 | Co-ranking: Q, M_T, M_C, Q_NX, B_NX, B_NX,i, sign, local/global consistency | none | `pytest tests/test_coranking.py -p no:playwright` | all pass |
+| AUT-2 | Scope metrics: Davies-Bouldin, scale-normalised stress, distance correlation, local density | none | `pytest tests/test_quality.py -p no:playwright` | all pass |
+| AUT-3 | Dataset: PTB rules, disambiguation, balancing, hash | `nltk` installed; the `network` tests download tokenizers | `pytest tests/test_dataset.py -p no:playwright` | all pass |
+| AUT-4 | Extraction: rows via HTTP Range identical to the full matrix; bf16; L2; PCA; Isomap | access to Hugging Face (`network`) | `pytest tests/test_models.py -p no:playwright` | all pass |
+| AUT-5 | Interoperability with the TF Embedding Projector (formats and round trip) | none | `pytest tests/test_projector.py tests/test_interop_api.py -p no:playwright` | all pass; the round trip reproduces the metrics to 1e-9 |
+| AUT-6 | API contract | server at `http://localhost:3000` | `npm run test:api` | all pass |
+| AUT-7 | Frontend typing | `npm install` | `npm run lint` | zero errors |
+| AUT-8 | Canonical reproducibility | `HF_TOKEN` secret on GitHub | *ENSy Experiment* workflow (Actions, `workflow_dispatch`) | rebuilt dataset hash equal to the versioned one; `ensy.compare` with difference ≤ 1e-3 for PCA, PCA-NC and Isomap |
 
-Falhas típicas: AUT-3/AUT-4 falham sem rede ou sem `HF_TOKEN` (Gemma é
-restrito), e isso não indica erro de código. AUT-8 mostra diferenças em t-SNE e
-UMAP quando comparado a uma execução em outra plataforma; ver seção 4.
+Typical failures: AUT-3/AUT-4 fail without network or without `HF_TOKEN` (Gemma is
+restricted), and this does not indicate a code error. AUT-8 shows differences in t-SNE and
+UMAP when compared with a run on another platform; see section 4.
 
 ---
 
-## 2. Objetivos do TCC
+## 2. Objectives of the TCC (undergraduate thesis)
 
-Os objetivos são os do documento de escopo aprovado. O ENSy é o nome atual do
+The objectives are those of the approved scope document. ENSy is the current name of the
 "Semantic Manifold Vector Visualizer".
 
-| ID | Objetivo | Tipo | Procedimento | Critério de aprovação |
+| ID | Objective | Type | Procedure | Pass criterion |
 |---|---|---|---|---|
-| OBJ-1 | Plataforma de visual analytics para inspeção e diagnóstico de embeddings | MAN | Abrir o ENSy, trocar entre os 4 modelos e as 6 projeções, ativar o mapa de comportamento e o probing | Toda combinação carrega sem erro; o painel mostra métricas; o probing pinta vizinhos verdadeiros, falsos e ausentes |
-| OBJ-2 | Comparar PCA, t-SNE, UMAP e Isomap por confiança (trustworthiness) e continuidade | AUT | AUT-1 e AUT-8; `GET /api/compare` | 20 configurações (4 modelos × 5) com curvas sobre K ∈ {5, 10, 15, 20} |
-| OBJ-3 | Avaliar a preservação dos agrupamentos semânticos | AUT | AUT-2; resultado `main_*.json` | Silhouette e Davies-Bouldin presentes no espaço original e em cada projeção |
-| OBJ-4 | Destacar falsos vizinhos e vizinhos ausentes | MAN | Ativar *Probing*, mirar um token | Verde = N_K ∩ n_K, vermelho = n_K \ N_K, azul = N_K \ n_K; contagens iguais às listas do painel direito |
-| OBJ-5 | Métricas do quadro de avaliação (escopo, 5.3) | AUT | AUT-1, AUT-2 | Cada conceito tem sua métrica calculada: vizinhança (M_T, M_C), separação (Silhouette, DB), densidade local, estrutura global (stress, correlação de distâncias) |
-| OBJ-6 | Isomap com filtragem de componentes desconexas | AUT | `test_isomap_keeps_only_giant_component` | Só a componente gigante é projetada; as palavras removidas são listadas |
+| OBJ-1 | Visual analytics platform for inspection and diagnosis of embeddings | MAN | Open ENSy, switch between the 4 models and the 6 projections, activate the behaviour map and probing | Every combination loads without error; the panel shows metrics; probing paints true, false and missing neighbours |
+| OBJ-2 | Compare PCA, t-SNE, UMAP and Isomap by trustworthiness and continuity | AUT | AUT-1 and AUT-8; `GET /api/compare` | 20 configurations (4 models × 5) with curves over K ∈ {5, 10, 15, 20} |
+| OBJ-3 | Evaluate the preservation of semantic groupings | AUT | AUT-2; result `main_*.json` | Silhouette and Davies-Bouldin present in the original space and in each projection |
+| OBJ-4 | Highlight false neighbours and missing neighbours | MAN | Activate *Probing*, aim at a token | Green = N_K ∩ n_K, red = n_K \ N_K, blue = N_K \ n_K; counts equal to the lists in the right panel |
+| OBJ-5 | Metrics of the evaluation framework (scope, 5.3) | AUT | AUT-1, AUT-2 | Each concept has its metric computed: neighbourhood (M_T, M_C), separation (Silhouette, DB), local density, global structure (stress, distance correlation) |
+| OBJ-6 | Isomap with filtering of disconnected components | AUT | `test_isomap_keeps_only_giant_component` | Only the giant component is projected; the removed words are listed |
 
 ---
 
-## 3. Algoritmos e transformações
+## 3. Algorithms and transformations
 
-| ID | Algoritmo | Tipo | Procedimento | Resultado esperado |
+| ID | Algorithm | Type | Procedure | Expected result |
 |---|---|---|---|---|
-| ALG-1 | Normalização L2 | AUT | `test_l2_normalisation` | ‖x‖ = 1 para toda linha; linha nula gera erro |
-| ALG-2 | PCA centrado | AUT | `test_pca_matches_centered_svd` | Igual à SVD de X centrado; sinal fixado pela maior carga |
-| ALG-3 | PCA-NC (ablação) | INS | `ensy/projection.py`, `PARAMS["pca_nc"]` | Sem centragem; nunca entra na matriz principal |
-| ALG-4 | t-SNE p = 5 e p = 30 | AUT | `test_projection_is_deterministic` | Mesma semente e mesma plataforma dão a mesma saída |
-| ALG-5 | UMAP | AUT | idem | idem |
-| ALG-6 | Isomap | AUT | OBJ-6 | idem |
-| ALG-7 | Ranks (empates pelo índice, reflexivo = 0) | AUT | AUT-1 | Cada linha não reflexiva é uma permutação de 1..N−1 |
-| ALG-8 | Stress normalizado por escala | AUT | `test_optimal_alpha_minimises_normalised_stress` | α* fechado coincide com o minimizador numérico |
-| ALG-9 | Densidade local | AUT | `test_density_detects_a_crushed_cluster` | Isometria dá correlação 1; cluster inflado derruba a correlação |
+| ALG-1 | L2 normalisation | AUT | `test_l2_normalisation` | ‖x‖ = 1 for every row; a zero row raises an error |
+| ALG-2 | Centred PCA | AUT | `test_pca_matches_centered_svd` | Equal to the SVD of centred X; sign fixed by the largest loading |
+| ALG-3 | PCA-NC (ablation) | INS | `ensy/projection.py`, `PARAMS["pca_nc"]` | No centring; never enters the main matrix |
+| ALG-4 | t-SNE p = 5 and p = 30 | AUT | `test_projection_is_deterministic` | Same seed and same platform give the same output |
+| ALG-5 | UMAP | AUT | same | same |
+| ALG-6 | Isomap | AUT | OBJ-6 | same |
+| ALG-7 | Ranks (ties broken by index, reflexive = 0) | AUT | AUT-1 | Each non-reflexive row is a permutation of 1..N−1 |
+| ALG-8 | Scale-normalised stress | AUT | `test_optimal_alpha_minimises_normalised_stress` | Closed-form α* coincides with the numerical minimiser |
+| ALG-9 | Local density | AUT | `test_density_detects_a_crushed_cluster` | Isometry gives correlation 1; an inflated cluster brings the correlation down |
 
 ---
 
-## 4. Fluxo de processamento e integração
+## 4. Processing flow and integration
 
-| ID | O que | Tipo | Procedimento | Critério |
+| ID | What | Type | Procedure | Criterion |
 |---|---|---|---|---|
-| FLX-1 | Dataset congelado carrega e o hash confere | AUT | `GET /api/health` | `dataset_loaded: true`, `frozen: true`, `N: 438` |
-| FLX-2 | Extração sem baixar o checkpoint inteiro | AUT | AUT-4 | Linhas idênticas bit a bit |
-| FLX-3 | Projeção servida com todas as quantidades | AUT | AUT-6 | `meta.metrics`, `meta.metrics_all` (K = 1..50), `meta.quality`, `nodes[].b_nx_local` |
-| FLX-4 | Erro honesto quando falta modelo ou dataset | AUT | `test_unknown_model_is_400`, `test_invalid_engine_returns_http_error` | HTTP 4xx/5xx com mensagem; nenhum dado de exemplo |
-| FLX-5 | Reprodutibilidade entre plataformas | AUT | AUT-8 e `python -m ensy.compare` | PCA, PCA-NC e Isomap idênticos entre Windows e Linux; t-SNE e UMAP só são canônicos no CI (o artigo explica por quê) |
+| FLX-1 | Frozen dataset loads and the hash matches | AUT | `GET /api/health` | `dataset_loaded: true`, `frozen: true`, `N: 438` |
+| FLX-2 | Extraction without downloading the whole checkpoint | AUT | AUT-4 | Rows identical bit for bit |
+| FLX-3 | Projection served with all quantities | AUT | AUT-6 | `meta.metrics`, `meta.metrics_all` (K = 1..50), `meta.quality`, `nodes[].b_nx_local` |
+| FLX-4 | Honest error when a model or dataset is missing | AUT | `test_unknown_model_is_400`, `test_invalid_engine_returns_http_error` | HTTP 4xx/5xx with a message; no example data |
+| FLX-5 | Reproducibility across platforms | AUT | AUT-8 and `python -m ensy.compare` | PCA, PCA-NC and Isomap identical between Windows and Linux; t-SNE and UMAP are only canonical in CI (the paper explains why) |
 
 ---
 
-## 5. Interface e interação (mouse e teclado)
+## 5. Interface and interaction (mouse and keyboard)
 
-| ID | O que | Tipo | Procedimento | Resultado esperado |
+| ID | What | Type | Procedure | Expected result |
 |---|---|---|---|---|
-| UI-1 | Voo com teclado | MAN | Clicar no viewport (pointer lock); W/A/S/D, R/F, mouse | A câmera se move e gira; Esc libera |
-| UI-2 | Seleção pelo retículo | MAN | Mirar um token | Token mais próximo do centro (raio de 25 px) aparece no painel direito |
-| UI-3 | Slider de K | MAN | Arrastar de 1 a 50 | Mapa, probing e painel acompanham sem esperar o servidor; encaixa em 5, 10, 15, 20 |
-| UI-4 | Presets de câmera e modos | MAN | Front, Top, Side, Iso; perspectiva, paralela, dois pontos | Transição suave; a vista final corresponde ao preset |
-| UI-5 | Links profundos | MAN | Abrir `?model=bert&algorithm=tsne&k=15&focus=time` | Abre nesse estado; com `camX..camRZ`, a pose é exata |
-| UI-6 | Configurações persistem | MAN | Mudar camada, K e câmera; mover e parar; recarregar | Tudo restaurado, inclusive a pose depois de parar a câmera |
-| UI-7 | Desempenho em voo | AUT | `python docs/bench_frontend.py` com o servidor no ar | O `App` renderiza no máximo ~15 vezes/s com a câmera em movimento; comparar `script_ms_per_s` e `layout_ms_per_s` com a medição anterior na **mesma** máquina |
+| UI-1 | Keyboard flight | MAN | Click on the viewport (pointer lock); W/A/S/D, R/F, mouse | The camera moves and turns; Esc releases |
+| UI-2 | Reticle selection | MAN | Aim at a token | The token closest to the centre (25 px radius) appears in the right panel |
+| UI-3 | K slider | MAN | Drag from 1 to 50 | Map, probing and panel follow without waiting for the server; snaps to 5, 10, 15, 20 |
+| UI-4 | Camera presets and modes | MAN | Front, Top, Side, Iso; perspective, parallel, two-point | Smooth transition; the final view corresponds to the preset |
+| UI-5 | Deep links | MAN | Open `?model=bert&algorithm=tsne&k=15&focus=time` | Opens in that state; with `camX..camRZ`, the pose is exact |
+| UI-6 | Settings persist | MAN | Change layer, K and camera; move and stop; reload | Everything restored, including the pose after stopping the camera |
+| UI-7 | Performance in flight | AUT | `python docs/bench_frontend.py` with the server running | `App` renders at most ~15 times/s with the camera moving; compare `script_ms_per_s` and `layout_ms_per_s` with the previous measurement on the **same** machine |
 
 ---
 
-## 6. Controle por gamepad (DualShock 4)
+## 6. Gamepad control (DualShock 4)
 
-Dispositivo de referência: DualShock 4 (CUH-ZCT1 ou CUH-ZCT2). Navegador:
-Chrome ou Edge atualizados, que aplicam o mapeamento padrão do W3C ao DS4 por
-USB e por Bluetooth. A API de gamepad não informa o tipo de conexão, por isso
-cada teste abaixo é executado **duas vezes**: uma por USB e outra por Bluetooth.
-Registre o modo, o sistema operacional e o navegador em cada execução.
+Reference device: DualShock 4 (CUH-ZCT1 or CUH-ZCT2). Browser:
+up-to-date Chrome or Edge, which apply the W3C standard mapping to the DS4 over
+USB and over Bluetooth. The Gamepad API does not report the connection type, so
+each test below is run **twice**: once over USB and once over Bluetooth.
+Record the mode, the operating system and the browser in each run.
 
-Mapeamento (código em `src/gamepad.ts`):
+Mapping (code in `src/gamepad.ts`):
 
-| Entrada (DS4) | Índice padrão | Ação |
+| Input (DS4) | Standard index | Action |
 |---|---|---|
-| Analógico esquerdo | eixos 0 e 1 | mover (velocidade proporcional à inclinação) |
-| Analógico direito | eixos 2 e 3 | olhar (guinada e arfagem, arfagem limitada) |
-| R2 | botão 7 (analógico) | subir |
-| L2 | botão 6 (analógico) | descer |
-| Triângulo | botão 3 | entrar e sair do modo apresentação |
-| L1 | botão 4 | vista salva anterior (modo apresentação) |
-| R1 | botão 5 | próxima vista salva (modo apresentação) |
+| Left stick | axes 0 and 1 | move (speed proportional to the tilt) |
+| Right stick | axes 2 and 3 | look (yaw and pitch, pitch limited) |
+| R2 | button 7 (analogue) | rise |
+| L2 | button 6 (analogue) | descend |
+| Triangle | button 3 | enter and leave presentation mode |
+| L1 | button 4 | previous saved view (presentation mode) |
+| R1 | button 5 | next saved view (presentation mode) |
 
-Zona morta radial de 0,18 nos dois analógicos; gatilhos abaixo de 0,1 contam
-como soltos.
+Radial dead zone of 0.18 on both sticks; triggers below 0.1 count
+as released.
 
-| ID | O que | Procedimento | Resultado esperado | Falhas possíveis |
+| ID | What | Procedure | Expected result | Possible failures |
 |---|---|---|---|---|
-| GP-1 | Detecção | Conectar o DS4 e apertar qualquer botão (o navegador só expõe o controle após um botão) | Painel *Modo Apresentação* mostra "controle conectado" e "DualShock 4 (054c:05c4)" ou "(054c:09cc)" | "controle sem mapeamento padrão": navegador sem suporte (ex.: Firefox no Windows); usar Chrome/Edge |
-| GP-2 | Sem controle | Abrir sem controle | "sem controle"; teclado e mouse funcionam normalmente | n/a |
-| GP-3 | Repouso | Soltar tudo por 10 s | A câmera fica parada (sem deriva) | Deriva: aumentar `STICK_DEADZONE` |
-| GP-4 | Mover | Analógico esquerdo em 8 direções, meio curso e curso total | Move na direção esperada; meio curso ≈ metade da velocidade | Direção invertida no eixo Y |
-| GP-5 | Olhar | Analógico direito | Gira; arfagem para antes da vertical | Rápido ou lento demais: ajustar `GAMEPAD_LOOK_SPEED` |
-| GP-6 | Subir e descer | R2 e L2 | Sobe e desce no eixo vertical do mundo | n/a |
-| GP-7 | Teclado e controle juntos | Com o DS4 conectado e parado, voar com W/A/S/D | O teclado move a câmera normalmente | Teclado travado (era o defeito corrigido nesta etapa) |
-| GP-8 | Modo apresentação | Salvar 3 vistas no painel; Triângulo; R1, R1, L1; Triângulo | Entra, avança 2, volta 1, sai; no modo apresentação os analógicos não movem a câmera | Passo pulado: comando duplicado |
-| GP-9 | Botão segurado | Segurar R1 por 3 s | Avança **uma** vista só | Avanço repetido |
-| GP-10 | Desconexão | Durante o voo, desligar o controle (USB: puxar o cabo; BT: segurar PS por 10 s) | A câmera para; painel mostra "sem controle"; nenhum movimento preso | Movimento continua |
-| GP-11 | Reconexão | Reconectar e apertar um botão | Volta a funcionar sem recarregar a página | Exige recarregar |
-| GP-12 | Dois controles | Conectar o DS4 por USB e por BT, ou com DS4Windows ativo | Só um controle comanda; cada aperto conta uma vez | Ações em dobro |
-| GP-13 | Aba em segundo plano | Trocar de aba com o analógico inclinado e voltar | A câmera não "pula" ao voltar | Salto grande |
+| GP-1 | Detection | Connect the DS4 and press any button (the browser only exposes the controller after a button) | The *Presentation Mode* panel shows "controller connected" and "DualShock 4 (054c:05c4)" or "(054c:09cc)" | "controller without standard mapping": browser without support (e.g. Firefox on Windows); use Chrome/Edge |
+| GP-2 | No controller | Open without a controller | "no controller"; keyboard and mouse work normally | n/a |
+| GP-3 | Rest | Release everything for 10 s | The camera stays still (no drift) | Drift: increase `STICK_DEADZONE` |
+| GP-4 | Move | Left stick in 8 directions, half travel and full travel | Moves in the expected direction; half travel ≈ half the speed | Inverted direction on the Y axis |
+| GP-5 | Look | Right stick | Turns; pitch stops before the vertical | Too fast or too slow: adjust `GAMEPAD_LOOK_SPEED` |
+| GP-6 | Rise and descend | R2 and L2 | Rises and descends along the world's vertical axis | n/a |
+| GP-7 | Keyboard and controller together | With the DS4 connected and idle, fly with W/A/S/D | The keyboard moves the camera normally | Keyboard locked (this was the defect fixed in this stage) |
+| GP-8 | Presentation mode | Save 3 views in the panel; Triangle; R1, R1, L1; Triangle | Enters, advances 2, goes back 1, leaves; in presentation mode the sticks do not move the camera | Skipped step: duplicated command |
+| GP-9 | Held button | Hold R1 for 3 s | Advances **one** view only | Repeated advance |
+| GP-10 | Disconnection | During flight, switch the controller off (USB: pull the cable; BT: hold PS for 10 s) | The camera stops; the panel shows "no controller"; no stuck movement | Movement continues |
+| GP-11 | Reconnection | Reconnect and press a button | Works again without reloading the page | Requires reloading |
+| GP-12 | Two controllers | Connect the DS4 over USB and over BT, or with DS4Windows active | Only one controller is in command; each press counts once | Doubled actions |
+| GP-13 | Background tab | Switch tabs with the stick tilted and come back | The camera does not "jump" on return | Large jump |
 
-Critério de aprovação do gamepad: GP-1 a GP-11 passam por USB **e** por
-Bluetooth no Chrome ou no Edge. GP-12 e GP-13 são desejáveis.
+Gamepad pass criterion: GP-1 to GP-11 pass over USB **and** over
+Bluetooth in Chrome or in Edge. GP-12 and GP-13 are desirable.
 
 ---
 
-## 7. Desempenho
+## 7. Performance
 
-A lentidão observada vinha de re-renderizações do React a cada frame (ver
-`AUDIT.md`). Para medir:
+The observed slowness came from React re-renders every frame (see
+`AUDIT.md`). To measure:
 
 ```bash
 npm run build
 python app.py                       # http://127.0.0.1:3000
 python docs/bench_frontend.py --repeat 3 --json bench.json
-python docs/bench_frontend.py --repeat 1 --profile   # funções mais caras
+python docs/bench_frontend.py --repeat 1 --profile   # most expensive functions
 ```
 
-O script mede FPS, tempo ocupado da thread principal (script, layout,
-recálculo de estilo) e renderizações do `App` por segundo com a câmera em
-movimento. Compare apenas execuções na mesma máquina e no mesmo navegador. Em
-Chromium headless sem GPU (SwiftShader), o FPS absoluto não representa uma
-máquina com placa de vídeo; os tempos de script e de layout continuam
-comparáveis entre versões.
+The script measures FPS, busy time of the main thread (script, layout,
+style recalculation) and `App` renders per second with the camera
+moving. Compare only runs on the same machine and the same browser. In
+headless Chromium without a GPU (SwiftShader), the absolute FPS does not represent a
+machine with a graphics card; the script and layout times remain
+comparable between versions.
