@@ -52,6 +52,19 @@ MODELS: dict[str, ModelSpec] = {
         "bert", "bert-base-uncased", "encoder", False,
         ("embeddings.word_embeddings.weight",),
     ),
+    # Three encoders for three decoders. RoBERTa (Liu et al., 2019) keeps GPT-2's
+    # byte-level BPE vocabulary at a similar size, so GPT-2 vs RoBERTa compares
+    # the training objective (causal vs masked) with the vocabulary held fixed.
+    "roberta": ModelSpec(
+        "roberta", "FacebookAI/roberta-base", "encoder", True,
+        ("embeddings.word_embeddings.weight",),
+    ),
+    # ModernBERT (Warner et al., 2024): an encoder of the same generation as
+    # Qwen 2.5 and Gemma 2 (2024; 2T training tokens, BPE vocabulary).
+    "modernbert": ModelSpec(
+        "modernbert", "answerdotai/ModernBERT-base", "encoder", True,
+        ("embeddings.tok_embeddings.weight",),
+    ),
 }
 
 
