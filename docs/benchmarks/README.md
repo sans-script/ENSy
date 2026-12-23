@@ -38,10 +38,32 @@ Reading:
   not visible from WSL). The native notebook measurements did not vary between
   their two sessions (62.6 to 63.6 and 62.7 to 64.8 FPS at N = 438).
 
+**Labels on and off (23 December 2026, workstation only).** The same protocol,
+run with the word labels drawn (`--labels on`) and hidden (`--labels off`), in one
+session, on the interface of commit a198b54 (before the editor-like layout) and
+the four-model dataset (Qwen, UMAP). Files `fps_*_labels-{on,off}.json`.
+
+| Renderer | N | Labels on | Labels off |
+|---|---|---|---|
+| RTX 4070 Ti (D3D12, WSL) | 438 | 26.3 to 29.4 FPS; median 33.3 ms | 33.0 to 35.0 FPS; median 33.3 ms |
+| RTX 4070 Ti (D3D12, WSL) | 3,000 | 14.4 to 15.4 FPS; median 50.0 ms | 19.4 to 20.5 FPS; median 33.4 ms |
+| llvmpipe (CPU) | 438 | 9.5 to 10.7 FPS; median 83 ms | 11.5 to 12.0 FPS; median 66.7 ms |
+| llvmpipe (CPU) | 3,000 | 4.2 to 5.2 FPS; median 167 to 233 ms | 4.8 to 5.0 FPS; median 167 to 200 ms |
+
+Drawing the labels costs about a quarter of the frame rate with the GPU; this
+session was again one of the slower WSL sessions (compare the table above), so
+only the on/off contrast within the session is read. The llvmpipe run with
+labels off at N = 438 was repeated alone, because its first run overlapped
+another job on the machine. The notebook runs of that afternoon are not
+included: the laptop was on battery (12 %), and the browser held every frame at
+35.5 ms (about 28 FPS) with labels on or off, the power-saving cap rather than
+the viewer; they will be repeated on mains power.
+
 Reproduce:
 
     npm run build && python app.py           # http://127.0.0.1:3000
     python docs/bench_frontend.py --repeat 3 --seconds 15 --json out.json
     python docs/bench_frontend.py --repeat 3 --seconds 15 --import-n 3000 --json out3000.json
+    python docs/bench_frontend.py --repeat 3 --seconds 15 --labels off --json off.json
     # Windows with an installed Edge: add --channel msedge
     # WSL with a Windows GPU: GALLIUM_DRIVER=d3d12 python docs/bench_frontend.py ...
