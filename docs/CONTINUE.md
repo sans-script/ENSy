@@ -64,7 +64,7 @@ Paused because the notebook "alex" is on battery (12%). Work branch: `dev`.
    | 3 | `google/gemma-2b` (Gemma v1, replaces distilled Gemma 2) | Google | own corpus | SentencePiece, 256k | to confirm (gated config) |
    | 4 | `allenai/OLMo-1B-hf` | AI2 | Dolma (open) | GPT-NeoX-derived, 50,304 | yes (config + paper Table 1) |
    | 5 | `HuggingFaceTB/SmolLM2-360M` | Hugging Face | FineWeb-Edu, DCLM, The Stack, others | own, 49,152 | yes (config) |
-   | 6 | `bigscience/bloom-560m` | BigScience | multilingual corpus | own, 250,880 | to confirm (key absent; check class default) |
+   | 6 | `bigscience/bloom-560m` | BigScience | ROOTS (open; 1.61 TB, 46 natural + 13 programming languages, BLOOM paper Sec. 3.1) | own, 250,880 | to confirm (key absent; check class default) |
 
    Plan B (if Gemma v1 or BLOOM is not tied, or N is too small): 4 models,
    GPT-2, Qwen 2.5 0.5B base, OLMo 1B, SmolLM2 360M.
