@@ -241,11 +241,11 @@ def main():
         # span the full text width of the manuscript
         hi = browser.new_page(viewport=VIEWPORT, device_scale_factor=4)
         th = Tour(hi, args.base_url, args.out)
+        # the bottom panel at its largest, so the whole metrics card is visible
+        hi.goto(args.base_url.rstrip("/") + "/api/health")
+        hi.evaluate("localStorage.setItem('ensy.workbench.v1', JSON.stringify({sizes: {bottom: 480}}))")
         th.open(modelKey="gpt2", projectionType="isomap")
-        # on a white page the card's hard drop shadow reads as a stray border, and the
-        # translucent card would let the scene show through
-        hi.add_style_tag(content=r"div.absolute.bottom-\[16px\].right-\[16px\]{box-shadow:none !important;background:#ffffff !important}")
-        th.panel("fig08_metrics_panel", "[data-region=\"panel\"]", scale=4)
+        th.panel("fig08_metrics_panel", "[data-region=\"metrics\"]", scale=4)
         hi.close()
 
         print("[7] camera modes")

@@ -85,7 +85,7 @@ export const MetricsPanel: React.FC<MetricsPanelProps> = ({ meta, metricK, color
   const density = q?.density.find((d) => d.K === kDensity) ?? q?.density[0];
 
   return (
-    <div className={`${CARD} ${docked ? 'w-[400px]' : 'w-[360px]'} px-4 py-2.5 text-[12px] pointer-events-auto`}>
+    <div data-region="metrics" className={`${CARD} ${docked ? 'w-[400px]' : 'w-[360px]'} px-4 py-2.5 text-[12px] pointer-events-auto`}>
       {meta.dataset_frozen === false && (
         <div className={NOTE}>
           {meta.model_key?.startsWith('ext-') ? 'Imported dataset' : 'Provisional dataset'}: {meta.dataset_note ?? 'not frozen'}.

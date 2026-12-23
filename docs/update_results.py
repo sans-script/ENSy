@@ -29,6 +29,7 @@ LABS = {"gpt2": "OpenAI", "qwen": "Alibaba", "gemma": "Google", "olmo": "AI2", "
 ALGOS = {"pca": "PCA", "tsne": "t-SNE ($p=5$)", "tsne_p30": "t-SNE ($p=30$)", "umap": "UMAP", "isomap": "Isomap"}
 ALGO_PLAIN = {"pca": "PCA", "tsne": "t-SNE p=5", "tsne_p30": "t-SNE p=30", "umap": "UMAP", "isomap": "Isomap"}
 K_MAIN = 10
+N = 0  # number of words, set from data/dataset.json in main()
 
 
 def num(v: float, signed: bool = False, d: int = 3) -> str:
@@ -119,7 +120,7 @@ def table_baselines(r: dict) -> str:
                  ["Model", "Layout", "$M_T$", "$Q_{NX}$", "$B_{NX}$", r"AUC$_{\ln K}$", r"$h_{10}$",
                   r"$A_{\mathrm{sep}}$", "$s$", r"$\mathrm{SNS}$", "$r_D$"], rows,
                  "Means over 10 seeds. "
-                 "i.i.d.: 438 Gaussian points in $\\mathbb{R}^3$, unrelated to the data; random linear: projection of the "
+                 f"i.i.d.: {N} Gaussian points in $\\mathbb{{R}}^3$, unrelated to the data; random linear: projection of the "
                  "vectors on a random orthonormal 3-D basis. $K=10$.")
 
 
@@ -239,7 +240,7 @@ def table_robustness(rob: dict, main: dict, sens: dict) -> str:
             "Euclidean metric", "Exact t-SNE"]
     seeds = ", ".join(map(str, rob.get("seeds", [])))
     note = (f"t-SNE and UMAP: mean over the seeds \\{{{seeds}\\}} with the smallest and largest value; Isomap is "
-            "deterministic. Centred: mean vector of the 438 words removed, then renormalised (cosine is not "
+            f"deterministic. Centred: mean vector of the {N} words removed, then renormalised (cosine is not "
             "invariant to translation). Euclidean: Euclidean instead of cosine inside t-SNE, UMAP and Isomap "
             "(scikit-learn's t-SNE squares non-Euclidean distances). Exact: t-SNE with the exact gradient instead "
             "of Barnes-Hut. ")
@@ -291,7 +292,7 @@ def table_unambiguous(r: dict) -> str:
     return table("unambiguous", "Category Structure Among the Words With an Unambiguous Category",
                  ["Model", "Space", r"$h_{10}$: all / unambiguous", r"$A_{\mathrm{sep}}$: all / unambiguous"], rows,
                  f"Unambiguous: the word's category covers at least {int(100 * lex.get('unambiguous_share', 0.9))}\\% of "
-                 f"its PTB occurrences ({n} of 438 words: {per.get('content_noun', '?')} nouns, "
+                 f"its PTB occurrences ({n} of {N} words: {per.get('content_noun', '?')} nouns, "
                  f"{per.get('content_verb', '?')} verbs, {per.get('function_word', '?')} function words). Ranks are "
                  "recomputed inside the subset. Chance: $h_{10} \\approx 1/3$, $A_{\\mathrm{sep}} = 0.5$. " + provenance(r))
 
@@ -368,7 +369,7 @@ def table_model_comparison(r: dict, resamp: dict | None) -> str:
                  f"repetition index and evaluates at $K = {resamp['K_subsample']}$ (the same fraction of the other "
                  f"words as $K = 10$ in the full sample). In brackets: repetitions, of {n}, with the sign of the mean. "
                  "$^\\ast$: an ordering stated in the text, under the rule mean $\\pm 2.935$ SD excludes zero "
-                 "(Bonferroni over the 15 pairs of a configuration) and the difference on all 438 words has the same "
+                 f"(Bonferroni over the 15 pairs of a configuration) and the difference on all {N} words has the same "
                  "sign; $^\\dagger$: the delete-$d$ jackknife interval of the full-sample difference (McINTOSH) also "
                  "excludes zero. Without a mark the two models are not distinguished. Descriptive intervals, not tests. "
                  "The analysis with the layouts fixed is in Table~\\ref{tab:modelcomp-fixed}. " + provenance(resamp))
@@ -395,7 +396,7 @@ def table_model_comparison_fixed(r: dict) -> str:
     rows = [[f"{MODELS[a]} $-$ {MODELS[b]}"] + [cell(a, b, g) for g in algs] for a, b in pairs]
     return table("modelcomp-fixed", "Differences Between Models in $Q_{NX}(10)$ With the Layouts Fixed",
                  ["Pair"] + [ALGOS[g] for g in algs], rows,
-                 f"Difference on all 438 words. {mc['reps']} random subsets of {int(100 * mc['fraction'])}\\% of the "
+                 f"Difference on all {N} words. {mc['reps']} random subsets of {int(100 * mc['fraction'])}\\% of the "
                  f"words with each layout fixed, evaluated at $K = {mc.get('K_subsample', '?')}$: the variation due "
                  "to the choice of words alone, without the projection's own variability. $^\\ast$: mean "
                  "$\\pm 1.96$ SD of the paired differences excludes zero. Not used for statements in the text "
@@ -571,6 +572,8 @@ def main():
     ap.add_argument("--hash", default=None, help="dataset hash prefix (default: from data/dataset.json)")
     args = ap.parse_args()
     ds = json.loads((ROOT / "data" / "dataset.json").read_text(encoding="utf-8"))
+    global N
+    N = ds["N"]
     h = args.hash or ds["dataset_hash"][:12]
     main_r, abl, sens, rob = load("main", h), load("ablation", h), load("sensitivity", h), load("robustness", h)
     res_path = ROOT / "results" / f"resampling_{h}.json"
