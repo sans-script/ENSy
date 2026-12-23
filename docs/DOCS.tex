@@ -371,21 +371,8 @@ Four pre-trained checkpoints are used (Qwen 2.5 \cite{r15}, Gemma 2
 Hugging Face revisions recorded in the dataset file; tokenizers are
 loaded with the Transformers library \cite{r19}:
 
-\begin{table*}[tp]
-\centering
-\caption{Model Checkpoints (Rows and Tying From Each \texttt{config.json})}\label{tab:model-checkpoints}
-\footnotesize
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llllll@{}}
-\toprule
-Model & Repository & Type & \(d\) & Matrix rows & Tied \\
-\midrule
-Qwen 2.5 0.5B-Instruct & \path|Qwen/Qwen2.5-0.5B-Instruct| & decoder & 896 & 151,936 & yes \\
-Gemma 2 2B & \path|google/gemma-2-2b| & decoder & 2,304 & 256,000 & yes \\
-GPT-2 (124M) & \path|openai-community/gpt2| & decoder & 768 & 50,257 & yes \\
-BERT base uncased (110M) & \path|bert-base-uncased| & encoder & 768 & 30,522 & yes \\
-\bottomrule
-\end{tabular*}
-\end{table*}
+% BEGIN:models
+% END:models
 
 GPT-2 \cite{r17} is included as a model trained differently from the
 other three: an earlier generation, trained on a different corpus

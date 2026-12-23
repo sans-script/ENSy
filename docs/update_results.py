@@ -484,6 +484,30 @@ def table_ablation(main: dict, abl: dict) -> str:
                  ["Model", "PCA $M_T$ / $M_C$", "PCA-NC $M_T$ / $M_C$", "PCA-NC $B_{NX}$"], rows)
 
 
+# Tokenizer of each checkpoint (its tokenizer.json / model card); the type is the
+# training objective: causal (decoder) or masked language modelling (encoder).
+TOKENIZER = {"gpt2": "byte-level BPE", "qwen": "byte-level BPE", "gemma2": "SentencePiece",
+             "bert": "WordPiece (uncased)", "roberta": "byte-level BPE (GPT-2's)", "modernbert": "BPE"}
+
+
+def table_models(r: dict, ds: dict) -> str:
+    rows = []
+    for mk in MODELS:
+        if mk not in r["original_space"]:
+            continue
+        cf = r["original_space"][mk].get("config") or {}
+        fam = "decoder" if mk in DECODERS else "encoder"
+        rows.append([MODELS[mk], r"\path|" + ds["models"][mk]["hf_id"] + "|", fam, TOKENIZER[mk],
+                     f"{cf.get('hidden_size', '?'):,}" if cf.get("hidden_size") else "?",
+                     f"{cf['vocab_size']:,}" if cf.get("vocab_size") else "?",
+                     "yes" if cf.get("tie_word_embeddings") else "no" if cf else "?"])
+    return table("model-checkpoints", r"Model Checkpoints (Width, Rows and Tying From Each \texttt{config.json})",
+                 ["Model", "Repository", "Type", "Tokenizer", "$d$", "Matrix rows", "Tied"], rows,
+                 "Revisions (commit hashes) are recorded in \texttt{data/dataset.json}. Tied: the input matrix is "
+                 "shared with the output layer (the language-modelling head), so the rows studied are also output "
+                 "word vectors.")
+
+
 def table_dataset(ds: dict) -> str:
     c = ds["counts"]
     drop = ", ".join(f"{MODELS[k]} {v}" for k, v in c["dropped_multi_token"].items())
@@ -495,7 +519,7 @@ def table_dataset(ds: dict) -> str:
              f"{c['excluded_tie']} / {c['excluded_outside_partition']:,}"],
             ["After disambiguation", f"{c['after_disambiguation']:,}"],
             ["Dropped as multi-token (first failing tokenizer)", drop],
-            ["Single-token in all four tokenizers: noun / verb / function",
+            [f"Single-token in all {len(ds['models'])} tokenizers: noun / verb / function",
              f"{per['content_noun']:,} / {per['content_verb']:,} / {per['function_word']}"],
             [r"\textbf{Balanced dataset $N$}", rf"\textbf{{{ds['N']}}} ({ds['N'] // 3} per category)"]]
     return table("dataset", "Construction of the Lexical Dataset", ["Stage", "Count"], rows,
@@ -521,6 +545,7 @@ def main():
     text = DOCS.read_text(encoding="utf-8").replace("\r\n", "\n")
     for name, body in {
         "dataset": table_dataset(ds),
+        "models": table_models(main_r, ds),
         "main": table_main(main_r),
         "highdim": table_highdim(main_r),
         "category": table_category(main_r),
