@@ -34,9 +34,9 @@ The thesis is written as a scientific article: [`docs/DOCS.pdf`](docs/DOCS.pdf) 
 ---
 
 <p align="center">
-  <img src="docs/figures/projections_qwen.gif" alt="The 438 tokens of Qwen 2.5 moving from PCA to t-SNE (perplexity 5 and 30), UMAP and Isomap" width="100%" />
+  <img src="docs/figures/projections_qwen.gif" alt="The 432 tokens of Qwen 2.5 moving from PCA to t-SNE (perplexity 5 and 30), UMAP and Isomap" width="100%" />
 </p>
-<p align="center"><em>The same 438 Qwen 2.5 input embeddings under each projection. Every token moves from its place in one layout to its place in the next; colours are the reference partition. The camera orbits a 3D layout; layouts are rotated or reflected onto PCA by orthogonal Procrustes, so the triad's axes are the model's first three principal components. The numbers are computed in 3D on the layout shown and equal the paper's tables at K = 10 (<code>docs/make_projection_gif.py</code> checks them against <code>results/</code>; the layouts come from the <em>ENSy Figure layouts</em> workflow); ↑ higher is better, ↓ lower is better.</em></p>
+<p align="center"><em>The same 432 Qwen 2.5 input embeddings under each projection. Every token moves from its place in one layout to its place in the next; colours are the reference partition. The camera orbits a 3D layout; layouts are rotated or reflected onto PCA by orthogonal Procrustes, so the triad's axes are the model's first three principal components. The numbers are computed in 3D on the layout shown and equal the paper's tables at K = 10 (<code>docs/make_projection_gif.py</code> checks them against <code>results/</code>; the layouts come from the <em>ENSy Figure layouts</em> workflow); ↑ higher is better, ↓ lower is better.</em></p>
 
 ## 1. Problem
 
@@ -169,17 +169,17 @@ All algorithms receive the L2-normalised $N \times d$ matrix and return $N \time
 
 **Reproducibility across machines.** With a fixed seed, t-SNE and UMAP still depend on the processor's numerical kernels and on the number of threads. ENSy pins both (`ensy/__init__.py`, `ensy/projection.py`): OpenBLAS runs single-threaded with its Haswell kernels, NumPy's AVX-512 loops are disabled, numba compiles for a fixed x86-64 target, UMAP's curve parameters are given explicitly, and Isomap uses the deterministic dense eigensolver. The 20 layouts of the four original models were verified bit-identical on an AVX-512 Xeon (2 cores) and an AVX2 Core i9-13900K (32 threads) with `scripts/layout_fingerprint.py`, and the CI checks every layout bit for bit against the committed ones.
 
-![The five projections of Gemma 2 2B](docs/figures/projections_gemma2.png)
+![The five projections of Gemma 2B](docs/figures/projections_gemma.png)
 
 ![Quality R_NX(K) and behaviour B_NX(K) over all neighbourhood sizes](docs/figures/curves_rnx_bnx.png)
 
-*R_NX(K) (top) and B_NX(K) (bottom) for K = 1 to N − 2, log scale; bands: range over five seeds; grey band: random layouts. t-SNE keeps the nearest neighbours, UMAP K ≈ 30, Isomap and PCA large K.*
+*R_NX(K) (top) and B_NX(K) (bottom) for K = 1 to N − 2, log scale, one column per model; bands: range over five seeds; grey band: random layouts.*
 
-*Gemma 2 2B under the five projection configurations, orthographic view of each 3D layout, every point in the panel; the card gives the values at K = 10. The picture alone does not show how faithful a layout is: read the numbers. The same figure for every model: [Qwen](docs/figures/projections_qwen.png) · [GPT-2](docs/figures/projections_gpt2.png) · [BERT](docs/figures/projections_bert.png).*
+*Gemma 2B under the five projection configurations, orthographic view of each 3D layout, every point in the panel; the card gives the values at K = 10. The picture alone does not show how faithful a layout is: read the numbers. The same figure for every model: [GPT-2](docs/figures/projections_gpt2.png), [Qwen](docs/figures/projections_qwen.png), [OLMo](docs/figures/projections_olmo.png), [SmolLM2](docs/figures/projections_smollm2.png), [BLOOM](docs/figures/projections_bloom.png).*
 
-![UMAP across the four models](docs/figures/umap_models.png)
+![UMAP across the six models](docs/figures/umap_models.png)
 
-*The same algorithm (UMAP, same parameters) on the four models. In GPT-2 the function words form a separate island; in BERT nouns and verbs overlap the most.*
+*The same algorithm (UMAP, same parameters) on the six models; colours are the reference partition.*
 
 ## 8. Quality measures
 
