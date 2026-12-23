@@ -3,37 +3,37 @@
  "version": "2.1.2",
  "frozen": true,
  "note": null,
- "created_utc": "2026-12-23T13:04:50+00:00",
+ "created_utc": "2026-12-23T19:11:56+00:00",
  "source": "nltk.corpus.treebank (PTB WSJ sample)",
  "models": {
-  "qwen": {
-   "hf_id": "Qwen/Qwen2.5-0.5B-Instruct",
-   "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
-   "surface_form": "' '+word"
-  },
   "gpt2": {
    "hf_id": "openai-community/gpt2",
    "revision": "607a30d783dfa663caf39e06633721c8d4cfcd7e",
    "surface_form": "' '+word"
   },
-  "gemma2": {
-   "hf_id": "google/gemma-2-2b",
-   "revision": "c5ebcd40d208330abc697524c919956e692655cf",
+  "qwen": {
+   "hf_id": "Qwen/Qwen2.5-0.5B",
+   "revision": "060db6499f32faf8b98477b0a26969ef7d8b9987",
    "surface_form": "' '+word"
   },
-  "bert": {
-   "hf_id": "bert-base-uncased",
-   "revision": "86b5e0934494bd15c9632b12f734a8a67f723594",
-   "surface_form": "word"
-  },
-  "roberta": {
-   "hf_id": "FacebookAI/roberta-base",
-   "revision": "e2da8e2f811d1448a5b465c236feacd80ffbac7b",
+  "gemma": {
+   "hf_id": "google/gemma-2b",
+   "revision": "9cf48e52b224239de00d483ec8eb84fb8d0f3a3a",
    "surface_form": "' '+word"
   },
-  "modernbert": {
-   "hf_id": "answerdotai/ModernBERT-base",
-   "revision": "8949b909ec900327062f0ebf497f51aef5e6f0c8",
+  "olmo": {
+   "hf_id": "allenai/OLMo-1B-hf",
+   "revision": "aee7752d9c08ee4775e9b0091426d8410e8f6a89",
+   "surface_form": "' '+word"
+  },
+  "smollm2": {
+   "hf_id": "HuggingFaceTB/SmolLM2-360M",
+   "revision": "f8027fd0eaeea54caa13c31d31b9fdc459c38b49",
+   "surface_form": "' '+word"
+  },
+  "bloom": {
+   "hf_id": "bigscience/bloom-560m",
+   "revision": "ac2ae5fab2ce3f9f40dc79b5ca9f637430d24971",
    "surface_form": "' '+word"
   }
  },
@@ -100,22 +100,22 @@
   "excluded_tie": 78,
   "excluded_outside_partition": 1418,
   "dropped_multi_token": {
-   "qwen": 932,
-   "gpt2": 61,
-   "gemma2": 4,
-   "bert": 267,
-   "roberta": 0,
-   "modernbert": 135
+   "gpt2": 876,
+   "qwen": 117,
+   "gemma": 4,
+   "olmo": 247,
+   "smollm2": 62,
+   "bloom": 593
   },
   "single_token_per_category": {
-   "content_noun": 2589,
-   "content_verb": 1658,
-   "function_word": 146
+   "content_noun": 2305,
+   "content_verb": 1444,
+   "function_word": 144
   },
-  "N": 438
+  "N": 432
  },
- "N": 438,
- "dataset_hash": "ec2845ada9e996c0a2742bd98f2e03fbfc2e17401f6299d3d86c2111716d1baa",
+ "N": 432,
+ "dataset_hash": "37ad3d560734198bbc12ae64571b9501dad87f795b4129f66e5aea2e537e3479",
  "items": [
   {
    "word": "action",
@@ -123,12 +123,12 @@
    "frequency": 27,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 1917,
     "gpt2": 2223,
-    "gemma2": 3105,
-    "bert": 2895,
-    "roberta": 814,
-    "modernbert": 2250
+    "qwen": 1917,
+    "gemma": 3105,
+    "olmo": 2250,
+    "smollm2": 2353,
+    "bloom": 9066
    }
   },
   {
@@ -137,12 +137,12 @@
    "frequency": 28,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 993,
     "gpt2": 512,
-    "gemma2": 835,
-    "bert": 4748,
-    "roberta": 2329,
-    "modernbert": 519
+    "qwen": 993,
+    "gemma": 835,
+    "olmo": 519,
+    "smollm2": 493,
+    "bloom": 856
    }
   },
   {
@@ -151,12 +151,12 @@
    "frequency": 30,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 8567,
     "gpt2": 3662,
-    "gemma2": 11588,
-    "bert": 3447,
-    "roberta": 942,
-    "modernbert": 5286
+    "qwen": 8567,
+    "gemma": 11588,
+    "olmo": 5286,
+    "smollm2": 6642,
+    "bloom": 44827
    }
   },
   {
@@ -165,26 +165,12 @@
    "frequency": 27,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 18237,
     "gpt2": 12499,
-    "gemma2": 43279,
-    "bert": 12941,
-    "roberta": 2066,
-    "modernbert": 23960
-   }
-  },
-  {
-   "word": "analysts",
-   "category": "content_noun",
-   "frequency": 39,
-   "category_share": 1.0,
-   "token_ids": {
-    "qwen": 30399,
-    "gpt2": 13440,
-    "gemma2": 49843,
-    "bert": 18288,
-    "roberta": 1066,
-    "modernbert": 26154
+    "qwen": 18237,
+    "gemma": 43279,
+    "olmo": 23960,
+    "smollm2": 27311,
+    "bloom": 185886
    }
   },
   {
@@ -193,12 +179,12 @@
    "frequency": 38,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 6073,
     "gpt2": 3331,
-    "gemma2": 5681,
-    "bert": 2924,
-    "roberta": 827,
-    "modernbert": 4310
+    "qwen": 6073,
+    "gemma": 5681,
+    "olmo": 4310,
+    "smollm2": 5461,
+    "bloom": 20073
    }
   },
   {
@@ -207,12 +193,12 @@
    "frequency": 53,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 13959,
     "gpt2": 6341,
-    "gemma2": 14183,
-    "bert": 5085,
-    "roberta": 1520,
-    "modernbert": 10907
+    "qwen": 13959,
+    "gemma": 14183,
+    "olmo": 10907,
+    "smollm2": 7908,
+    "bloom": 72287
    }
   },
   {
@@ -221,12 +207,12 @@
    "frequency": 36,
    "category_share": 0.8611111111111112,
    "token_ids": {
-    "qwen": 14103,
     "gpt2": 8406,
-    "gemma2": 12551,
-    "bert": 7226,
-    "roberta": 2311,
-    "modernbert": 12246
+    "qwen": 14103,
+    "gemma": 12551,
+    "olmo": 12246,
+    "smollm2": 18089,
+    "bloom": 12862
    }
   },
   {
@@ -235,12 +221,12 @@
    "frequency": 33,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 4031,
     "gpt2": 2855,
-    "gemma2": 9350,
-    "bert": 3021,
-    "roberta": 1087,
-    "modernbert": 6007
+    "qwen": 4031,
+    "gemma": 9350,
+    "olmo": 6007,
+    "smollm2": 3093,
+    "bloom": 21851
    }
   },
   {
@@ -249,12 +235,12 @@
    "frequency": 30,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 4479,
     "gpt2": 3096,
-    "gemma2": 4924,
-    "bert": 2604,
-    "roberta": 792,
-    "modernbert": 4450
+    "qwen": 4479,
+    "gemma": 4924,
+    "olmo": 4450,
+    "smollm2": 4411,
+    "bloom": 28675
    }
   },
   {
@@ -263,12 +249,12 @@
    "frequency": 28,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 10815,
     "gpt2": 6314,
-    "gemma2": 12429,
-    "bert": 5416,
-    "roberta": 2175,
-    "modernbert": 5533
+    "qwen": 10815,
+    "gemma": 12429,
+    "olmo": 5533,
+    "smollm2": 4436,
+    "bloom": 36645
    }
   },
   {
@@ -277,12 +263,12 @@
    "frequency": 61,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 26363,
     "gpt2": 13100,
-    "gemma2": 20345,
-    "bert": 9547,
-    "roberta": 3554,
-    "modernbert": 13403
+    "qwen": 26363,
+    "gemma": 20345,
+    "olmo": 13403,
+    "smollm2": 7967,
+    "bloom": 112936
    }
   },
   {
@@ -291,12 +277,12 @@
    "frequency": 77,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 2562,
     "gpt2": 1597,
-    "gemma2": 2567,
-    "bert": 2449,
-    "roberta": 265,
-    "modernbert": 2136
+    "qwen": 2562,
+    "gemma": 2567,
+    "olmo": 2136,
+    "smollm2": 1861,
+    "bloom": 18210
    }
   },
   {
@@ -305,12 +291,12 @@
    "frequency": 32,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 6722,
     "gpt2": 3139,
-    "gemma2": 6037,
-    "bert": 3007,
-    "roberta": 812,
-    "modernbert": 5347
+    "qwen": 6722,
+    "gemma": 6037,
+    "olmo": 5347,
+    "smollm2": 3575,
+    "bloom": 9213
    }
   },
   {
@@ -319,12 +305,12 @@
    "frequency": 29,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 1142,
     "gpt2": 1339,
-    "gemma2": 2270,
-    "bert": 2553,
-    "roberta": 403,
-    "modernbert": 1083
+    "qwen": 1142,
+    "gemma": 2270,
+    "olmo": 1083,
+    "smollm2": 1671,
+    "bloom": 4462
    }
   },
   {
@@ -333,12 +319,12 @@
    "frequency": 43,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 8350,
     "gpt2": 5003,
-    "gemma2": 9852,
-    "bert": 5356,
-    "roberta": 1055,
-    "modernbert": 7942
+    "qwen": 8350,
+    "gemma": 9852,
+    "olmo": 7942,
+    "smollm2": 8270,
+    "bloom": 53247
    }
   },
   {
@@ -347,12 +333,12 @@
    "frequency": 70,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 30191,
     "gpt2": 16059,
-    "gemma2": 19563,
-    "bert": 16653,
-    "roberta": 3205,
-    "modernbert": 23903
+    "qwen": 30191,
+    "gemma": 19563,
+    "olmo": 23903,
+    "smollm2": 20944,
+    "bloom": 63914
    }
   },
   {
@@ -361,12 +347,12 @@
    "frequency": 45,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 21201,
     "gpt2": 8900,
-    "gemma2": 24249,
-    "bert": 3472,
-    "roberta": 2243,
-    "modernbert": 16782
+    "qwen": 21201,
+    "gemma": 24249,
+    "olmo": 16782,
+    "smollm2": 23225,
+    "bloom": 131880
    }
   },
   {
@@ -375,12 +361,12 @@
    "frequency": 30,
    "category_share": 0.8333333333333334,
    "token_ids": {
-    "qwen": 6757,
     "gpt2": 3877,
-    "gemma2": 6256,
-    "bert": 3715,
-    "roberta": 1427,
-    "modernbert": 4179
+    "qwen": 6757,
+    "gemma": 6256,
+    "olmo": 4179,
+    "smollm2": 5363,
+    "bloom": 17817
    }
   },
   {
@@ -389,12 +375,12 @@
    "frequency": 51,
    "category_share": 0.803921568627451,
    "token_ids": {
-    "qwen": 10178,
     "gpt2": 4039,
-    "gemma2": 8987,
-    "bert": 2708,
-    "roberta": 834,
-    "modernbert": 7015
+    "qwen": 10178,
+    "gemma": 8987,
+    "olmo": 7015,
+    "smollm2": 6720,
+    "bloom": 34367
    }
   },
   {
@@ -403,12 +389,12 @@
    "frequency": 64,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 5110,
     "gpt2": 2706,
-    "gemma2": 6439,
-    "bert": 3316,
-    "roberta": 451,
-    "modernbert": 4413
+    "qwen": 5110,
+    "gemma": 6439,
+    "olmo": 4413,
+    "smollm2": 3243,
+    "bloom": 40305
    }
   },
   {
@@ -417,12 +403,12 @@
    "frequency": 260,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 2813,
     "gpt2": 1664,
-    "gemma2": 3277,
-    "bert": 2194,
-    "roberta": 138,
-    "modernbert": 2567
+    "qwen": 2813,
+    "gemma": 3277,
+    "olmo": 2567,
+    "smollm2": 2727,
+    "bloom": 16333
    }
   },
   {
@@ -431,12 +417,12 @@
    "frequency": 42,
    "category_share": 0.9761904761904762,
    "token_ids": {
-    "qwen": 4643,
     "gpt2": 2328,
-    "gemma2": 11115,
-    "bert": 5142,
-    "roberta": 2212,
-    "modernbert": 4468
+    "qwen": 4643,
+    "gemma": 11115,
+    "olmo": 4468,
+    "smollm2": 1982,
+    "bloom": 8570
    }
   },
   {
@@ -445,12 +431,12 @@
    "frequency": 31,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 8086,
     "gpt2": 5103,
-    "gemma2": 6584,
-    "bert": 2810,
-    "roberta": 1663,
-    "modernbert": 5140
+    "qwen": 8086,
+    "gemma": 6584,
+    "olmo": 5140,
+    "smollm2": 3901,
+    "bloom": 22933
    }
   },
   {
@@ -459,12 +445,12 @@
    "frequency": 37,
    "category_share": 0.972972972972973,
    "token_ids": {
-    "qwen": 5116,
     "gpt2": 2775,
-    "gemma2": 7613,
-    "bert": 3206,
-    "roberta": 1355,
-    "modernbert": 3310
+    "qwen": 5116,
+    "gemma": 7613,
+    "olmo": 3310,
+    "smollm2": 4214,
+    "bloom": 17477
    }
   },
   {
@@ -473,12 +459,12 @@
    "frequency": 25,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 17080,
     "gpt2": 8592,
-    "gemma2": 20078,
-    "bert": 8311,
-    "roberta": 3749,
-    "modernbert": 12712
+    "qwen": 17080,
+    "gemma": 20078,
+    "olmo": 12712,
+    "smollm2": 11892,
+    "bloom": 115043
    }
   },
   {
@@ -487,12 +473,12 @@
    "frequency": 26,
    "category_share": 0.8461538461538461,
    "token_ids": {
-    "qwen": 7049,
     "gpt2": 3484,
-    "gemma2": 6331,
-    "bert": 5366,
-    "roberta": 1042,
-    "modernbert": 4815
+    "qwen": 7049,
+    "gemma": 6331,
+    "olmo": 4815,
+    "smollm2": 3499,
+    "bloom": 36942
    }
   },
   {
@@ -501,12 +487,12 @@
    "frequency": 47,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 3146,
     "gpt2": 1499,
-    "gemma2": 3170,
-    "bert": 2406,
-    "roberta": 247,
-    "modernbert": 2586
+    "qwen": 3146,
+    "gemma": 3170,
+    "olmo": 2586,
+    "smollm2": 1798,
+    "bloom": 12752
    }
   },
   {
@@ -515,12 +501,12 @@
    "frequency": 35,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 5473,
     "gpt2": 2184,
-    "gemma2": 4624,
-    "bert": 2457,
-    "roberta": 461,
-    "modernbert": 1302
+    "qwen": 5473,
+    "gemma": 4624,
+    "olmo": 1302,
+    "smollm2": 4772,
+    "bloom": 18483
    }
   },
   {
@@ -529,12 +515,12 @@
    "frequency": 24,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 6310,
     "gpt2": 4297,
-    "gemma2": 7138,
-    "bert": 6304,
-    "roberta": 916,
-    "modernbert": 6383
+    "qwen": 6310,
+    "gemma": 7138,
+    "olmo": 6383,
+    "smollm2": 6348,
+    "bloom": 84383
    }
   },
   {
@@ -543,12 +529,12 @@
    "frequency": 51,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 2849,
     "gpt2": 1528,
-    "gemma2": 2705,
-    "bert": 2420,
-    "roberta": 360,
-    "modernbert": 1897
+    "qwen": 2849,
+    "gemma": 2705,
+    "olmo": 1897,
+    "smollm2": 2009,
+    "bloom": 15226
    }
   },
   {
@@ -557,12 +543,12 @@
    "frequency": 46,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 11636,
     "gpt2": 5057,
-    "gemma2": 13040,
-    "bert": 7016,
-    "roberta": 1126,
-    "modernbert": 6735
+    "qwen": 11636,
+    "gemma": 13040,
+    "olmo": 6735,
+    "smollm2": 7620,
+    "bloom": 66535
    }
   },
   {
@@ -571,12 +557,12 @@
    "frequency": 30,
    "category_share": 0.9666666666666667,
    "token_ids": {
-    "qwen": 7479,
     "gpt2": 3512,
-    "gemma2": 5388,
-    "bert": 5157,
-    "roberta": 1077,
-    "modernbert": 4831
+    "qwen": 7479,
+    "gemma": 5388,
+    "olmo": 4831,
+    "smollm2": 3516,
+    "bloom": 9038
    }
   },
   {
@@ -585,12 +571,12 @@
    "frequency": 29,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 9292,
     "gpt2": 5011,
-    "gemma2": 9888,
-    "bert": 2533,
-    "roberta": 1494,
-    "modernbert": 7811
+    "qwen": 9292,
+    "gemma": 9888,
+    "olmo": 7811,
+    "smollm2": 6151,
+    "bloom": 59450
    }
   },
   {
@@ -599,12 +585,12 @@
    "frequency": 32,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 7538,
     "gpt2": 3437,
-    "gemma2": 8453,
-    "bert": 2472,
-    "roberta": 736,
-    "modernbert": 6423
+    "qwen": 7538,
+    "gemma": 8453,
+    "olmo": 6423,
+    "smollm2": 6510,
+    "bloom": 13525
    }
   },
   {
@@ -613,12 +599,12 @@
    "frequency": 24,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 12804,
     "gpt2": 7297,
-    "gemma2": 10226,
-    "bert": 2407,
-    "roberta": 2757,
-    "modernbert": 9025
+    "qwen": 12804,
+    "gemma": 10226,
+    "olmo": 9025,
+    "smollm2": 7573,
+    "bloom": 39173
    }
   },
   {
@@ -627,12 +613,12 @@
    "frequency": 40,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 23681,
     "gpt2": 12042,
-    "gemma2": 24261,
-    "bert": 16565,
-    "roberta": 1107,
-    "modernbert": 20375
+    "qwen": 23681,
+    "gemma": 24261,
+    "olmo": 20375,
+    "smollm2": 17627,
+    "bloom": 203501
    }
   },
   {
@@ -641,12 +627,12 @@
    "frequency": 26,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 8584,
     "gpt2": 3773,
-    "gemma2": 9797,
-    "bert": 4610,
-    "roberta": 866,
-    "modernbert": 6982
+    "qwen": 8584,
+    "gemma": 9797,
+    "olmo": 6982,
+    "smollm2": 4118,
+    "bloom": 42544
    }
   },
   {
@@ -655,12 +641,12 @@
    "frequency": 31,
    "category_share": 0.7741935483870968,
    "token_ids": {
-    "qwen": 835,
     "gpt2": 886,
-    "gemma2": 1580,
-    "bert": 2203,
-    "roberta": 253,
-    "modernbert": 990
+    "qwen": 835,
+    "gemma": 1580,
+    "olmo": 990,
+    "smollm2": 1112,
+    "bloom": 3520
    }
   },
   {
@@ -669,12 +655,12 @@
    "frequency": 27,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 3110,
     "gpt2": 1672,
-    "gemma2": 3287,
-    "bert": 2742,
-    "roberta": 1246,
-    "modernbert": 1650
+    "qwen": 3110,
+    "gemma": 3287,
+    "olmo": 1650,
+    "smollm2": 1183,
+    "bloom": 6635
    }
   },
   {
@@ -683,12 +669,12 @@
    "frequency": 68,
    "category_share": 0.5882352941176471,
    "token_ids": {
-    "qwen": 10905,
     "gpt2": 4640,
-    "gemma2": 14762,
-    "bert": 3237,
-    "roberta": 1031,
-    "modernbert": 9165
+    "qwen": 10905,
+    "gemma": 14762,
+    "olmo": 9165,
+    "smollm2": 9518,
+    "bloom": 96315
    }
   },
   {
@@ -697,12 +683,12 @@
    "frequency": 25,
    "category_share": 0.64,
    "token_ids": {
-    "qwen": 4399,
     "gpt2": 2121,
-    "gemma2": 3881,
-    "bert": 2991,
-    "roberta": 1136,
-    "modernbert": 2965
+    "qwen": 4399,
+    "gemma": 3881,
+    "olmo": 2965,
+    "smollm2": 2332,
+    "bloom": 10282
    }
   },
   {
@@ -711,12 +697,12 @@
    "frequency": 24,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 12436,
     "gpt2": 6642,
-    "gemma2": 13561,
-    "bert": 9883,
-    "roberta": 3154,
-    "modernbert": 8128
+    "qwen": 12436,
+    "gemma": 13561,
+    "olmo": 8128,
+    "smollm2": 12235,
+    "bloom": 111206
    }
   },
   {
@@ -725,12 +711,12 @@
    "frequency": 25,
    "category_share": 0.96,
    "token_ids": {
-    "qwen": 6915,
     "gpt2": 3734,
-    "gemma2": 4948,
-    "bert": 2986,
-    "roberta": 2051,
-    "modernbert": 4030
+    "qwen": 6915,
+    "gemma": 4948,
+    "olmo": 4030,
+    "smollm2": 4979,
+    "bloom": 15977
    }
   },
   {
@@ -739,12 +725,12 @@
    "frequency": 40,
    "category_share": 0.95,
    "token_ids": {
-    "qwen": 7474,
     "gpt2": 4081,
-    "gemma2": 7650,
-    "bert": 3813,
-    "roberta": 933,
-    "modernbert": 5882
+    "qwen": 7474,
+    "gemma": 7650,
+    "olmo": 5882,
+    "smollm2": 5512,
+    "bloom": 16959
    }
   },
   {
@@ -753,12 +739,12 @@
    "frequency": 35,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 18809,
     "gpt2": 9611,
-    "gemma2": 18700,
-    "bert": 9786,
-    "roberta": 2566,
-    "modernbert": 16255
+    "qwen": 18809,
+    "gemma": 18700,
+    "olmo": 16255,
+    "smollm2": 11553,
+    "bloom": 96249
    }
   },
   {
@@ -767,12 +753,12 @@
    "frequency": 67,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 10514,
     "gpt2": 5153,
-    "gemma2": 10202,
-    "bert": 5029,
-    "roberta": 1188,
-    "modernbert": 8064
+    "qwen": 10514,
+    "gemma": 10202,
+    "olmo": 8064,
+    "smollm2": 6997,
+    "bloom": 43634
    }
   },
   {
@@ -781,12 +767,12 @@
    "frequency": 66,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 36823,
     "gpt2": 25650,
-    "gemma2": 54005,
-    "bert": 17795,
-    "roberta": 5060,
-    "modernbert": 36424
+    "qwen": 36823,
+    "gemma": 54005,
+    "olmo": 36424,
+    "smollm2": 19710,
+    "bloom": 93301
    }
   },
   {
@@ -795,12 +781,12 @@
    "frequency": 85,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 3033,
     "gpt2": 1230,
-    "gemma2": 3838,
-    "bert": 2231,
-    "roberta": 168,
-    "modernbert": 2208
+    "qwen": 3033,
+    "gemma": 3838,
+    "olmo": 2208,
+    "smollm2": 1693,
+    "bloom": 16690
    }
   },
   {
@@ -809,12 +795,12 @@
    "frequency": 43,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 1874,
     "gpt2": 1448,
-    "gemma2": 2778,
-    "bert": 2177,
-    "roberta": 333,
-    "modernbert": 1387
+    "qwen": 1874,
+    "gemma": 2778,
+    "olmo": 1387,
+    "smollm2": 1528,
+    "bloom": 4708
    }
   },
   {
@@ -823,12 +809,12 @@
    "frequency": 42,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 6513,
     "gpt2": 3349,
-    "gemma2": 5115,
-    "bert": 3930,
-    "roberta": 434,
-    "modernbert": 3116
+    "qwen": 6513,
+    "gemma": 5115,
+    "olmo": 3116,
+    "smollm2": 2063,
+    "bloom": 23182
    }
   },
   {
@@ -837,12 +823,12 @@
    "frequency": 42,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 7911,
     "gpt2": 3739,
-    "gemma2": 8316,
-    "bert": 3318,
-    "roberta": 1425,
-    "modernbert": 6021
+    "qwen": 7911,
+    "gemma": 8316,
+    "olmo": 6021,
+    "smollm2": 4546,
+    "bloom": 56963
    }
   },
   {
@@ -851,12 +837,12 @@
    "frequency": 31,
    "category_share": 0.6451612903225806,
    "token_ids": {
-    "qwen": 5263,
     "gpt2": 2620,
-    "gemma2": 4740,
-    "bert": 3623,
-    "roberta": 712,
-    "modernbert": 2572
+    "qwen": 5263,
+    "gemma": 4740,
+    "olmo": 2572,
+    "smollm2": 2081,
+    "bloom": 18552
    }
   },
   {
@@ -865,12 +851,12 @@
    "frequency": 66,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 1922,
     "gpt2": 6376,
-    "gemma2": 3921,
-    "bert": 5950,
-    "roberta": 1965,
-    "modernbert": 3605
+    "qwen": 1922,
+    "gemma": 3921,
+    "olmo": 3605,
+    "smollm2": 4218,
+    "bloom": 9887
    }
   },
   {
@@ -879,12 +865,12 @@
    "frequency": 41,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 4958,
     "gpt2": 2831,
-    "gemma2": 5361,
-    "bert": 3068,
-    "roberta": 539,
-    "modernbert": 4491
+    "qwen": 4958,
+    "gemma": 5361,
+    "olmo": 4491,
+    "smollm2": 2729,
+    "bloom": 31175
    }
   },
   {
@@ -893,12 +879,12 @@
    "frequency": 26,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 1995,
     "gpt2": 1321,
-    "gemma2": 2113,
-    "bert": 2592,
-    "roberta": 335,
-    "modernbert": 1491
+    "qwen": 1995,
+    "gemma": 2113,
+    "olmo": 1491,
+    "smollm2": 1096,
+    "bloom": 7626
    }
   },
   {
@@ -907,12 +893,12 @@
    "frequency": 53,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 2734,
     "gpt2": 1393,
-    "gemma2": 3273,
-    "bert": 3037,
-    "roberta": 773,
-    "modernbert": 1600
+    "qwen": 2734,
+    "gemma": 3273,
+    "olmo": 1600,
+    "smollm2": 1384,
+    "bloom": 12120
    }
   },
   {
@@ -921,12 +907,12 @@
    "frequency": 56,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 9162,
     "gpt2": 4896,
-    "gemma2": 9245,
-    "bert": 5211,
-    "roberta": 915,
-    "modernbert": 8149
+    "qwen": 9162,
+    "gemma": 9245,
+    "olmo": 8149,
+    "smollm2": 5642,
+    "bloom": 53453
    }
   },
   {
@@ -935,12 +921,12 @@
    "frequency": 39,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 29593,
     "gpt2": 15811,
-    "gemma2": 38737,
-    "bert": 14316,
-    "roberta": 3942,
-    "modernbert": 25820
+    "qwen": 29593,
+    "gemma": 38737,
+    "olmo": 25820,
+    "smollm2": 24452,
+    "bloom": 74631
    }
   },
   {
@@ -949,12 +935,12 @@
    "frequency": 66,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 14823,
     "gpt2": 7713,
-    "gemma2": 19195,
-    "bert": 9387,
-    "roberta": 867,
-    "modernbert": 12946
+    "qwen": 14823,
+    "gemma": 19195,
+    "olmo": 12946,
+    "smollm2": 10660,
+    "bloom": 133575
    }
   },
   {
@@ -963,12 +949,12 @@
    "frequency": 60,
    "category_share": 0.9,
    "token_ids": {
-    "qwen": 4265,
     "gpt2": 2071,
-    "gemma2": 4295,
-    "bert": 3277,
-    "roberta": 696,
-    "modernbert": 2523
+    "qwen": 4265,
+    "gemma": 4295,
+    "olmo": 2523,
+    "smollm2": 2843,
+    "bloom": 12617
    }
   },
   {
@@ -977,12 +963,12 @@
    "frequency": 37,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 4714,
     "gpt2": 2428,
-    "gemma2": 5004,
-    "bert": 3314,
-    "roberta": 743,
-    "modernbert": 3374
+    "qwen": 4714,
+    "gemma": 5004,
+    "olmo": 3374,
+    "smollm2": 1974,
+    "bloom": 17327
    }
   },
   {
@@ -991,12 +977,12 @@
    "frequency": 30,
    "category_share": 0.9666666666666667,
    "token_ids": {
-    "qwen": 29674,
     "gpt2": 18556,
-    "gemma2": 44029,
-    "bert": 18015,
-    "roberta": 15163,
-    "modernbert": 26246
+    "qwen": 29674,
+    "gemma": 44029,
+    "olmo": 26246,
+    "smollm2": 21430,
+    "bloom": 212663
    }
   },
   {
@@ -1005,12 +991,12 @@
    "frequency": 38,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 2329,
     "gpt2": 1099,
-    "gemma2": 2912,
-    "bert": 2375,
-    "roberta": 488,
-    "modernbert": 1569
+    "qwen": 2329,
+    "gemma": 2912,
+    "olmo": 1569,
+    "smollm2": 1525,
+    "bloom": 12654
    }
   },
   {
@@ -1019,12 +1005,12 @@
    "frequency": 32,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 4709,
     "gpt2": 2994,
-    "gemma2": 4783,
-    "bert": 3279,
-    "roberta": 872,
-    "modernbert": 2957
+    "qwen": 4709,
+    "gemma": 4783,
+    "olmo": 2957,
+    "smollm2": 2184,
+    "bloom": 28649
    }
   },
   {
@@ -1033,12 +1019,12 @@
    "frequency": 28,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 24232,
     "gpt2": 16009,
-    "gemma2": 27493,
-    "bert": 9338,
-    "roberta": 4403,
-    "modernbert": 24320
+    "qwen": 24232,
+    "gemma": 27493,
+    "olmo": 24320,
+    "smollm2": 21258,
+    "bloom": 184397
    }
   },
   {
@@ -1047,12 +1033,12 @@
    "frequency": 27,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 6645,
     "gpt2": 4706,
-    "gemma2": 8866,
-    "bert": 3208,
-    "roberta": 1044,
-    "modernbert": 7205
+    "qwen": 6645,
+    "gemma": 8866,
+    "olmo": 7205,
+    "smollm2": 8864,
+    "bloom": 37695
    }
   },
   {
@@ -1061,12 +1047,12 @@
    "frequency": 40,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 19680,
     "gpt2": 11663,
-    "gemma2": 20641,
-    "bert": 10489,
-    "roberta": 4389,
-    "modernbert": 15071
+    "qwen": 19680,
+    "gemma": 20641,
+    "olmo": 15071,
+    "smollm2": 10061,
+    "bloom": 128934
    }
   },
   {
@@ -1075,12 +1061,12 @@
    "frequency": 178,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 3081,
     "gpt2": 1910,
-    "gemma2": 3952,
-    "bert": 3006,
-    "roberta": 210,
-    "modernbert": 2791
+    "qwen": 3081,
+    "gemma": 3952,
+    "olmo": 2791,
+    "smollm2": 2342,
+    "bloom": 16680
    }
   },
   {
@@ -1089,12 +1075,12 @@
    "frequency": 54,
    "category_share": 0.9814814814814815,
    "token_ids": {
-    "qwen": 11725,
     "gpt2": 5939,
-    "gemma2": 13037,
-    "bert": 6089,
-    "roberta": 1048,
-    "modernbert": 10169
+    "qwen": 11725,
+    "gemma": 13037,
+    "olmo": 10169,
+    "smollm2": 6764,
+    "bloom": 61862
    }
   },
   {
@@ -1103,12 +1089,12 @@
    "frequency": 26,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 3613,
     "gpt2": 1866,
-    "gemma2": 3778,
-    "bert": 2372,
-    "roberta": 453,
-    "modernbert": 2758
+    "qwen": 3613,
+    "gemma": 3778,
+    "olmo": 2758,
+    "smollm2": 2249,
+    "bloom": 15968
    }
   },
   {
@@ -1117,12 +1103,12 @@
    "frequency": 56,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 3220,
     "gpt2": 1637,
-    "gemma2": 3370,
-    "bert": 2769,
-    "roberta": 418,
-    "modernbert": 2583
+    "qwen": 3220,
+    "gemma": 3370,
+    "olmo": 2583,
+    "smollm2": 2478,
+    "bloom": 20889
    }
   },
   {
@@ -1131,12 +1117,12 @@
    "frequency": 44,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 2254,
     "gpt2": 1227,
-    "gemma2": 2514,
-    "bert": 3204,
-    "roberta": 353,
-    "modernbert": 1770
+    "qwen": 2254,
+    "gemma": 2514,
+    "olmo": 1770,
+    "smollm2": 3531,
+    "bloom": 13802
    }
   },
   {
@@ -1145,12 +1131,12 @@
    "frequency": 59,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 3951,
     "gpt2": 1933,
-    "gemma2": 4063,
-    "bert": 2706,
-    "roberta": 377,
-    "modernbert": 2607
+    "qwen": 3951,
+    "gemma": 4063,
+    "olmo": 2607,
+    "smollm2": 2704,
+    "bloom": 24547
    }
   },
   {
@@ -1159,12 +1145,12 @@
    "frequency": 26,
    "category_share": 0.6923076923076923,
    "token_ids": {
-    "qwen": 3271,
     "gpt2": 1445,
-    "gemma2": 3124,
-    "bert": 2693,
-    "roberta": 517,
-    "modernbert": 2118
+    "qwen": 3271,
+    "gemma": 3124,
+    "olmo": 2118,
+    "smollm2": 1485,
+    "bloom": 15701
    }
   },
   {
@@ -1173,12 +1159,12 @@
    "frequency": 25,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 6995,
     "gpt2": 3277,
-    "gemma2": 7165,
-    "bert": 3842,
-    "roberta": 1226,
-    "modernbert": 5674
+    "qwen": 6995,
+    "gemma": 7165,
+    "olmo": 5674,
+    "smollm2": 3442,
+    "bloom": 11940
    }
   },
   {
@@ -1187,12 +1173,12 @@
    "frequency": 24,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 3669,
     "gpt2": 1705,
-    "gemma2": 3905,
-    "bert": 2739,
-    "roberta": 340,
-    "modernbert": 3668
+    "qwen": 3669,
+    "gemma": 3905,
+    "olmo": 3668,
+    "smollm2": 3661,
+    "bloom": 26964
    }
   },
   {
@@ -1201,12 +1187,12 @@
    "frequency": 32,
    "category_share": 0.90625,
    "token_ids": {
-    "qwen": 8388,
     "gpt2": 4710,
-    "gemma2": 8467,
-    "bert": 3964,
-    "roberta": 2775,
-    "modernbert": 7211
+    "qwen": 8388,
+    "gemma": 8467,
+    "olmo": 7211,
+    "smollm2": 4658,
+    "bloom": 34383
    }
   },
   {
@@ -1215,12 +1201,12 @@
    "frequency": 45,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 1372,
     "gpt2": 1271,
-    "gemma2": 1758,
-    "bert": 2193,
-    "roberta": 346,
-    "modernbert": 1180
+    "qwen": 1372,
+    "gemma": 1758,
+    "olmo": 1180,
+    "smollm2": 1230,
+    "bloom": 5334
    }
   },
   {
@@ -1229,12 +1215,12 @@
    "frequency": 47,
    "category_share": 0.7872340425531915,
    "token_ids": {
-    "qwen": 3010,
     "gpt2": 2897,
-    "gemma2": 3255,
-    "bert": 3749,
-    "roberta": 904,
-    "modernbert": 3959
+    "qwen": 3010,
+    "gemma": 3255,
+    "olmo": 3959,
+    "smollm2": 2626,
+    "bloom": 19528
    }
   },
   {
@@ -1243,12 +1229,12 @@
    "frequency": 26,
    "category_share": 0.5769230769230769,
    "token_ids": {
-    "qwen": 10004,
     "gpt2": 6011,
-    "gemma2": 13051,
-    "bert": 5378,
-    "roberta": 1839,
-    "modernbert": 9159
+    "qwen": 10004,
+    "gemma": 13051,
+    "olmo": 9159,
+    "smollm2": 5506,
+    "bloom": 82381
    }
   },
   {
@@ -1257,12 +1243,12 @@
    "frequency": 32,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 9452,
     "gpt2": 3818,
-    "gemma2": 11053,
-    "bert": 2961,
-    "roberta": 1036,
-    "modernbert": 5908
+    "qwen": 9452,
+    "gemma": 11053,
+    "olmo": 5908,
+    "smollm2": 9791,
+    "bloom": 55032
    }
   },
   {
@@ -1271,12 +1257,12 @@
    "frequency": 50,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 7359,
     "gpt2": 2828,
-    "gemma2": 11730,
-    "bert": 4584,
-    "roberta": 503,
-    "modernbert": 6338
+    "qwen": 7359,
+    "gemma": 11730,
+    "olmo": 6338,
+    "smollm2": 6229,
+    "bloom": 46105
    }
   },
   {
@@ -1285,12 +1271,12 @@
    "frequency": 26,
    "category_share": 0.5769230769230769,
    "token_ids": {
-    "qwen": 10350,
     "gpt2": 5361,
-    "gemma2": 10470,
-    "bert": 4082,
-    "roberta": 1633,
-    "modernbert": 6498
+    "qwen": 10350,
+    "gemma": 10470,
+    "olmo": 6498,
+    "smollm2": 5496,
+    "bloom": 45830
    }
   },
   {
@@ -1299,12 +1285,12 @@
    "frequency": 29,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 7525,
     "gpt2": 4560,
-    "gemma2": 8582,
-    "bert": 3136,
-    "roberta": 1414,
-    "modernbert": 5871
+    "qwen": 7525,
+    "gemma": 8582,
+    "olmo": 5871,
+    "smollm2": 4261,
+    "bloom": 29878
    }
   },
   {
@@ -1313,12 +1299,12 @@
    "frequency": 30,
    "category_share": 0.9666666666666667,
    "token_ids": {
-    "qwen": 10163,
     "gpt2": 6266,
-    "gemma2": 10840,
-    "bert": 4449,
-    "roberta": 3365,
-    "modernbert": 7367
+    "qwen": 10163,
+    "gemma": 10840,
+    "olmo": 7367,
+    "smollm2": 9112,
+    "bloom": 50619
    }
   },
   {
@@ -1327,12 +1313,12 @@
    "frequency": 30,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 5567,
     "gpt2": 3348,
-    "gemma2": 4368,
-    "bert": 3259,
-    "roberta": 2225,
-    "modernbert": 2929
+    "qwen": 5567,
+    "gemma": 4368,
+    "olmo": 2929,
+    "smollm2": 1941,
+    "bloom": 14414
    }
   },
   {
@@ -1341,12 +1327,12 @@
    "frequency": 40,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 949,
     "gpt2": 636,
-    "gemma2": 1702,
-    "bert": 2112,
-    "roberta": 233,
-    "modernbert": 629
+    "qwen": 949,
+    "gemma": 1702,
+    "olmo": 629,
+    "smollm2": 599,
+    "bloom": 1571
    }
   },
   {
@@ -1355,12 +1341,12 @@
    "frequency": 61,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 1251,
     "gpt2": 661,
-    "gemma2": 1461,
-    "bert": 2111,
-    "roberta": 82,
-    "modernbert": 952
+    "qwen": 1251,
+    "gemma": 1461,
+    "olmo": 952,
+    "smollm2": 701,
+    "bloom": 6199
    }
   },
   {
@@ -1369,12 +1355,12 @@
    "frequency": 25,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 4168,
     "gpt2": 2278,
-    "gemma2": 4037,
-    "bert": 2558,
-    "roberta": 675,
-    "modernbert": 2180
+    "qwen": 4168,
+    "gemma": 4037,
+    "olmo": 2180,
+    "smollm2": 1657,
+    "bloom": 9335
    }
   },
   {
@@ -1383,12 +1369,12 @@
    "frequency": 48,
    "category_share": 0.9375,
    "token_ids": {
-    "qwen": 3119,
     "gpt2": 1410,
-    "gemma2": 1780,
-    "bert": 2933,
-    "roberta": 563,
-    "modernbert": 2098
+    "qwen": 3119,
+    "gemma": 1780,
+    "olmo": 2098,
+    "smollm2": 1252,
+    "bloom": 4979
    }
   },
   {
@@ -1397,12 +1383,12 @@
    "frequency": 29,
    "category_share": 0.896551724137931,
    "token_ids": {
-    "qwen": 1459,
     "gpt2": 966,
-    "gemma2": 2377,
-    "bert": 2391,
-    "roberta": 477,
-    "modernbert": 1127
+    "qwen": 1459,
+    "gemma": 2377,
+    "olmo": 1127,
+    "smollm2": 1225,
+    "bloom": 3853
    }
   },
   {
@@ -1411,12 +1397,12 @@
    "frequency": 31,
    "category_share": 0.967741935483871,
    "token_ids": {
-    "qwen": 3501,
     "gpt2": 2173,
-    "gemma2": 3782,
-    "bert": 2685,
-    "roberta": 332,
-    "modernbert": 2792
+    "qwen": 3501,
+    "gemma": 3782,
+    "olmo": 2792,
+    "smollm2": 2876,
+    "bloom": 11246
    }
   },
   {
@@ -1425,12 +1411,12 @@
    "frequency": 26,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 2355,
     "gpt2": 1176,
-    "gemma2": 2384,
-    "bert": 2373,
-    "roberta": 476,
-    "modernbert": 1612
+    "qwen": 2355,
+    "gemma": 2384,
+    "olmo": 1612,
+    "smollm2": 1149,
+    "bloom": 10144
    }
   },
   {
@@ -1439,12 +1425,12 @@
    "frequency": 133,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 4767,
     "gpt2": 1893,
-    "gemma2": 9456,
-    "bert": 2343,
-    "roberta": 394,
-    "modernbert": 4007
+    "qwen": 4767,
+    "gemma": 9456,
+    "olmo": 4007,
+    "smollm2": 5165,
+    "bloom": 10168
    }
   },
   {
@@ -1453,12 +1439,12 @@
    "frequency": 67,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 3349,
     "gpt2": 2756,
-    "gemma2": 3712,
-    "bert": 3976,
-    "roberta": 425,
-    "modernbert": 4376
+    "qwen": 3349,
+    "gemma": 3712,
+    "olmo": 4376,
+    "smollm2": 4319,
+    "bloom": 25902
    }
   },
   {
@@ -1467,12 +1453,12 @@
    "frequency": 89,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 7576,
     "gpt2": 4536,
-    "gemma2": 7501,
-    "bert": 7597,
-    "roberta": 850,
-    "modernbert": 7911
+    "qwen": 7576,
+    "gemma": 7501,
+    "olmo": 7911,
+    "smollm2": 5770,
+    "bloom": 42983
    }
   },
   {
@@ -1481,12 +1467,12 @@
    "frequency": 30,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 3491,
     "gpt2": 1917,
-    "gemma2": 3210,
-    "bert": 3291,
-    "roberta": 936,
-    "modernbert": 1895
+    "qwen": 3491,
+    "gemma": 3210,
+    "olmo": 1895,
+    "smollm2": 1732,
+    "bloom": 6875
    }
   },
   {
@@ -1495,12 +1481,12 @@
    "frequency": 28,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 5322,
     "gpt2": 2761,
-    "gemma2": 4552,
-    "bert": 3471,
-    "roberta": 1272,
-    "modernbert": 3237
+    "qwen": 5322,
+    "gemma": 4552,
+    "olmo": 3237,
+    "smollm2": 1828,
+    "bloom": 17351
    }
   },
   {
@@ -1509,12 +1495,12 @@
    "frequency": 32,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 3871,
     "gpt2": 3186,
-    "gemma2": 3773,
-    "bert": 3688,
-    "roberta": 785,
-    "modernbert": 3580
+    "qwen": 3871,
+    "gemma": 3773,
+    "olmo": 3580,
+    "smollm2": 2320,
+    "bloom": 26942
    }
   },
   {
@@ -1523,12 +1509,12 @@
    "frequency": 64,
    "category_share": 0.9375,
    "token_ids": {
-    "qwen": 11372,
     "gpt2": 7630,
-    "gemma2": 12610,
-    "bert": 5618,
-    "roberta": 1963,
-    "modernbert": 11528
+    "qwen": 11372,
+    "gemma": 12610,
+    "olmo": 11528,
+    "smollm2": 8543,
+    "bloom": 36190
    }
   },
   {
@@ -1537,12 +1523,12 @@
    "frequency": 137,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 2025,
     "gpt2": 1430,
-    "gemma2": 2733,
-    "bert": 2565,
-    "roberta": 586,
-    "modernbert": 2086
+    "qwen": 2025,
+    "gemma": 2733,
+    "olmo": 2086,
+    "smollm2": 1578,
+    "bloom": 3692
    }
   },
   {
@@ -1551,12 +1537,12 @@
    "frequency": 24,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 7468,
     "gpt2": 4056,
-    "gemma2": 7658,
-    "bert": 3454,
-    "roberta": 1767,
-    "modernbert": 5659
+    "qwen": 7468,
+    "gemma": 7658,
+    "olmo": 5659,
+    "smollm2": 2774,
+    "bloom": 47880
    }
   },
   {
@@ -1565,12 +1551,12 @@
    "frequency": 25,
    "category_share": 0.92,
    "token_ids": {
-    "qwen": 7627,
     "gpt2": 5001,
-    "gemma2": 8210,
-    "bert": 5309,
-    "roberta": 2229,
-    "modernbert": 7471
+    "qwen": 7627,
+    "gemma": 8210,
+    "olmo": 7471,
+    "smollm2": 7131,
+    "bloom": 82406
    }
   },
   {
@@ -1579,12 +1565,12 @@
    "frequency": 36,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 8338,
     "gpt2": 3860,
-    "gemma2": 9453,
-    "bert": 4284,
-    "roberta": 297,
-    "modernbert": 7150
+    "qwen": 8338,
+    "gemma": 9453,
+    "olmo": 7150,
+    "smollm2": 9401,
+    "bloom": 60710
    }
   },
   {
@@ -1593,12 +1579,12 @@
    "frequency": 42,
    "category_share": 0.9761904761904762,
    "token_ids": {
-    "qwen": 4379,
     "gpt2": 2494,
-    "gemma2": 3974,
-    "bert": 3446,
-    "roberta": 731,
-    "modernbert": 2281
+    "qwen": 4379,
+    "gemma": 3974,
+    "olmo": 2281,
+    "smollm2": 2421,
+    "bloom": 16659
    }
   },
   {
@@ -1607,12 +1593,12 @@
    "frequency": 51,
    "category_share": 0.9803921568627451,
    "token_ids": {
-    "qwen": 7813,
     "gpt2": 3965,
-    "gemma2": 7803,
-    "bert": 6165,
-    "roberta": 1162,
-    "modernbert": 4142
+    "qwen": 7813,
+    "gemma": 7803,
+    "olmo": 4142,
+    "smollm2": 3400,
+    "bloom": 34388
    }
   },
   {
@@ -1621,12 +1607,12 @@
    "frequency": 30,
    "category_share": 0.8333333333333334,
    "token_ids": {
-    "qwen": 3255,
     "gpt2": 1700,
-    "gemma2": 3661,
-    "bert": 2501,
-    "roberta": 638,
-    "modernbert": 1924
+    "qwen": 3255,
+    "gemma": 3661,
+    "olmo": 1924,
+    "smollm2": 2004,
+    "bloom": 6743
    }
   },
   {
@@ -1635,12 +1621,12 @@
    "frequency": 40,
    "category_share": 0.775,
    "token_ids": {
-    "qwen": 1895,
     "gpt2": 989,
-    "gemma2": 3484,
-    "bert": 3189,
-    "roberta": 266,
-    "modernbert": 1304
+    "qwen": 1895,
+    "gemma": 3484,
+    "olmo": 1304,
+    "smollm2": 1378,
+    "bloom": 6210
    }
   },
   {
@@ -1649,12 +1635,12 @@
    "frequency": 33,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 3412,
     "gpt2": 2267,
-    "gemma2": 3679,
-    "bert": 2470,
-    "roberta": 557,
-    "modernbert": 2561
+    "qwen": 3412,
+    "gemma": 3679,
+    "olmo": 2561,
+    "smollm2": 1151,
+    "bloom": 17009
    }
   },
   {
@@ -1663,12 +1649,12 @@
    "frequency": 28,
    "category_share": 0.7857142857142857,
    "token_ids": {
-    "qwen": 470,
     "gpt2": 1441,
-    "gemma2": 2203,
-    "bert": 2709,
-    "roberta": 671,
-    "modernbert": 1091
+    "qwen": 470,
+    "gemma": 2203,
+    "olmo": 1091,
+    "smollm2": 1003,
+    "bloom": 2123
    }
   },
   {
@@ -1677,12 +1663,12 @@
    "frequency": 36,
    "category_share": 0.6111111111111112,
    "token_ids": {
-    "qwen": 1290,
     "gpt2": 826,
-    "gemma2": 1833,
-    "bert": 2157,
-    "roberta": 235,
-    "modernbert": 987
+    "qwen": 1290,
+    "gemma": 1833,
+    "olmo": 987,
+    "smollm2": 1048,
+    "bloom": 4548
    }
   },
   {
@@ -1691,12 +1677,12 @@
    "frequency": 24,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 7149,
     "gpt2": 3747,
-    "gemma2": 6514,
-    "bert": 3808,
-    "roberta": 1078,
-    "modernbert": 5252
+    "qwen": 7149,
+    "gemma": 6514,
+    "olmo": 5252,
+    "smollm2": 2950,
+    "bloom": 32048
    }
   },
   {
@@ -1705,12 +1691,12 @@
    "frequency": 27,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 6278,
     "gpt2": 5466,
-    "gemma2": 5934,
-    "bert": 5096,
-    "roberta": 1392,
-    "modernbert": 7289
+    "qwen": 6278,
+    "gemma": 5934,
+    "olmo": 7289,
+    "smollm2": 10177,
+    "bloom": 32408
    }
   },
   {
@@ -1719,26 +1705,12 @@
    "frequency": 78,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 6625,
     "gpt2": 4200,
-    "gemma2": 7108,
-    "bert": 4341,
-    "roberta": 647,
-    "modernbert": 6224
-   }
-  },
-  {
-   "word": "securities",
-   "category": "content_noun",
-   "frequency": 34,
-   "category_share": 1.0,
-   "token_ids": {
-    "qwen": 33819,
-    "gpt2": 16145,
-    "gemma2": 38784,
-    "bert": 12012,
-    "roberta": 5157,
-    "modernbert": 23175
+    "qwen": 6625,
+    "gemma": 7108,
+    "olmo": 6224,
+    "smollm2": 7122,
+    "bloom": 42548
    }
   },
   {
@@ -1747,12 +1719,12 @@
    "frequency": 24,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 2473,
     "gpt2": 2139,
-    "gemma2": 2566,
-    "bert": 2326,
-    "roberta": 544,
-    "modernbert": 2579
+    "qwen": 2473,
+    "gemma": 2566,
+    "olmo": 2579,
+    "smollm2": 2754,
+    "bloom": 9440
    }
   },
   {
@@ -1761,12 +1733,12 @@
    "frequency": 26,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 3516,
     "gpt2": 2594,
-    "gemma2": 3545,
-    "bert": 2578,
-    "roberta": 518,
-    "modernbert": 3238
+    "qwen": 3516,
+    "gemma": 3545,
+    "olmo": 3238,
+    "smollm2": 2465,
+    "bloom": 10543
    }
   },
   {
@@ -1775,12 +1747,12 @@
    "frequency": 120,
    "category_share": 0.975,
    "token_ids": {
-    "qwen": 4332,
     "gpt2": 2648,
-    "gemma2": 4638,
-    "bert": 3745,
-    "roberta": 458,
-    "modernbert": 3894
+    "qwen": 4332,
+    "gemma": 4638,
+    "olmo": 3894,
+    "smollm2": 2419,
+    "bloom": 25608
    }
   },
   {
@@ -1789,12 +1761,12 @@
    "frequency": 114,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 13248,
     "gpt2": 7303,
-    "gemma2": 14324,
-    "bert": 6661,
-    "roberta": 327,
-    "modernbert": 10764
+    "qwen": 13248,
+    "gemma": 14324,
+    "olmo": 10764,
+    "smollm2": 9478,
+    "bloom": 83384
    }
   },
   {
@@ -1803,12 +1775,12 @@
    "frequency": 27,
    "category_share": 0.9259259259259259,
    "token_ids": {
-    "qwen": 10164,
     "gpt2": 4581,
-    "gemma2": 15271,
-    "bert": 5938,
-    "roberta": 1408,
-    "modernbert": 9100
+    "qwen": 10164,
+    "gemma": 15271,
+    "olmo": 9100,
+    "smollm2": 7067,
+    "bloom": 90669
    }
   },
   {
@@ -1817,12 +1789,12 @@
    "frequency": 39,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 17885,
     "gpt2": 6523,
-    "gemma2": 36362,
-    "bert": 14056,
-    "roberta": 1565,
-    "modernbert": 18082
+    "qwen": 17885,
+    "gemma": 36362,
+    "olmo": 18082,
+    "smollm2": 30994,
+    "bloom": 182591
    }
   },
   {
@@ -1831,12 +1803,12 @@
    "frequency": 24,
    "category_share": 0.9583333333333334,
    "token_ids": {
-    "qwen": 18279,
     "gpt2": 10171,
-    "gemma2": 18493,
-    "bert": 8406,
-    "roberta": 1968,
-    "modernbert": 13841
+    "qwen": 18279,
+    "gemma": 18493,
+    "olmo": 13841,
+    "smollm2": 7075,
+    "bloom": 66414
    }
   },
   {
@@ -1845,12 +1817,12 @@
    "frequency": 33,
    "category_share": 0.9696969696969697,
    "token_ids": {
-    "qwen": 1584,
     "gpt2": 1181,
-    "gemma2": 2329,
-    "bert": 2110,
-    "roberta": 194,
-    "modernbert": 1375
+    "qwen": 1584,
+    "gemma": 2329,
+    "olmo": 1375,
+    "smollm2": 1215,
+    "bloom": 8431
    }
   },
   {
@@ -1859,12 +1831,12 @@
    "frequency": 139,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 5591,
     "gpt2": 4283,
-    "gemma2": 2306,
-    "bert": 4518,
-    "roberta": 388,
-    "modernbert": 5739
+    "qwen": 5591,
+    "gemma": 2306,
+    "olmo": 5739,
+    "smollm2": 6132,
+    "bloom": 25826
    }
   },
   {
@@ -1873,12 +1845,12 @@
    "frequency": 69,
    "category_share": 0.9855072463768116,
    "token_ids": {
-    "qwen": 22488,
     "gpt2": 14420,
-    "gemma2": 22095,
-    "bert": 15768,
-    "roberta": 1815,
-    "modernbert": 19487
+    "qwen": 22488,
+    "gemma": 22095,
+    "olmo": 19487,
+    "smollm2": 14509,
+    "bloom": 76141
    }
   },
   {
@@ -1887,12 +1859,12 @@
    "frequency": 31,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 4143,
     "gpt2": 2444,
-    "gemma2": 3787,
-    "bert": 2493,
-    "roberta": 521,
-    "modernbert": 3484
+    "qwen": 4143,
+    "gemma": 3787,
+    "olmo": 3484,
+    "smollm2": 1058,
+    "bloom": 18733
    }
   },
   {
@@ -1901,12 +1873,12 @@
    "frequency": 26,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 24301,
     "gpt2": 11461,
-    "gemma2": 22716,
-    "bert": 8636,
-    "roberta": 5436,
-    "modernbert": 13394
+    "qwen": 24301,
+    "gemma": 22716,
+    "olmo": 13394,
+    "smollm2": 19485,
+    "bloom": 78773
    }
   },
   {
@@ -1915,12 +1887,12 @@
    "frequency": 26,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 3793,
     "gpt2": 2846,
-    "gemma2": 4563,
-    "bert": 3408,
-    "roberta": 1110,
-    "modernbert": 2426
+    "qwen": 3793,
+    "gemma": 4563,
+    "olmo": 2426,
+    "smollm2": 2656,
+    "bloom": 12041
    }
   },
   {
@@ -1929,12 +1901,12 @@
    "frequency": 39,
    "category_share": 0.9487179487179487,
    "token_ids": {
-    "qwen": 1273,
     "gpt2": 1332,
-    "gemma2": 2121,
-    "bert": 3231,
-    "roberta": 1296,
-    "modernbert": 1071
+    "qwen": 1273,
+    "gemma": 2121,
+    "olmo": 1071,
+    "smollm2": 1028,
+    "bloom": 4006
    }
   },
   {
@@ -1943,12 +1915,12 @@
    "frequency": 63,
    "category_share": 0.9841269841269841,
    "token_ids": {
-    "qwen": 882,
     "gpt2": 640,
-    "gemma2": 1069,
-    "bert": 2051,
-    "roberta": 86,
-    "modernbert": 673
+    "qwen": 882,
+    "gemma": 1069,
+    "olmo": 673,
+    "smollm2": 655,
+    "bloom": 3509
    }
   },
   {
@@ -1957,12 +1929,12 @@
    "frequency": 28,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 3351,
     "gpt2": 1909,
-    "gemma2": 3646,
-    "bert": 2651,
-    "roberta": 452,
-    "modernbert": 3063
+    "qwen": 3351,
+    "gemma": 3646,
+    "olmo": 3063,
+    "smollm2": 1834,
+    "bloom": 17918
    }
   },
   {
@@ -1971,12 +1943,12 @@
    "frequency": 50,
    "category_share": 0.76,
    "token_ids": {
-    "qwen": 6559,
     "gpt2": 3292,
-    "gemma2": 6082,
-    "bert": 3119,
-    "roberta": 721,
-    "modernbert": 5454
+    "qwen": 6559,
+    "gemma": 6082,
+    "olmo": 5454,
+    "smollm2": 3735,
+    "bloom": 25835
    }
   },
   {
@@ -1985,12 +1957,12 @@
    "frequency": 50,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 34587,
     "gpt2": 21703,
-    "gemma2": 42574,
-    "bert": 13066,
-    "roberta": 5539,
-    "modernbert": 29262
+    "qwen": 34587,
+    "gemma": 42574,
+    "olmo": 29262,
+    "smollm2": 18217,
+    "bloom": 166844
    }
   },
   {
@@ -1999,12 +1971,12 @@
    "frequency": 165,
    "category_share": 0.8909090909090909,
    "token_ids": {
-    "qwen": 11133,
     "gpt2": 7313,
-    "gemma2": 15126,
-    "bert": 6202,
-    "roberta": 1446,
-    "modernbert": 11947
+    "qwen": 11133,
+    "gemma": 15126,
+    "olmo": 11947,
+    "smollm2": 10263,
+    "bloom": 83290
    }
   },
   {
@@ -2013,12 +1985,12 @@
    "frequency": 36,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 4982,
     "gpt2": 4326,
-    "gemma2": 4982,
-    "bert": 3131,
-    "roberta": 1933,
-    "modernbert": 3943
+    "qwen": 4982,
+    "gemma": 4982,
+    "olmo": 3943,
+    "smollm2": 2723,
+    "bloom": 13692
    }
   },
   {
@@ -2027,12 +1999,12 @@
    "frequency": 24,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 897,
     "gpt2": 1988,
-    "gemma2": 1618,
-    "bert": 3643,
-    "roberta": 923,
-    "modernbert": 1318
+    "qwen": 897,
+    "gemma": 1618,
+    "olmo": 1318,
+    "smollm2": 1685,
+    "bloom": 3884
    }
   },
   {
@@ -2041,12 +2013,12 @@
    "frequency": 44,
    "category_share": 0.9772727272727273,
    "token_ids": {
-    "qwen": 16774,
     "gpt2": 7927,
-    "gemma2": 16832,
-    "bert": 3580,
-    "roberta": 2626,
-    "modernbert": 12008
+    "qwen": 16774,
+    "gemma": 16832,
+    "olmo": 12008,
+    "smollm2": 12010,
+    "bloom": 33711
    }
   },
   {
@@ -2055,12 +2027,12 @@
    "frequency": 25,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 8123,
     "gpt2": 6115,
-    "gemma2": 6620,
-    "bert": 3872,
-    "roberta": 3149,
-    "modernbert": 4644
+    "qwen": 8123,
+    "gemma": 6620,
+    "olmo": 4644,
+    "smollm2": 4981,
+    "bloom": 20364
    }
   },
   {
@@ -2069,12 +2041,12 @@
    "frequency": 30,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 1616,
     "gpt2": 835,
-    "gemma2": 1703,
-    "bert": 2126,
-    "roberta": 169,
-    "modernbert": 1039
+    "qwen": 1616,
+    "gemma": 1703,
+    "olmo": 1039,
+    "smollm2": 970,
+    "bloom": 4676
    }
   },
   {
@@ -2083,12 +2055,12 @@
    "frequency": 55,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 2003,
     "gpt2": 1285,
-    "gemma2": 2788,
-    "bert": 2733,
-    "roberta": 186,
-    "modernbert": 2129
+    "qwen": 2003,
+    "gemma": 2788,
+    "olmo": 2129,
+    "smollm2": 2605,
+    "bloom": 14319
    }
   },
   {
@@ -2097,12 +2069,12 @@
    "frequency": 27,
    "category_share": 0.7037037037037037,
    "token_ids": {
-    "qwen": 975,
     "gpt2": 670,
-    "gemma2": 1160,
-    "bert": 2147,
-    "roberta": 173,
-    "modernbert": 789
+    "qwen": 975,
+    "gemma": 1160,
+    "olmo": 789,
+    "smollm2": 746,
+    "bloom": 2909
    }
   },
   {
@@ -2111,12 +2083,12 @@
    "frequency": 24,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 1879,
     "gpt2": 995,
-    "gemma2": 2134,
-    "bert": 2088,
-    "roberta": 232,
-    "modernbert": 1533
+    "qwen": 1879,
+    "gemma": 2134,
+    "olmo": 1533,
+    "smollm2": 905,
+    "bloom": 8876
    }
   },
   {
@@ -2125,12 +2097,12 @@
    "frequency": 214,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 1042,
     "gpt2": 614,
-    "gemma2": 1162,
-    "bert": 2095,
-    "roberta": 76,
-    "modernbert": 807
+    "qwen": 1042,
+    "gemma": 1162,
+    "olmo": 807,
+    "smollm2": 713,
+    "bloom": 5559
    }
   },
   {
@@ -2139,12 +2111,12 @@
    "frequency": 115,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 1635,
     "gpt2": 812,
-    "gemma2": 1658,
-    "bert": 2086,
-    "roberta": 107,
-    "modernbert": 1107
+    "qwen": 1635,
+    "gemma": 1658,
+    "olmo": 1107,
+    "smollm2": 929,
+    "bloom": 8621
    }
   },
   {
@@ -2153,12 +2125,12 @@
    "frequency": 67,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 13671,
     "gpt2": 7415,
-    "gemma2": 13351,
-    "bert": 7483,
-    "roberta": 2350,
-    "modernbert": 11066
+    "qwen": 13671,
+    "gemma": 13351,
+    "olmo": 11066,
+    "smollm2": 18400,
+    "bloom": 82477
    }
   },
   {
@@ -2167,12 +2139,12 @@
    "frequency": 42,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 4092,
     "gpt2": 1864,
-    "gemma2": 4523,
-    "bert": 2429,
-    "roberta": 309,
-    "modernbert": 2556
+    "qwen": 4092,
+    "gemma": 4523,
+    "olmo": 2556,
+    "smollm2": 2289,
+    "bloom": 19476
    }
   },
   {
@@ -2181,12 +2153,12 @@
    "frequency": 18,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 18892,
     "gpt2": 9477,
-    "gemma2": 18453,
-    "bert": 3734,
-    "roberta": 3566,
-    "modernbert": 9288
+    "qwen": 18892,
+    "gemma": 18453,
+    "olmo": 9288,
+    "smollm2": 8735,
+    "bloom": 87601
    }
   },
   {
@@ -2195,12 +2167,12 @@
    "frequency": 40,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 3694,
     "gpt2": 2087,
-    "gemma2": 4192,
-    "bert": 2794,
-    "roberta": 355,
-    "modernbert": 2879
+    "qwen": 3694,
+    "gemma": 4192,
+    "olmo": 2879,
+    "smollm2": 3235,
+    "bloom": 16406
    }
   },
   {
@@ -2209,12 +2181,12 @@
    "frequency": 12,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 11367,
     "gpt2": 6673,
-    "gemma2": 15985,
-    "bert": 9909,
-    "roberta": 3639,
-    "modernbert": 11323
+    "qwen": 11367,
+    "gemma": 15985,
+    "olmo": 11323,
+    "smollm2": 7845,
+    "bloom": 63882
    }
   },
   {
@@ -2223,12 +2195,12 @@
    "frequency": 17,
    "category_share": 0.9411764705882353,
    "token_ids": {
-    "qwen": 7230,
     "gpt2": 4987,
-    "gemma2": 11327,
-    "bert": 3530,
-    "roberta": 1507,
-    "modernbert": 5821
+    "qwen": 7230,
+    "gemma": 11327,
+    "olmo": 5821,
+    "smollm2": 6454,
+    "bloom": 46012
    }
   },
   {
@@ -2237,12 +2209,12 @@
    "frequency": 13,
    "category_share": 0.6923076923076923,
    "token_ids": {
-    "qwen": 10491,
     "gpt2": 4260,
-    "gemma2": 14846,
-    "bert": 6884,
-    "roberta": 1697,
-    "modernbert": 5575
+    "qwen": 10491,
+    "gemma": 14846,
+    "olmo": 5575,
+    "smollm2": 14002,
+    "bloom": 57147
    }
   },
   {
@@ -2251,12 +2223,12 @@
    "frequency": 17,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 7228,
     "gpt2": 3414,
-    "gemma2": 9777,
-    "bert": 2623,
-    "roberta": 585,
-    "modernbert": 6138
+    "qwen": 7228,
+    "gemma": 9777,
+    "olmo": 6138,
+    "smollm2": 8195,
+    "bloom": 57774
    }
   },
   {
@@ -2265,12 +2237,12 @@
    "frequency": 25,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 11792,
     "gpt2": 6325,
-    "gemma2": 11559,
-    "bert": 4844,
-    "roberta": 2033,
-    "modernbert": 7012
+    "qwen": 11792,
+    "gemma": 11559,
+    "olmo": 7012,
+    "smollm2": 8159,
+    "bloom": 55767
    }
   },
   {
@@ -2279,12 +2251,12 @@
    "frequency": 12,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 4588,
     "gpt2": 1965,
-    "gemma2": 4351,
-    "bert": 2356,
-    "roberta": 553,
-    "modernbert": 2546
+    "qwen": 4588,
+    "gemma": 4351,
+    "olmo": 2546,
+    "smollm2": 3413,
+    "bloom": 25385
    }
   },
   {
@@ -2293,12 +2265,12 @@
    "frequency": 31,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 3118,
     "gpt2": 1912,
-    "gemma2": 3482,
-    "bert": 2241,
-    "roberta": 716,
-    "modernbert": 1754
+    "qwen": 3118,
+    "gemma": 3482,
+    "olmo": 1754,
+    "smollm2": 1552,
+    "bloom": 11173
    }
   },
   {
@@ -2307,12 +2279,12 @@
    "frequency": 17,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 6116,
     "gpt2": 2627,
-    "gemma2": 5981,
-    "bert": 2150,
-    "roberta": 1059,
-    "modernbert": 3395
+    "qwen": 6116,
+    "gemma": 5981,
+    "olmo": 3395,
+    "smollm2": 2163,
+    "bloom": 28897
    }
   },
   {
@@ -2321,12 +2293,12 @@
    "frequency": 23,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 3635,
     "gpt2": 1716,
-    "gemma2": 3831,
-    "bert": 2468,
-    "roberta": 555,
-    "modernbert": 2489
+    "qwen": 3635,
+    "gemma": 3831,
+    "olmo": 2489,
+    "smollm2": 1438,
+    "bloom": 17158
    }
   },
   {
@@ -2335,12 +2307,12 @@
    "frequency": 32,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 6009,
     "gpt2": 2540,
-    "gemma2": 6343,
-    "bert": 2211,
-    "roberta": 880,
-    "modernbert": 3407
+    "qwen": 6009,
+    "gemma": 6343,
+    "olmo": 3407,
+    "smollm2": 2585,
+    "bloom": 35081
    }
   },
   {
@@ -2349,12 +2321,12 @@
    "frequency": 14,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 4411,
     "gpt2": 1975,
-    "gemma2": 4564,
-    "bert": 2903,
-    "roberta": 679,
-    "modernbert": 2868
+    "qwen": 4411,
+    "gemma": 4564,
+    "olmo": 2868,
+    "smollm2": 2875,
+    "bloom": 18100
    }
   },
   {
@@ -2363,12 +2335,12 @@
    "frequency": 12,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 13605,
     "gpt2": 5804,
-    "gemma2": 19267,
-    "bert": 7164,
-    "roberta": 2046,
-    "modernbert": 11532
+    "qwen": 13605,
+    "gemma": 19267,
+    "olmo": 11532,
+    "smollm2": 9515,
+    "bloom": 109217
    }
   },
   {
@@ -2377,12 +2349,12 @@
    "frequency": 15,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 5798,
     "gpt2": 3170,
-    "gemma2": 6233,
-    "bert": 2328,
-    "roberta": 1490,
-    "modernbert": 4270
+    "qwen": 5798,
+    "gemma": 6233,
+    "olmo": 4270,
+    "smollm2": 2837,
+    "bloom": 23969
    }
   },
   {
@@ -2391,12 +2363,12 @@
    "frequency": 56,
    "category_share": 0.9285714285714286,
    "token_ids": {
-    "qwen": 3695,
     "gpt2": 2822,
-    "gemma2": 4631,
-    "bert": 4965,
-    "roberta": 907,
-    "modernbert": 4489
+    "qwen": 3695,
+    "gemma": 4631,
+    "olmo": 4489,
+    "smollm2": 4571,
+    "bloom": 28146
    }
   },
   {
@@ -2405,12 +2377,12 @@
    "frequency": 21,
    "category_share": 0.7142857142857143,
    "token_ids": {
-    "qwen": 11833,
     "gpt2": 7067,
-    "gemma2": 13014,
-    "bert": 9343,
-    "roberta": 2159,
-    "modernbert": 11280
+    "qwen": 11833,
+    "gemma": 13014,
+    "olmo": 11280,
+    "smollm2": 9445,
+    "bloom": 121979
    }
   },
   {
@@ -2419,12 +2391,12 @@
    "frequency": 20,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 2598,
     "gpt2": 1444,
-    "gemma2": 3151,
-    "bert": 2170,
-    "roberta": 373,
-    "modernbert": 1925
+    "qwen": 2598,
+    "gemma": 3151,
+    "olmo": 1925,
+    "smollm2": 1217,
+    "bloom": 9487
    }
   },
   {
@@ -2433,12 +2405,12 @@
    "frequency": 21,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 3697,
     "gpt2": 1625,
-    "gemma2": 3392,
-    "bert": 2234,
-    "roberta": 376,
-    "modernbert": 2210
+    "qwen": 3697,
+    "gemma": 3392,
+    "olmo": 2210,
+    "smollm2": 2422,
+    "bloom": 18704
    }
   },
   {
@@ -2447,12 +2419,12 @@
    "frequency": 13,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 8881,
     "gpt2": 4073,
-    "gemma2": 8830,
-    "bert": 3303,
-    "roberta": 1726,
-    "modernbert": 4269
+    "qwen": 8881,
+    "gemma": 8830,
+    "olmo": 4269,
+    "smollm2": 2952,
+    "bloom": 33810
    }
   },
   {
@@ -2461,12 +2433,12 @@
    "frequency": 14,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 5497,
     "gpt2": 3421,
-    "gemma2": 7052,
-    "bert": 2904,
-    "roberta": 1714,
-    "modernbert": 4391
+    "qwen": 5497,
+    "gemma": 7052,
+    "olmo": 4391,
+    "smollm2": 4247,
+    "bloom": 21671
    }
   },
   {
@@ -2475,12 +2447,12 @@
    "frequency": 30,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 7877,
     "gpt2": 4838,
-    "gemma2": 7337,
-    "bert": 2701,
-    "roberta": 1367,
-    "modernbert": 4581
+    "qwen": 7877,
+    "gemma": 7337,
+    "olmo": 4581,
+    "smollm2": 6370,
+    "bloom": 27021
    }
   },
   {
@@ -2489,12 +2461,12 @@
    "frequency": 25,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 2525,
     "gpt2": 1282,
-    "gemma2": 2063,
-    "bert": 2272,
-    "roberta": 283,
-    "modernbert": 1705
+    "qwen": 2525,
+    "gemma": 2063,
+    "olmo": 1705,
+    "smollm2": 1690,
+    "bloom": 6804
    }
   },
   {
@@ -2503,12 +2475,12 @@
    "frequency": 16,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 5001,
     "gpt2": 2406,
-    "gemma2": 5163,
-    "bert": 2746,
-    "roberta": 567,
-    "modernbert": 3551
+    "qwen": 5001,
+    "gemma": 5163,
+    "olmo": 3551,
+    "smollm2": 4167,
+    "bloom": 26201
    }
   },
   {
@@ -2517,12 +2489,12 @@
    "frequency": 33,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 7707,
     "gpt2": 3688,
-    "gemma2": 7631,
-    "bert": 4102,
-    "roberta": 1118,
-    "modernbert": 2429
+    "qwen": 7707,
+    "gemma": 7631,
+    "olmo": 2429,
+    "smollm2": 3053,
+    "bloom": 25606
    }
   },
   {
@@ -2531,12 +2503,12 @@
    "frequency": 15,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 8145,
     "gpt2": 5668,
-    "gemma2": 8735,
-    "bert": 2949,
-    "roberta": 2121,
-    "modernbert": 6312
+    "qwen": 8145,
+    "gemma": 8735,
+    "olmo": 6312,
+    "smollm2": 5371,
+    "bloom": 43503
    }
   },
   {
@@ -2545,12 +2517,12 @@
    "frequency": 20,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 3060,
     "gpt2": 2555,
-    "gemma2": 5374,
-    "bert": 3613,
-    "roberta": 535,
-    "modernbert": 4035
+    "qwen": 3060,
+    "gemma": 5374,
+    "olmo": 4035,
+    "smollm2": 2475,
+    "bloom": 13341
    }
   },
   {
@@ -2559,12 +2531,12 @@
    "frequency": 15,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 8570,
     "gpt2": 3767,
-    "gemma2": 7822,
-    "bert": 2506,
-    "roberta": 1143,
-    "modernbert": 4821
+    "qwen": 8570,
+    "gemma": 7822,
+    "olmo": 4821,
+    "smollm2": 3675,
+    "bloom": 41301
    }
   },
   {
@@ -2573,12 +2545,12 @@
    "frequency": 13,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 9539,
     "gpt2": 4477,
-    "gemma2": 11614,
-    "bert": 4247,
-    "roberta": 1388,
-    "modernbert": 7788
+    "qwen": 9539,
+    "gemma": 11614,
+    "olmo": 7788,
+    "smollm2": 4851,
+    "bloom": 43934
    }
   },
   {
@@ -2587,12 +2559,12 @@
    "frequency": 14,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 14354,
     "gpt2": 8282,
-    "gemma2": 14995,
-    "bert": 5719,
-    "roberta": 3348,
-    "modernbert": 11440
+    "qwen": 14354,
+    "gemma": 14995,
+    "olmo": 11440,
+    "smollm2": 9421,
+    "bloom": 85972
    }
   },
   {
@@ -2601,12 +2573,12 @@
    "frequency": 28,
    "category_share": 0.8928571428571429,
    "token_ids": {
-    "qwen": 3931,
     "gpt2": 2005,
-    "gemma2": 3652,
-    "bert": 3013,
-    "roberta": 847,
-    "modernbert": 2624
+    "qwen": 3931,
+    "gemma": 3652,
+    "olmo": 2624,
+    "smollm2": 2304,
+    "bloom": 19263
    }
   },
   {
@@ -2615,12 +2587,12 @@
    "frequency": 16,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 6635,
     "gpt2": 3066,
-    "gemma2": 7697,
-    "bert": 2787,
-    "roberta": 1276,
-    "modernbert": 4425
+    "qwen": 6635,
+    "gemma": 7697,
+    "olmo": 4425,
+    "smollm2": 4041,
+    "bloom": 36424
    }
   },
   {
@@ -2629,12 +2601,12 @@
    "frequency": 22,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 18758,
     "gpt2": 7392,
-    "gemma2": 26858,
-    "bert": 6430,
-    "roberta": 1981,
-    "modernbert": 13072
+    "qwen": 18758,
+    "gemma": 26858,
+    "olmo": 13072,
+    "smollm2": 13368,
+    "bloom": 175274
    }
   },
   {
@@ -2643,12 +2615,12 @@
    "frequency": 20,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 6188,
     "gpt2": 3562,
-    "gemma2": 6869,
-    "bert": 2881,
-    "roberta": 1887,
-    "modernbert": 4158
+    "qwen": 6188,
+    "gemma": 6869,
+    "olmo": 4158,
+    "smollm2": 2724,
+    "bloom": 35220
    }
   },
   {
@@ -2657,12 +2629,12 @@
    "frequency": 16,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 35389,
     "gpt2": 16404,
-    "gemma2": 41982,
-    "bert": 21362,
-    "roberta": 4638,
-    "modernbert": 10557
+    "qwen": 35389,
+    "gemma": 41982,
+    "olmo": 10557,
+    "smollm2": 33255,
+    "bloom": 103890
    }
   },
   {
@@ -2671,12 +2643,12 @@
    "frequency": 13,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 12226,
     "gpt2": 5710,
-    "gemma2": 15143,
-    "bert": 3333,
-    "roberta": 1882,
-    "modernbert": 8231
+    "qwen": 12226,
+    "gemma": 15143,
+    "olmo": 8231,
+    "smollm2": 10370,
+    "bloom": 71621
    }
   },
   {
@@ -2685,12 +2657,12 @@
    "frequency": 25,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 9482,
     "gpt2": 4444,
-    "gemma2": 11807,
-    "bert": 3092,
-    "roberta": 1249,
-    "modernbert": 7402
+    "qwen": 9482,
+    "gemma": 11807,
+    "olmo": 7402,
+    "smollm2": 7569,
+    "bloom": 62147
    }
   },
   {
@@ -2699,12 +2671,12 @@
    "frequency": 22,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 12943,
     "gpt2": 6108,
-    "gemma2": 11995,
-    "bert": 4358,
-    "roberta": 2319,
-    "modernbert": 5998
+    "qwen": 12943,
+    "gemma": 11995,
+    "olmo": 5998,
+    "smollm2": 5183,
+    "bloom": 53954
    }
   },
   {
@@ -2713,12 +2685,12 @@
    "frequency": 52,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 3601,
     "gpt2": 2938,
-    "gemma2": 5043,
-    "bert": 3517,
-    "roberta": 421,
-    "modernbert": 3264
+    "qwen": 3601,
+    "gemma": 5043,
+    "olmo": 3264,
+    "smollm2": 3393,
+    "bloom": 17386
    }
   },
   {
@@ -2727,12 +2699,12 @@
    "frequency": 19,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 24297,
     "gpt2": 13423,
-    "gemma2": 37644,
-    "bert": 24273,
-    "roberta": 3352,
-    "modernbert": 21973
+    "qwen": 24297,
+    "gemma": 37644,
+    "olmo": 21973,
+    "smollm2": 22506,
+    "bloom": 116766
    }
   },
   {
@@ -2741,12 +2713,12 @@
    "frequency": 23,
    "category_share": 0.5652173913043478,
    "token_ids": {
-    "qwen": 3579,
     "gpt2": 1986,
-    "gemma2": 3142,
-    "bert": 2227,
-    "roberta": 652,
-    "modernbert": 2454
+    "qwen": 3579,
+    "gemma": 3142,
+    "olmo": 2454,
+    "smollm2": 2715,
+    "bloom": 10844
    }
   },
   {
@@ -2755,12 +2727,12 @@
    "frequency": 16,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 4641,
     "gpt2": 4054,
-    "gemma2": 8520,
-    "bert": 3478,
-    "roberta": 1447,
-    "modernbert": 4242
+    "qwen": 4641,
+    "gemma": 8520,
+    "olmo": 4242,
+    "smollm2": 6344,
+    "bloom": 24899
    }
   },
   {
@@ -2769,12 +2741,12 @@
    "frequency": 32,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 11052,
     "gpt2": 3214,
-    "gemma2": 10652,
-    "bert": 3062,
-    "roberta": 1064,
-    "modernbert": 6497
+    "qwen": 11052,
+    "gemma": 10652,
+    "olmo": 6497,
+    "smollm2": 6641,
+    "bloom": 56680
    }
   },
   {
@@ -2783,12 +2755,12 @@
    "frequency": 17,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 12729,
     "gpt2": 5717,
-    "gemma2": 14431,
-    "bert": 6406,
-    "roberta": 1658,
-    "modernbert": 4724
+    "qwen": 12729,
+    "gemma": 14431,
+    "olmo": 4724,
+    "smollm2": 16221,
+    "bloom": 100480
    }
   },
   {
@@ -2797,12 +2769,12 @@
    "frequency": 16,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 1477,
     "gpt2": 1064,
-    "gemma2": 1717,
-    "bert": 2424,
-    "roberta": 465,
-    "modernbert": 1089
+    "qwen": 1477,
+    "gemma": 1717,
+    "olmo": 1089,
+    "smollm2": 1042,
+    "bloom": 5801
    }
   },
   {
@@ -2811,12 +2783,12 @@
    "frequency": 18,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 53881,
     "gpt2": 22643,
-    "gemma2": 76303,
-    "bert": 16981,
-    "roberta": 10110,
-    "modernbert": 44861
+    "qwen": 53881,
+    "gemma": 76303,
+    "olmo": 44861,
+    "smollm2": 48113,
+    "bloom": 134082
    }
   },
   {
@@ -2825,12 +2797,12 @@
    "frequency": 12,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 8110,
     "gpt2": 3940,
-    "gemma2": 7599,
-    "bert": 2628,
-    "roberta": 1432,
-    "modernbert": 3560
+    "qwen": 8110,
+    "gemma": 7599,
+    "olmo": 3560,
+    "smollm2": 3922,
+    "bloom": 30201
    }
   },
   {
@@ -2839,12 +2811,12 @@
    "frequency": 17,
    "category_share": 0.8235294117647058,
    "token_ids": {
-    "qwen": 2701,
     "gpt2": 1708,
-    "gemma2": 2412,
-    "bert": 2206,
-    "roberta": 511,
-    "modernbert": 1563
+    "qwen": 2701,
+    "gemma": 2412,
+    "olmo": 1563,
+    "smollm2": 1695,
+    "bloom": 6747
    }
   },
   {
@@ -2853,12 +2825,12 @@
    "frequency": 23,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 1730,
     "gpt2": 1043,
-    "gemma2": 1942,
-    "bert": 2179,
-    "roberta": 303,
-    "modernbert": 1119
+    "qwen": 1730,
+    "gemma": 1942,
+    "olmo": 1119,
+    "smollm2": 983,
+    "bloom": 6222
    }
   },
   {
@@ -2867,12 +2839,12 @@
    "frequency": 18,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 18163,
     "gpt2": 8618,
-    "gemma2": 19246,
-    "bert": 4227,
-    "roberta": 3491,
-    "modernbert": 12103
+    "qwen": 18163,
+    "gemma": 19246,
+    "olmo": 12103,
+    "smollm2": 6233,
+    "bloom": 100762
    }
   },
   {
@@ -2881,12 +2853,12 @@
    "frequency": 47,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 633,
     "gpt2": 651,
-    "gemma2": 947,
-    "bert": 2131,
-    "roberta": 120,
-    "modernbert": 755
+    "qwen": 633,
+    "gemma": 947,
+    "olmo": 755,
+    "smollm2": 820,
+    "bloom": 2213
    }
   },
   {
@@ -2895,12 +2867,12 @@
    "frequency": 21,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 2968,
     "gpt2": 1577,
-    "gemma2": 2734,
-    "bert": 2507,
-    "roberta": 492,
-    "modernbert": 1918
+    "qwen": 2968,
+    "gemma": 2734,
+    "olmo": 1918,
+    "smollm2": 1928,
+    "bloom": 10665
    }
   },
   {
@@ -2909,12 +2881,12 @@
    "frequency": 12,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 2661,
     "gpt2": 1813,
-    "gemma2": 2764,
-    "bert": 2445,
-    "roberta": 576,
-    "modernbert": 1677
+    "qwen": 2661,
+    "gemma": 2764,
+    "olmo": 1677,
+    "smollm2": 1836,
+    "bloom": 8885
    }
   },
   {
@@ -2923,12 +2895,12 @@
    "frequency": 13,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 6696,
     "gpt2": 3607,
-    "gemma2": 6156,
-    "bert": 3957,
-    "roberta": 2029,
-    "modernbert": 4245
+    "qwen": 6696,
+    "gemma": 6156,
+    "olmo": 4245,
+    "smollm2": 3894,
+    "bloom": 19502
    }
   },
   {
@@ -2937,12 +2909,12 @@
    "frequency": 22,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 728,
     "gpt2": 467,
-    "gemma2": 871,
-    "bert": 2175,
-    "roberta": 213,
-    "modernbert": 564
+    "qwen": 728,
+    "gemma": 871,
+    "olmo": 564,
+    "smollm2": 685,
+    "bloom": 1955
    }
   },
   {
@@ -2951,12 +2923,12 @@
    "frequency": 14,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 5780,
     "gpt2": 2925,
-    "gemma2": 6128,
-    "bert": 3632,
-    "roberta": 1411,
-    "modernbert": 4566
+    "qwen": 5780,
+    "gemma": 6128,
+    "olmo": 4566,
+    "smollm2": 3935,
+    "bloom": 22108
    }
   },
   {
@@ -2965,12 +2937,12 @@
    "frequency": 20,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 2087,
     "gpt2": 1016,
-    "gemma2": 2319,
-    "bert": 2183,
-    "roberta": 164,
-    "modernbert": 1469
+    "qwen": 2087,
+    "gemma": 2319,
+    "olmo": 1469,
+    "smollm2": 2045,
+    "bloom": 7963
    }
   },
   {
@@ -2979,12 +2951,12 @@
    "frequency": 18,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 2684,
     "gpt2": 1392,
-    "gemma2": 2371,
-    "bert": 2288,
-    "roberta": 300,
-    "modernbert": 1694
+    "qwen": 2684,
+    "gemma": 2371,
+    "olmo": 1694,
+    "smollm2": 3363,
+    "bloom": 8610
    }
   },
   {
@@ -2993,12 +2965,12 @@
    "frequency": 23,
    "category_share": 0.9565217391304348,
    "token_ids": {
-    "qwen": 7826,
     "gpt2": 3957,
-    "gemma2": 8547,
-    "bert": 3652,
-    "roberta": 1197,
-    "modernbert": 5675
+    "qwen": 7826,
+    "gemma": 8547,
+    "olmo": 5675,
+    "smollm2": 2969,
+    "bloom": 48841
    }
   },
   {
@@ -3007,12 +2979,12 @@
    "frequency": 12,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 3432,
     "gpt2": 1719,
-    "gemma2": 3372,
-    "bert": 2383,
-    "roberta": 519,
-    "modernbert": 1907
+    "qwen": 3432,
+    "gemma": 3372,
+    "olmo": 1907,
+    "smollm2": 1953,
+    "bloom": 11528
    }
   },
   {
@@ -3021,12 +2993,12 @@
    "frequency": 21,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 5644,
     "gpt2": 2714,
-    "gemma2": 4600,
-    "bert": 2218,
-    "roberta": 547,
-    "modernbert": 2918
+    "qwen": 5644,
+    "gemma": 4600,
+    "olmo": 2918,
+    "smollm2": 3408,
+    "bloom": 15568
    }
   },
   {
@@ -3035,12 +3007,12 @@
    "frequency": 43,
    "category_share": 0.9069767441860465,
    "token_ids": {
-    "qwen": 1492,
     "gpt2": 1037,
-    "gemma2": 1707,
-    "bert": 2393,
-    "roberta": 244,
-    "modernbert": 1361
+    "qwen": 1492,
+    "gemma": 1707,
+    "olmo": 1361,
+    "smollm2": 724,
+    "bloom": 7064
    }
   },
   {
@@ -3049,12 +3021,12 @@
    "frequency": 14,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 8910,
     "gpt2": 4193,
-    "gemma2": 10088,
-    "bert": 3271,
-    "roberta": 1147,
-    "modernbert": 6518
+    "qwen": 8910,
+    "gemma": 10088,
+    "olmo": 6518,
+    "smollm2": 4573,
+    "bloom": 63059
    }
   },
   {
@@ -3063,12 +3035,12 @@
    "frequency": 20,
    "category_share": 0.85,
    "token_ids": {
-    "qwen": 9963,
     "gpt2": 4769,
-    "gemma2": 8576,
-    "bert": 3173,
-    "roberta": 1826,
-    "modernbert": 5877
+    "qwen": 9963,
+    "gemma": 8576,
+    "olmo": 5877,
+    "smollm2": 6961,
+    "bloom": 49668
    }
   },
   {
@@ -3077,12 +3049,12 @@
    "frequency": 12,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 7269,
     "gpt2": 2987,
-    "gemma2": 4771,
-    "bert": 5335,
-    "roberta": 1477,
-    "modernbert": 3157
+    "qwen": 7269,
+    "gemma": 4771,
+    "olmo": 3157,
+    "smollm2": 1947,
+    "bloom": 29263
    }
   },
   {
@@ -3091,12 +3063,12 @@
    "frequency": 14,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 2924,
     "gpt2": 2291,
-    "gemma2": 3707,
-    "bert": 2421,
-    "roberta": 680,
-    "modernbert": 2486
+    "qwen": 2924,
+    "gemma": 3707,
+    "olmo": 2486,
+    "smollm2": 1453,
+    "bloom": 13756
    }
   },
   {
@@ -3105,12 +3077,12 @@
    "frequency": 17,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 5230,
     "gpt2": 3017,
-    "gemma2": 5484,
-    "bert": 2443,
-    "roberta": 1165,
-    "modernbert": 2908
+    "qwen": 5230,
+    "gemma": 5484,
+    "olmo": 2908,
+    "smollm2": 3249,
+    "bloom": 21391
    }
   },
   {
@@ -3119,12 +3091,12 @@
    "frequency": 12,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 5646,
     "gpt2": 3407,
-    "gemma2": 6566,
-    "bert": 2950,
-    "roberta": 1171,
-    "modernbert": 3797
+    "qwen": 5646,
+    "gemma": 6566,
+    "olmo": 3797,
+    "smollm2": 2978,
+    "bloom": 27658
    }
   },
   {
@@ -3133,12 +3105,12 @@
    "frequency": 39,
    "category_share": 0.9743589743589743,
    "token_ids": {
-    "qwen": 2670,
     "gpt2": 1390,
-    "gemma2": 3359,
-    "bert": 2164,
-    "roberta": 217,
-    "modernbert": 1690
+    "qwen": 2670,
+    "gemma": 3359,
+    "olmo": 1690,
+    "smollm2": 1285,
+    "bloom": 11762
    }
   },
   {
@@ -3147,12 +3119,12 @@
    "frequency": 23,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 7172,
     "gpt2": 3220,
-    "gemma2": 6629,
-    "bert": 3445,
-    "roberta": 1130,
-    "modernbert": 2559
+    "qwen": 7172,
+    "gemma": 6629,
+    "olmo": 2559,
+    "smollm2": 2420,
+    "bloom": 24279
    }
   },
   {
@@ -3161,12 +3133,12 @@
    "frequency": 18,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 7703,
     "gpt2": 3649,
-    "gemma2": 8185,
-    "bert": 4852,
-    "roberta": 2284,
-    "modernbert": 3629
+    "qwen": 7703,
+    "gemma": 8185,
+    "olmo": 3629,
+    "smollm2": 2474,
+    "bloom": 27651
    }
   },
   {
@@ -3175,12 +3147,12 @@
    "frequency": 14,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 16317,
     "gpt2": 8203,
-    "gemma2": 11969,
-    "bert": 5393,
-    "roberta": 4658,
-    "modernbert": 4860
+    "qwen": 16317,
+    "gemma": 11969,
+    "olmo": 4860,
+    "smollm2": 8217,
+    "bloom": 46196
    }
   },
   {
@@ -3189,12 +3161,12 @@
    "frequency": 12,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 6398,
     "gpt2": 2950,
-    "gemma2": 6664,
-    "bert": 2920,
-    "roberta": 963,
-    "modernbert": 3206
+    "qwen": 6398,
+    "gemma": 6664,
+    "olmo": 3206,
+    "smollm2": 2773,
+    "bloom": 27707
    }
   },
   {
@@ -3203,12 +3175,12 @@
    "frequency": 12,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 10897,
     "gpt2": 4884,
-    "gemma2": 11856,
-    "bert": 3843,
-    "roberta": 1167,
-    "modernbert": 6808
+    "qwen": 10897,
+    "gemma": 11856,
+    "olmo": 6808,
+    "smollm2": 7966,
+    "bloom": 54609
    }
   },
   {
@@ -3217,12 +3189,12 @@
    "frequency": 16,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 2506,
     "gpt2": 1394,
-    "gemma2": 2745,
-    "bert": 2562,
-    "roberta": 489,
-    "modernbert": 1978
+    "qwen": 2506,
+    "gemma": 2745,
+    "olmo": 1978,
+    "smollm2": 1446,
+    "bloom": 11874
    }
   },
   {
@@ -3231,12 +3203,12 @@
    "frequency": 16,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 1414,
     "gpt2": 760,
-    "gemma2": 1230,
-    "bert": 2113,
-    "roberta": 216,
-    "modernbert": 871
+    "qwen": 1414,
+    "gemma": 1230,
+    "olmo": 871,
+    "smollm2": 699,
+    "bloom": 4472
    }
   },
   {
@@ -3245,12 +3217,12 @@
    "frequency": 13,
    "category_share": 0.9230769230769231,
    "token_ids": {
-    "qwen": 3881,
     "gpt2": 1900,
-    "gemma2": 3836,
-    "bert": 2124,
-    "roberta": 684,
-    "modernbert": 1929
+    "qwen": 3881,
+    "gemma": 3836,
+    "olmo": 1929,
+    "smollm2": 1343,
+    "bloom": 13937
    }
   },
   {
@@ -3259,12 +3231,12 @@
    "frequency": 13,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 11626,
     "gpt2": 5611,
-    "gemma2": 16140,
-    "bert": 3390,
-    "roberta": 1660,
-    "modernbert": 10098
+    "qwen": 11626,
+    "gemma": 16140,
+    "olmo": 10098,
+    "smollm2": 7876,
+    "bloom": 66893
    }
   },
   {
@@ -3273,12 +3245,12 @@
    "frequency": 20,
    "category_share": 0.65,
    "token_ids": {
-    "qwen": 2990,
     "gpt2": 1085,
-    "gemma2": 2389,
-    "bert": 2599,
-    "roberta": 483,
-    "modernbert": 1421
+    "qwen": 2990,
+    "gemma": 2389,
+    "olmo": 1421,
+    "smollm2": 1022,
+    "bloom": 10394
    }
   },
   {
@@ -3287,12 +3259,12 @@
    "frequency": 13,
    "category_share": 0.9230769230769231,
    "token_ids": {
-    "qwen": 6388,
     "gpt2": 3756,
-    "gemma2": 8133,
-    "bert": 2877,
-    "roberta": 981,
-    "modernbert": 4283
+    "qwen": 6388,
+    "gemma": 8133,
+    "olmo": 4283,
+    "smollm2": 2899,
+    "bloom": 36128
    }
   },
   {
@@ -3301,12 +3273,12 @@
    "frequency": 16,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 6069,
     "gpt2": 2957,
-    "gemma2": 5140,
-    "bert": 2419,
-    "roberta": 669,
-    "modernbert": 3977
+    "qwen": 6069,
+    "gemma": 5140,
+    "olmo": 3977,
+    "smollm2": 2842,
+    "bloom": 27531
    }
   },
   {
@@ -3315,12 +3287,12 @@
    "frequency": 14,
    "category_share": 0.6428571428571429,
    "token_ids": {
-    "qwen": 1401,
     "gpt2": 804,
-    "gemma2": 1612,
-    "bert": 2298,
-    "roberta": 356,
-    "modernbert": 1007
+    "qwen": 1401,
+    "gemma": 1612,
+    "olmo": 1007,
+    "smollm2": 1492,
+    "bloom": 5382
    }
   },
   {
@@ -3329,12 +3301,12 @@
    "frequency": 15,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 5558,
     "gpt2": 2626,
-    "gemma2": 5501,
-    "bert": 2439,
-    "roberta": 685,
-    "modernbert": 3663
+    "qwen": 5558,
+    "gemma": 5501,
+    "olmo": 3663,
+    "smollm2": 3590,
+    "bloom": 27362
    }
   },
   {
@@ -3343,12 +3315,12 @@
    "frequency": 56,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 1865,
     "gpt2": 925,
-    "gemma2": 1644,
-    "bert": 2081,
-    "roberta": 156,
-    "modernbert": 1160
+    "qwen": 1865,
+    "gemma": 1644,
+    "olmo": 1160,
+    "smollm2": 1135,
+    "bloom": 7086
    }
   },
   {
@@ -3357,12 +3329,12 @@
    "frequency": 74,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 1281,
     "gpt2": 787,
-    "gemma2": 1501,
-    "bert": 2191,
-    "roberta": 146,
-    "modernbert": 1056
+    "qwen": 1281,
+    "gemma": 1501,
+    "olmo": 1056,
+    "smollm2": 919,
+    "bloom": 5219
    }
   },
   {
@@ -3371,12 +3343,12 @@
    "frequency": 20,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 3259,
     "gpt2": 1642,
-    "gemma2": 3547,
-    "bert": 2437,
-    "roberta": 442,
-    "modernbert": 2403
+    "qwen": 3259,
+    "gemma": 3547,
+    "olmo": 2403,
+    "smollm2": 1625,
+    "bloom": 16997
    }
   },
   {
@@ -3385,12 +3357,12 @@
    "frequency": 23,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 6941,
     "gpt2": 3706,
-    "gemma2": 8602,
-    "bert": 2315,
-    "roberta": 1440,
-    "modernbert": 4907
+    "qwen": 6941,
+    "gemma": 8602,
+    "olmo": 4907,
+    "smollm2": 3365,
+    "bloom": 25922
    }
   },
   {
@@ -3399,12 +3371,12 @@
    "frequency": 18,
    "category_share": 0.7777777777777778,
    "token_ids": {
-    "qwen": 1184,
     "gpt2": 761,
-    "gemma2": 1476,
-    "bert": 2342,
-    "roberta": 240,
-    "modernbert": 878
+    "qwen": 1184,
+    "gemma": 1476,
+    "olmo": 878,
+    "smollm2": 737,
+    "bloom": 3423
    }
   },
   {
@@ -3413,12 +3385,12 @@
    "frequency": 15,
    "category_share": 0.9333333333333333,
    "token_ids": {
-    "qwen": 4362,
     "gpt2": 2622,
-    "gemma2": 4880,
-    "bert": 2734,
-    "roberta": 956,
-    "modernbert": 3058
+    "qwen": 4362,
+    "gemma": 4880,
+    "olmo": 3058,
+    "smollm2": 2350,
+    "bloom": 18527
    }
   },
   {
@@ -3427,12 +3399,12 @@
    "frequency": 25,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 10342,
     "gpt2": 4367,
-    "gemma2": 9611,
-    "bert": 3264,
-    "roberta": 1581,
-    "modernbert": 4879
+    "qwen": 10342,
+    "gemma": 9611,
+    "olmo": 4879,
+    "smollm2": 5332,
+    "bloom": 40984
    }
   },
   {
@@ -3441,12 +3413,12 @@
    "frequency": 27,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 8900,
     "gpt2": 4438,
-    "gemma2": 9336,
-    "bert": 3253,
-    "roberta": 1661,
-    "modernbert": 5907
+    "qwen": 8900,
+    "gemma": 9336,
+    "olmo": 5907,
+    "smollm2": 5340,
+    "bloom": 59825
    }
   },
   {
@@ -3455,12 +3427,12 @@
    "frequency": 13,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 11457,
     "gpt2": 6149,
-    "gemma2": 11538,
-    "bert": 3641,
-    "roberta": 2740,
-    "modernbert": 6960
+    "qwen": 11457,
+    "gemma": 11538,
+    "olmo": 6960,
+    "smollm2": 8885,
+    "bloom": 57247
    }
   },
   {
@@ -3469,12 +3441,12 @@
    "frequency": 18,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 24256,
     "gpt2": 12216,
-    "gemma2": 33241,
-    "bert": 8617,
-    "roberta": 1831,
-    "modernbert": 21186
+    "qwen": 24256,
+    "gemma": 33241,
+    "olmo": 21186,
+    "smollm2": 22247,
+    "bloom": 209347
    }
   },
   {
@@ -3483,12 +3455,12 @@
    "frequency": 20,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 7171,
     "gpt2": 3432,
-    "gemma2": 6838,
-    "bert": 3825,
-    "roberta": 1199,
-    "modernbert": 5087
+    "qwen": 7171,
+    "gemma": 6838,
+    "olmo": 5087,
+    "smollm2": 5940,
+    "bloom": 48132
    }
   },
   {
@@ -3497,12 +3469,12 @@
    "frequency": 41,
    "category_share": 0.8048780487804879,
    "token_ids": {
-    "qwen": 2291,
     "gpt2": 1414,
-    "gemma2": 2523,
-    "bert": 3477,
-    "roberta": 582,
-    "modernbert": 2075
+    "qwen": 2291,
+    "gemma": 2523,
+    "olmo": 2075,
+    "smollm2": 2290,
+    "bloom": 10729
    }
   },
   {
@@ -3511,12 +3483,12 @@
    "frequency": 14,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 12515,
     "gpt2": 5989,
-    "gemma2": 15576,
-    "bert": 7079,
-    "roberta": 2746,
-    "modernbert": 10054
+    "qwen": 12515,
+    "gemma": 15576,
+    "olmo": 10054,
+    "smollm2": 9057,
+    "bloom": 106282
    }
   },
   {
@@ -3525,12 +3497,12 @@
    "frequency": 14,
    "category_share": 0.9285714285714286,
    "token_ids": {
-    "qwen": 12909,
     "gpt2": 6027,
-    "gemma2": 14196,
-    "bert": 3740,
-    "roberta": 1904,
-    "modernbert": 9355
+    "qwen": 12909,
+    "gemma": 14196,
+    "olmo": 9355,
+    "smollm2": 8176,
+    "bloom": 67018
    }
   },
   {
@@ -3539,12 +3511,12 @@
    "frequency": 36,
    "category_share": 0.5277777777777778,
    "token_ids": {
-    "qwen": 6649,
     "gpt2": 3352,
-    "gemma2": 7362,
-    "bert": 3488,
-    "roberta": 708,
-    "modernbert": 5827
+    "qwen": 6649,
+    "gemma": 7362,
+    "olmo": 5827,
+    "smollm2": 4406,
+    "bloom": 21181
    }
   },
   {
@@ -3553,12 +3525,12 @@
    "frequency": 16,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 8454,
     "gpt2": 4481,
-    "gemma2": 5727,
-    "bert": 6866,
-    "roberta": 1278,
-    "modernbert": 9269
+    "qwen": 8454,
+    "gemma": 5727,
+    "olmo": 9269,
+    "smollm2": 11557,
+    "bloom": 74460
    }
   },
   {
@@ -3567,26 +3539,12 @@
    "frequency": 13,
    "category_share": 0.7692307692307693,
    "token_ids": {
-    "qwen": 14890,
     "gpt2": 9871,
-    "gemma2": 16841,
-    "bert": 6871,
-    "roberta": 6813,
-    "modernbert": 9013
-   }
-  },
-  {
-   "word": "priced",
-   "category": "content_verb",
-   "frequency": 26,
-   "category_share": 1.0,
-   "token_ids": {
-    "qwen": 32605,
-    "gpt2": 19744,
-    "gemma2": 36900,
-    "bert": 21125,
-    "roberta": 7663,
-    "modernbert": 33449
+    "qwen": 14890,
+    "gemma": 16841,
+    "olmo": 9013,
+    "smollm2": 8996,
+    "bloom": 64948
    }
   },
   {
@@ -3595,12 +3553,12 @@
    "frequency": 22,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 10981,
     "gpt2": 5150,
-    "gemma2": 8725,
-    "bert": 3818,
-    "roberta": 1850,
-    "modernbert": 4081
+    "qwen": 10981,
+    "gemma": 8725,
+    "olmo": 4081,
+    "smollm2": 5433,
+    "bloom": 26739
    }
   },
   {
@@ -3609,12 +3567,12 @@
    "frequency": 14,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 3410,
     "gpt2": 2148,
-    "gemma2": 3658,
-    "bert": 3073,
-    "roberta": 694,
-    "modernbert": 2085
+    "qwen": 3410,
+    "gemma": 3658,
+    "olmo": 2085,
+    "smollm2": 1538,
+    "bloom": 13842
    }
   },
   {
@@ -3623,12 +3581,12 @@
    "frequency": 14,
    "category_share": 0.6428571428571429,
    "token_ids": {
-    "qwen": 22577,
     "gpt2": 14080,
-    "gemma2": 27066,
-    "bert": 13131,
-    "roberta": 4906,
-    "modernbert": 21016
+    "qwen": 22577,
+    "gemma": 27066,
+    "olmo": 21016,
+    "smollm2": 12217,
+    "bloom": 236632
    }
   },
   {
@@ -3637,12 +3595,12 @@
    "frequency": 25,
    "category_share": 0.96,
    "token_ids": {
-    "qwen": 2182,
     "gpt2": 1234,
-    "gemma2": 2507,
-    "bert": 2404,
-    "roberta": 342,
-    "modernbert": 1691
+    "qwen": 2182,
+    "gemma": 2507,
+    "olmo": 1691,
+    "smollm2": 1830,
+    "bloom": 5718
    }
   },
   {
@@ -3651,12 +3609,12 @@
    "frequency": 21,
    "category_share": 0.9523809523809523,
    "token_ids": {
-    "qwen": 4828,
     "gpt2": 5298,
-    "gemma2": 12310,
-    "bert": 5333,
-    "roberta": 1693,
-    "modernbert": 7164
+    "qwen": 4828,
+    "gemma": 12310,
+    "olmo": 7164,
+    "smollm2": 3467,
+    "bloom": 29955
    }
   },
   {
@@ -3665,12 +3623,12 @@
    "frequency": 15,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 9226,
     "gpt2": 4376,
-    "gemma2": 9244,
-    "bert": 2992,
-    "roberta": 1179,
-    "modernbert": 5439
+    "qwen": 9226,
+    "gemma": 9244,
+    "olmo": 5439,
+    "smollm2": 5489,
+    "bloom": 45778
    }
   },
   {
@@ -3679,12 +3637,12 @@
    "frequency": 18,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 8643,
     "gpt2": 4251,
-    "gemma2": 8951,
-    "bert": 2584,
-    "roberta": 1348,
-    "modernbert": 4925
+    "qwen": 8643,
+    "gemma": 8951,
+    "olmo": 4925,
+    "smollm2": 5388,
+    "bloom": 39332
    }
   },
   {
@@ -3693,12 +3651,12 @@
    "frequency": 14,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 5258,
     "gpt2": 3328,
-    "gemma2": 6427,
-    "bert": 4374,
-    "roberta": 1325,
-    "modernbert": 4763
+    "qwen": 5258,
+    "gemma": 6427,
+    "olmo": 4763,
+    "smollm2": 3796,
+    "bloom": 31436
    }
   },
   {
@@ -3707,12 +3665,12 @@
    "frequency": 22,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 3949,
     "gpt2": 2722,
-    "gemma2": 4956,
-    "bert": 2363,
-    "roberta": 829,
-    "modernbert": 2959
+    "qwen": 3949,
+    "gemma": 4956,
+    "olmo": 2959,
+    "smollm2": 3656,
+    "bloom": 15017
    }
   },
   {
@@ -3721,12 +3679,12 @@
    "frequency": 13,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 7949,
     "gpt2": 4646,
-    "gemma2": 8339,
-    "bert": 5547,
-    "roberta": 1888,
-    "modernbert": 4796
+    "qwen": 7949,
+    "gemma": 8339,
+    "olmo": 4796,
+    "smollm2": 2369,
+    "bloom": 27497
    }
   },
   {
@@ -3735,12 +3693,12 @@
    "frequency": 13,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 8458,
     "gpt2": 3793,
-    "gemma2": 9168,
-    "bert": 3464,
-    "roberta": 1189,
-    "modernbert": 4558
+    "qwen": 8458,
+    "gemma": 9168,
+    "olmo": 4558,
+    "smollm2": 3267,
+    "bloom": 32639
    }
   },
   {
@@ -3749,12 +3707,12 @@
    "frequency": 37,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 4961,
     "gpt2": 2098,
-    "gemma2": 5504,
-    "bert": 2988,
-    "roberta": 431,
-    "modernbert": 2361
+    "qwen": 4961,
+    "gemma": 5504,
+    "olmo": 2361,
+    "smollm2": 3213,
+    "bloom": 21251
    }
   },
   {
@@ -3763,12 +3721,12 @@
    "frequency": 24,
    "category_share": 0.5833333333333334,
    "token_ids": {
-    "qwen": 1102,
     "gpt2": 1255,
-    "gemma2": 2196,
-    "bert": 2765,
-    "roberta": 898,
-    "modernbert": 906
+    "qwen": 1102,
+    "gemma": 2196,
+    "olmo": 906,
+    "smollm2": 966,
+    "bloom": 2600
    }
   },
   {
@@ -3777,12 +3735,12 @@
    "frequency": 21,
    "category_share": 0.5714285714285714,
    "token_ids": {
-    "qwen": 10000,
     "gpt2": 4485,
-    "gemma2": 9407,
-    "bert": 4125,
-    "roberta": 1430,
-    "modernbert": 6054
+    "qwen": 10000,
+    "gemma": 9407,
+    "olmo": 6054,
+    "smollm2": 4095,
+    "bloom": 33890
    }
   },
   {
@@ -3791,12 +3749,12 @@
    "frequency": 61,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 16009,
     "gpt2": 8278,
-    "gemma2": 8270,
-    "bert": 3123,
-    "roberta": 1458,
-    "modernbert": 9461
+    "qwen": 16009,
+    "gemma": 8270,
+    "olmo": 9461,
+    "smollm2": 8739,
+    "bloom": 58622
    }
   },
   {
@@ -3805,12 +3763,12 @@
    "frequency": 18,
    "category_share": 0.8888888888888888,
    "token_ids": {
-    "qwen": 1598,
     "gpt2": 1057,
-    "gemma2": 2060,
-    "bert": 2448,
-    "roberta": 422,
-    "modernbert": 1408
+    "qwen": 1598,
+    "gemma": 2060,
+    "olmo": 1408,
+    "smollm2": 1658,
+    "bloom": 5445
    }
   },
   {
@@ -3819,12 +3777,12 @@
    "frequency": 628,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 1053,
     "gpt2": 531,
-    "gemma2": 1180,
-    "bert": 2056,
-    "roberta": 26,
-    "modernbert": 753
+    "qwen": 1053,
+    "gemma": 1180,
+    "olmo": 753,
+    "smollm2": 1137,
+    "bloom": 7555
    }
   },
   {
@@ -3833,12 +3791,12 @@
    "frequency": 75,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 1977,
     "gpt2": 910,
-    "gemma2": 1931,
-    "bert": 2360,
-    "roberta": 224,
-    "modernbert": 1333
+    "qwen": 1977,
+    "gemma": 1931,
+    "olmo": 1333,
+    "smollm2": 1643,
+    "bloom": 5894
    }
   },
   {
@@ -3847,12 +3805,12 @@
    "frequency": 18,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 5488,
     "gpt2": 2282,
-    "gemma2": 6508,
-    "bert": 3038,
-    "roberta": 584,
-    "modernbert": 3981
+    "qwen": 5488,
+    "gemma": 6508,
+    "olmo": 3981,
+    "smollm2": 4976,
+    "bloom": 28981
    }
   },
   {
@@ -3861,12 +3819,12 @@
    "frequency": 217,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 2727,
     "gpt2": 1139,
-    "gemma2": 2889,
-    "bert": 2758,
-    "roberta": 161,
-    "modernbert": 2296
+    "qwen": 2727,
+    "gemma": 2889,
+    "olmo": 2296,
+    "smollm2": 1921,
+    "bloom": 12701
    }
   },
   {
@@ -3875,12 +3833,12 @@
    "frequency": 14,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 13537,
     "gpt2": 7530,
-    "gemma2": 17221,
-    "bert": 5115,
-    "roberta": 1768,
-    "modernbert": 11526
+    "qwen": 13537,
+    "gemma": 17221,
+    "olmo": 11526,
+    "smollm2": 13831,
+    "bloom": 86109
    }
   },
   {
@@ -3889,12 +3847,12 @@
    "frequency": 29,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 1490,
     "gpt2": 766,
-    "gemma2": 1443,
-    "bert": 2156,
-    "roberta": 192,
-    "modernbert": 923
+    "qwen": 1490,
+    "gemma": 1443,
+    "olmo": 923,
+    "smollm2": 963,
+    "bloom": 4913
    }
   },
   {
@@ -3903,12 +3861,12 @@
    "frequency": 17,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 5931,
     "gpt2": 5380,
-    "gemma2": 8361,
-    "bert": 6148,
-    "roberta": 2639,
-    "modernbert": 7703
+    "qwen": 5931,
+    "gemma": 8361,
+    "olmo": 7703,
+    "smollm2": 4811,
+    "bloom": 20474
    }
   },
   {
@@ -3917,12 +3875,12 @@
    "frequency": 19,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 10887,
     "gpt2": 6095,
-    "gemma2": 16519,
-    "bert": 6224,
-    "roberta": 1818,
-    "modernbert": 8445
+    "qwen": 10887,
+    "gemma": 16519,
+    "olmo": 8445,
+    "smollm2": 5155,
+    "bloom": 82200
    }
   },
   {
@@ -3931,12 +3889,12 @@
    "frequency": 46,
    "category_share": 0.8913043478260869,
    "token_ids": {
-    "qwen": 4559,
     "gpt2": 3677,
-    "gemma2": 4874,
-    "bert": 5271,
-    "roberta": 1331,
-    "modernbert": 5580
+    "qwen": 4559,
+    "gemma": 4874,
+    "olmo": 5580,
+    "smollm2": 5948,
+    "bloom": 43638
    }
   },
   {
@@ -3945,12 +3903,12 @@
    "frequency": 29,
    "category_share": 0.896551724137931,
    "token_ids": {
-    "qwen": 738,
     "gpt2": 900,
-    "gemma2": 1142,
-    "bert": 2275,
-    "roberta": 278,
-    "modernbert": 873
+    "qwen": 738,
+    "gemma": 1142,
+    "olmo": 873,
+    "smollm2": 932,
+    "bloom": 1907
    }
   },
   {
@@ -3959,12 +3917,12 @@
    "frequency": 13,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 8542,
     "gpt2": 3751,
-    "gemma2": 8588,
-    "bert": 3662,
-    "roberta": 969,
-    "modernbert": 2692
+    "qwen": 8542,
+    "gemma": 8588,
+    "olmo": 2692,
+    "smollm2": 4342,
+    "bloom": 30638
    }
   },
   {
@@ -3973,12 +3931,12 @@
    "frequency": 39,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 6088,
     "gpt2": 2702,
-    "gemma2": 7596,
-    "bert": 2853,
-    "roberta": 1088,
-    "modernbert": 4211
+    "qwen": 6088,
+    "gemma": 7596,
+    "olmo": 4211,
+    "smollm2": 3459,
+    "bloom": 16993
    }
   },
   {
@@ -3987,12 +3945,12 @@
    "frequency": 54,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 1896,
     "gpt2": 1011,
-    "gemma2": 1987,
-    "bert": 2202,
-    "roberta": 185,
-    "modernbert": 1379
+    "qwen": 1896,
+    "gemma": 1987,
+    "olmo": 1379,
+    "smollm2": 1188,
+    "bloom": 7083
    }
   },
   {
@@ -4001,12 +3959,12 @@
    "frequency": 16,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 4429,
     "gpt2": 2077,
-    "gemma2": 3443,
-    "bert": 2579,
-    "roberta": 551,
-    "modernbert": 2668
+    "qwen": 4429,
+    "gemma": 3443,
+    "olmo": 2668,
+    "smollm2": 2473,
+    "bloom": 15713
    }
   },
   {
@@ -4015,12 +3973,12 @@
    "frequency": 25,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 1744,
     "gpt2": 892,
-    "gemma2": 1742,
-    "bert": 2228,
-    "roberta": 206,
-    "modernbert": 1158
+    "qwen": 1744,
+    "gemma": 1742,
+    "olmo": 1158,
+    "smollm2": 1510,
+    "bloom": 6482
    }
   },
   {
@@ -4029,12 +3987,12 @@
    "frequency": 14,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 3229,
     "gpt2": 1297,
-    "gemma2": 4203,
-    "bert": 2409,
-    "roberta": 174,
-    "modernbert": 2183
+    "qwen": 3229,
+    "gemma": 4203,
+    "olmo": 2183,
+    "smollm2": 3783,
+    "bloom": 22403
    }
   },
   {
@@ -4043,26 +4001,12 @@
    "frequency": 28,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 3867,
     "gpt2": 1718,
-    "gemma2": 3895,
-    "bert": 2165,
-    "roberta": 362,
-    "modernbert": 2335
-   }
-  },
-  {
-   "word": "traded",
-   "category": "content_verb",
-   "frequency": 15,
-   "category_share": 1.0,
-   "token_ids": {
-    "qwen": 30107,
-    "gpt2": 14018,
-    "gemma2": 46037,
-    "bert": 7007,
-    "roberta": 2281,
-    "modernbert": 24191
+    "qwen": 3867,
+    "gemma": 3895,
+    "olmo": 2335,
+    "smollm2": 2637,
+    "bloom": 21266
    }
   },
   {
@@ -4071,12 +4015,12 @@
    "frequency": 22,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 4460,
     "gpt2": 2111,
-    "gemma2": 5326,
-    "bert": 2667,
-    "roberta": 667,
-    "modernbert": 2820
+    "qwen": 4460,
+    "gemma": 5326,
+    "olmo": 2820,
+    "smollm2": 3396,
+    "bloom": 10343
    }
   },
   {
@@ -4085,12 +4029,12 @@
    "frequency": 39,
    "category_share": 0.5384615384615384,
    "token_ids": {
-    "qwen": 990,
     "gpt2": 779,
-    "gemma2": 1281,
-    "bert": 2224,
-    "roberta": 304,
-    "modernbert": 897
+    "qwen": 990,
+    "gemma": 1281,
+    "olmo": 897,
+    "smollm2": 722,
+    "bloom": 2971
    }
   },
   {
@@ -4099,12 +4043,12 @@
    "frequency": 33,
    "category_share": 0.9393939393939394,
    "token_ids": {
-    "qwen": 1483,
     "gpt2": 973,
-    "gemma2": 1671,
-    "bert": 2109,
-    "roberta": 341,
-    "modernbert": 908
+    "qwen": 1483,
+    "gemma": 1671,
+    "olmo": 908,
+    "smollm2": 804,
+    "bloom": 4853
    }
   },
   {
@@ -4113,12 +4057,12 @@
    "frequency": 16,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 1667,
     "gpt2": 1262,
-    "gemma2": 2177,
-    "bert": 2478,
-    "roberta": 634,
-    "modernbert": 970
+    "qwen": 1667,
+    "gemma": 2177,
+    "olmo": 970,
+    "smollm2": 1015,
+    "bloom": 3936
    }
   },
   {
@@ -4127,12 +4071,12 @@
    "frequency": 29,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 1366,
     "gpt2": 765,
-    "gemma2": 1938,
-    "bert": 2215,
-    "roberta": 236,
-    "modernbert": 971
+    "qwen": 1366,
+    "gemma": 1938,
+    "olmo": 971,
+    "smollm2": 1277,
+    "bloom": 4026
    }
   },
   {
@@ -4141,12 +4085,12 @@
    "frequency": 13,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 4829,
     "gpt2": 2227,
-    "gemma2": 5466,
-    "bert": 2359,
-    "roberta": 770,
-    "modernbert": 3078
+    "qwen": 4829,
+    "gemma": 5466,
+    "olmo": 3078,
+    "smollm2": 4146,
+    "bloom": 24441
    }
   },
   {
@@ -4155,12 +4099,12 @@
    "frequency": 14,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 6801,
     "gpt2": 3382,
-    "gemma2": 8507,
-    "bert": 4122,
-    "roberta": 1072,
-    "modernbert": 5605
+    "qwen": 6801,
+    "gemma": 8507,
+    "olmo": 5605,
+    "smollm2": 5988,
+    "bloom": 31786
    }
   },
   {
@@ -4169,12 +4113,12 @@
    "frequency": 14,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 3937,
     "gpt2": 1816,
-    "gemma2": 3815,
-    "bert": 2253,
-    "roberta": 439,
-    "modernbert": 2427
+    "qwen": 3937,
+    "gemma": 3815,
+    "olmo": 2427,
+    "smollm2": 3514,
+    "bloom": 21592
    }
   },
   {
@@ -4183,12 +4127,12 @@
    "frequency": 14,
    "category_share": 0.6428571428571429,
    "token_ids": {
-    "qwen": 3238,
     "gpt2": 1762,
-    "gemma2": 3434,
-    "bert": 2551,
-    "roberta": 447,
-    "modernbert": 2444
+    "qwen": 3238,
+    "gemma": 3434,
+    "olmo": 2444,
+    "smollm2": 1891,
+    "bloom": 10789
    }
   },
   {
@@ -4197,12 +4141,12 @@
    "frequency": 48,
    "category_share": 0.5833333333333334,
    "token_ids": {
-    "qwen": 7540,
     "gpt2": 7800,
-    "gemma2": 9458,
-    "bert": 10750,
-    "roberta": 3363,
-    "modernbert": 4917
+    "qwen": 7540,
+    "gemma": 9458,
+    "olmo": 4917,
+    "smollm2": 5450,
+    "bloom": 30389
    }
   },
   {
@@ -4211,12 +4155,12 @@
    "frequency": 1986,
    "category_share": 0.9969788519637462,
    "token_ids": {
-    "qwen": 264,
     "gpt2": 257,
-    "gemma2": 476,
-    "bert": 1037,
-    "roberta": 10,
-    "modernbert": 247
+    "qwen": 264,
+    "gemma": 476,
+    "olmo": 247,
+    "smollm2": 253,
+    "bloom": 267
    }
   },
   {
@@ -4225,12 +4169,12 @@
    "frequency": 1,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 36506,
     "gpt2": 15500,
-    "gemma2": 47147,
-    "bert": 7548,
-    "roberta": 10009,
-    "modernbert": 22995
+    "qwen": 36506,
+    "gemma": 47147,
+    "olmo": 22995,
+    "smollm2": 16717,
+    "bloom": 242672
    }
   },
   {
@@ -4239,12 +4183,12 @@
    "frequency": 212,
    "category_share": 0.8726415094339622,
    "token_ids": {
-    "qwen": 911,
     "gpt2": 546,
-    "gemma2": 1105,
-    "bert": 2055,
-    "roberta": 59,
-    "modernbert": 670
+    "qwen": 911,
+    "gemma": 1105,
+    "olmo": 670,
+    "smollm2": 563,
+    "bloom": 3638
    }
   },
   {
@@ -4253,12 +4197,12 @@
    "frequency": 19,
    "category_share": 0.8421052631578947,
    "token_ids": {
-    "qwen": 3403,
     "gpt2": 2029,
-    "gemma2": 3131,
-    "bert": 2682,
-    "roberta": 1065,
-    "modernbert": 1840
+    "qwen": 3403,
+    "gemma": 3131,
+    "olmo": 1840,
+    "smollm2": 2120,
+    "bloom": 9468
    }
   },
   {
@@ -4267,12 +4211,12 @@
    "frequency": 15,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 3941,
     "gpt2": 1973,
-    "gemma2": 4492,
-    "bert": 2408,
-    "roberta": 420,
-    "modernbert": 2439
+    "qwen": 3941,
+    "gemma": 4492,
+    "olmo": 2439,
+    "smollm2": 1699,
+    "bloom": 19483
    }
   },
   {
@@ -4281,12 +4225,12 @@
    "frequency": 89,
    "category_share": 0.9775280898876404,
    "token_ids": {
-    "qwen": 1283,
     "gpt2": 706,
-    "gemma2": 1452,
-    "bert": 2044,
-    "roberta": 71,
-    "modernbert": 846
+    "qwen": 1283,
+    "gemma": 1452,
+    "olmo": 846,
+    "smollm2": 990,
+    "bloom": 4731
    }
   },
   {
@@ -4295,12 +4239,12 @@
    "frequency": 35,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 2348,
     "gpt2": 1028,
-    "gemma2": 2691,
-    "bert": 2114,
-    "roberta": 136,
-    "modernbert": 1411
+    "qwen": 2348,
+    "gemma": 2691,
+    "olmo": 1411,
+    "smollm2": 1523,
+    "bloom": 8906
    }
   },
   {
@@ -4309,12 +4253,12 @@
    "frequency": 38,
    "category_share": 0.5789473684210527,
    "token_ids": {
-    "qwen": 4134,
     "gpt2": 2084,
-    "gemma2": 3958,
-    "bert": 3283,
-    "roberta": 536,
-    "modernbert": 3622
+    "qwen": 4134,
+    "gemma": 3958,
+    "olmo": 3622,
+    "smollm2": 3156,
+    "bloom": 25754
    }
   },
   {
@@ -4323,12 +4267,12 @@
    "frequency": 116,
    "category_share": 0.9741379310344828,
    "token_ids": {
-    "qwen": 678,
     "gpt2": 477,
-    "gemma2": 832,
-    "bert": 2035,
-    "roberta": 70,
-    "modernbert": 512
+    "qwen": 678,
+    "gemma": 832,
+    "olmo": 512,
+    "smollm2": 511,
+    "bloom": 1728
    }
   },
   {
@@ -4337,12 +4281,12 @@
    "frequency": 8,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 3156,
     "gpt2": 1863,
-    "gemma2": 3731,
-    "bert": 2247,
-    "roberta": 552,
-    "modernbert": 2112
+    "qwen": 3156,
+    "gemma": 3731,
+    "olmo": 2112,
+    "smollm2": 1683,
+    "bloom": 10393
    }
   },
   {
@@ -4351,12 +4295,12 @@
    "frequency": 27,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 7892,
     "gpt2": 3584,
-    "gemma2": 7546,
-    "bert": 2348,
-    "roberta": 1712,
-    "modernbert": 3738
+    "qwen": 7892,
+    "gemma": 7546,
+    "olmo": 3738,
+    "smollm2": 3551,
+    "bloom": 28038
    }
   },
   {
@@ -4365,12 +4309,12 @@
    "frequency": 2,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 1079,
     "gpt2": 716,
-    "gemma2": 1144,
-    "bert": 2572,
-    "roberta": 524,
-    "modernbert": 717
+    "qwen": 1079,
+    "gemma": 1144,
+    "olmo": 717,
+    "smollm2": 744,
+    "bloom": 912
    }
   },
   {
@@ -4379,12 +4323,12 @@
    "frequency": 4,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 22617,
     "gpt2": 10371,
-    "gemma2": 24885,
-    "bert": 13463,
-    "roberta": 2876,
-    "modernbert": 17421
+    "qwen": 22617,
+    "gemma": 24885,
+    "olmo": 17421,
+    "smollm2": 7523,
+    "bloom": 82844
    }
   },
   {
@@ -4393,12 +4337,12 @@
    "frequency": 44,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 4221,
     "gpt2": 1871,
-    "gemma2": 3932,
-    "bert": 2426,
-    "roberta": 566,
-    "modernbert": 2190
+    "qwen": 4221,
+    "gemma": 3932,
+    "olmo": 2190,
+    "smollm2": 1486,
+    "bloom": 16096
    }
   },
   {
@@ -4407,12 +4351,12 @@
    "frequency": 335,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 458,
     "gpt2": 281,
-    "gemma2": 671,
-    "bert": 2019,
-    "roberta": 41,
-    "modernbert": 271
+    "qwen": 458,
+    "gemma": 671,
+    "olmo": 271,
+    "smollm2": 354,
+    "bloom": 660
    }
   },
   {
@@ -4421,12 +4365,12 @@
    "frequency": 1555,
    "category_share": 0.9967845659163987,
    "token_ids": {
-    "qwen": 323,
     "gpt2": 290,
-    "gemma2": 578,
-    "bert": 1998,
-    "roberta": 8,
-    "modernbert": 285
+    "qwen": 323,
+    "gemma": 578,
+    "olmo": 285,
+    "smollm2": 284,
+    "bloom": 530
    }
   },
   {
@@ -4435,12 +4379,12 @@
    "frequency": 48,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 2441,
     "gpt2": 1194,
-    "gemma2": 2550,
-    "bert": 2178,
-    "roberta": 277,
-    "modernbert": 1529
+    "qwen": 2441,
+    "gemma": 2550,
+    "olmo": 1529,
+    "smollm2": 1372,
+    "bloom": 8512
    }
   },
   {
@@ -4449,12 +4393,12 @@
    "frequency": 108,
    "category_share": 0.9814814814814815,
    "token_ids": {
-    "qwen": 894,
     "gpt2": 597,
-    "gemma2": 1089,
-    "bert": 2151,
-    "roberta": 143,
-    "modernbert": 667
+    "qwen": 894,
+    "gemma": 1089,
+    "olmo": 667,
+    "smollm2": 750,
+    "bloom": 2914
    }
   },
   {
@@ -4463,12 +4407,12 @@
    "frequency": 369,
    "category_share": 0.997289972899729,
    "token_ids": {
-    "qwen": 525,
     "gpt2": 389,
-    "gemma2": 708,
-    "bert": 2024,
-    "roberta": 32,
-    "modernbert": 403
+    "qwen": 525,
+    "gemma": 708,
+    "olmo": 403,
+    "smollm2": 359,
+    "bloom": 1306
    }
   },
   {
@@ -4477,12 +4421,12 @@
    "frequency": 30,
    "category_share": 0.9,
    "token_ids": {
-    "qwen": 2163,
     "gpt2": 1088,
-    "gemma2": 2449,
-    "bert": 2105,
-    "roberta": 198,
-    "modernbert": 1475
+    "qwen": 2163,
+    "gemma": 2449,
+    "olmo": 1475,
+    "smollm2": 1130,
+    "bloom": 10515
    }
   },
   {
@@ -4491,12 +4435,12 @@
    "frequency": 415,
    "category_share": 0.8722891566265061,
    "token_ids": {
-    "qwen": 438,
     "gpt2": 355,
-    "gemma2": 685,
-    "bert": 2004,
-    "roberta": 25,
-    "modernbert": 347
+    "qwen": 438,
+    "gemma": 685,
+    "olmo": 347,
+    "smollm2": 347,
+    "bloom": 661
    }
   },
   {
@@ -4505,12 +4449,12 @@
    "frequency": 430,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 518,
     "gpt2": 379,
-    "gemma2": 696,
-    "bert": 2012,
-    "roberta": 23,
-    "modernbert": 387
+    "qwen": 518,
+    "gemma": 696,
+    "olmo": 387,
+    "smollm2": 418,
+    "bloom": 919
    }
   },
   {
@@ -4519,12 +4463,12 @@
    "frequency": 356,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 387,
     "gpt2": 307,
-    "gemma2": 614,
-    "bert": 2022,
-    "roberta": 28,
-    "modernbert": 320
+    "qwen": 387,
+    "gemma": 614,
+    "olmo": 320,
+    "smollm2": 325,
+    "bloom": 722
    }
   },
   {
@@ -4533,12 +4477,12 @@
    "frequency": 124,
    "category_share": 0.9838709677419355,
    "token_ids": {
-    "qwen": 1576,
     "gpt2": 780,
-    "gemma2": 1861,
-    "bert": 2138,
-    "roberta": 142,
-    "modernbert": 984
+    "qwen": 1576,
+    "gemma": 1861,
+    "olmo": 984,
+    "smollm2": 975,
+    "bloom": 5908
    }
   },
   {
@@ -4547,12 +4491,12 @@
    "frequency": 150,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 1012,
     "gpt2": 587,
-    "gemma2": 1125,
-    "bert": 2042,
-    "roberta": 57,
-    "modernbert": 644
+    "qwen": 1012,
+    "gemma": 1125,
+    "olmo": 644,
+    "smollm2": 719,
+    "bloom": 3784
    }
   },
   {
@@ -4561,12 +4505,12 @@
    "frequency": 50,
    "category_share": 0.88,
    "token_ids": {
-    "qwen": 1573,
     "gpt2": 878,
-    "gemma2": 1794,
-    "bert": 2077,
-    "roberta": 137,
-    "modernbert": 1078
+    "qwen": 1573,
+    "gemma": 1794,
+    "olmo": 1078,
+    "smollm2": 1092,
+    "bloom": 6880
    }
   },
   {
@@ -4575,12 +4519,12 @@
    "frequency": 5,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 4815,
     "gpt2": 2157,
-    "gemma2": 5470,
-    "bert": 2369,
-    "roberta": 639,
-    "modernbert": 3212
+    "qwen": 4815,
+    "gemma": 5470,
+    "olmo": 3212,
+    "smollm2": 2893,
+    "bloom": 25135
    }
   },
   {
@@ -4589,12 +4533,12 @@
    "frequency": 34,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 1660,
     "gpt2": 852,
-    "gemma2": 1855,
-    "bert": 2108,
-    "roberta": 145,
-    "modernbert": 1146
+    "qwen": 1660,
+    "gemma": 1855,
+    "olmo": 1146,
+    "smollm2": 1036,
+    "bloom": 6610
    }
   },
   {
@@ -4603,12 +4547,12 @@
    "frequency": 33,
    "category_share": 0.9696969696969697,
    "token_ids": {
-    "qwen": 3685,
     "gpt2": 2174,
-    "gemma2": 3582,
-    "bert": 2917,
-    "roberta": 874,
-    "modernbert": 2708
+    "qwen": 3685,
+    "gemma": 3582,
+    "olmo": 2708,
+    "smollm2": 2441,
+    "bloom": 12312
    }
   },
   {
@@ -4617,12 +4561,12 @@
    "frequency": 4,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 27758,
     "gpt2": 13769,
-    "gemma2": 24259,
-    "bert": 4661,
-    "roberta": 12035,
-    "modernbert": 16280
+    "qwen": 27758,
+    "gemma": 24259,
+    "olmo": 16280,
+    "smollm2": 15411,
+    "bloom": 116882
    }
   },
   {
@@ -4631,12 +4575,12 @@
    "frequency": 36,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 1948,
     "gpt2": 1022,
-    "gemma2": 1865,
-    "bert": 2090,
-    "roberta": 227,
-    "modernbert": 875
+    "qwen": 1948,
+    "gemma": 1865,
+    "olmo": 875,
+    "smollm2": 826,
+    "bloom": 5299
    }
   },
   {
@@ -4645,12 +4589,12 @@
    "frequency": 4,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 7797,
     "gpt2": 3675,
-    "gemma2": 7781,
-    "bert": 3458,
-    "roberta": 1684,
-    "modernbert": 4457
+    "qwen": 7797,
+    "gemma": 7781,
+    "olmo": 4457,
+    "smollm2": 3070,
+    "bloom": 37783
    }
   },
   {
@@ -4659,12 +4603,12 @@
    "frequency": 44,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 2176,
     "gpt2": 1111,
-    "gemma2": 2145,
-    "bert": 2119,
-    "roberta": 258,
-    "modernbert": 1097
+    "qwen": 2176,
+    "gemma": 2145,
+    "olmo": 1097,
+    "smollm2": 1062,
+    "bloom": 7378
    }
   },
   {
@@ -4673,12 +4617,12 @@
    "frequency": 309,
    "category_share": 0.9967637540453075,
    "token_ids": {
-    "qwen": 714,
     "gpt2": 475,
-    "gemma2": 901,
-    "bert": 2021,
-    "roberta": 53,
-    "modernbert": 533
+    "qwen": 714,
+    "gemma": 901,
+    "olmo": 533,
+    "smollm2": 564,
+    "bloom": 1965
    }
   },
   {
@@ -4687,12 +4631,12 @@
    "frequency": 440,
    "category_share": 0.9977272727272727,
    "token_ids": {
-    "qwen": 553,
     "gpt2": 416,
-    "gemma2": 731,
-    "bert": 2011,
-    "roberta": 30,
-    "modernbert": 407
+    "qwen": 553,
+    "gemma": 731,
+    "olmo": 407,
+    "smollm2": 411,
+    "bloom": 1331
    }
   },
   {
@@ -4701,12 +4645,12 @@
    "frequency": 95,
    "category_share": 0.9894736842105263,
    "token_ids": {
-    "qwen": 646,
     "gpt2": 460,
-    "gemma2": 798,
-    "bert": 2064,
-    "roberta": 64,
-    "modernbert": 476
+    "qwen": 646,
+    "gemma": 798,
+    "olmo": 476,
+    "smollm2": 416,
+    "bloom": 1400
    }
   },
   {
@@ -4715,12 +4659,12 @@
    "frequency": 121,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 1410,
     "gpt2": 714,
-    "gemma2": 1538,
-    "bert": 2071,
-    "roberta": 115,
-    "modernbert": 812
+    "qwen": 1410,
+    "gemma": 1538,
+    "olmo": 812,
+    "smollm2": 856,
+    "bloom": 4984
    }
   },
   {
@@ -4729,12 +4673,12 @@
    "frequency": 25,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 8818,
     "gpt2": 3805,
-    "gemma2": 12391,
-    "bert": 2750,
-    "roberta": 1135,
-    "modernbert": 5747
+    "qwen": 8818,
+    "gemma": 12391,
+    "olmo": 5747,
+    "smollm2": 4435,
+    "bloom": 45747
    }
   },
   {
@@ -4743,12 +4687,12 @@
    "frequency": 62,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 1521,
     "gpt2": 750,
-    "gemma2": 1498,
-    "bert": 2106,
-    "roberta": 222,
-    "modernbert": 858
+    "qwen": 1521,
+    "gemma": 1498,
+    "olmo": 858,
+    "smollm2": 1250,
+    "bloom": 4689
    }
   },
   {
@@ -4757,12 +4701,12 @@
    "frequency": 89,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 653,
     "gpt2": 466,
-    "gemma2": 749,
-    "bert": 2079,
-    "roberta": 109,
-    "modernbert": 513
+    "qwen": 653,
+    "gemma": 749,
+    "olmo": 513,
+    "smollm2": 536,
+    "bloom": 727
    }
   },
   {
@@ -4771,12 +4715,12 @@
    "frequency": 54,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 1558,
     "gpt2": 857,
-    "gemma2": 1721,
-    "bert": 2515,
-    "roberta": 473,
-    "modernbert": 1057
+    "qwen": 1558,
+    "gemma": 1721,
+    "olmo": 1057,
+    "smollm2": 1072,
+    "bloom": 4636
    }
   },
   {
@@ -4785,12 +4729,12 @@
    "frequency": 56,
    "category_share": 0.5892857142857143,
    "token_ids": {
-    "qwen": 1495,
     "gpt2": 866,
-    "gemma2": 1706,
-    "bert": 2091,
-    "roberta": 159,
-    "modernbert": 1066
+    "qwen": 1495,
+    "gemma": 1706,
+    "olmo": 1066,
+    "smollm2": 1187,
+    "bloom": 6486
    }
   },
   {
@@ -4799,12 +4743,12 @@
    "frequency": 43,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 2337,
     "gpt2": 1141,
-    "gemma2": 2290,
-    "bert": 2076,
-    "roberta": 148,
-    "modernbert": 1309
+    "qwen": 2337,
+    "gemma": 2290,
+    "olmo": 1309,
+    "smollm2": 981,
+    "bloom": 9411
    }
   },
   {
@@ -4813,12 +4757,12 @@
    "frequency": 46,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 1817,
     "gpt2": 1123,
-    "gemma2": 1853,
-    "bert": 2169,
-    "roberta": 349,
-    "modernbert": 1016
+    "qwen": 1817,
+    "gemma": 1853,
+    "olmo": 1016,
+    "smollm2": 971,
+    "bloom": 5546
    }
   },
   {
@@ -4827,12 +4771,12 @@
    "frequency": 10,
    "category_share": 0.8,
    "token_ids": {
-    "qwen": 2987,
     "gpt2": 2035,
-    "gemma2": 3906,
-    "bert": 2593,
-    "roberta": 1169,
-    "modernbert": 2057
+    "qwen": 2987,
+    "gemma": 3906,
+    "olmo": 2057,
+    "smollm2": 2267,
+    "bloom": 10764
    }
   },
   {
@@ -4841,12 +4785,12 @@
    "frequency": 21,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 1449,
     "gpt2": 790,
-    "gemma2": 1535,
-    "bert": 2296,
-    "roberta": 358,
-    "modernbert": 1046
+    "qwen": 1449,
+    "gemma": 1535,
+    "olmo": 1046,
+    "smollm2": 897,
+    "bloom": 6216
    }
   },
   {
@@ -4855,12 +4799,12 @@
    "frequency": 8,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 3650,
     "gpt2": 2845,
-    "gemma2": 7694,
-    "bert": 3272,
-    "roberta": 4682,
-    "modernbert": 3707
+    "qwen": 3650,
+    "gemma": 7694,
+    "olmo": 3707,
+    "smollm2": 2560,
+    "bloom": 16612
    }
   },
   {
@@ -4869,12 +4813,12 @@
    "frequency": 853,
    "category_share": 0.9988276670574443,
    "token_ids": {
-    "qwen": 369,
     "gpt2": 329,
-    "gemma2": 604,
-    "bert": 2005,
-    "roberta": 13,
-    "modernbert": 323
+    "qwen": 369,
+    "gemma": 604,
+    "olmo": 323,
+    "smollm2": 327,
+    "bloom": 613
    }
   },
   {
@@ -4883,12 +4827,12 @@
    "frequency": 391,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 504,
     "gpt2": 422,
-    "gemma2": 774,
-    "bert": 2013,
-    "roberta": 31,
-    "modernbert": 432
+    "qwen": 504,
+    "gemma": 774,
+    "olmo": 432,
+    "smollm2": 429,
+    "bloom": 1485
    }
   },
   {
@@ -4897,12 +4841,12 @@
    "frequency": 165,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 1030,
     "gpt2": 550,
-    "gemma2": 1093,
-    "bert": 2018,
-    "roberta": 56,
-    "modernbert": 574
+    "qwen": 1030,
+    "gemma": 1093,
+    "olmo": 574,
+    "smollm2": 761,
+    "bloom": 3866
    }
   },
   {
@@ -4911,12 +4855,12 @@
    "frequency": 23,
    "category_share": 0.6086956521739131,
    "token_ids": {
-    "qwen": 4279,
     "gpt2": 2063,
-    "gemma2": 3933,
-    "bert": 2431,
-    "roberta": 457,
-    "modernbert": 2716
+    "qwen": 4279,
+    "gemma": 3933,
+    "olmo": 2716,
+    "smollm2": 2745,
+    "bloom": 19120
    }
   },
   {
@@ -4925,12 +4869,12 @@
    "frequency": 339,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 702,
     "gpt2": 468,
-    "gemma2": 919,
-    "bert": 2038,
-    "roberta": 34,
-    "modernbert": 556
+    "qwen": 702,
+    "gemma": 919,
+    "olmo": 556,
+    "smollm2": 553,
+    "bloom": 1809
    }
   },
   {
@@ -4939,12 +4883,12 @@
    "frequency": 323,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 614,
     "gpt2": 423,
-    "gemma2": 791,
-    "bert": 2031,
-    "roberta": 33,
-    "modernbert": 452
+    "qwen": 614,
+    "gemma": 791,
+    "olmo": 452,
+    "smollm2": 457,
+    "bloom": 1542
    }
   },
   {
@@ -4953,12 +4897,12 @@
    "frequency": 303,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 566,
     "gpt2": 339,
-    "gemma2": 693,
-    "bert": 2002,
-    "roberta": 37,
-    "modernbert": 344
+    "qwen": 566,
+    "gemma": 693,
+    "olmo": 344,
+    "smollm2": 384,
+    "bloom": 1683
    }
   },
   {
@@ -4967,12 +4911,12 @@
    "frequency": 55,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 1059,
     "gpt2": 607,
-    "gemma2": 1070,
-    "bert": 2014,
-    "roberta": 69,
-    "modernbert": 617
+    "qwen": 1059,
+    "gemma": 1070,
+    "olmo": 617,
+    "smollm2": 874,
+    "bloom": 3809
    }
   },
   {
@@ -4981,12 +4925,12 @@
    "frequency": 1,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 11675,
     "gpt2": 5223,
-    "gemma2": 12074,
-    "bert": 2841,
-    "roberta": 2864,
-    "modernbert": 5972
+    "qwen": 11675,
+    "gemma": 12074,
+    "olmo": 5972,
+    "smollm2": 8698,
+    "bloom": 77536
    }
   },
   {
@@ -4995,12 +4939,12 @@
    "frequency": 16,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 1435,
     "gpt2": 683,
-    "gemma2": 1357,
-    "bert": 2032,
-    "roberta": 123,
-    "modernbert": 779
+    "qwen": 1435,
+    "gemma": 1357,
+    "olmo": 779,
+    "smollm2": 1272,
+    "bloom": 6371
    }
   },
   {
@@ -5009,12 +4953,12 @@
    "frequency": 9,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 5561,
     "gpt2": 2241,
-    "gemma2": 4916,
-    "bert": 2370,
-    "roberta": 1003,
-    "modernbert": 2994
+    "qwen": 5561,
+    "gemma": 4916,
+    "olmo": 2994,
+    "smollm2": 3930,
+    "bloom": 30571
    }
   },
   {
@@ -5023,12 +4967,12 @@
    "frequency": 126,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 806,
     "gpt2": 465,
-    "gemma2": 926,
-    "bert": 2010,
-    "roberta": 39,
-    "modernbert": 521
+    "qwen": 806,
+    "gemma": 926,
+    "olmo": 521,
+    "smollm2": 650,
+    "bloom": 3868
    }
   },
   {
@@ -5037,12 +4981,12 @@
    "frequency": 28,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 1246,
     "gpt2": 703,
-    "gemma2": 1368,
-    "bert": 2129,
-    "roberta": 141,
-    "modernbert": 849
+    "qwen": 1246,
+    "gemma": 1368,
+    "olmo": 849,
+    "smollm2": 638,
+    "bloom": 4143
    }
   },
   {
@@ -5051,12 +4995,12 @@
    "frequency": 113,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 600,
     "gpt2": 1312,
-    "gemma2": 496,
-    "bert": 1045,
-    "roberta": 939,
-    "modernbert": 891
+    "qwen": 600,
+    "gemma": 496,
+    "olmo": 891,
+    "smollm2": 2056,
+    "bloom": 707
    }
   },
   {
@@ -5065,12 +5009,12 @@
    "frequency": 121,
    "category_share": 0.9917355371900827,
    "token_ids": {
-    "qwen": 421,
     "gpt2": 611,
-    "gemma2": 1013,
-    "bert": 2065,
-    "roberta": 114,
-    "modernbert": 604
+    "qwen": 421,
+    "gemma": 1013,
+    "olmo": 604,
+    "smollm2": 585,
+    "bloom": 1320
    }
   },
   {
@@ -5079,12 +5023,12 @@
    "frequency": 1767,
    "category_share": 0.99830220713073,
    "token_ids": {
-    "qwen": 304,
     "gpt2": 287,
-    "gemma2": 575,
-    "bert": 1999,
-    "roberta": 11,
-    "modernbert": 275
+    "qwen": 304,
+    "gemma": 575,
+    "olmo": 275,
+    "smollm2": 281,
+    "bloom": 361
    }
   },
   {
@@ -5093,12 +5037,12 @@
    "frequency": 87,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 1119,
     "gpt2": 656,
-    "gemma2": 1280,
-    "bert": 2046,
-    "roberta": 88,
-    "modernbert": 715
+    "qwen": 1119,
+    "gemma": 1280,
+    "olmo": 715,
+    "smollm2": 618,
+    "bloom": 3727
    }
   },
   {
@@ -5107,12 +5051,12 @@
    "frequency": 672,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 374,
     "gpt2": 318,
-    "gemma2": 603,
-    "bert": 2003,
-    "roberta": 16,
-    "modernbert": 310
+    "qwen": 374,
+    "gemma": 603,
+    "olmo": 310,
+    "smollm2": 314,
+    "bloom": 632
    }
   },
   {
@@ -5121,12 +5065,12 @@
    "frequency": 577,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 432,
     "gpt2": 340,
-    "gemma2": 665,
-    "bert": 2009,
-    "roberta": 24,
-    "modernbert": 352
+    "qwen": 432,
+    "gemma": 665,
+    "olmo": 352,
+    "smollm2": 357,
+    "bloom": 718
    }
   },
   {
@@ -5135,12 +5079,12 @@
    "frequency": 343,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 1181,
     "gpt2": 663,
-    "gemma2": 1277,
-    "bert": 2049,
-    "roberta": 63,
-    "modernbert": 697
+    "qwen": 1181,
+    "gemma": 1277,
+    "olmo": 697,
+    "smollm2": 624,
+    "bloom": 3776
    }
   },
   {
@@ -5149,12 +5093,12 @@
    "frequency": 7,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 5086,
     "gpt2": 2346,
-    "gemma2": 5344,
-    "bert": 2993,
-    "roberta": 1495,
-    "modernbert": 3139
+    "qwen": 5086,
+    "gemma": 5344,
+    "olmo": 3139,
+    "smollm2": 2581,
+    "bloom": 17625
    }
   },
   {
@@ -5163,12 +5107,12 @@
    "frequency": 62,
    "category_share": 0.7903225806451613,
    "token_ids": {
-    "qwen": 1075,
     "gpt2": 588,
-    "gemma2": 1154,
-    "bert": 2066,
-    "roberta": 101,
-    "modernbert": 751
+    "qwen": 1075,
+    "gemma": 1154,
+    "olmo": 751,
+    "smollm2": 702,
+    "bloom": 3269
    }
   },
   {
@@ -5177,12 +5121,12 @@
    "frequency": 70,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 1231,
     "gpt2": 743,
-    "gemma2": 1249,
-    "bert": 2089,
-    "roberta": 189,
-    "modernbert": 778
+    "qwen": 1231,
+    "gemma": 1249,
+    "olmo": 778,
+    "smollm2": 654,
+    "bloom": 2742
    }
   },
   {
@@ -5191,12 +5135,12 @@
    "frequency": 9,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 752,
     "gpt2": 502,
-    "gemma2": 682,
-    "bert": 2033,
-    "roberta": 162,
-    "modernbert": 479
+    "qwen": 752,
+    "gemma": 682,
+    "olmo": 479,
+    "smollm2": 549,
+    "bloom": 1074
    }
   },
   {
@@ -5205,12 +5149,12 @@
    "frequency": 44,
    "category_share": 0.9772727272727273,
    "token_ids": {
-    "qwen": 2578,
     "gpt2": 1244,
-    "gemma2": 2613,
-    "bert": 2453,
-    "roberta": 429,
-    "modernbert": 1537
+    "qwen": 2578,
+    "gemma": 2613,
+    "olmo": 1537,
+    "smollm2": 1124,
+    "bloom": 9746
    }
   },
   {
@@ -5219,12 +5163,12 @@
    "frequency": 19,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 1969,
     "gpt2": 1276,
-    "gemma2": 2004,
-    "bert": 2442,
-    "roberta": 531,
-    "modernbert": 1364
+    "qwen": 1969,
+    "gemma": 2004,
+    "olmo": 1364,
+    "smollm2": 1251,
+    "bloom": 6591
    }
   },
   {
@@ -5233,12 +5177,12 @@
    "frequency": 20,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 847,
     "gpt2": 616,
-    "gemma2": 970,
-    "bert": 2026,
-    "roberta": 127,
-    "modernbert": 619
+    "qwen": 847,
+    "gemma": 970,
+    "olmo": 619,
+    "smollm2": 957,
+    "bloom": 2670
    }
   },
   {
@@ -5247,12 +5191,12 @@
    "frequency": 9,
    "category_share": 0.8888888888888888,
    "token_ids": {
-    "qwen": 3143,
     "gpt2": 1474,
-    "gemma2": 3018,
-    "bert": 2379,
-    "roberta": 583,
-    "modernbert": 2822
+    "qwen": 3143,
+    "gemma": 3018,
+    "olmo": 2822,
+    "smollm2": 2141,
+    "bloom": 12209
    }
   },
   {
@@ -5261,12 +5205,12 @@
    "frequency": 12,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 13866,
     "gpt2": 6159,
-    "gemma2": 12687,
-    "bert": 4445,
-    "roberta": 5063,
-    "modernbert": 6747
+    "qwen": 13866,
+    "gemma": 12687,
+    "olmo": 6747,
+    "smollm2": 7795,
+    "bloom": 51417
    }
   },
   {
@@ -5275,12 +5219,12 @@
    "frequency": 98,
    "category_share": 0.8775510204081632,
    "token_ids": {
-    "qwen": 902,
     "gpt2": 645,
-    "gemma2": 793,
-    "bert": 2053,
-    "roberta": 117,
-    "modernbert": 642
+    "qwen": 902,
+    "gemma": 793,
+    "olmo": 642,
+    "smollm2": 787,
+    "bloom": 654
    }
   },
   {
@@ -5289,26 +5233,12 @@
    "frequency": 12,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 6329,
     "gpt2": 4249,
-    "gemma2": 4641,
-    "bert": 4496,
-    "roberta": 3486,
-    "modernbert": 4543
-   }
-  },
-  {
-   "word": "notwithstanding",
-   "category": "function_word",
-   "frequency": 1,
-   "category_share": 1.0,
-   "token_ids": {
-    "qwen": 71565,
-    "gpt2": 29951,
-    "gemma2": 58397,
-    "bert": 26206,
-    "roberta": 30233,
-    "modernbert": 30812
+    "qwen": 6329,
+    "gemma": 4641,
+    "olmo": 4543,
+    "smollm2": 5277,
+    "bloom": 11895
    }
   },
   {
@@ -5317,12 +5247,12 @@
    "frequency": 2325,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 315,
     "gpt2": 286,
-    "gemma2": 576,
-    "bert": 1997,
-    "roberta": 9,
-    "modernbert": 273
+    "qwen": 315,
+    "gemma": 576,
+    "olmo": 273,
+    "smollm2": 282,
+    "bloom": 461
    }
   },
   {
@@ -5331,12 +5261,12 @@
    "frequency": 45,
    "category_share": 0.8666666666666667,
    "token_ids": {
-    "qwen": 1007,
     "gpt2": 572,
-    "gemma2": 1401,
-    "bert": 2125,
-    "roberta": 160,
-    "modernbert": 745
+    "qwen": 1007,
+    "gemma": 1401,
+    "olmo": 745,
+    "smollm2": 767,
+    "bloom": 5276
    }
   },
   {
@@ -5345,12 +5275,12 @@
    "frequency": 507,
    "category_share": 0.9980276134122288,
    "token_ids": {
-    "qwen": 389,
     "gpt2": 319,
-    "gemma2": 611,
-    "bert": 2006,
-    "roberta": 15,
-    "modernbert": 327
+    "qwen": 389,
+    "gemma": 611,
+    "olmo": 327,
+    "smollm2": 335,
+    "bloom": 664
    }
   },
   {
@@ -5359,12 +5289,12 @@
    "frequency": 2,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 8630,
     "gpt2": 4291,
-    "gemma2": 10401,
-    "bert": 3031,
-    "roberta": 2500,
-    "modernbert": 4830
+    "qwen": 8630,
+    "gemma": 10401,
+    "olmo": 4830,
+    "smollm2": 4581,
+    "bloom": 41858
    }
   },
   {
@@ -5373,12 +5303,12 @@
    "frequency": 294,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 476,
     "gpt2": 393,
-    "gemma2": 689,
-    "bert": 2030,
-    "roberta": 50,
-    "modernbert": 390
+    "qwen": 476,
+    "gemma": 689,
+    "olmo": 390,
+    "smollm2": 355,
+    "bloom": 791
    }
   },
   {
@@ -5387,12 +5317,12 @@
    "frequency": 3,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 21776,
     "gpt2": 10783,
-    "gemma2": 17326,
-    "bert": 11276,
-    "roberta": 12960,
-    "modernbert": 12758
+    "qwen": 21776,
+    "gemma": 17326,
+    "olmo": 12758,
+    "smollm2": 12618,
+    "bloom": 77106
    }
   },
   {
@@ -5401,12 +5331,12 @@
    "frequency": 26,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 1039,
     "gpt2": 674,
-    "gemma2": 1167,
-    "bert": 2256,
-    "roberta": 84,
-    "modernbert": 776
+    "qwen": 1039,
+    "gemma": 1167,
+    "olmo": 776,
+    "smollm2": 653,
+    "bloom": 5553
    }
   },
   {
@@ -5415,12 +5345,12 @@
    "frequency": 78,
    "category_share": 0.9615384615384616,
    "token_ids": {
-    "qwen": 700,
     "gpt2": 503,
-    "gemma2": 921,
-    "bert": 2041,
-    "roberta": 66,
-    "modernbert": 562
+    "qwen": 700,
+    "gemma": 921,
+    "olmo": 562,
+    "smollm2": 578,
+    "bloom": 1800
    }
   },
   {
@@ -5429,12 +5359,12 @@
    "frequency": 85,
    "category_share": 0.9647058823529412,
    "token_ids": {
-    "qwen": 916,
     "gpt2": 625,
-    "gemma2": 1163,
-    "bert": 2058,
-    "roberta": 81,
-    "modernbert": 689
+    "qwen": 916,
+    "gemma": 1163,
+    "olmo": 689,
+    "smollm2": 690,
+    "bloom": 3478
    }
   },
   {
@@ -5443,12 +5373,12 @@
    "frequency": 9,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 817,
     "gpt2": 583,
-    "gemma2": 842,
-    "bert": 2566,
-    "roberta": 228,
-    "modernbert": 591
+    "qwen": 817,
+    "gemma": 842,
+    "olmo": 591,
+    "smollm2": 567,
+    "bloom": 604
    }
   },
   {
@@ -5457,12 +5387,12 @@
    "frequency": 5,
    "category_share": 0.6,
    "token_ids": {
-    "qwen": 5519,
     "gpt2": 5556,
-    "gemma2": 2755,
-    "bert": 4606,
-    "roberta": 2704,
-    "modernbert": 5043
+    "qwen": 5519,
+    "gemma": 2755,
+    "olmo": 5043,
+    "smollm2": 8055,
+    "bloom": 2251
    }
   },
   {
@@ -5471,12 +5401,12 @@
    "frequency": 7,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 4880,
     "gpt2": 2236,
-    "gemma2": 3213,
-    "bert": 4618,
-    "roberta": 5658,
-    "modernbert": 3091
+    "qwen": 4880,
+    "gemma": 3213,
+    "olmo": 3091,
+    "smollm2": 3786,
+    "bloom": 11343
    }
   },
   {
@@ -5485,12 +5415,12 @@
    "frequency": 98,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 1340,
     "gpt2": 673,
-    "gemma2": 1284,
-    "bert": 2016,
-    "roberta": 79,
-    "modernbert": 703
+    "qwen": 1340,
+    "gemma": 1284,
+    "olmo": 703,
+    "smollm2": 1041,
+    "bloom": 7154
    }
   },
   {
@@ -5499,12 +5429,12 @@
    "frequency": 38,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 1265,
     "gpt2": 815,
-    "gemma2": 1412,
-    "bert": 2323,
-    "roberta": 197,
-    "modernbert": 943
+    "qwen": 1265,
+    "gemma": 1412,
+    "olmo": 943,
+    "smollm2": 868,
+    "bloom": 3403
    }
   },
   {
@@ -5513,12 +5443,12 @@
    "frequency": 56,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 2474,
     "gpt2": 1201,
-    "gemma2": 2754,
-    "bert": 2144,
-    "roberta": 187,
-    "modernbert": 1580
+    "qwen": 2474,
+    "gemma": 2754,
+    "olmo": 1580,
+    "smollm2": 1675,
+    "bloom": 9855
    }
   },
   {
@@ -5527,12 +5457,12 @@
    "frequency": 146,
    "category_share": 0.9863013698630136,
    "token_ids": {
-    "qwen": 1045,
     "gpt2": 617,
-    "gemma2": 1009,
-    "bert": 2070,
-    "roberta": 103,
-    "modernbert": 690
+    "qwen": 1045,
+    "gemma": 1009,
+    "olmo": 690,
+    "smollm2": 634,
+    "bloom": 3331
    }
   },
   {
@@ -5541,12 +5471,12 @@
    "frequency": 181,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 1091,
     "gpt2": 621,
-    "gemma2": 1178,
-    "bert": 2084,
-    "roberta": 87,
-    "modernbert": 685
+    "qwen": 1091,
+    "gemma": 1178,
+    "olmo": 685,
+    "smollm2": 670,
+    "bloom": 4340
    }
   },
   {
@@ -5555,12 +5485,12 @@
    "frequency": 848,
    "category_share": 0.9964622641509434,
    "token_ids": {
-    "qwen": 429,
     "gpt2": 326,
-    "gemma2": 674,
-    "bert": 2008,
-    "roberta": 14,
-    "modernbert": 326
+    "qwen": 429,
+    "gemma": 674,
+    "olmo": 326,
+    "smollm2": 338,
+    "bloom": 861
    }
   },
   {
@@ -5569,12 +5499,12 @@
    "frequency": 4759,
    "category_share": 0.9987392309308678,
    "token_ids": {
-    "qwen": 279,
     "gpt2": 262,
-    "gemma2": 573,
-    "bert": 1996,
-    "roberta": 5,
-    "modernbert": 253
+    "qwen": 279,
+    "gemma": 573,
+    "olmo": 253,
+    "smollm2": 260,
+    "bloom": 368
    }
   },
   {
@@ -5583,12 +5513,12 @@
    "frequency": 184,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 862,
     "gpt2": 511,
-    "gemma2": 1024,
-    "bert": 2037,
-    "roberta": 49,
-    "modernbert": 616
+    "qwen": 862,
+    "gemma": 1024,
+    "olmo": 616,
+    "smollm2": 480,
+    "bloom": 3808
    }
   },
   {
@@ -5597,12 +5527,12 @@
    "frequency": 70,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 1105,
     "gpt2": 606,
-    "gemma2": 1174,
-    "bert": 2068,
-    "roberta": 106,
-    "modernbert": 731
+    "qwen": 1105,
+    "gemma": 1174,
+    "olmo": 731,
+    "smollm2": 601,
+    "bloom": 4054
    }
   },
   {
@@ -5611,12 +5541,12 @@
    "frequency": 12,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 5577,
     "gpt2": 2405,
-    "gemma2": 5771,
-    "bert": 3209,
-    "roberta": 1235,
-    "modernbert": 3746
+    "qwen": 5577,
+    "gemma": 5771,
+    "olmo": 3746,
+    "smollm2": 2253,
+    "bloom": 28084
    }
   },
   {
@@ -5625,12 +5555,12 @@
    "frequency": 100,
    "category_share": 0.88,
    "token_ids": {
-    "qwen": 1052,
     "gpt2": 612,
-    "gemma2": 1104,
-    "bert": 2045,
-    "roberta": 89,
-    "modernbert": 627
+    "qwen": 1052,
+    "gemma": 1104,
+    "olmo": 627,
+    "smollm2": 665,
+    "bloom": 2782
    }
   },
   {
@@ -5639,12 +5569,12 @@
    "frequency": 77,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 1493,
     "gpt2": 777,
-    "gemma2": 1450,
-    "bert": 2122,
-    "roberta": 209,
-    "modernbert": 841
+    "qwen": 1493,
+    "gemma": 1450,
+    "olmo": 841,
+    "smollm2": 623,
+    "bloom": 4657
    }
   },
   {
@@ -5653,12 +5583,12 @@
    "frequency": 263,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 807,
     "gpt2": 484,
-    "gemma2": 984,
-    "bert": 2027,
-    "roberta": 51,
-    "modernbert": 597
+    "qwen": 807,
+    "gemma": 984,
+    "olmo": 597,
+    "smollm2": 502,
+    "bloom": 3291
    }
   },
   {
@@ -5667,12 +5597,12 @@
    "frequency": 224,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 419,
     "gpt2": 428,
-    "gemma2": 736,
-    "bert": 2023,
-    "roberta": 42,
-    "modernbert": 436
+    "qwen": 419,
+    "gemma": 736,
+    "olmo": 436,
+    "smollm2": 451,
+    "bloom": 1119
    }
   },
   {
@@ -5681,12 +5611,12 @@
    "frequency": 61,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 1846,
     "gpt2": 883,
-    "gemma2": 1941,
-    "bert": 2216,
-    "roberta": 167,
-    "modernbert": 1110
+    "qwen": 1846,
+    "gemma": 1941,
+    "olmo": 1110,
+    "smollm2": 967,
+    "bloom": 7036
    }
   },
   {
@@ -5695,12 +5625,12 @@
    "frequency": 30,
    "category_share": 0.8666666666666667,
    "token_ids": {
-    "qwen": 3498,
     "gpt2": 996,
-    "gemma2": 2862,
-    "bert": 2295,
-    "roberta": 600,
-    "modernbert": 2167
+    "qwen": 3498,
+    "gemma": 2862,
+    "olmo": 2167,
+    "smollm2": 1239,
+    "bloom": 16081
    }
   },
   {
@@ -5709,12 +5639,12 @@
    "frequency": 42,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 1526,
     "gpt2": 832,
-    "gemma2": 1593,
-    "bert": 2083,
-    "roberta": 149,
-    "modernbert": 949
+    "qwen": 1526,
+    "gemma": 1593,
+    "olmo": 949,
+    "smollm2": 738,
+    "bloom": 6147
    }
   },
   {
@@ -5723,12 +5653,12 @@
    "frequency": 5,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 6814,
     "gpt2": 3690,
-    "gemma2": 6900,
-    "bert": 2802,
-    "roberta": 1328,
-    "modernbert": 4768
+    "qwen": 6814,
+    "gemma": 6900,
+    "olmo": 4768,
+    "smollm2": 2126,
+    "bloom": 36387
    }
   },
   {
@@ -5737,12 +5667,12 @@
    "frequency": 1,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 11956,
     "gpt2": 10597,
-    "gemma2": 5525,
-    "bert": 6229,
-    "roberta": 6612,
-    "modernbert": 7357
+    "qwen": 11956,
+    "gemma": 5525,
+    "olmo": 7357,
+    "smollm2": 10937,
+    "bloom": 44377
    }
   },
   {
@@ -5751,12 +5681,12 @@
    "frequency": 2182,
    "category_share": 0.9995417048579285,
    "token_ids": {
-    "qwen": 311,
     "gpt2": 284,
-    "gemma2": 577,
-    "bert": 2000,
-    "roberta": 7,
-    "modernbert": 281
+    "qwen": 311,
+    "gemma": 577,
+    "olmo": 281,
+    "smollm2": 288,
+    "bloom": 427
    }
   },
   {
@@ -5765,12 +5695,12 @@
    "frequency": 5,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 8841,
     "gpt2": 3812,
-    "gemma2": 8906,
-    "bert": 2646,
-    "roberta": 1706,
-    "modernbert": 2584
+    "qwen": 8841,
+    "gemma": 8906,
+    "olmo": 2584,
+    "smollm2": 1731,
+    "bloom": 54832
    }
   },
   {
@@ -5779,12 +5709,12 @@
    "frequency": 74,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 1212,
     "gpt2": 739,
-    "gemma2": 1362,
-    "bert": 2104,
-    "roberta": 223,
-    "modernbert": 762
+    "qwen": 1212,
+    "gemma": 1362,
+    "olmo": 762,
+    "smollm2": 656,
+    "bloom": 5357
    }
   },
   {
@@ -5793,12 +5723,12 @@
    "frequency": 10,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 7241,
     "gpt2": 4556,
-    "gemma2": 8841,
-    "bert": 4983,
-    "roberta": 3867,
-    "modernbert": 5734
+    "qwen": 7241,
+    "gemma": 8841,
+    "olmo": 5734,
+    "smollm2": 6365,
+    "bloom": 35262
    }
   },
   {
@@ -5807,12 +5737,12 @@
    "frequency": 6,
    "category_share": 0.8333333333333334,
    "token_ids": {
-    "qwen": 19836,
     "gpt2": 5023,
-    "gemma2": 27078,
-    "bert": 4406,
-    "roberta": 7328,
-    "modernbert": 12401
+    "qwen": 19836,
+    "gemma": 27078,
+    "olmo": 12401,
+    "smollm2": 9653,
+    "bloom": 116734
    }
   },
   {
@@ -5821,12 +5751,12 @@
    "frequency": 36,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 3080,
     "gpt2": 1566,
-    "gemma2": 3274,
-    "bert": 2127,
-    "roberta": 454,
-    "modernbert": 1919
+    "qwen": 3080,
+    "gemma": 3274,
+    "olmo": 1919,
+    "smollm2": 1793,
+    "bloom": 14779
    }
   },
   {
@@ -5835,12 +5765,12 @@
    "frequency": 153,
    "category_share": 0.6797385620915033,
    "token_ids": {
-    "qwen": 705,
     "gpt2": 510,
-    "gemma2": 908,
-    "bert": 2039,
-    "roberta": 62,
-    "modernbert": 598
+    "qwen": 705,
+    "gemma": 908,
+    "olmo": 598,
+    "smollm2": 614,
+    "bloom": 2256
    }
   },
   {
@@ -5849,12 +5779,12 @@
    "frequency": 8,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 5193,
     "gpt2": 2402,
-    "gemma2": 3054,
-    "bert": 2588,
-    "roberta": 2115,
-    "modernbert": 2220
+    "qwen": 5193,
+    "gemma": 3054,
+    "olmo": 2220,
+    "smollm2": 1980,
+    "bloom": 14591
    }
   },
   {
@@ -5863,12 +5793,12 @@
    "frequency": 26,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 601,
     "gpt2": 514,
-    "gemma2": 917,
-    "bert": 2149,
-    "roberta": 201,
-    "modernbert": 441
+    "qwen": 601,
+    "gemma": 917,
+    "olmo": 441,
+    "smollm2": 468,
+    "bloom": 975
    }
   },
   {
@@ -5877,12 +5807,12 @@
    "frequency": 1,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 19041,
     "gpt2": 9051,
-    "gemma2": 17529,
-    "bert": 6431,
-    "roberta": 4411,
-    "modernbert": 7147
+    "qwen": 19041,
+    "gemma": 17529,
+    "olmo": 7147,
+    "smollm2": 8863,
+    "bloom": 62794
    }
   },
   {
@@ -5891,12 +5821,12 @@
    "frequency": 15,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 4566,
     "gpt2": 2884,
-    "gemma2": 3998,
-    "bert": 3081,
-    "roberta": 1241,
-    "modernbert": 3066
+    "qwen": 4566,
+    "gemma": 3998,
+    "olmo": 3066,
+    "smollm2": 3560,
+    "bloom": 6290
    }
   },
   {
@@ -5905,12 +5835,12 @@
    "frequency": 367,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 572,
     "gpt2": 373,
-    "gemma2": 729,
-    "bert": 2001,
-    "roberta": 21,
-    "modernbert": 369
+    "qwen": 572,
+    "gemma": 729,
+    "olmo": 369,
+    "smollm2": 436,
+    "bloom": 1620
    }
   },
   {
@@ -5919,12 +5849,12 @@
    "frequency": 95,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 582,
     "gpt2": 356,
-    "gemma2": 783,
-    "bert": 2057,
-    "roberta": 52,
-    "modernbert": 359
+    "qwen": 582,
+    "gemma": 783,
+    "olmo": 359,
+    "smollm2": 392,
+    "bloom": 1701
    }
   },
   {
@@ -5933,12 +5863,12 @@
    "frequency": 197,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 1033,
     "gpt2": 547,
-    "gemma2": 1049,
-    "bert": 2020,
-    "roberta": 58,
-    "modernbert": 497
+    "qwen": 1033,
+    "gemma": 1049,
+    "olmo": 497,
+    "smollm2": 592,
+    "bloom": 3121
    }
   },
   {
@@ -5947,12 +5877,12 @@
    "frequency": 71,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 1128,
     "gpt2": 644,
-    "gemma2": 1212,
-    "bert": 2054,
-    "roberta": 99,
-    "modernbert": 752
+    "qwen": 1128,
+    "gemma": 1212,
+    "olmo": 752,
+    "smollm2": 732,
+    "bloom": 3595
    }
   },
   {
@@ -5961,12 +5891,12 @@
    "frequency": 98,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 979,
     "gpt2": 618,
-    "gemma2": 1185,
-    "bert": 2043,
-    "roberta": 77,
-    "modernbert": 672
+    "qwen": 979,
+    "gemma": 1185,
+    "olmo": 672,
+    "smollm2": 645,
+    "bloom": 3262
    }
   },
   {
@@ -5975,12 +5905,12 @@
    "frequency": 1,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 15356,
     "gpt2": 8797,
-    "gemma2": 18264,
-    "bert": 7188,
-    "roberta": 8378,
-    "modernbert": 10793
+    "qwen": 15356,
+    "gemma": 18264,
+    "olmo": 10793,
+    "smollm2": 7562,
+    "bloom": 61807
    }
   },
   {
@@ -5989,12 +5919,12 @@
    "frequency": 36,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 1380,
     "gpt2": 810,
-    "gemma2": 1570,
-    "bert": 2073,
-    "roberta": 147,
-    "modernbert": 835
+    "qwen": 1380,
+    "gemma": 1570,
+    "olmo": 835,
+    "smollm2": 837,
+    "bloom": 4618
    }
   },
   {
@@ -6003,12 +5933,12 @@
    "frequency": 1,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 19853,
     "gpt2": 9472,
-    "gemma2": 17546,
-    "bert": 6168,
-    "roberta": 9641,
-    "modernbert": 5727
+    "qwen": 19853,
+    "gemma": 17546,
+    "olmo": 5727,
+    "smollm2": 6570,
+    "bloom": 51784
    }
   },
   {
@@ -6017,12 +5947,12 @@
    "frequency": 1,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 47901,
     "gpt2": 23482,
-    "gemma2": 43879,
-    "bert": 13557,
-    "roberta": 23920,
-    "modernbert": 17580
+    "qwen": 47901,
+    "gemma": 43879,
+    "olmo": 17580,
+    "smollm2": 17083,
+    "bloom": 128006
    }
   },
   {
@@ -6031,12 +5961,12 @@
    "frequency": 29,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 3425,
     "gpt2": 1771,
-    "gemma2": 4270,
-    "bert": 3251,
-    "roberta": 549,
-    "modernbert": 1880
+    "qwen": 3425,
+    "gemma": 4270,
+    "olmo": 1880,
+    "smollm2": 1991,
+    "bloom": 14600
    }
   },
   {
@@ -6045,26 +5975,12 @@
    "frequency": 225,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 892,
     "gpt2": 543,
-    "gemma2": 948,
-    "bert": 2029,
-    "roberta": 61,
-    "modernbert": 534
-   }
-  },
-  {
-   "word": "whichever",
-   "category": "function_word",
-   "frequency": 1,
-   "category_share": 1.0,
-   "token_ids": {
-    "qwen": 53684,
-    "gpt2": 26204,
-    "gemma2": 75528,
-    "bert": 29221,
-    "roberta": 29047,
-    "modernbert": 39347
+    "qwen": 892,
+    "gemma": 948,
+    "olmo": 534,
+    "smollm2": 527,
+    "bloom": 2131
    }
   },
   {
@@ -6073,12 +5989,12 @@
    "frequency": 74,
    "category_share": 0.972972972972973,
    "token_ids": {
-    "qwen": 1393,
     "gpt2": 981,
-    "gemma2": 2183,
-    "bert": 2096,
-    "roberta": 150,
-    "modernbert": 1223
+    "qwen": 1393,
+    "gemma": 2183,
+    "olmo": 1223,
+    "smollm2": 979,
+    "bloom": 7151
    }
   },
   {
@@ -6087,12 +6003,12 @@
    "frequency": 167,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 879,
     "gpt2": 508,
-    "gemma2": 1064,
-    "bert": 2040,
-    "roberta": 54,
-    "modernbert": 665
+    "qwen": 879,
+    "gemma": 1064,
+    "olmo": 665,
+    "smollm2": 617,
+    "bloom": 5268
    }
   },
   {
@@ -6101,12 +6017,12 @@
    "frequency": 6,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 8711,
     "gpt2": 4150,
-    "gemma2": 7624,
-    "bert": 3183,
-    "roberta": 2661,
-    "modernbert": 5207
+    "qwen": 8711,
+    "gemma": 7624,
+    "olmo": 5207,
+    "smollm2": 5337,
+    "bloom": 43944
    }
   },
   {
@@ -6115,12 +6031,12 @@
    "frequency": 14,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 6693,
     "gpt2": 3025,
-    "gemma2": 6305,
-    "bert": 3005,
-    "roberta": 1060,
-    "modernbert": 3692
+    "qwen": 6693,
+    "gemma": 6305,
+    "olmo": 3692,
+    "smollm2": 3449,
+    "bloom": 25962
    }
   },
   {
@@ -6129,12 +6045,12 @@
    "frequency": 14,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 3170,
     "gpt2": 1521,
-    "gemma2": 3165,
-    "bert": 2339,
-    "roberta": 596,
-    "modernbert": 2139
+    "qwen": 3170,
+    "gemma": 3165,
+    "olmo": 2139,
+    "smollm2": 1701,
+    "bloom": 11257
    }
   },
   {
@@ -6143,12 +6059,12 @@
    "frequency": 281,
    "category_share": 0.99644128113879,
    "token_ids": {
-    "qwen": 686,
     "gpt2": 481,
-    "gemma2": 877,
-    "bert": 2097,
-    "roberta": 40,
-    "modernbert": 588
+    "qwen": 686,
+    "gemma": 877,
+    "olmo": 588,
+    "smollm2": 523,
+    "bloom": 2152
    }
   },
   {
@@ -6157,12 +6073,12 @@
    "frequency": 398,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 448,
     "gpt2": 351,
-    "gemma2": 675,
-    "bert": 2007,
-    "roberta": 19,
-    "modernbert": 342
+    "qwen": 448,
+    "gemma": 675,
+    "olmo": 342,
+    "smollm2": 351,
+    "bloom": 1002
    }
   },
   {
@@ -6171,12 +6087,12 @@
    "frequency": 13,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 2878,
     "gpt2": 1626,
-    "gemma2": 2819,
-    "bert": 2306,
-    "roberta": 624,
-    "modernbert": 1561
+    "qwen": 2878,
+    "gemma": 2819,
+    "olmo": 1561,
+    "smollm2": 1127,
+    "bloom": 9712
    }
   },
   {
@@ -6185,12 +6101,12 @@
    "frequency": 35,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 2041,
     "gpt2": 1231,
-    "gemma2": 2346,
-    "bert": 2302,
-    "roberta": 396,
-    "modernbert": 1293
+    "qwen": 2041,
+    "gemma": 2346,
+    "olmo": 1293,
+    "smollm2": 1355,
+    "bloom": 7160
    }
   },
   {
@@ -6199,12 +6115,12 @@
    "frequency": 209,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 1035,
     "gpt2": 561,
-    "gemma2": 1134,
-    "bert": 2052,
-    "roberta": 74,
-    "modernbert": 651
+    "qwen": 1035,
+    "gemma": 1134,
+    "olmo": 651,
+    "smollm2": 736,
+    "bloom": 3276
    }
   },
   {
@@ -6213,12 +6129,12 @@
    "frequency": 94,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 498,
     "gpt2": 345,
-    "gemma2": 692,
-    "bert": 2017,
-    "roberta": 47,
-    "modernbert": 368
+    "qwen": 498,
+    "gemma": 692,
+    "olmo": 368,
+    "smollm2": 346,
+    "bloom": 1152
    }
   },
   {
@@ -6227,12 +6143,12 @@
    "frequency": 30,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 697,
     "gpt2": 534,
-    "gemma2": 861,
-    "bert": 2115,
-    "roberta": 110,
-    "modernbert": 634
+    "qwen": 697,
+    "gemma": 861,
+    "olmo": 634,
+    "smollm2": 469,
+    "bloom": 2632
    }
   },
   {
@@ -6241,12 +6157,12 @@
    "frequency": 3,
    "category_share": 1.0,
    "token_ids": {
-    "qwen": 6133,
     "gpt2": 3511,
-    "gemma2": 5804,
-    "bert": 4426,
-    "roberta": 2512,
-    "modernbert": 4834
+    "qwen": 6133,
+    "gemma": 5804,
+    "olmo": 4834,
+    "smollm2": 2747,
+    "bloom": 33218
    }
   }
  ]
