@@ -311,9 +311,9 @@ def table_lexical(r: dict) -> str:
                      num(fw["tercile_purity"]), f"{num(fw['category_purity_across_terciles'])} ({num(fw['chance_across_terciles'])})",
                      num(f["tercile_purity"]), f"{num(f['category_purity_across_terciles'])} ({num(f['chance_across_terciles'])})"])
     return table("lexical", "Is the Category Structure an Inflection or Frequency Structure? (Original Space, $K = 10$)",
-                 ["Model", r"$h_{10}$", r"$h_{10}$, no inflection", "Same lemma in 10-NN",
-                  "Zipf tercile purity", r"$h_{10}$ across Zipf terciles (chance)",
-                  "PTB tercile purity", r"$h_{10}$ across PTB terciles (chance)"], rows,
+                 ["Model", r"$h_{10}$", r"\shortstack[l]{$h_{10}$, no\\inflection}", r"\shortstack[l]{Same lemma\\in 10-NN}",
+                  r"\shortstack[l]{Zipf tercile\\purity}", r"\shortstack[l]{$h_{10}$ across Zipf\\terciles (chance)}",
+                  r"\shortstack[l]{PTB tercile\\purity}", r"\shortstack[l]{$h_{10}$ across PTB\\terciles (chance)}"], rows,
                  f"No inflection: words of the same category that share a lemma (WordNet lemmatizer, "
                  f"{lex.get('lemmatizer', 'NLTK')}) removed from the candidate neighbours; "
                  f"{lex.get('same_lemma_pairs', '?')} word pairs share a lemma. Tercile purity: share of the 10 "
