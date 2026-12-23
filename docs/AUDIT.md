@@ -351,3 +351,39 @@ bloqueia o Hugging Face); na workstation e no CI rodam e passam.
 - **Verificado com controle simulado (16/16). Não verificado com o controle
   físico.** A API não informa USB ou Bluetooth, então os dois modos só podem ser
   verificados à mão, com o roteiro do plano de testes.
+
+---
+
+## 10. Banca simulada e revisão por pares (23 de dezembro de 2026)
+
+Três examinadores e três revisores especialistas, simulados por agentes
+independentes, arguiram e revisaram a versão 2.2.0. Relatórios:
+[`docs/review/RELATORIO_BANCA_SIMULADA.md`](review/RELATORIO_BANCA_SIMULADA.md)
+(aprovado com ressalvas, nota 7,7) e
+[`docs/review/RELATORIO_REVISAO_PARES.md`](review/RELATORIO_REVISAO_PARES.md)
+(revisões maiores). Material bruto em `docs/review/banca/` e
+`docs/review/revisores/`.
+
+Mudanças resultantes (versão 2.3.0):
+
+- **Código:** curvas R_NX/B_NX/Q_NX para todo K e AUC em log K
+  (`ensy/coranking.py`); pureza 10-NN, separação por postos, hubness,
+  correlação de Pearson das distâncias e densidade por Spearman
+  (`ensy/quality.py`); descritores do espaço original, controle de
+  frequência, linhas de base aleatórias, estabilidade de B_NX sob ruído,
+  referência centralizada, comparação pareada entre modelos e arquivo de
+  robustez (centralizado, euclidiano, t-SNE exato) (`ensy/experiment.py`);
+  parâmetros de UMAP e Isomap escritos por extenso e KL final do t-SNE
+  registrado (`ensy/projection.py`); fatos do `config.json` por modelo
+  (`ensy/models.py`).
+- **CI:** recusa runners com AVX-512, `pipefail`, `--strict --tol 1e-5`,
+  compara sensibilidade e robustez, roda toda a suíte Python.
+- **Resultados:** execução 51245184233 (AMD EPYC 7763), idêntica à anterior
+  em todas as medidas antigas (comparação estrita passou).
+- **Artigo:** Resultados e Discussão reescritos; regra de decisão;
+  hipóteses H2 e H3 relidas e marcadas como exploratórias; trabalhos
+  relacionados; limitações ampliadas; `docs/check_claims.py` reescrito.
+- **Figuras:** câmera ortográfica com todos os pontos, Procrustes descrito
+  como rotação ou reflexão, paleta Okabe-Ito com traços e marcadores
+  distintos, nova figura R_NX(K) e B_NX(K) com faixas de sementes; cores da
+  sondagem no frontend também Okabe-Ito.
