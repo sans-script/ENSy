@@ -287,7 +287,7 @@ Reference device: Sony DualShock 4, over **USB or Bluetooth**, in Chrome or Edge
 - On disconnect, movement stops at once; on reconnect, control resumes without reloading.
 - **Presentation remote** (bottom right): *Salvar vista atual* stores the aimed token and K as a step; in presentation mode the sticks stop moving the camera and L1/R1 step through the saved views. Steps persist in `localStorage`.
 
-The browser does not report whether a controller uses USB or Bluetooth, so both modes are verified by the manual procedure in [`docs/TEST_PLAN.md`](docs/TEST_PLAN.md#6-controle-por-gamepad-dualshock-4). **Physical tests are pending** (see `docs/AUDIT.md`).
+The browser does not report whether a controller uses USB or Bluetooth, so both modes are verified by the manual procedure in [`docs/TEST_PLAN.md`](docs/TEST_PLAN.md#6-gamepad-control-dualshock-4). **Physical tests are pending** (see `docs/AUDIT.md`).
 
 ## 11. Installation and running
 
@@ -339,7 +339,7 @@ python docs/update_results.py                # regenerate the paper's tables and
 python docs/build_pdf.py                     # build docs/DOCS.pdf
 ```
 
-PCA, PCA-NC and Isomap reproduce exactly across platforms. t-SNE and UMAP change with the hardware even with a fixed seed, by amounts comparable to their seed-to-seed spread. Two causes were identified and fixed: the BLAS kernels OpenBLAS selects for the processor (importing `ensy` sets `OPENBLAS_CORETYPE=Haswell` on x86-64 processors with AVX2; opt out with `ENSY_NATIVE_KERNELS=1`) and the number of BLAS and OpenMP threads (t-SNE and UMAP run with 4, `ensy/projection.py`). Every result file records the processor, kernels and threads. With these settings, processors without AVX-512 reproduce the canonical run (AMD EPYC 7763): an Intel i9-13900K matched it for every configuration of the four models (t-SNE and UMAP identical, Isomap within 2.1·10⁻⁶). On runners exposing AVX-512 (an Intel Xeon 8370C and an AMD EPYC 9V74), t-SNE matches exactly but UMAP still differs, by up to 0.07 in the metrics; fixing Numba's compilation target did not remove it, and the remaining cause is not isolated. The paper states this limitation. See [`docs/AUDIT.md`](docs/AUDIT.md#4-reprodutibilidade-o-que-foi-encontrado).
+Every result file records the processor, kernels and threads. Which runs reproduce bit for bit (Linux x86-64 with AVX2 and FMA, AVX-512 included) and which do not (Windows) is described under **Reproducibility across machines** in [section 7](#7-dimensionality-reduction-algorithms); the history of the investigation is in [`docs/AUDIT.md`](docs/AUDIT.md#4-reproducibility-what-was-found).
 
 ## 13. Repository layout
 

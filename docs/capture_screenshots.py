@@ -210,7 +210,7 @@ def main():
             t.approach(APPROACH_MS)
             t.view(f"fig02_{algo}")
 
-        print("[3] the same algorithm across the four models")
+        print("[3] the same algorithm across the six models")
         t.open(modelKey="qwen", projectionType="umap", **clean)
         for model in MODEL_NAMES:
             t.choose("Model", model)
