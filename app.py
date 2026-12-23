@@ -447,21 +447,41 @@ def compare(models: str = Query(None), silhouette_2d: bool = Query(False)):
     return {"dataset_hash": ds["dataset_hash"], "frozen": ds["frozen"], "N": ds["N"], "rows": rows}
 
 
+def _preload() -> None:
+    """
+    Import, in the main thread and before any other thread starts, every
+    extension module the server loads lazily. Importing a C extension holds the
+    GIL while it waits for the dynamic loader's lock, and threadpoolctl (used by
+    scikit-learn and by ensy.projection) holds that lock while it runs Python
+    code that needs the GIL; a lazy import in one thread during a
+    threadpoolctl call in another deadlocks the process. This was observed
+    with the warm-up thread importing scipy.sparse.linalg.
+    """
+    import importlib
+
+    for name in ("scipy.sparse.linalg", "scipy.sparse.csgraph", "sklearn.manifold",
+                 "sklearn.decomposition", "sklearn.neighbors", "sklearn.metrics",
+                 "threadpoolctl", "umap", "pynndescent",
+                 "requests", "huggingface_hub", "safetensors"):
+        try:
+            importlib.import_module(name)
+        except ImportError:  # optional for a viewer that only reads cached embeddings
+            pass
+
+
 def _warm_up() -> None:
     """
     Background start-up work so the first projection a user asks for is fast:
     load the embeddings of every model in the dataset (from disk after the first
-    run), compile UMAP's numba kernels and t-SNE's first call on a toy problem,
-    then compute the viewer's default projection.
+    run), compile UMAP's numba kernels on a toy problem, then compute the
+    viewer's default projection. Call _preload() first, in the main thread.
     """
     ds = _state["dataset"]
     if ds is None:
         return
     try:
         rng = np.random.default_rng(0)
-        toy = rng.normal(size=(60, 8))
-        P.project(toy, "umap")
-        P.project(toy, "tsne")
+        P.project(rng.normal(size=(60, 8)), "umap")
         for model in (k for k in M.MODELS if k in ds["models"]):
             with _lock:
                 try:
@@ -472,10 +492,6 @@ def _warm_up() -> None:
             _compute("qwen", "umap", ds)
     except Exception as exc:  # warm-up is an optimisation; never take the server down
         print(f"[warm-up] skipped: {exc}")
-
-
-if os.environ.get("ENSY_WARMUP", "1") != "0":
-    threading.Thread(target=_warm_up, name="ensy-warm-up", daemon=True).start()
 
 
 # ── static frontend (vite build output) ────────────────────────────────
@@ -500,6 +516,12 @@ if dist_path.exists():
 
 if __name__ == "__main__":
     import uvicorn
+
+    # Started here, not at import time, so that importing app (tests, tools)
+    # starts no background thread.
+    _preload()
+    if os.environ.get("ENSY_WARMUP", "1") != "0":
+        threading.Thread(target=_warm_up, name="ensy-warm-up", daemon=True).start()
 
     # Pass the object, not "app:app": the import string makes uvicorn import this
     # file a second time as module "app", which repeats every module-level side

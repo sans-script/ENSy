@@ -112,9 +112,17 @@ trabalhos futuros.
 16. **Mensagem do Isomap** dizia que o scikit-learn ligava componentes; o
     código remove os pontos fora da componente gigante. Corrigida e lista as
     palavras removidas.
-17. **Servidor iniciava duas vezes.** `uvicorn.run("app:app")` importava
-    `app.py` uma segunda vez: o dataset era carregado duas vezes e duas threads
-    de aquecimento disputavam a CPU. Agora o objeto é passado direto.
+17. **Servidor iniciava duas vezes e podia travar.** `uvicorn.run("app:app")`
+    importava `app.py` uma segunda vez: o dataset era carregado duas vezes e
+    duas threads de aquecimento disputavam a CPU. Agora o objeto é passado
+    direto. Além disso, a thread de aquecimento começava na importação do
+    módulo e importava extensões C de forma preguiçosa; uma importação dessas
+    durante uma chamada ao threadpoolctl em outra thread trava o processo
+    (o carregador dinâmico e o GIL esperam um pelo outro). Isso foi observado
+    na workstation: a suíte de testes parou para sempre ao importar `app`.
+    Agora as extensões são importadas na thread principal antes de qualquer
+    outra thread, e o aquecimento só começa quando o servidor é iniciado, não
+    na importação.
 18. **t-SNE lento e dependente do número de threads.** Numa CPU híbrida de 32
     threads (i9-13900K, a workstation), o t-SNE do Qwen levou 2,2 s com
     `OMP_NUM_THREADS=4` e 62,5 s com 8; um t-SNE de 60 pontos levou 0,87 s e
