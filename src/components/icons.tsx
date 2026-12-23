@@ -15,7 +15,7 @@ function Icon({ size = 16, children, ...rest }: IconProps & { children: React.Re
       stroke="currentColor"
       strokeWidth={1.3}
       strokeLinecap="square"
-      strokeLinejoin="miter"
+      strokeLinejoin="round"
       aria-hidden="true"
       {...rest}
     >
@@ -28,9 +28,9 @@ function Icon({ size = 16, children, ...rest }: IconProps & { children: React.Re
 export const IconControls = (p: IconProps) => (
   <Icon {...p}>
     <path d="M2 4h12M2 8h12M2 12h12" />
-    <rect x="4" y="2.5" width="2.2" height="3" fill="white" />
-    <rect x="9.5" y="6.5" width="2.2" height="3" fill="white" />
-    <rect x="6" y="10.5" width="2.2" height="3" fill="white" />
+    <rect x="4" y="2.5" width="2.2" height="3" rx="0.6" fill="white" />
+    <rect x="9.5" y="6.5" width="2.2" height="3" rx="0.6" fill="white" />
+    <rect x="6" y="10.5" width="2.2" height="3" rx="0.6" fill="white" />
   </Icon>
 );
 
@@ -49,7 +49,7 @@ export const IconNeighbours = (p: IconProps) => (
 /** A small table (the co-ranking metrics panel). */
 export const IconMetrics = (p: IconProps) => (
   <Icon {...p}>
-    <rect x="1.8" y="2.5" width="12.4" height="11" />
+    <rect x="1.8" y="2.5" width="12.4" height="11" rx="2" />
     <path d="M1.8 6h12.4M6 6v7.5M1.8 9.75h12.4" strokeWidth={0.9} />
   </Icon>
 );
@@ -63,14 +63,22 @@ export const IconImport = (p: IconProps) => (
 );
 
 /** Window frame with one region filled: the side bar, the panel or the inspector. */
-const Frame = ({ region, ...p }: IconProps & { region: 'left' | 'bottom' | 'right' }) => (
-  <Icon {...p}>
-    <rect x="1.8" y="2.5" width="12.4" height="11" />
-    {region === 'left' && <rect x="1.8" y="2.5" width="4" height="11" fill="currentColor" stroke="none" />}
-    {region === 'right' && <rect x="10.2" y="2.5" width="4" height="11" fill="currentColor" stroke="none" />}
-    {region === 'bottom' && <rect x="1.8" y="9.5" width="12.4" height="4" fill="currentColor" stroke="none" />}
-  </Icon>
-);
+const Frame = ({ region, ...p }: IconProps & { region: 'left' | 'bottom' | 'right' }) => {
+  const clip = `frame-${region}`;
+  return (
+    <Icon {...p}>
+      <defs>
+        <clipPath id={clip}><rect x="1.8" y="2.5" width="12.4" height="11" rx="2" /></clipPath>
+      </defs>
+      <g clipPath={`url(#${clip})`}>
+        {region === 'left' && <rect x="1.8" y="2.5" width="4" height="11" fill="currentColor" stroke="none" />}
+        {region === 'right' && <rect x="10.2" y="2.5" width="4" height="11" fill="currentColor" stroke="none" />}
+        {region === 'bottom' && <rect x="1.8" y="9.5" width="12.4" height="4" fill="currentColor" stroke="none" />}
+      </g>
+      <rect x="1.8" y="2.5" width="12.4" height="11" rx="2" />
+    </Icon>
+  );
+};
 export const IconSideBar = (p: IconProps) => <Frame region="left" {...p} />;
 export const IconPanel = (p: IconProps) => <Frame region="bottom" {...p} />;
 export const IconInspector = (p: IconProps) => <Frame region="right" {...p} />;
@@ -105,10 +113,17 @@ export const IconPlus = (p: IconProps) => (
 /** A small scatter of points in three colours, as in the viewer (tab glyph). */
 export const IconProjection = (p: IconProps) => (
   <Icon {...p}>
-    <rect x="1.8" y="1.8" width="12.4" height="12.4" strokeWidth={1} />
+    <rect x="1.8" y="1.8" width="12.4" height="12.4" rx="2" strokeWidth={1} />
     <circle cx="5" cy="5.5" r="1.3" fill="#4338ca" stroke="none" />
     <circle cx="10.5" cy="5" r="1.3" fill="#a16207" stroke="none" />
     <circle cx="7.5" cy="10.5" r="1.3" fill="#be185d" stroke="none" />
     <circle cx="11.5" cy="11" r="1.3" fill="#4338ca" stroke="none" />
+  </Icon>
+);
+
+/** Open-menu mark of the selectors. */
+export const IconChevronDown = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M4 6.2 8 10.2l4-4" strokeWidth={1.5} strokeLinecap="butt" />
   </Icon>
 );

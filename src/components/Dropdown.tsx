@@ -1,4 +1,5 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
+import { IconChevronDown } from './icons';
 
 export interface DropdownOption<T extends string | number> {
   value: T;
@@ -17,11 +18,6 @@ interface DropdownProps<T extends string | number> {
   align?: 'left' | 'right';
 }
 
-const Chevron = () => (
-  <svg className="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
-    <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
-  </svg>
-);
 
 /** Select replacement styled like the rest of the dashboard (serif, black rules, hard shadow). */
 export function Dropdown<T extends string | number>({ value, options, onChange, ariaLabel, align = 'left' }: DropdownProps<T>) {
@@ -70,11 +66,14 @@ export function Dropdown<T extends string | number>({ value, options, onChange, 
         aria-controls={listId}
         title={selected?.text}
         onClick={() => setOpen((o) => !o)}
-        className={`relative w-full flex items-center bg-white border border-[#111111] font-serif text-[14px] font-semibold text-black pl-2 pr-7 py-1.5 outline-none cursor-pointer rounded-sm transition-colors text-left ${open ? 'bg-[#eaeaea]' : 'hover:bg-slate-50'}`}
+        className={`relative w-full h-[34px] flex items-center bg-white border border-[#111111] font-serif text-[14px] font-semibold text-black pl-2 pr-7 outline-none cursor-pointer rounded-sm transition-colors text-left ${open ? 'bg-[#eaeaea]' : 'hover:bg-slate-50'}`}
       >
-        <span className="block min-w-0 truncate [&_mjx-container]:pointer-events-none [&_mjx-container]:outline-none">{selected?.label}</span>
+        {/* line-height 1 and a flex row: the label's em box, not its line box, is centred */}
+        <span className="flex items-center h-full min-w-0 leading-none [&>*]:truncate [&_mjx-container]:!my-0 [&_mjx-container]:align-middle [&_mjx-container]:pointer-events-none [&_mjx-container]:outline-none">
+          <span className="block min-w-0 truncate leading-none">{selected?.label}</span>
+        </span>
         <span className="pointer-events-none absolute inset-y-0 right-2 flex items-center text-[#111111]">
-          <Chevron />
+          <IconChevronDown size={15} />
         </span>
       </button>
 

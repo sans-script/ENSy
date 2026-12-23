@@ -84,7 +84,7 @@ function IconButton({ title, active, onClick, children }: { title: string; activ
       aria-pressed={active}
       onClick={onClick}
       className={
-        'w-9 h-9 flex items-center justify-center rounded-[3px] ' +
+        'w-9 h-9 flex items-center justify-center rounded-[5px] ' +
         (active ? 'text-black bg-[#ececec]' : 'text-[#666] hover:text-black hover:bg-[#f0f0f0]')
       }
     >
@@ -137,8 +137,9 @@ const STRIP_BG = '#ffffff';
  *  content below and curves out into it at its base; inactive tabs have no
  *  background and are separated by thin dividers; tabs share the width and shrink;
  *  a "+" button follows the last tab. */
-function ChromeTabs({ tabs, activeTab, onSelectTab, onCloseTab, onNewTab }: {
-  tabs: EditorTab[]; activeTab: string; onSelectTab: (id: string) => void; onCloseTab: (id: string) => void; onNewTab: () => void;
+function ChromeTabs({ tabs, activeTab, onSelectTab, onCloseTab, onNewTab, icon = true, maxWidth = 240 }: {
+  tabs: EditorTab[]; activeTab: string; onSelectTab: (id: string) => void;
+  onCloseTab?: (id: string) => void; onNewTab?: () => void; icon?: boolean; maxWidth?: number;
 }) {
   const activeIndex = tabs.findIndex((t) => t.id === activeTab);
   return (
@@ -154,14 +155,15 @@ function ChromeTabs({ tabs, activeTab, onSelectTab, onCloseTab, onNewTab }: {
             aria-selected={active}
             title={t.label}
             onClick={() => onSelectTab(t.id)}
+            style={{ maxWidth }}
             onMouseDown={(e) => {
               if (e.button === 1) {
                 e.preventDefault();
-                if (tabs.length > 1) onCloseTab(t.id);
+                if (onCloseTab && tabs.length > 1) onCloseTab(t.id);
               }
             }}
             className={
-              'group relative h-[32px] min-w-[56px] max-w-[240px] flex-1 flex items-center gap-2 pl-3 pr-1.5 text-[12px] rounded-t-[8px] cursor-default ' +
+              'group relative h-[32px] min-w-[56px] flex-1 flex items-center gap-2 pl-3 pr-1.5 text-[12px] rounded-t-[8px] cursor-default ' +
               (active ? 'text-black z-10 -mb-px h-[33px]' : 'text-[#3c3c3c] hover:bg-[#f2f2f2] mb-[3px] h-[28px] rounded-[6px]')
             }
           >
@@ -170,20 +172,20 @@ function ChromeTabs({ tabs, activeTab, onSelectTab, onCloseTab, onNewTab }: {
                 <ActiveTabShape />
               </>
             )}
-            <IconProjection size={14} className="shrink-0 text-[#111]" />
+            {icon && <IconProjection size={14} className="shrink-0 text-[#111]" />}
             <span
               className="flex-1 min-w-0 overflow-hidden whitespace-nowrap"
               style={{ maskImage: 'linear-gradient(to right, black 80%, transparent)', WebkitMaskImage: 'linear-gradient(to right, black 80%, transparent)' }}
             >
               {t.label}
             </span>
-            {tabs.length > 1 && (
+            {onCloseTab && tabs.length > 1 && (
               <button
                 type="button"
                 aria-label={`Close ${t.label}`}
                 onClick={(e) => {
                   e.stopPropagation();
-                  onCloseTab(t.id);
+                  onCloseTab?.(t.id);
                 }}
                 className="shrink-0 w-[18px] h-[18px] flex items-center justify-center rounded-full text-[#444] hover:bg-[#e6e6e6] hover:text-black"
               >
@@ -194,15 +196,17 @@ function ChromeTabs({ tabs, activeTab, onSelectTab, onCloseTab, onNewTab }: {
           </div>
         );
       })}
+      {onNewTab && (
       <button
-        type="button"
-        title="New tab: next projection of this model"
-        aria-label="New tab"
-        onClick={onNewTab}
-        className="ml-1 mb-[4px] w-[28px] h-[28px] shrink-0 flex items-center justify-center rounded-full text-[#444] hover:bg-[#eeeeee] hover:text-black"
-      >
-        <IconPlus size={15} />
-      </button>
+          type="button"
+          title="New tab: next projection of this model"
+          aria-label="New tab"
+          onClick={onNewTab}
+          className="ml-1 mb-[4px] w-[28px] h-[28px] shrink-0 flex items-center justify-center rounded-full text-[#444] hover:bg-[#eeeeee] hover:text-black"
+        >
+          <IconPlus size={15} />
+        </button>
+      )}
     </div>
   );
 }
@@ -253,7 +257,7 @@ export function Workbench(p: WorkbenchProps) {
   return (
     <div className="flex flex-col w-screen h-screen overflow-hidden bg-white font-serif antialiased select-none text-[#111111] px-[8px] pb-[8px]">
       {/* title bar: central command box, layout controls on the right */}
-      <header className="h-[40px] shrink-0 flex items-center px-2 font-sans">
+      <header className="h-[40px] shrink-0 flex items-center font-sans">
         <span className="font-serif font-bold tracking-[0.5px] text-[14px] w-[180px]">ENSy</span>
         <div className="flex-1 flex justify-center">
           <div
@@ -304,18 +308,8 @@ export function Workbench(p: WorkbenchProps) {
             <>
               <Sash axis="y" label="Resize panel" onDrag={(d) => resize('bottom', -d)} />
               <section className={`${panel} shrink-0 flex flex-col font-sans`} style={{ height: sizes.bottom }} data-region="panel">
-                <div className="h-[30px] shrink-0 flex items-center gap-4 px-3 border-b border-[#111111] font-serif text-[13px]">
-                  {p.bottomTabs.map((t) => (
-                    <button
-                      key={t.id}
-                      type="button"
-                      onClick={() => setBottomTab(t.id)}
-                      className={'h-full border-b-2 ' + (t.id === bottomTab ? 'border-black text-black font-bold' : 'border-transparent text-[#666] hover:text-black')}
-                    >
-                      {t.label}
-                    </button>
-                  ))}
-                </div>
+                <ChromeTabs tabs={p.bottomTabs.map((t) => ({ id: t.id, label: t.label }))} activeTab={bottomTab}
+                  onSelectTab={setBottomTab} icon={false} maxWidth={200} />
                 <div className="flex-1 min-h-0 overflow-auto p-2">
                   {p.bottomTabs.find((t) => t.id === bottomTab)?.content}
                 </div>
