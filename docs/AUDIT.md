@@ -154,7 +154,8 @@ Investigação, uma variável por vez (execuções do workflow *ENSy Experiment*
 | 51197014634 | + dependências transitivas fixadas nas versões de outubro (`pynndescent` 0.6.0, `numba` 0.68.0, `threadpoolctl` 3.7.0); registro de CPU | 0,05 | 1,3·10⁻⁶ |
 | 51198503602 | + kernels OpenBLAS fixos (`OPENBLAS_CORETYPE=Haswell`) | 0,05 | n/a |
 | 51200246207 | repetição da anterior | n/a | **1,1·10⁻⁶** |
-| 51204333839 | + 4 threads fixas; caiu num Intel Xeon 8370C | t-SNE 0; UMAP até 0,07 | n/a |
+| 51204333839 | + 4 threads fixas; caiu num Intel Xeon 8370C (AVX-512) | t-SNE 0; UMAP até 0,07 | n/a |
+| 51207008528 | + alvo do Numba fixo (depois revertido); AMD EPYC 9V74 (AVX-512) | t-SNE 0; UMAP até 0,07 | 1,1·10⁻⁶ para a anterior |
 
 Conclusão: as dependências não eram a causa. Duas execuções na mesma CPU
 concordam a 10⁻⁶ mesmo com versões transitivas diferentes. Duas escolhas de
@@ -167,22 +168,30 @@ hardware mudam uma projeção estocástica com semente fixa:
    paralelas. Medido na workstation, t-SNE do Qwen: 1 contra 4 threads de BLAS
    moveu pontos em até 21,7 unidades; 1 contra 4 de OpenMP, 0,38.
 
-3. **O conjunto de instruções para o qual o Numba compila o UMAP** (por
-   padrão, o do processador hospedeiro). A execução 51204333839 caiu num
-   Intel Xeon 8370C (AVX-512): t-SNE idêntico, UMAP diferente em até 0,07.
-   Na workstation, com `NUMBA_CPU_NAME=haswell`, o UMAP voltou a ser idêntico
-   ao canônico.
-
 O resultado de outubro não registrava a CPU e não pode ser recriado. Ficaram
-fixos: imagem e Python, dependências transitivas, kernels Haswell para o
-OpenBLAS e o Numba (`ensy/__init__.py` define `OPENBLAS_CORETYPE` e
-`NUMBA_CPU_NAME` ao importar o pacote, em CPUs x86-64 com AVX2; o workflow os
-declara também) e 4 threads para t-SNE e UMAP (`ensy/projection.py`,
-`N_THREADS`, igual ao número de núcleos do runner); CPU, kernels e threads
-ficam registrados em cada resultado. Os números canônicos do artigo são os da
-execução 51198503602.
+fixos: imagem e Python, dependências transitivas, kernels Haswell do OpenBLAS
+(`ensy/__init__.py` define `OPENBLAS_CORETYPE` ao importar o pacote, em CPUs
+x86-64 com AVX2; o workflow o declara também) e 4 threads para t-SNE e UMAP
+(`ensy/projection.py`, `N_THREADS`, igual ao número de núcleos do runner); CPU,
+kernels e threads ficam registrados em cada resultado.
 
-**Independência do processador, agora demonstrada.** Com esses ajustes, a
+**Limitação que continua aberta: UMAP em processadores com AVX-512.** As
+execuções 51204333839 (Intel Xeon 8370C) e 51207008528 (AMD EPYC 9V74), já com
+kernels e threads fixos, deram t-SNE idêntico ao canônico, mas UMAP diferente
+em até 0,07 (B_NX do Qwen 0,037; medidas do escopo até 0,074). As duas
+execuções com AVX-512 concordam entre si a 10⁻⁶. O que foi testado e não
+resolveu: fixar o alvo de compilação do Numba (`NUMBA_CPU_NAME=haswell`, com
+e sem `NUMBA_CPU_FEATURES` sem AVX-512) e desligar o despacho AVX-512 do NumPy
+(`NPY_DISABLE_CPU_FEATURES`), testados na nuvem desta sessão (Xeon com
+AVX-512). A causa restante não foi isolada; o artigo declara que a reprodução
+bit a bit do UMAP está estabelecida só para processadores sem AVX-512. Como
+os runners do GitHub variam de processador, o passo de comparação do CI
+reporta essa diferença quando cai numa máquina com AVX-512.
+
+Os números canônicos do artigo são os da execução 51198503602 (AMD EPYC 7763,
+sem AVX-512).
+
+**Reprodução em outro processador sem AVX-512.** Com esses ajustes, a
 workstation (Intel Core i9-13900K) refez a matriz principal de Qwen, GPT-2 e
 BERT e comparou com a execução canônica (AMD EPYC 7763):
 

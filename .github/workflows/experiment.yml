@@ -37,14 +37,12 @@ jobs:
       HF_TOKEN: ${{ secrets.HF_TOKEN }}
       PYTHONIOENCODING: utf-8
       HF_HUB_DISABLE_PROGRESS_BARS: "1"
-      # t-SNE and UMAP depend on the kernels chosen for the CPU: OpenBLAS's
-      # (an AVX-512 runner selects "SkylakeX" and changed t-SNE/UMAP metrics by
-      # up to 0.05) and Numba's compilation target for UMAP (a Xeon 8370C runner
-      # changed UMAP by up to 0.07). Fixing both to Haswell (AVX2) makes the run
-      # independent of the runner's CPU. ensy/__init__.py sets the same defaults;
-      # they are explicit here so the workflow documents them.
+      # t-SNE and UMAP depend on the BLAS kernels OpenBLAS picks for the CPU (an
+      # AVX-512 runner selects "SkylakeX" and changed their metrics by up to
+      # 0.05). ensy/__init__.py sets the same default; it is explicit here so
+      # the workflow documents it. UMAP still differs on AVX-512 runners (cause
+      # not isolated; docs/AUDIT.md, section 4): the compare step reports it.
       OPENBLAS_CORETYPE: Haswell
-      NUMBA_CPU_NAME: haswell
     steps:
       - uses: actions/checkout@v4
 

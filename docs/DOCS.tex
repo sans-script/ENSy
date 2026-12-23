@@ -1001,21 +1001,24 @@ metrics by up to 0.05, an amount comparable to the seed-to-seed spread
 of Section~\ref{sec:sensitivity-seed-perplexity}. Pinning the runner
 image, the Python release and every transitive dependency did not remove
 the difference, while two runs on the same processor model agreed to
-\(10^{-6}\). Three choices tied to the hardware change a stochastic
-projection even with a fixed seed: the matrix kernels that OpenBLAS
-selects for the processor (AVX-512 kernels on one runner, AVX2 on
-another); the instruction set for which Numba compiles UMAP (by default,
-the host processor's: a runner with an Intel Xeon 8370C changed UMAP's
-metrics by up to 0.07 while t-SNE stayed identical); and the number of
-BLAS and OpenMP threads, which changes the order of parallel sums (on
-Qwen, one against four BLAS threads moved t-SNE points by up to 21.7
-units). The pipeline now fixes all three (AVX2 Haswell kernels for
-OpenBLAS and Numba, and four threads for t-SNE and UMAP) and records them
+\(10^{-6}\). Two choices tied to the hardware were found to change a
+stochastic projection even with a fixed seed: the matrix kernels that
+OpenBLAS selects for the processor (AVX-512 kernels on one runner, AVX2
+on another), and the number of BLAS and OpenMP threads, which changes
+the order of parallel sums (on Qwen, one against four BLAS threads moved
+t-SNE points by up to 21.7 units). The pipeline now fixes both (AVX2
+Haswell kernels and four threads for t-SNE and UMAP) and records them
 with every result. Under these settings an Intel Core i9-13900K
 reproduced the canonical run, made on an AMD EPYC 7763, exactly for every
 configuration of Qwen, GPT-2 and BERT (largest difference
-\(2.1\times10^{-6}\), in Isomap; zero for t-SNE and UMAP); Gemma 2 was
-not repeated, as its gated weights were not available on that machine. Every quantitative
+\(2.1\times10^{-6}\), in Isomap; zero for t-SNE and UMAP; Gemma 2 was not
+repeated, as its gated weights were not available on that machine). On
+processors with AVX-512 (an Intel Xeon 8370C and an AMD EPYC 9V74), t-SNE
+was again identical but UMAP still differed, by up to 0.07; the two
+AVX-512 runs agreed with each other, and fixing the instruction set for
+which Numba compiles UMAP did not remove the difference. Its remaining
+cause was not isolated, so bit-for-bit reproduction of UMAP is
+established here only for processors without AVX-512. Every quantitative
 statement of the earlier version still holds with the December numbers,
 checked automatically, except two: the sign of \(B_{TC}\) at perplexity
 30, which is no longer claimed, and the bound on BERT's \(B_{NX}\) at

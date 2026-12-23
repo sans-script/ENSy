@@ -1,17 +1,13 @@
 """ENSy: Embedding Navigation System.
 
-Importing the package fixes the floating-point code paths that change t-SNE and
-UMAP from one processor to another, so every machine reproduces the canonical
-results (see docs/AUDIT.md, section 4):
-
-- ``OPENBLAS_CORETYPE=Haswell``: OpenBLAS otherwise picks its matrix kernels
-  for the processor (AVX-512 kernels on some CPUs, AVX2 on others);
-- ``NUMBA_CPU_NAME=haswell``: Numba (UMAP) otherwise compiles for the host CPU.
-
-Both are AVX2 targets, so they are set only on x86-64 processors with AVX2 and
-FMA, and only when the variable is unset. They act only if this package is
-imported before NumPy and Numba (``python -m ensy...`` and ``app.py`` do so).
-Set ``ENSY_NATIVE_KERNELS=1`` to keep the libraries' own choice.
+Importing the package sets ``OPENBLAS_CORETYPE=Haswell``: OpenBLAS otherwise
+picks its matrix kernels for the processor (AVX-512 kernels on some CPUs, AVX2
+on others), which changes t-SNE and UMAP even with a fixed seed (see
+docs/AUDIT.md, section 4). Haswell is an AVX2 target, so it is set only on
+x86-64 processors with AVX2 and FMA, and only when the variable is unset. It
+acts only if this package is imported before NumPy (``python -m ensy...``,
+``app.py`` and ``docs/make_projection_gif.py`` do so). Set
+``ENSY_NATIVE_KERNELS=1`` to keep OpenBLAS's own choice.
 """
 from __future__ import annotations
 
@@ -45,7 +41,6 @@ def _pin_kernels() -> None:
     if os.environ.get("ENSY_NATIVE_KERNELS") == "1" or not _has_avx2_fma():
         return
     os.environ.setdefault("OPENBLAS_CORETYPE", "Haswell")
-    os.environ.setdefault("NUMBA_CPU_NAME", "haswell")
 
 
 _pin_kernels()

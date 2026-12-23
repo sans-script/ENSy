@@ -30,10 +30,12 @@ import sys
 import tempfile
 from pathlib import Path
 
-import numpy as np
-
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
+
+import ensy  # noqa: E402,F401  fixes the BLAS and Numba kernels; must precede numpy
+
+import numpy as np  # noqa: E402
 
 from ensy import coranking, models as M, projection as P, quality as QM  # noqa: E402
 from ensy.experiment import CATEGORY_INDEX  # noqa: E402
@@ -72,7 +74,7 @@ def layouts(X: np.ndarray, labels: np.ndarray) -> dict:
         kept = np.asarray(diag.get("kept", np.arange(len(X))))
         full = np.full((len(X), 3), np.nan)
         full[kept] = Y
-        ev = coranking.evaluate(X[kept], Y, (10,))
+        ev = coranking.evaluate(X[kept], Y, (10,), high_metric="cosine")  # as in ensy.experiment
         m = ev["curves"][0]
         q = QM.evaluate(X[kept], Y, labels[kept], (10,))
         out[alg] = {"Y": full, "kept": kept, "M_T": m["trustworthiness"], "M_C": m["continuity"],
@@ -92,8 +94,71 @@ def layouts(X: np.ndarray, labels: np.ndarray) -> dict:
     return out
 
 
+LAYOUT_FIELDS = ("M_T", "M_C", "B_NX", "SNS", "rho", "DB")
+
+
+def cached_layouts(mk: str, ds: dict, labels: np.ndarray, args) -> dict:
+    """layouts() for one model, read from / written to --layouts DIR when given.
+
+    Saving lets the projections run on one machine and the drawing on another;
+    the canonical numbers are reproduced bit for bit only on some processors
+    (docs/AUDIT.md, section 4), and check_against_results() verifies them.
+    """
+    f = Path(args.layouts) / f"layouts_{mk}.npz" if getattr(args, "layouts", None) else None
+    if f is not None and f.exists():
+        z = np.load(f)
+        return {alg: {"Y": z[f"{alg}_Y"], "kept": z[f"{alg}_kept"], "Yv": z[f"{alg}_Yv"],
+                      **{k: float(z[f"{alg}_{k}"]) for k in LAYOUT_FIELDS}} for alg in SEQUENCE}
+    L = layouts(M.EmbeddingCache(disk_dir=args.cache).get(mk, ds), labels)
+    if f is not None:
+        f.parent.mkdir(parents=True, exist_ok=True)
+        np.savez(f, **{f"{alg}_{k}": np.asarray(L[alg][k]) for alg in SEQUENCE
+                       for k in ("Y", "kept", "Yv", *LAYOUT_FIELDS)})
+    return L
+
+
+def check_against_results(mk: str, L: dict, tol: float = 1e-6) -> None:
+    """Fail unless the values drawn in the figure equal the paper's tables
+    (results/main_*.json, K = 10)."""
+    res = sorted((ROOT / "results").glob("main_*.json"))
+    if not res:
+        return
+    cfgs = {(c["model"], c["algorithm"]): c for c in json.loads(res[-1].read_text(encoding="utf-8"))["configs"]}
+    bad = []
+    for alg in SEQUENCE:
+        c = cfgs.get((mk, alg))
+        if c is None:
+            continue
+        k10 = next(x for x in c["curves"] if x["K"] == 10)
+        ref = {"M_T": k10["trustworthiness"], "M_C": k10["continuity"], "B_NX": k10["B_NX"]}
+        if c.get("quality"):
+            ref.update(SNS=c["quality"]["stress_sn"], rho=c["quality"]["distance_spearman"],
+                       DB=c["quality"]["davies_bouldin"])
+        bad += [f"{mk}/{alg} {k}: figure {L[alg][k]:.6f} vs results {v:.6f}"
+                for k, v in ref.items() if abs(L[alg][k] - v) > tol]
+    if bad:
+        raise SystemExit("figure values differ from the paper's results (different processor? see "
+                         "docs/AUDIT.md section 4):\n  " + "\n  ".join(bad))
+
+
 def ease(t: float) -> float:
     return t * t * (3 - 2 * t)  # smoothstep
+
+
+def _show_runs(ctx, runs, x, y, size):
+    """Draw (text, style) runs: "n" upright, "i" italic, "sub" italic subscript."""
+    import cairocffi as cairo
+
+    for text, style in runs:
+        slant = cairo.FONT_SLANT_NORMAL if style == "n" else cairo.FONT_SLANT_ITALIC
+        ctx.select_font_face(FONT, slant, cairo.FONT_WEIGHT_NORMAL)
+        fs, dy = (size * 0.68, size * 0.28) if style == "sub" else (size, 0.0)
+        ctx.set_font_size(fs)
+        ctx.move_to(x, y + dy)
+        ctx.show_text(text)
+        x += ctx.text_extents(text)[4] + (size * 0.06 if style == "i" else 0.0)
+    ctx.select_font_face(FONT, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL)
+    ctx.set_font_size(size)
 
 
 def render_frame(ctx, W, H, P3, alpha_info, words, cats, label_ids, yaw, info, model_name, decorations=True,
@@ -179,8 +244,8 @@ def render_frame(ctx, W, H, P3, alpha_info, words, cats, label_ids, yaw, info, m
         ctx.set_font_size(17)
         for k, (name, val) in enumerate(rows):
             yy = y0 + 32 + 27 * k
-            ctx.move_to(x0 + 14, yy)
-            ctx.show_text(name)
+            _show_runs(ctx, name, x0 + 14, yy, 17)
+            ctx.set_font_size(17)
             ext = ctx.text_extents(val)
             ctx.move_to(x0 + w - 14 - ext[4], yy)
             ctx.show_text(val)
@@ -227,8 +292,6 @@ def render_frame(ctx, W, H, P3, alpha_info, words, cats, label_ids, yaw, info, m
 
 
 def main(argv=None):
-    import cairocffi as cairo
-
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--model", default="qwen", choices=list(MODEL_NAMES))
     ap.add_argument("--cache", default=str(ROOT / ".cache" / "embeddings"))
@@ -238,6 +301,10 @@ def main(argv=None):
     ap.add_argument("--hold", type=float, default=2.2, help="seconds on each projection")
     ap.add_argument("--morph", type=float, default=1.6, help="seconds of each transition")
     ap.add_argument("--labels", type=int, default=7, help="labelled words per category")
+    ap.add_argument("--layouts", default=None,
+                    help="directory to read/write the computed layouts (layouts_<model>.npz)")
+    ap.add_argument("--compute-only", action="store_true",
+                    help="with --figures: compute and save the layouts, draw nothing (needs --layouts)")
     ap.add_argument("--figures", action="store_true",
                     help="write static small-multiple PNGs (paper figures) instead of the GIF")
     args = ap.parse_args(argv)
@@ -247,7 +314,6 @@ def main(argv=None):
     out = Path(args.out or ROOT / "docs" / "figures" / f"projections_{args.model}.gif")
 
     ds = json.loads((ROOT / "data" / "dataset.json").read_text(encoding="utf-8"))
-    X = M.EmbeddingCache(disk_dir=args.cache).get(args.model, ds)
     labels = np.array([CATEGORY_INDEX[it["category"]] for it in ds["items"]])
     words = [it["word"] for it in ds["items"]]
     cats = [it["category"] for it in ds["items"]]
@@ -258,16 +324,15 @@ def main(argv=None):
         label_ids += idx[: args.labels]
 
     print(f"projecting {args.model} ...", flush=True)
-    L = layouts(X, labels)
+    L = cached_layouts(args.model, ds, labels, args)
+    check_against_results(args.model, L)
+    import cairocffi as cairo
     seq = SEQUENCE + [SEQUENCE[0]]
     n_hold, n_morph = int(args.hold * args.fps), int(args.morph * args.fps)
     total = (len(seq) - 1) * (n_hold + n_morph)
 
     def metrics(alg):
-        d = L[alg]
-        return [("Trustworthiness  M_T(10)  ↑", f"{d['M_T']:.3f}"), ("Continuity  M_C(10)  ↑", f"{d['M_C']:.3f}"),
-                ("Behaviour  B_NX(10)  +intr./−extr.", sgn(d["B_NX"])), ("Stress, scale-normalised  ↓", f"{d['SNS']:.3f}"),
-                ("Distance corr., Spearman  ↑", sgn(d["rho"])), ("Davies–Bouldin  ↓", f"{d['DB']:.3f}")]
+        return _metric_rows(L[alg])
 
     tmp = Path(tempfile.mkdtemp())
     surface = cairo.ImageSurface(cairo.FORMAT_RGB24, W, H)
@@ -301,9 +366,14 @@ def main(argv=None):
 
 
 def _metric_rows(d):
-    return [("Trustworthiness  M_T(10)  ↑", f"{d['M_T']:.3f}"), ("Continuity  M_C(10)  ↑", f"{d['M_C']:.3f}"),
-            ("Behaviour  B_NX(10)  +intr./−extr.", sgn(d["B_NX"])), ("Stress, scale-normalised  ↓", f"{d['SNS']:.3f}"),
-            ("Distance corr., Spearman  ↑", sgn(d["rho"])), ("Davies–Bouldin  ↓", f"{d['DB']:.3f}")]
+    # Labels are runs of (text, style): "n" upright, "i" math italic, "sub" italic
+    # subscript, drawn as typeset symbols (no raw TeX such as "M_T" in a figure).
+    return [([("Trustworthiness  ", "n"), ("M", "i"), ("T", "sub"), ("(10)  ↑", "n")], f"{d['M_T']:.3f}"),
+            ([("Continuity  ", "n"), ("M", "i"), ("C", "sub"), ("(10)  ↑", "n")], f"{d['M_C']:.3f}"),
+            ([("Behaviour  ", "n"), ("B", "i"), ("NX", "sub"), ("(10)  +intr./−extr.", "n")], sgn(d["B_NX"])),
+            ([("Stress, scale-normalised  ↓", "n")], f"{d['SNS']:.3f}"),
+            ([("Distance corr.  ", "n"), ("ρ", "i"), ("D", "sub"), ("  ↑", "n")], sgn(d["rho"])),
+            ([("Davies–Bouldin  ↓", "n")], f"{d['DB']:.3f}")]
 
 
 def _panel_png(L_alg, words, cats, label_ids, title, subtitle, W=1200, yaw=-0.6, scale=1.0, card=True, zoom=1.0):
@@ -366,14 +436,17 @@ def figures(args):
     for c in COLORS:
         idx = sorted((i for i in range(len(words)) if cats[i] == c), key=lambda i: -ds["items"][i]["frequency"])
         label_ids += idx[: args.labels]
-    cache = M.EmbeddingCache(disk_dir=args.cache)
     note = ["Each layout: median-centred, one isotropic scale,",
             "rotated onto the model's PCA layout (Procrustes).",
             "Values computed on the layout shown (K = 10)."]
     per_model = {}
     for mk in MODEL_NAMES:
         print(f"projecting {mk} ...", flush=True)
-        per_model[mk] = layouts(cache.get(mk, ds), labels)
+        per_model[mk] = cached_layouts(mk, ds, labels, args)
+        check_against_results(mk, per_model[mk])
+    if args.compute_only:
+        return
+    import cairocffi  # noqa: F401  only the drawing needs it
     out_dir = Path(args.out) if args.out else ROOT / "docs" / "figures"
     for mk, L in per_model.items():
         # screen version (README): 3 columns, metrics card in each panel
