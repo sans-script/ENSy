@@ -1,5 +1,5 @@
 import { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
-import { Maximize2, Orbit, Plus, PanelBottom, PanelLeft, PanelRight, Search, SlidersHorizontal, Upload, Users, X } from 'lucide-react';
+import { IconClose, IconControls, IconFullScreen, IconImport, IconInspector, IconMetrics, IconNeighbours, IconPanel, IconPlus, IconProjection, IconSearch, IconSideBar } from './icons';
 
 /** Layout in the manner of a code editor, after docs/design/panel-layout-sketch.png:
  *  separate framed boxes (activity bar with side bar, editor with tabs, bottom
@@ -93,8 +93,8 @@ function IconButton({ title, active, onClick, children }: { title: string; activ
   );
 }
 
-const TAB_BG = '#fcfcfc'; // same as the editor below, so the active tab merges with it
-const STRIP_BG = '#e3e3e3';
+const TAB_BG = '#ffffff'; // same as the editor below, so the active tab merges with it
+const STRIP_BG = '#ffffff';
 
 /** Tab strip in the manner of Google Chrome: the active tab takes the colour of the
  *  content below and curves out into it at its base; inactive tabs have no
@@ -104,16 +104,19 @@ function ChromeTabs({ tabs, activeTab, onSelectTab, onCloseTab, onNewTab }: {
   tabs: EditorTab[]; activeTab: string; onSelectTab: (id: string) => void; onCloseTab: (id: string) => void; onNewTab: () => void;
 }) {
   const activeIndex = tabs.findIndex((t) => t.id === activeTab);
-  const foot = (side: 'left' | 'right') => ({
-    position: 'absolute' as const,
-    bottom: 0,
-    [side]: -8,
-    width: 8,
-    height: 8,
-    background: `radial-gradient(circle at ${side === 'left' ? '0 0' : '100% 0'}, transparent 7.5px, ${TAB_BG} 8px)`,
-  });
+  // The base of the active tab curves out into the baseline, as in Chrome: a
+  // quarter circle, filled with the tab colour (hiding the baseline under it)
+  // and stroked like the tab outline.
+  const Foot = ({ side }: { side: 'left' | 'right' }) => (
+    <svg width="9" height="9" viewBox="0 0 9 9" aria-hidden="true"
+      style={{ position: 'absolute', bottom: -1, [side]: -9, overflow: 'visible' }}>
+      {side === 'left'
+        ? <><path d="M9 0 V9 H0 A9 9 0 0 0 9 0 Z" fill={TAB_BG} /><path d="M9 0 A9 9 0 0 1 0 9" fill="none" stroke="#111111" strokeWidth="1" /></>
+        : <><path d="M0 0 V9 H9 A9 9 0 0 1 0 0 Z" fill={TAB_BG} /><path d="M0 0 A9 9 0 0 0 9 9" fill="none" stroke="#111111" strokeWidth="1" /></>}
+    </svg>
+  );
   return (
-    <div className="h-[38px] shrink-0 flex items-end pl-[10px] pr-2 pt-[6px] font-sans" style={{ background: STRIP_BG }} role="tablist">
+    <div className="h-[38px] shrink-0 flex items-end pl-[12px] pr-2 pt-[6px] font-sans border-b border-[#111111]" style={{ background: STRIP_BG }} role="tablist">
       {tabs.map((t, i) => {
         const active = i === activeIndex;
         // Chrome hides the divider next to the active tab
@@ -133,17 +136,17 @@ function ChromeTabs({ tabs, activeTab, onSelectTab, onCloseTab, onNewTab }: {
             }}
             className={
               'group relative h-[32px] min-w-[56px] max-w-[240px] flex-1 flex items-center gap-2 pl-3 pr-1.5 text-[12px] rounded-t-[8px] cursor-default ' +
-              (active ? 'text-black z-10' : 'text-[#3c3c3c] hover:bg-[#d4d4d4]/70')
+              (active ? 'text-black z-10 border border-b-0 border-[#111111] -mb-px h-[33px]' : 'text-[#3c3c3c] hover:bg-[#f2f2f2] mb-[3px] h-[28px] rounded-[6px]')
             }
             style={active ? { background: TAB_BG } : undefined}
           >
             {active && (
               <>
-                <span style={foot('left')} />
-                <span style={foot('right')} />
+                <Foot side="left" />
+                <Foot side="right" />
               </>
             )}
-            <Orbit size={14} className="shrink-0 text-[#555]" />
+            <IconProjection size={14} className="shrink-0 text-[#111]" />
             <span
               className="flex-1 min-w-0 overflow-hidden whitespace-nowrap"
               style={{ maskImage: 'linear-gradient(to right, black 80%, transparent)', WebkitMaskImage: 'linear-gradient(to right, black 80%, transparent)' }}
@@ -158,12 +161,12 @@ function ChromeTabs({ tabs, activeTab, onSelectTab, onCloseTab, onNewTab }: {
                   e.stopPropagation();
                   onCloseTab(t.id);
                 }}
-                className="shrink-0 w-[18px] h-[18px] flex items-center justify-center rounded-full text-[#444] hover:bg-[#c8c8c8] hover:text-black"
+                className="shrink-0 w-[18px] h-[18px] flex items-center justify-center rounded-full text-[#444] hover:bg-[#e6e6e6] hover:text-black"
               >
-                <X size={12} strokeWidth={2.2} />
+                <IconClose size={11} />
               </button>
             )}
-            {divider && <span className="absolute right-0 top-[8px] h-[16px] w-px bg-[#9a9a9a] group-hover:opacity-0" />}
+            {divider && <span className="absolute -right-px top-[6px] h-[16px] w-px bg-[#9a9a9a] group-hover:opacity-0" />}
           </div>
         );
       })}
@@ -172,9 +175,9 @@ function ChromeTabs({ tabs, activeTab, onSelectTab, onCloseTab, onNewTab }: {
         title="New tab: next projection of this model"
         aria-label="New tab"
         onClick={onNewTab}
-        className="ml-1 mb-[4px] w-[28px] h-[28px] shrink-0 flex items-center justify-center rounded-full text-[#444] hover:bg-[#d0d0d0] hover:text-black"
+        className="ml-1 mb-[4px] w-[28px] h-[28px] shrink-0 flex items-center justify-center rounded-full text-[#444] hover:bg-[#eeeeee] hover:text-black"
       >
-        <Plus size={16} />
+        <IconPlus size={15} />
       </button>
     </div>
   );
@@ -212,7 +215,7 @@ export function Workbench(p: WorkbenchProps) {
   }, []);
   const toggle = useCallback((key: keyof Visible) => setVisible((v) => ({ ...v, [key]: !v[key] })), []);
 
-  const panel = 'bg-[#fcfcfc] border border-[#111111] rounded-[6px] overflow-hidden';
+  const panel = 'bg-white border border-[#111111] rounded-[6px] overflow-hidden';
   const fullscreen = () => {
     try {
       if (document.fullscreenElement) void document.exitFullscreen();
@@ -223,7 +226,7 @@ export function Workbench(p: WorkbenchProps) {
   };
 
   return (
-    <div className="flex flex-col w-screen h-screen overflow-hidden bg-[#ececec] font-serif antialiased select-none text-[#111111] px-[8px] pb-[8px]">
+    <div className="flex flex-col w-screen h-screen overflow-hidden bg-white font-serif antialiased select-none text-[#111111] px-[8px] pb-[8px]">
       {/* title bar: central command box, layout controls on the right */}
       <header className="h-[40px] shrink-0 flex items-center px-2 font-sans">
         <span className="font-serif font-bold tracking-[0.5px] text-[14px] w-[180px]">ENSy</span>
@@ -233,15 +236,15 @@ export function Workbench(p: WorkbenchProps) {
             data-region="command"
             title={p.commandText}
           >
-            <Search size={14} className="shrink-0 text-[#777]" />
+            <IconSearch size={14} className="shrink-0 text-[#555]" />
             <span className="truncate">{p.commandText}</span>
           </div>
         </div>
         <div className="w-[180px] flex justify-end gap-0.5">
-          <IconButton title="Toggle side bar" active={visible.left} onClick={() => toggle('left')}><PanelLeft size={16} /></IconButton>
-          <IconButton title="Toggle panel" active={visible.bottom} onClick={() => toggle('bottom')}><PanelBottom size={16} /></IconButton>
-          <IconButton title="Toggle inspector" active={visible.right} onClick={() => toggle('right')}><PanelRight size={16} /></IconButton>
-          <IconButton title="Full screen" onClick={fullscreen}><Maximize2 size={15} /></IconButton>
+          <IconButton title="Toggle side bar" active={visible.left} onClick={() => toggle('left')}><IconSideBar /></IconButton>
+          <IconButton title="Toggle panel" active={visible.bottom} onClick={() => toggle('bottom')}><IconPanel /></IconButton>
+          <IconButton title="Toggle inspector" active={visible.right} onClick={() => toggle('right')}><IconInspector /></IconButton>
+          <IconButton title="Full screen" onClick={fullscreen}><IconFullScreen /></IconButton>
         </div>
       </header>
 
@@ -249,10 +252,10 @@ export function Workbench(p: WorkbenchProps) {
         {/* left box: activity bar and side bar share one frame */}
         <div className={`${panel} h-full shrink-0 flex`} style={visible.left ? { width: sizes.left + 48 } : undefined}>
           <nav className="w-[48px] shrink-0 flex flex-col items-center gap-1 pt-2 font-sans" aria-label="Activity bar">
-            <IconButton title="Controls" active={visible.left} onClick={() => toggle('left')}><SlidersHorizontal size={18} /></IconButton>
-            <IconButton title="Neighbours inspector" active={visible.right} onClick={() => toggle('right')}><Users size={18} /></IconButton>
-            <IconButton title="Metrics panel" active={visible.bottom} onClick={() => toggle('bottom')}><PanelBottom size={18} /></IconButton>
-            <IconButton title="Import from the Embedding Projector" onClick={p.onImportClick}><Upload size={18} /></IconButton>
+            <IconButton title="Controls" active={visible.left} onClick={() => toggle('left')}><IconControls size={18} /></IconButton>
+            <IconButton title="Neighbours inspector" active={visible.right} onClick={() => toggle('right')}><IconNeighbours size={18} /></IconButton>
+            <IconButton title="Metrics panel" active={visible.bottom} onClick={() => toggle('bottom')}><IconMetrics size={18} /></IconButton>
+            <IconButton title="Import from the Embedding Projector" onClick={p.onImportClick}><IconImport size={18} /></IconButton>
           </nav>
           {visible.left && (
             <div className="h-full flex-1 min-w-0 flex border-l border-[#111111]" data-region="sidebar-left">

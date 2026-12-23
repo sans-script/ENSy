@@ -1,5 +1,5 @@
 import React from 'react';
-import { Sliders } from 'lucide-react';
+import { IconControls } from './icons';
 import { Algorithm, ColorLayer, ExternalDataset, ModelKey } from '../types';
 import type { PerfSample } from './SpaceVisualizer';
 import { Dropdown } from './Dropdown';
@@ -334,7 +334,7 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({
           <div className="flex flex-col gap-1.5 mb-4">
             <div className="flex justify-between text-xs font-semibold text-[#111111]">
               <span className="flex items-center gap-1">
-                <Sliders className="w-3.5 h-3.5 text-[#111111]" />
+                <IconControls size={14} className="text-[#111111]" />
                 Field of View (FOV)
               </span>
               <span className="font-times-numbers font-bold text-black text-[14px]">{fov}</span>
