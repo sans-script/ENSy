@@ -14,6 +14,7 @@ on:
     paths:
       - ".github/workflows/fingerprint.yml"
       - "scripts/tsne_stages.py"
+      - "scripts/tsne_trace.py"
       - "scripts/layout_fingerprint.py"
 
 permissions:
@@ -39,6 +40,8 @@ jobs:
           pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
           pip install -r requirements.txt
       - name: t-SNE stages
-        run: python scripts/tsne_stages.py ${{ inputs.model || 'gemma2' }} 2>&1 | grep -v -i warn
+        run: |
+          python scripts/tsne_stages.py ${{ inputs.model || 'gemma2' }} 2>&1 | grep -v -i warn
+          python scripts/tsne_trace.py ${{ inputs.model || 'gemma2' }} 2>&1 | grep -v -i warn
       - name: Layout fingerprints
         run: python scripts/layout_fingerprint.py .cache/embeddings 2>&1 | grep -v -i warn
