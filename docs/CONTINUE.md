@@ -72,14 +72,16 @@ Paused because the notebook "alex" is on battery (12%). Work branch: `dev`.
    GPT-2 4,916; Qwen base 4,860; Gemma v1 5,256; OLMo 1B 4,601; SmolLM2 4,812;
    BLOOM 3,986. Any five without BLOOM, and plan B, give 438; BLOOM costs two
    function words. Tying is true for all six. Decision: six models, N = 432.**
-   Context column: config `max_position_embeddings` is a position limit, not
-   always the training sequence length (GPT-2 1,024; Qwen 32,768; Gemma 8,192;
-   OLMo 2,048; SmolLM2 8,192). BLOOM has no such field: ALiBi biases attention by
-   distance instead of adding position embeddings (BLOOM paper Sec. 3.2.3); the
-   model card gives training sequences of 2,048 tokens (checked for the 176B card;
-   confirm for 560M). Report "training sequence length" from papers/cards instead.
-   BLOOM also applies a LayerNorm right after the embedding layer: the rows studied
-   are before it (same treatment as BERT's word-piece table).
+   Training sequence length (from papers/cards, checked 23 Dec):
+   GPT-2 1,024; Qwen 2.5 4,096 then 32,768 in the final pre-training stage
+   (Qwen2.5 report Sec. 3.3); Gemma v1 8,192 (Gemma report); OLMo 1B 2,048 (config;
+   confirm in paper); SmolLM2 2,048 extended to 8,192 at the end of pre-training
+   (SmolLM2 paper Sec. 4.6, described for the 1.7B; the 360M config says 8,192;
+   confirm for 360M); BLOOM 560M 2,048 (model card; ALiBi, no position table).
+   Vocabulary vs embedding rows: OLMo tokenizer 50,280 vs 50,304 rows; BLOOM
+   tokenizer 250,680 (card) vs 250,880 rows (padding rows are never looked up).
+   BLOOM applies a LayerNorm right after the embedding layer (StableEmbedding):
+   the rows studied are before it (same treatment as BERT's word-piece table).
    Re-run the probe with the pinned transformers 5.27 and fixed revisions when
    the specs go into ensy/models.py.
    Rejected and why: Llama 3 8B / Mistral 7B (untied and 7-8B, confound tying with
