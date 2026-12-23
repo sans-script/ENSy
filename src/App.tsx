@@ -444,6 +444,12 @@ export default function App() {
     <Workbench
       commandText={commandText}
       onImportClick={() => setImportOpen(true)}
+      onNewTab={() => {
+        // open the first projection of the current model that has no tab yet
+        const order: Algorithm[] = ['umap', 'tsne', 'tsne_p30', 'pca', 'isomap', 'pca_nc'];
+        const next = order.find((a) => !tabs.some((t) => t.model === modelKey && t.alg === a));
+        if (next) setProjectionType(next);
+      }}
       tabs={tabs.map((t) => ({ id: `${t.model}|${t.alg}`, label: tabLabel(t.model, t.alg) }))}
       activeTab={activeTabId}
       onSelectTab={(id) => {

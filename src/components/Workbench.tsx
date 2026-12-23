@@ -1,5 +1,5 @@
 import { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
-import { Maximize2, PanelBottom, PanelLeft, PanelRight, Search, SlidersHorizontal, Upload, Users, X } from 'lucide-react';
+import { Maximize2, Orbit, Plus, PanelBottom, PanelLeft, PanelRight, Search, SlidersHorizontal, Upload, Users, X } from 'lucide-react';
 
 /** Layout in the manner of a code editor, after docs/design/panel-layout-sketch.png:
  *  separate framed boxes (activity bar with side bar, editor with tabs, bottom
@@ -93,6 +93,93 @@ function IconButton({ title, active, onClick, children }: { title: string; activ
   );
 }
 
+const TAB_BG = '#fcfcfc'; // same as the editor below, so the active tab merges with it
+const STRIP_BG = '#e3e3e3';
+
+/** Tab strip in the manner of Google Chrome: the active tab takes the colour of the
+ *  content below and curves out into it at its base; inactive tabs have no
+ *  background and are separated by thin dividers; tabs share the width and shrink;
+ *  a "+" button follows the last tab. */
+function ChromeTabs({ tabs, activeTab, onSelectTab, onCloseTab, onNewTab }: {
+  tabs: EditorTab[]; activeTab: string; onSelectTab: (id: string) => void; onCloseTab: (id: string) => void; onNewTab: () => void;
+}) {
+  const activeIndex = tabs.findIndex((t) => t.id === activeTab);
+  const foot = (side: 'left' | 'right') => ({
+    position: 'absolute' as const,
+    bottom: 0,
+    [side]: -8,
+    width: 8,
+    height: 8,
+    background: `radial-gradient(circle at ${side === 'left' ? '0 0' : '100% 0'}, transparent 7.5px, ${TAB_BG} 8px)`,
+  });
+  return (
+    <div className="h-[38px] shrink-0 flex items-end pl-[10px] pr-2 pt-[6px] font-sans" style={{ background: STRIP_BG }} role="tablist">
+      {tabs.map((t, i) => {
+        const active = i === activeIndex;
+        // Chrome hides the divider next to the active tab
+        const divider = !active && i !== activeIndex - 1 && i !== tabs.length - 1;
+        return (
+          <div
+            key={t.id}
+            role="tab"
+            aria-selected={active}
+            title={t.label}
+            onClick={() => onSelectTab(t.id)}
+            onMouseDown={(e) => {
+              if (e.button === 1) {
+                e.preventDefault();
+                if (tabs.length > 1) onCloseTab(t.id);
+              }
+            }}
+            className={
+              'group relative h-[32px] min-w-[56px] max-w-[240px] flex-1 flex items-center gap-2 pl-3 pr-1.5 text-[12px] rounded-t-[8px] cursor-default ' +
+              (active ? 'text-black z-10' : 'text-[#3c3c3c] hover:bg-[#d4d4d4]/70')
+            }
+            style={active ? { background: TAB_BG } : undefined}
+          >
+            {active && (
+              <>
+                <span style={foot('left')} />
+                <span style={foot('right')} />
+              </>
+            )}
+            <Orbit size={14} className="shrink-0 text-[#555]" />
+            <span
+              className="flex-1 min-w-0 overflow-hidden whitespace-nowrap"
+              style={{ maskImage: 'linear-gradient(to right, black 80%, transparent)', WebkitMaskImage: 'linear-gradient(to right, black 80%, transparent)' }}
+            >
+              {t.label}
+            </span>
+            {tabs.length > 1 && (
+              <button
+                type="button"
+                aria-label={`Close ${t.label}`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onCloseTab(t.id);
+                }}
+                className="shrink-0 w-[18px] h-[18px] flex items-center justify-center rounded-full text-[#444] hover:bg-[#c8c8c8] hover:text-black"
+              >
+                <X size={12} strokeWidth={2.2} />
+              </button>
+            )}
+            {divider && <span className="absolute right-0 top-[8px] h-[16px] w-px bg-[#9a9a9a] group-hover:opacity-0" />}
+          </div>
+        );
+      })}
+      <button
+        type="button"
+        title="New tab: next projection of this model"
+        aria-label="New tab"
+        onClick={onNewTab}
+        className="ml-1 mb-[4px] w-[28px] h-[28px] shrink-0 flex items-center justify-center rounded-full text-[#444] hover:bg-[#d0d0d0] hover:text-black"
+      >
+        <Plus size={16} />
+      </button>
+    </div>
+  );
+}
+
 export interface EditorTab {
   id: string;
   label: string;
@@ -109,6 +196,7 @@ export interface WorkbenchProps {
   onSelectTab: (id: string) => void;
   onCloseTab: (id: string) => void;
   onImportClick: () => void;
+  onNewTab: () => void;
 }
 
 export function Workbench(p: WorkbenchProps) {
@@ -177,38 +265,7 @@ export function Workbench(p: WorkbenchProps) {
         {/* editor column: editor box, then the panel box below it */}
         <div className="flex-1 min-w-0 flex flex-col">
           <main className={`${panel} flex-1 min-h-0 flex flex-col`}>
-            <div className="h-[32px] shrink-0 flex items-end gap-0.5 px-1 border-b border-[#111111] font-sans overflow-x-auto" role="tablist">
-              {p.tabs.map((t) => {
-                const active = t.id === p.activeTab;
-                return (
-                  <div
-                    key={t.id}
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => p.onSelectTab(t.id)}
-                    className={
-                      'h-[27px] -mb-px flex items-center gap-1.5 pl-2.5 pr-1 text-[12px] rounded-t-[5px] border cursor-pointer whitespace-nowrap ' +
-                      (active ? 'bg-[#fcfcfc] border-[#111111] border-b-[#fcfcfc] text-black' : 'bg-[#f1f1f1] border-[#cfcfcf] border-b-[#111111] text-[#555] hover:text-black')
-                    }
-                  >
-                    <span>{t.label}</span>
-                    {p.tabs.length > 1 && (
-                      <button
-                        type="button"
-                        aria-label={`Close ${t.label}`}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          p.onCloseTab(t.id);
-                        }}
-                        className="w-[18px] h-[18px] flex items-center justify-center rounded-[3px] text-[#777] hover:bg-[#e4e4e4] hover:text-black"
-                      >
-                        <X size={12} />
-                      </button>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
+            <ChromeTabs tabs={p.tabs} activeTab={p.activeTab} onSelectTab={p.onSelectTab} onCloseTab={p.onCloseTab} onNewTab={p.onNewTab} />
             <div className="flex-1 min-h-0 relative overflow-hidden" data-region="viewport">
               {p.editor}
             </div>
