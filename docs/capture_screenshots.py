@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from pathlib import Path
 
 from PIL import Image
@@ -176,7 +177,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--base-url", default="http://127.0.0.1:3000/")
     ap.add_argument("--out", type=Path, default=Path(__file__).resolve().parent / "screenshots")
-    ap.add_argument("--channel", default="msedge", help="browser channel ('' for bundled Chromium)")
+    ap.add_argument("--channel", default="msedge" if os.name == "nt" else "",
+                    help="browser channel ('' for bundled Chromium; default: Edge on Windows)")
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
 
@@ -243,7 +245,7 @@ def main():
         # on a white page the card's hard drop shadow reads as a stray border, and the
         # translucent card would let the scene show through
         hi.add_style_tag(content=r"div.absolute.bottom-\[16px\].right-\[16px\]{box-shadow:none !important;background:#ffffff !important}")
-        th.panel("fig08_metrics_panel", "div.absolute.bottom-\\[16px\\].right-\\[16px\\]", scale=4)
+        th.panel("fig08_metrics_panel", "[data-region=\"panel\"]", scale=4)
         hi.close()
 
         print("[7] camera modes")
