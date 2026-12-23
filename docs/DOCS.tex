@@ -1581,10 +1581,12 @@ positive sign is not robust to the gradient approximation. A statement
 such as ``t-SNE tears the embedding space'' is therefore a statement
 about a hyperparameter as much as about the algorithm; both values lie in
 the range recommended by the method's authors, so the defensible report
-is the pair. Low perplexity also ejected single words far from the cloud
-(Figs.~\ref{fig:projections-gemma}, \ref{fig:umap-models} and the
-repository figures); the ejected words in GPT-2 and BERT are among the
-strongest hubs of the original space. One such point dominates the
+is the pair. In BERT, low perplexity also ejected one word far from the
+cloud: \emph{disclosed}, 11.4 times the layout's median radius from its
+centre, is the strongest hub of the original space (in the 10-NN lists
+of 177 of the 438 words); in every other t-SNE layout the farthest word
+lies at most 1.9 times the median radius away
+(\texttt{scripts/sign\_and\_outliers.py}). Such a point dominates the
 Pearson density correlation and the stress of its layout, which is why
 the Spearman version is reported first.
 
@@ -1670,9 +1672,11 @@ its opposite become the same state and the sign of the cosine is lost.
 Neighbourhoods built from fidelities can differ from the cosine
 neighbourhoods analysed in this paper only through pairs with negative
 cosine; for the 438 words studied here, ranking by \(\cos^2\theta\)
-instead of \(\cos\theta\) leaves at least 97\% of the 10 nearest
-neighbours unchanged in every model, so the effect would be small on these
-data. A controlled comparison on
+instead of \(\cos\theta\) keeps on average at least 97.5\% of the 10
+nearest neighbours in every model (all of them in GPT-2, BERT and
+ModernBERT), but in Gemma 2 one word keeps none of its ten
+(\texttt{scripts/sign\_and\_outliers.py}), so the effect is small on
+average and not negligible for single words. A controlled comparison on
 a quantum simulator is left as future work.
 
 \subsection{Scope and limitations}\label{sec:limitations}
