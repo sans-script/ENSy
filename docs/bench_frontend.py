@@ -62,7 +62,7 @@ def import_synthetic(base: str, n: int, seed: int = 0) -> tuple[str, list[str]]:
 
 
 def run(url: str, seconds: float, headless: bool, gpu: bool, profile: bool = False,
-        tokens: list[str] | None = None) -> dict:
+        tokens: list[str] | None = None, channel: str | None = None) -> dict:
     from playwright.sync_api import sync_playwright
 
     # ANGLE over EGL: the GPU driver when there is one; on headless Linux/WSL
@@ -74,7 +74,8 @@ def run(url: str, seconds: float, headless: bool, gpu: bool, profile: bool = Fal
                 else ["--use-gl=angle", "--use-angle=gl-egl", "--ignore-gpu-blocklist", "--enable-gpu"])
     args = gpu_args if gpu else []
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=headless, args=args)
+        browser = p.chromium.launch(headless=headless, args=args, **({"channel": channel} if channel else {}))
+        browser_version = f"{channel or 'chromium'} {browser.version}"
         page = browser.new_page(viewport={"width": 1600, "height": 900})
         page.goto(url, wait_until="domcontentloaded")
         # the viewer exposes __focusCamera once a projection is loaded
@@ -118,6 +119,7 @@ def run(url: str, seconds: float, headless: bool, gpu: bool, profile: bool = Fal
 
     return {
         "url": url,
+        "browser": browser_version,
         "seconds": round(elapsed, 2),
         "webgl_renderer": renderer,
         "fps": round((f1 - f0) / elapsed, 1),
@@ -152,6 +154,7 @@ def main(argv=None):
     ap.add_argument("--no-gpu", action="store_true", help="do not ask Chromium for GPU rasterisation")
     ap.add_argument("--json", default=None, help="write the runs to this file")
     ap.add_argument("--profile", action="store_true", help="also report the hottest JS functions (self time)")
+    ap.add_argument("--channel", default=None, help="installed browser instead of Playwright's Chromium (msedge, chrome)")
     ap.add_argument("--import-n", type=int, default=None, help="measure a synthetic imported dataset of N points")
     args = ap.parse_args(argv)
     url, tokens = args.url, None
@@ -164,7 +167,8 @@ def main(argv=None):
         tokens = words[:: max(1, len(words) // 8)][:8]
     runs = []
     for k in range(args.repeat):
-        r = run(url, args.seconds, headless=not args.headed, gpu=not args.no_gpu, profile=args.profile, tokens=tokens)
+        r = run(url, args.seconds, headless=not args.headed, gpu=not args.no_gpu, profile=args.profile, tokens=tokens,
+                channel=args.channel)
         r["n_points"] = args.import_n
         print(json.dumps(r), flush=True)
         runs.append(r)
