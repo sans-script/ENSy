@@ -27,7 +27,7 @@ pytest-playwright==0.5.2
 pytest-asyncio==0.24.0
 httpx==0.28.1  # FastAPI TestClient (tests/test_interop_api.py)
 playwright==1.48.0
-Pillow==11.0.0
+Pillow==13.0.0
 pixelmatch==0.3.0
 # ─── Documentation ───────────────────────────────────────────
 # docs/build_pdf.py downloads Tectonic (LaTeX) into .tools/ on first use;
