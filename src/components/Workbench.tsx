@@ -84,7 +84,7 @@ function IconButton({ title, active, onClick, children }: { title: string; activ
       aria-pressed={active}
       onClick={onClick}
       className={
-        'w-9 h-9 flex items-center justify-center rounded-[5px] ' +
+        'w-9 h-9 flex items-center justify-center rounded-[2px] ' +
         (active ? 'text-black bg-[#ececec]' : 'text-[#666] hover:text-black hover:bg-[#f0f0f0]')
       }
     >
@@ -244,6 +244,8 @@ export function Workbench(p: WorkbenchProps) {
   }, []);
   const toggle = useCallback((key: keyof Visible) => setVisible((v) => ({ ...v, [key]: !v[key] })), []);
 
+  // Panels: 6 px radius. Elements nested in a panel follow concentric corners,
+  // r_inner = r_outer - inset (6 - 6 for the activity-bar buttons), floored at 2 px.
   const panel = 'bg-white border border-[#111111] rounded-[6px] overflow-hidden';
   const fullscreen = () => {
     try {
