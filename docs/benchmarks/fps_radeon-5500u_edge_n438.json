@@ -1,0 +1,44 @@
+[
+ {
+  "url": "http://127.0.0.1:3100/?model=qwen&algorithm=umap",
+  "browser": "msedge 159.0.4402.78",
+  "seconds": 15.27,
+  "webgl_renderer": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "fps": 62.6,
+  "main_thread_busy_ms_per_s": 897.4,
+  "script_ms_per_s": 349.5,
+  "layout_ms_per_s": 49.3,
+  "style_recalc_ms_per_s": 108.3,
+  "layouts_per_s": 83.0,
+  "app_renders_per_s": 29.1,
+  "n_points": null
+ },
+ {
+  "url": "http://127.0.0.1:3100/?model=qwen&algorithm=umap",
+  "browser": "msedge 159.0.4402.78",
+  "seconds": 15.32,
+  "webgl_renderer": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "fps": 63.0,
+  "main_thread_busy_ms_per_s": 896.3,
+  "script_ms_per_s": 343.5,
+  "layout_ms_per_s": 49.2,
+  "style_recalc_ms_per_s": 108.5,
+  "layouts_per_s": 83.1,
+  "app_renders_per_s": 29.4,
+  "n_points": null
+ },
+ {
+  "url": "http://127.0.0.1:3100/?model=qwen&algorithm=umap",
+  "browser": "msedge 159.0.4402.78",
+  "seconds": 15.28,
+  "webgl_renderer": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "fps": 63.6,
+  "main_thread_busy_ms_per_s": 889.9,
+  "script_ms_per_s": 356.1,
+  "layout_ms_per_s": 47.7,
+  "style_recalc_ms_per_s": 105.1,
+  "layouts_per_s": 84.3,
+  "app_renders_per_s": 29.7,
+  "n_points": null
+ }
+]
