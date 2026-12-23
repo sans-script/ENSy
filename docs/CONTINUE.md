@@ -61,15 +61,21 @@ Paused because the notebook "alex" is on battery (12%). Work branch: `dev`.
    |---|---|---|---|---|---|
    | 1 | `openai-community/gpt2` | OpenAI | WebText | byte-level BPE, 50,257 | yes (checked) |
    | 2 | `Qwen/Qwen2.5-0.5B` (base, replaces Instruct) | Alibaba | own corpus | BPE, 151k | yes (checked) |
-   | 3 | `google/gemma-2b` (Gemma v1, replaces distilled Gemma 2) | Google | own corpus | SentencePiece, 256k | to confirm (gated config) |
+   | 3 | `google/gemma-2b` (Gemma v1, replaces distilled Gemma 2) | Google | own corpus | SentencePiece, 256k | yes (AutoConfig, 23 Dec) |
    | 4 | `allenai/OLMo-1B-hf` | AI2 | Dolma (open) | GPT-NeoX-derived, 50,304 | yes (`tie_word_embeddings: true` in the -hf config; the native `allenai/OLMo-1B` config calls it `weight_tying`; paper Table 1) |
    | 5 | `HuggingFaceTB/SmolLM2-360M` | Hugging Face | FineWeb-Edu, DCLM, The Stack, others | own, 49,152 | yes (config) |
-   | 6 | `bigscience/bloom-560m` | BigScience | ROOTS (open; 1.61 TB, 46 natural + 13 programming languages, BLOOM paper Sec. 3.1) | own, 250,880 | to confirm (key absent; check class default) |
+   | 6 | `bigscience/bloom-560m` | BigScience | ROOTS (open; 1.61 TB, 46 natural + 13 programming languages, BLOOM paper Sec. 3.1) | own, 250,880 | yes (key absent in config.json; AutoConfig gives True, 23 Dec) |
 
-   Plan B (if Gemma v1 or BLOOM is not tied, or N is too small): 4 models,
-   GPT-2, Qwen 2.5 0.5B base, OLMo 1B, SmolLM2 360M.
-   First step of the next round: rebuild only the dataset with the 6 tokenizers and
-   check N, plus tying for Gemma v1 and BLOOM, before any other change.
+   **N check done (23 Dec, `scripts/probe_model_set.py` on the workstation,
+   transformers 4.49, latest revisions): the six-model set gives N = 432
+   (144 per category; function words still bind). Single-token PTB forms per model:
+   GPT-2 4,916; Qwen base 4,860; Gemma v1 5,256; OLMo 1B 4,601; SmolLM2 4,812;
+   BLOOM 3,986. Any five without BLOOM, and plan B, give 438; BLOOM costs two
+   function words. Tying is true for all six. Decision: six models, N = 432.**
+   Training context from config: GPT-2 1,024; Qwen 32,768; Gemma 8,192; OLMo 2,048;
+   SmolLM2 8,192; BLOOM not recorded in its config (descriptive column only).
+   Re-run the probe with the pinned transformers 5.27 and fixed revisions when
+   the specs go into ensy/models.py.
    Rejected and why: Llama 3 8B / Mistral 7B (untied and 7-8B, confound tying with
    scale; Mistral's 32k vocabulary shrinks N), OLMo 2 1B (untied), Llama 3.2 1B
    (distilled), Gemma 2 2B (distilled), XLNet (permutation LM), encoders and Mamba
