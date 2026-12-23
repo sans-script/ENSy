@@ -139,10 +139,11 @@ const STRIP_BG = '#ffffff';
  *  a "+" button follows the last tab. */
 // The side bars' heading rule sits 44 px below the top of their frame (18 px padding,
 // a 21 px line of 14 px type, 4 px padding, 1 px rule); the editor's tab baseline is
-// placed at the same height so the three rules line up across the window.
+// placed at the same height so the three rules line up across the window; the
+// bottom panel's strip uses the same height, so both tab rows have the same top gap.
 const HEADING_RULE = 44;
 
-function ChromeTabs({ tabs, activeTab, onSelectTab, onCloseTab, onNewTab, icon = true, maxWidth = 240, height = 38 }: {
+function ChromeTabs({ tabs, activeTab, onSelectTab, onCloseTab, onNewTab, icon = true, maxWidth = 240, height = HEADING_RULE }: {
   tabs: EditorTab[]; activeTab: string; onSelectTab: (id: string) => void;
   onCloseTab?: (id: string) => void; onNewTab?: () => void; icon?: boolean; maxWidth?: number; height?: number;
 }) {
