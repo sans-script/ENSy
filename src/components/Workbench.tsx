@@ -1,9 +1,9 @@
 import { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
-import { PanelBottom, PanelLeft, PanelRight, Search, SlidersHorizontal, Upload, Users, X } from 'lucide-react';
+import { Maximize2, PanelBottom, PanelLeft, PanelRight, Search, SlidersHorizontal, Upload, Users, X } from 'lucide-react';
 
-/** Layout in the manner of a code editor: title bar with a central command box,
- *  activity bar, resizable side bars, an editor area with tabs and a resizable
- *  bottom panel. Sizes and visibility are remembered per browser (best effort). */
+/** Layout in the manner of a code editor, after docs/design/panel-layout-sketch.png:
+ *  separate framed boxes (activity bar with side bar, editor with tabs, bottom
+ *  panel, inspector) with the resize handles in the gaps between them. Sizes and visibility are remembered per browser (best effort). */
 
 type Sizes = { left: number; right: number; bottom: number };
 type Visible = { left: boolean; right: boolean; bottom: boolean };
@@ -62,11 +62,11 @@ function Sash({ axis, onDrag, label }: { axis: 'x' | 'y'; onDrag: (delta: number
       onPointerUp={end}
       onPointerCancel={end}
       className={
-        'group relative shrink-0 flex items-center justify-center bg-[#fcfcfc] hover:bg-[#e8e8e8] ' +
-        (axis === 'x' ? 'w-[7px] cursor-col-resize flex-col' : 'h-[7px] cursor-row-resize flex-row')
+        'group relative shrink-0 flex items-center justify-center ' +
+        (axis === 'x' ? 'w-[10px] cursor-col-resize flex-col' : 'h-[10px] cursor-row-resize flex-row')
       }
     >
-      <span className={'flex gap-[2px] text-[#888] ' + (axis === 'x' ? 'flex-col' : 'flex-row')}>
+      <span className={'flex gap-[2px] text-[#777] group-hover:text-black ' + (axis === 'x' ? 'flex-col' : 'flex-row')}>
         <i className="block w-[3px] h-[3px] rounded-full bg-current" />
         <i className="block w-[3px] h-[3px] rounded-full bg-current" />
         <i className="block w-[3px] h-[3px] rounded-full bg-current" />
@@ -124,11 +124,21 @@ export function Workbench(p: WorkbenchProps) {
   }, []);
   const toggle = useCallback((key: keyof Visible) => setVisible((v) => ({ ...v, [key]: !v[key] })), []);
 
+  const panel = 'bg-[#fcfcfc] border border-[#111111] rounded-[6px] overflow-hidden';
+  const fullscreen = () => {
+    try {
+      if (document.fullscreenElement) void document.exitFullscreen();
+      else void document.documentElement.requestFullscreen();
+    } catch {
+      /* not allowed here */
+    }
+  };
+
   return (
-    <div className="flex flex-col w-screen h-screen overflow-hidden bg-[#fcfcfc] font-serif antialiased select-none text-[#111111]">
-      {/* title bar */}
-      <header className="h-[38px] shrink-0 flex items-center border-b border-[#111111] px-3 font-sans">
-        <span className="font-serif font-bold tracking-[0.5px] text-[14px] w-[160px]">ENSy</span>
+    <div className="flex flex-col w-screen h-screen overflow-hidden bg-[#ececec] font-serif antialiased select-none text-[#111111] px-[8px] pb-[8px]">
+      {/* title bar: central command box, layout controls on the right */}
+      <header className="h-[40px] shrink-0 flex items-center px-2 font-sans">
+        <span className="font-serif font-bold tracking-[0.5px] text-[14px] w-[180px]">ENSy</span>
         <div className="flex-1 flex justify-center">
           <div
             className="w-[min(520px,60%)] h-[26px] flex items-center gap-2 px-2.5 border border-[#111111] rounded-[4px] bg-white text-[12.5px] text-[#333] truncate"
@@ -139,73 +149,75 @@ export function Workbench(p: WorkbenchProps) {
             <span className="truncate">{p.commandText}</span>
           </div>
         </div>
-        <div className="w-[160px] flex justify-end gap-0.5">
+        <div className="w-[180px] flex justify-end gap-0.5">
           <IconButton title="Toggle side bar" active={visible.left} onClick={() => toggle('left')}><PanelLeft size={16} /></IconButton>
           <IconButton title="Toggle panel" active={visible.bottom} onClick={() => toggle('bottom')}><PanelBottom size={16} /></IconButton>
           <IconButton title="Toggle inspector" active={visible.right} onClick={() => toggle('right')}><PanelRight size={16} /></IconButton>
+          <IconButton title="Full screen" onClick={fullscreen}><Maximize2 size={15} /></IconButton>
         </div>
       </header>
 
       <div className="flex flex-1 min-h-0">
-        {/* activity bar */}
-        <nav className="w-[48px] shrink-0 border-r border-[#111111] flex flex-col items-center gap-1 pt-2 font-sans" aria-label="Activity bar">
-          <IconButton title="Controls" active={visible.left} onClick={() => toggle('left')}><SlidersHorizontal size={18} /></IconButton>
-          <IconButton title="Neighbours inspector" active={visible.right} onClick={() => toggle('right')}><Users size={18} /></IconButton>
-          <IconButton title="Metrics panel" active={visible.bottom} onClick={() => toggle('bottom')}><PanelBottom size={18} /></IconButton>
-          <IconButton title="Import from the Embedding Projector" onClick={p.onImportClick}><Upload size={18} /></IconButton>
-        </nav>
-
-        {visible.left && (
-          <>
-            <div className="h-full shrink-0 flex" style={{ width: sizes.left }} data-region="sidebar-left">
+        {/* left box: activity bar and side bar share one frame */}
+        <div className={`${panel} h-full shrink-0 flex`} style={visible.left ? { width: sizes.left + 48 } : undefined}>
+          <nav className="w-[48px] shrink-0 flex flex-col items-center gap-1 pt-2 font-sans" aria-label="Activity bar">
+            <IconButton title="Controls" active={visible.left} onClick={() => toggle('left')}><SlidersHorizontal size={18} /></IconButton>
+            <IconButton title="Neighbours inspector" active={visible.right} onClick={() => toggle('right')}><Users size={18} /></IconButton>
+            <IconButton title="Metrics panel" active={visible.bottom} onClick={() => toggle('bottom')}><PanelBottom size={18} /></IconButton>
+            <IconButton title="Import from the Embedding Projector" onClick={p.onImportClick}><Upload size={18} /></IconButton>
+          </nav>
+          {visible.left && (
+            <div className="h-full flex-1 min-w-0 flex border-l border-[#111111]" data-region="sidebar-left">
               {p.left}
             </div>
-            <Sash axis="x" label="Resize side bar" onDrag={(d) => resize('left', d)} />
-          </>
-        )}
+          )}
+        </div>
+        {visible.left ? <Sash axis="x" label="Resize side bar" onDrag={(d) => resize('left', d)} /> : <div className="w-[10px] shrink-0" />}
 
-        {/* editor column */}
-        <main className="flex-1 min-w-0 flex flex-col border-x border-[#111111]">
-          <div className="h-[32px] shrink-0 flex items-end gap-0.5 px-1 border-b border-[#111111] font-sans overflow-x-auto" role="tablist">
-            {p.tabs.map((t) => {
-              const active = t.id === p.activeTab;
-              return (
-                <div
-                  key={t.id}
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => p.onSelectTab(t.id)}
-                  className={
-                    'h-[27px] flex items-center gap-1.5 pl-2.5 pr-1 text-[12px] rounded-t-[4px] border border-b-0 cursor-pointer whitespace-nowrap ' +
-                    (active ? 'bg-white border-[#111111] text-black' : 'bg-[#f3f3f3] border-[#cfcfcf] text-[#555] hover:text-black')
-                  }
-                >
-                  <span>{t.label}</span>
-                  {p.tabs.length > 1 && (
-                    <button
-                      type="button"
-                      aria-label={`Close ${t.label}`}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        p.onCloseTab(t.id);
-                      }}
-                      className="w-[18px] h-[18px] flex items-center justify-center rounded-[3px] text-[#777] hover:bg-[#e4e4e4] hover:text-black"
-                    >
-                      <X size={12} />
-                    </button>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-          <div className="flex-1 min-h-0 relative overflow-hidden" data-region="viewport">
-            {p.editor}
-          </div>
+        {/* editor column: editor box, then the panel box below it */}
+        <div className="flex-1 min-w-0 flex flex-col">
+          <main className={`${panel} flex-1 min-h-0 flex flex-col`}>
+            <div className="h-[32px] shrink-0 flex items-end gap-0.5 px-1 border-b border-[#111111] font-sans overflow-x-auto" role="tablist">
+              {p.tabs.map((t) => {
+                const active = t.id === p.activeTab;
+                return (
+                  <div
+                    key={t.id}
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => p.onSelectTab(t.id)}
+                    className={
+                      'h-[27px] -mb-px flex items-center gap-1.5 pl-2.5 pr-1 text-[12px] rounded-t-[5px] border cursor-pointer whitespace-nowrap ' +
+                      (active ? 'bg-[#fcfcfc] border-[#111111] border-b-[#fcfcfc] text-black' : 'bg-[#f1f1f1] border-[#cfcfcf] border-b-[#111111] text-[#555] hover:text-black')
+                    }
+                  >
+                    <span>{t.label}</span>
+                    {p.tabs.length > 1 && (
+                      <button
+                        type="button"
+                        aria-label={`Close ${t.label}`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          p.onCloseTab(t.id);
+                        }}
+                        className="w-[18px] h-[18px] flex items-center justify-center rounded-[3px] text-[#777] hover:bg-[#e4e4e4] hover:text-black"
+                      >
+                        <X size={12} />
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+            <div className="flex-1 min-h-0 relative overflow-hidden" data-region="viewport">
+              {p.editor}
+            </div>
+          </main>
           {visible.bottom && (
             <>
               <Sash axis="y" label="Resize panel" onDrag={(d) => resize('bottom', -d)} />
-              <section className="shrink-0 flex flex-col border-t border-[#111111] font-sans" style={{ height: sizes.bottom }} data-region="panel">
-                <div className="h-[28px] shrink-0 flex items-center gap-3 px-3 border-b border-[#dddddd] text-[11px] uppercase tracking-wide">
+              <section className={`${panel} shrink-0 flex flex-col font-sans`} style={{ height: sizes.bottom }} data-region="panel">
+                <div className="h-[28px] shrink-0 flex items-center gap-3 px-3 border-b border-[#111111] text-[11px] uppercase tracking-wide">
                   {p.bottomTabs.map((t) => (
                     <button
                       key={t.id}
@@ -223,12 +235,12 @@ export function Workbench(p: WorkbenchProps) {
               </section>
             </>
           )}
-        </main>
+        </div>
 
         {visible.right && (
           <>
             <Sash axis="x" label="Resize inspector" onDrag={(d) => resize('right', -d)} />
-            <div className="h-full shrink-0 flex" style={{ width: sizes.right }} data-region="sidebar-right">
+            <div className={`${panel} h-full shrink-0 flex`} style={{ width: sizes.right }} data-region="sidebar-right">
               {p.right}
             </div>
           </>
