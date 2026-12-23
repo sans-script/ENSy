@@ -3,7 +3,7 @@
  "version": "2.1.2",
  "frozen": true,
  "note": null,
- "created_utc": "2026-10-02T19:17:29+00:00",
+ "created_utc": "2026-12-23T13:04:50+00:00",
  "source": "nltk.corpus.treebank (PTB WSJ sample)",
  "models": {
   "qwen": {
@@ -25,6 +25,16 @@
    "hf_id": "bert-base-uncased",
    "revision": "86b5e0934494bd15c9632b12f734a8a67f723594",
    "surface_form": "word"
+  },
+  "roberta": {
+   "hf_id": "FacebookAI/roberta-base",
+   "revision": "e2da8e2f811d1448a5b465c236feacd80ffbac7b",
+   "surface_form": "' '+word"
+  },
+  "modernbert": {
+   "hf_id": "answerdotai/ModernBERT-base",
+   "revision": "8949b909ec900327062f0ebf497f51aef5e6f0c8",
+   "surface_form": "' '+word"
   }
  },
  "rules": {
@@ -93,17 +103,19 @@
    "qwen": 932,
    "gpt2": 61,
    "gemma2": 4,
-   "bert": 267
+   "bert": 267,
+   "roberta": 0,
+   "modernbert": 135
   },
   "single_token_per_category": {
-   "content_noun": 2672,
-   "content_verb": 1710,
+   "content_noun": 2589,
+   "content_verb": 1658,
    "function_word": 146
   },
   "N": 438
  },
  "N": 438,
- "dataset_hash": "c2416895b5992cd74787e1c643bf48f83fe76e8d3536b2054d4b0e85ecaed596",
+ "dataset_hash": "ec2845ada9e996c0a2742bd98f2e03fbfc2e17401f6299d3d86c2111716d1baa",
  "items": [
   {
    "word": "action",
@@ -114,7 +126,9 @@
     "qwen": 1917,
     "gpt2": 2223,
     "gemma2": 3105,
-    "bert": 2895
+    "bert": 2895,
+    "roberta": 814,
+    "modernbert": 2250
    }
   },
   {
@@ -126,7 +140,9 @@
     "qwen": 993,
     "gpt2": 512,
     "gemma2": 835,
-    "bert": 4748
+    "bert": 4748,
+    "roberta": 2329,
+    "modernbert": 519
    }
   },
   {
@@ -138,7 +154,9 @@
     "qwen": 8567,
     "gpt2": 3662,
     "gemma2": 11588,
-    "bert": 3447
+    "bert": 3447,
+    "roberta": 942,
+    "modernbert": 5286
    }
   },
   {
@@ -150,7 +168,9 @@
     "qwen": 18237,
     "gpt2": 12499,
     "gemma2": 43279,
-    "bert": 12941
+    "bert": 12941,
+    "roberta": 2066,
+    "modernbert": 23960
    }
   },
   {
@@ -162,19 +182,9 @@
     "qwen": 30399,
     "gpt2": 13440,
     "gemma2": 49843,
-    "bert": 18288
-   }
-  },
-  {
-   "word": "appropriations",
-   "category": "content_noun",
-   "frequency": 26,
-   "category_share": 1.0,
-   "token_ids": {
-    "qwen": 92566,
-    "gpt2": 35081,
-    "gemma2": 99851,
-    "bert": 22713
+    "bert": 18288,
+    "roberta": 1066,
+    "modernbert": 26154
    }
   },
   {
@@ -186,7 +196,9 @@
     "qwen": 6073,
     "gpt2": 3331,
     "gemma2": 5681,
-    "bert": 2924
+    "bert": 2924,
+    "roberta": 827,
+    "modernbert": 4310
    }
   },
   {
@@ -198,7 +210,9 @@
     "qwen": 13959,
     "gpt2": 6341,
     "gemma2": 14183,
-    "bert": 5085
+    "bert": 5085,
+    "roberta": 1520,
+    "modernbert": 10907
    }
   },
   {
@@ -210,7 +224,9 @@
     "qwen": 14103,
     "gpt2": 8406,
     "gemma2": 12551,
-    "bert": 7226
+    "bert": 7226,
+    "roberta": 2311,
+    "modernbert": 12246
    }
   },
   {
@@ -222,7 +238,9 @@
     "qwen": 4031,
     "gpt2": 2855,
     "gemma2": 9350,
-    "bert": 3021
+    "bert": 3021,
+    "roberta": 1087,
+    "modernbert": 6007
    }
   },
   {
@@ -234,7 +252,9 @@
     "qwen": 4479,
     "gpt2": 3096,
     "gemma2": 4924,
-    "bert": 2604
+    "bert": 2604,
+    "roberta": 792,
+    "modernbert": 4450
    }
   },
   {
@@ -246,7 +266,9 @@
     "qwen": 10815,
     "gpt2": 6314,
     "gemma2": 12429,
-    "bert": 5416
+    "bert": 5416,
+    "roberta": 2175,
+    "modernbert": 5533
    }
   },
   {
@@ -258,7 +280,9 @@
     "qwen": 26363,
     "gpt2": 13100,
     "gemma2": 20345,
-    "bert": 9547
+    "bert": 9547,
+    "roberta": 3554,
+    "modernbert": 13403
    }
   },
   {
@@ -270,7 +294,9 @@
     "qwen": 2562,
     "gpt2": 1597,
     "gemma2": 2567,
-    "bert": 2449
+    "bert": 2449,
+    "roberta": 265,
+    "modernbert": 2136
    }
   },
   {
@@ -282,7 +308,9 @@
     "qwen": 6722,
     "gpt2": 3139,
     "gemma2": 6037,
-    "bert": 3007
+    "bert": 3007,
+    "roberta": 812,
+    "modernbert": 5347
    }
   },
   {
@@ -294,7 +322,9 @@
     "qwen": 1142,
     "gpt2": 1339,
     "gemma2": 2270,
-    "bert": 2553
+    "bert": 2553,
+    "roberta": 403,
+    "modernbert": 1083
    }
   },
   {
@@ -306,7 +336,9 @@
     "qwen": 8350,
     "gpt2": 5003,
     "gemma2": 9852,
-    "bert": 5356
+    "bert": 5356,
+    "roberta": 1055,
+    "modernbert": 7942
    }
   },
   {
@@ -318,7 +350,9 @@
     "qwen": 30191,
     "gpt2": 16059,
     "gemma2": 19563,
-    "bert": 16653
+    "bert": 16653,
+    "roberta": 3205,
+    "modernbert": 23903
    }
   },
   {
@@ -330,7 +364,9 @@
     "qwen": 21201,
     "gpt2": 8900,
     "gemma2": 24249,
-    "bert": 3472
+    "bert": 3472,
+    "roberta": 2243,
+    "modernbert": 16782
    }
   },
   {
@@ -342,7 +378,9 @@
     "qwen": 6757,
     "gpt2": 3877,
     "gemma2": 6256,
-    "bert": 3715
+    "bert": 3715,
+    "roberta": 1427,
+    "modernbert": 4179
    }
   },
   {
@@ -354,7 +392,9 @@
     "qwen": 10178,
     "gpt2": 4039,
     "gemma2": 8987,
-    "bert": 2708
+    "bert": 2708,
+    "roberta": 834,
+    "modernbert": 7015
    }
   },
   {
@@ -366,7 +406,9 @@
     "qwen": 5110,
     "gpt2": 2706,
     "gemma2": 6439,
-    "bert": 3316
+    "bert": 3316,
+    "roberta": 451,
+    "modernbert": 4413
    }
   },
   {
@@ -378,7 +420,9 @@
     "qwen": 2813,
     "gpt2": 1664,
     "gemma2": 3277,
-    "bert": 2194
+    "bert": 2194,
+    "roberta": 138,
+    "modernbert": 2567
    }
   },
   {
@@ -390,7 +434,9 @@
     "qwen": 4643,
     "gpt2": 2328,
     "gemma2": 11115,
-    "bert": 5142
+    "bert": 5142,
+    "roberta": 2212,
+    "modernbert": 4468
    }
   },
   {
@@ -402,7 +448,9 @@
     "qwen": 8086,
     "gpt2": 5103,
     "gemma2": 6584,
-    "bert": 2810
+    "bert": 2810,
+    "roberta": 1663,
+    "modernbert": 5140
    }
   },
   {
@@ -414,7 +462,9 @@
     "qwen": 5116,
     "gpt2": 2775,
     "gemma2": 7613,
-    "bert": 3206
+    "bert": 3206,
+    "roberta": 1355,
+    "modernbert": 3310
    }
   },
   {
@@ -426,7 +476,9 @@
     "qwen": 17080,
     "gpt2": 8592,
     "gemma2": 20078,
-    "bert": 8311
+    "bert": 8311,
+    "roberta": 3749,
+    "modernbert": 12712
    }
   },
   {
@@ -438,7 +490,9 @@
     "qwen": 7049,
     "gpt2": 3484,
     "gemma2": 6331,
-    "bert": 5366
+    "bert": 5366,
+    "roberta": 1042,
+    "modernbert": 4815
    }
   },
   {
@@ -450,7 +504,9 @@
     "qwen": 3146,
     "gpt2": 1499,
     "gemma2": 3170,
-    "bert": 2406
+    "bert": 2406,
+    "roberta": 247,
+    "modernbert": 2586
    }
   },
   {
@@ -462,7 +518,9 @@
     "qwen": 5473,
     "gpt2": 2184,
     "gemma2": 4624,
-    "bert": 2457
+    "bert": 2457,
+    "roberta": 461,
+    "modernbert": 1302
    }
   },
   {
@@ -474,7 +532,9 @@
     "qwen": 6310,
     "gpt2": 4297,
     "gemma2": 7138,
-    "bert": 6304
+    "bert": 6304,
+    "roberta": 916,
+    "modernbert": 6383
    }
   },
   {
@@ -486,7 +546,9 @@
     "qwen": 2849,
     "gpt2": 1528,
     "gemma2": 2705,
-    "bert": 2420
+    "bert": 2420,
+    "roberta": 360,
+    "modernbert": 1897
    }
   },
   {
@@ -498,7 +560,9 @@
     "qwen": 11636,
     "gpt2": 5057,
     "gemma2": 13040,
-    "bert": 7016
+    "bert": 7016,
+    "roberta": 1126,
+    "modernbert": 6735
    }
   },
   {
@@ -510,7 +574,9 @@
     "qwen": 7479,
     "gpt2": 3512,
     "gemma2": 5388,
-    "bert": 5157
+    "bert": 5157,
+    "roberta": 1077,
+    "modernbert": 4831
    }
   },
   {
@@ -522,7 +588,9 @@
     "qwen": 9292,
     "gpt2": 5011,
     "gemma2": 9888,
-    "bert": 2533
+    "bert": 2533,
+    "roberta": 1494,
+    "modernbert": 7811
    }
   },
   {
@@ -534,7 +602,9 @@
     "qwen": 7538,
     "gpt2": 3437,
     "gemma2": 8453,
-    "bert": 2472
+    "bert": 2472,
+    "roberta": 736,
+    "modernbert": 6423
    }
   },
   {
@@ -546,7 +616,9 @@
     "qwen": 12804,
     "gpt2": 7297,
     "gemma2": 10226,
-    "bert": 2407
+    "bert": 2407,
+    "roberta": 2757,
+    "modernbert": 9025
    }
   },
   {
@@ -558,7 +630,9 @@
     "qwen": 23681,
     "gpt2": 12042,
     "gemma2": 24261,
-    "bert": 16565
+    "bert": 16565,
+    "roberta": 1107,
+    "modernbert": 20375
    }
   },
   {
@@ -570,7 +644,9 @@
     "qwen": 8584,
     "gpt2": 3773,
     "gemma2": 9797,
-    "bert": 4610
+    "bert": 4610,
+    "roberta": 866,
+    "modernbert": 6982
    }
   },
   {
@@ -582,7 +658,9 @@
     "qwen": 835,
     "gpt2": 886,
     "gemma2": 1580,
-    "bert": 2203
+    "bert": 2203,
+    "roberta": 253,
+    "modernbert": 990
    }
   },
   {
@@ -594,7 +672,9 @@
     "qwen": 3110,
     "gpt2": 1672,
     "gemma2": 3287,
-    "bert": 2742
+    "bert": 2742,
+    "roberta": 1246,
+    "modernbert": 1650
    }
   },
   {
@@ -606,7 +686,9 @@
     "qwen": 10905,
     "gpt2": 4640,
     "gemma2": 14762,
-    "bert": 3237
+    "bert": 3237,
+    "roberta": 1031,
+    "modernbert": 9165
    }
   },
   {
@@ -618,7 +700,9 @@
     "qwen": 4399,
     "gpt2": 2121,
     "gemma2": 3881,
-    "bert": 2991
+    "bert": 2991,
+    "roberta": 1136,
+    "modernbert": 2965
    }
   },
   {
@@ -630,7 +714,9 @@
     "qwen": 12436,
     "gpt2": 6642,
     "gemma2": 13561,
-    "bert": 9883
+    "bert": 9883,
+    "roberta": 3154,
+    "modernbert": 8128
    }
   },
   {
@@ -642,7 +728,9 @@
     "qwen": 6915,
     "gpt2": 3734,
     "gemma2": 4948,
-    "bert": 2986
+    "bert": 2986,
+    "roberta": 2051,
+    "modernbert": 4030
    }
   },
   {
@@ -654,7 +742,9 @@
     "qwen": 7474,
     "gpt2": 4081,
     "gemma2": 7650,
-    "bert": 3813
+    "bert": 3813,
+    "roberta": 933,
+    "modernbert": 5882
    }
   },
   {
@@ -666,7 +756,9 @@
     "qwen": 18809,
     "gpt2": 9611,
     "gemma2": 18700,
-    "bert": 9786
+    "bert": 9786,
+    "roberta": 2566,
+    "modernbert": 16255
    }
   },
   {
@@ -678,7 +770,9 @@
     "qwen": 10514,
     "gpt2": 5153,
     "gemma2": 10202,
-    "bert": 5029
+    "bert": 5029,
+    "roberta": 1188,
+    "modernbert": 8064
    }
   },
   {
@@ -690,7 +784,9 @@
     "qwen": 36823,
     "gpt2": 25650,
     "gemma2": 54005,
-    "bert": 17795
+    "bert": 17795,
+    "roberta": 5060,
+    "modernbert": 36424
    }
   },
   {
@@ -702,7 +798,9 @@
     "qwen": 3033,
     "gpt2": 1230,
     "gemma2": 3838,
-    "bert": 2231
+    "bert": 2231,
+    "roberta": 168,
+    "modernbert": 2208
    }
   },
   {
@@ -714,7 +812,9 @@
     "qwen": 1874,
     "gpt2": 1448,
     "gemma2": 2778,
-    "bert": 2177
+    "bert": 2177,
+    "roberta": 333,
+    "modernbert": 1387
    }
   },
   {
@@ -726,7 +826,9 @@
     "qwen": 6513,
     "gpt2": 3349,
     "gemma2": 5115,
-    "bert": 3930
+    "bert": 3930,
+    "roberta": 434,
+    "modernbert": 3116
    }
   },
   {
@@ -738,7 +840,9 @@
     "qwen": 7911,
     "gpt2": 3739,
     "gemma2": 8316,
-    "bert": 3318
+    "bert": 3318,
+    "roberta": 1425,
+    "modernbert": 6021
    }
   },
   {
@@ -750,7 +854,9 @@
     "qwen": 5263,
     "gpt2": 2620,
     "gemma2": 4740,
-    "bert": 3623
+    "bert": 3623,
+    "roberta": 712,
+    "modernbert": 2572
    }
   },
   {
@@ -762,7 +868,9 @@
     "qwen": 1922,
     "gpt2": 6376,
     "gemma2": 3921,
-    "bert": 5950
+    "bert": 5950,
+    "roberta": 1965,
+    "modernbert": 3605
    }
   },
   {
@@ -774,7 +882,9 @@
     "qwen": 4958,
     "gpt2": 2831,
     "gemma2": 5361,
-    "bert": 3068
+    "bert": 3068,
+    "roberta": 539,
+    "modernbert": 4491
    }
   },
   {
@@ -786,7 +896,9 @@
     "qwen": 1995,
     "gpt2": 1321,
     "gemma2": 2113,
-    "bert": 2592
+    "bert": 2592,
+    "roberta": 335,
+    "modernbert": 1491
    }
   },
   {
@@ -798,7 +910,9 @@
     "qwen": 2734,
     "gpt2": 1393,
     "gemma2": 3273,
-    "bert": 3037
+    "bert": 3037,
+    "roberta": 773,
+    "modernbert": 1600
    }
   },
   {
@@ -810,7 +924,9 @@
     "qwen": 9162,
     "gpt2": 4896,
     "gemma2": 9245,
-    "bert": 5211
+    "bert": 5211,
+    "roberta": 915,
+    "modernbert": 8149
    }
   },
   {
@@ -822,7 +938,9 @@
     "qwen": 29593,
     "gpt2": 15811,
     "gemma2": 38737,
-    "bert": 14316
+    "bert": 14316,
+    "roberta": 3942,
+    "modernbert": 25820
    }
   },
   {
@@ -834,7 +952,9 @@
     "qwen": 14823,
     "gpt2": 7713,
     "gemma2": 19195,
-    "bert": 9387
+    "bert": 9387,
+    "roberta": 867,
+    "modernbert": 12946
    }
   },
   {
@@ -846,7 +966,9 @@
     "qwen": 4265,
     "gpt2": 2071,
     "gemma2": 4295,
-    "bert": 3277
+    "bert": 3277,
+    "roberta": 696,
+    "modernbert": 2523
    }
   },
   {
@@ -858,7 +980,9 @@
     "qwen": 4714,
     "gpt2": 2428,
     "gemma2": 5004,
-    "bert": 3314
+    "bert": 3314,
+    "roberta": 743,
+    "modernbert": 3374
    }
   },
   {
@@ -870,7 +994,9 @@
     "qwen": 29674,
     "gpt2": 18556,
     "gemma2": 44029,
-    "bert": 18015
+    "bert": 18015,
+    "roberta": 15163,
+    "modernbert": 26246
    }
   },
   {
@@ -882,7 +1008,9 @@
     "qwen": 2329,
     "gpt2": 1099,
     "gemma2": 2912,
-    "bert": 2375
+    "bert": 2375,
+    "roberta": 488,
+    "modernbert": 1569
    }
   },
   {
@@ -894,7 +1022,9 @@
     "qwen": 4709,
     "gpt2": 2994,
     "gemma2": 4783,
-    "bert": 3279
+    "bert": 3279,
+    "roberta": 872,
+    "modernbert": 2957
    }
   },
   {
@@ -906,7 +1036,9 @@
     "qwen": 24232,
     "gpt2": 16009,
     "gemma2": 27493,
-    "bert": 9338
+    "bert": 9338,
+    "roberta": 4403,
+    "modernbert": 24320
    }
   },
   {
@@ -918,7 +1050,9 @@
     "qwen": 6645,
     "gpt2": 4706,
     "gemma2": 8866,
-    "bert": 3208
+    "bert": 3208,
+    "roberta": 1044,
+    "modernbert": 7205
    }
   },
   {
@@ -930,7 +1064,9 @@
     "qwen": 19680,
     "gpt2": 11663,
     "gemma2": 20641,
-    "bert": 10489
+    "bert": 10489,
+    "roberta": 4389,
+    "modernbert": 15071
    }
   },
   {
@@ -942,7 +1078,9 @@
     "qwen": 3081,
     "gpt2": 1910,
     "gemma2": 3952,
-    "bert": 3006
+    "bert": 3006,
+    "roberta": 210,
+    "modernbert": 2791
    }
   },
   {
@@ -954,7 +1092,9 @@
     "qwen": 11725,
     "gpt2": 5939,
     "gemma2": 13037,
-    "bert": 6089
+    "bert": 6089,
+    "roberta": 1048,
+    "modernbert": 10169
    }
   },
   {
@@ -966,7 +1106,9 @@
     "qwen": 3613,
     "gpt2": 1866,
     "gemma2": 3778,
-    "bert": 2372
+    "bert": 2372,
+    "roberta": 453,
+    "modernbert": 2758
    }
   },
   {
@@ -978,7 +1120,9 @@
     "qwen": 3220,
     "gpt2": 1637,
     "gemma2": 3370,
-    "bert": 2769
+    "bert": 2769,
+    "roberta": 418,
+    "modernbert": 2583
    }
   },
   {
@@ -990,7 +1134,9 @@
     "qwen": 2254,
     "gpt2": 1227,
     "gemma2": 2514,
-    "bert": 3204
+    "bert": 3204,
+    "roberta": 353,
+    "modernbert": 1770
    }
   },
   {
@@ -1002,7 +1148,9 @@
     "qwen": 3951,
     "gpt2": 1933,
     "gemma2": 4063,
-    "bert": 2706
+    "bert": 2706,
+    "roberta": 377,
+    "modernbert": 2607
    }
   },
   {
@@ -1014,7 +1162,9 @@
     "qwen": 3271,
     "gpt2": 1445,
     "gemma2": 3124,
-    "bert": 2693
+    "bert": 2693,
+    "roberta": 517,
+    "modernbert": 2118
    }
   },
   {
@@ -1026,7 +1176,9 @@
     "qwen": 6995,
     "gpt2": 3277,
     "gemma2": 7165,
-    "bert": 3842
+    "bert": 3842,
+    "roberta": 1226,
+    "modernbert": 5674
    }
   },
   {
@@ -1038,7 +1190,9 @@
     "qwen": 3669,
     "gpt2": 1705,
     "gemma2": 3905,
-    "bert": 2739
+    "bert": 2739,
+    "roberta": 340,
+    "modernbert": 3668
    }
   },
   {
@@ -1050,7 +1204,9 @@
     "qwen": 8388,
     "gpt2": 4710,
     "gemma2": 8467,
-    "bert": 3964
+    "bert": 3964,
+    "roberta": 2775,
+    "modernbert": 7211
    }
   },
   {
@@ -1062,7 +1218,9 @@
     "qwen": 1372,
     "gpt2": 1271,
     "gemma2": 1758,
-    "bert": 2193
+    "bert": 2193,
+    "roberta": 346,
+    "modernbert": 1180
    }
   },
   {
@@ -1074,7 +1232,9 @@
     "qwen": 3010,
     "gpt2": 2897,
     "gemma2": 3255,
-    "bert": 3749
+    "bert": 3749,
+    "roberta": 904,
+    "modernbert": 3959
    }
   },
   {
@@ -1086,7 +1246,9 @@
     "qwen": 10004,
     "gpt2": 6011,
     "gemma2": 13051,
-    "bert": 5378
+    "bert": 5378,
+    "roberta": 1839,
+    "modernbert": 9159
    }
   },
   {
@@ -1098,7 +1260,9 @@
     "qwen": 9452,
     "gpt2": 3818,
     "gemma2": 11053,
-    "bert": 2961
+    "bert": 2961,
+    "roberta": 1036,
+    "modernbert": 5908
    }
   },
   {
@@ -1110,7 +1274,9 @@
     "qwen": 7359,
     "gpt2": 2828,
     "gemma2": 11730,
-    "bert": 4584
+    "bert": 4584,
+    "roberta": 503,
+    "modernbert": 6338
    }
   },
   {
@@ -1122,7 +1288,9 @@
     "qwen": 10350,
     "gpt2": 5361,
     "gemma2": 10470,
-    "bert": 4082
+    "bert": 4082,
+    "roberta": 1633,
+    "modernbert": 6498
    }
   },
   {
@@ -1134,7 +1302,9 @@
     "qwen": 7525,
     "gpt2": 4560,
     "gemma2": 8582,
-    "bert": 3136
+    "bert": 3136,
+    "roberta": 1414,
+    "modernbert": 5871
    }
   },
   {
@@ -1146,7 +1316,9 @@
     "qwen": 10163,
     "gpt2": 6266,
     "gemma2": 10840,
-    "bert": 4449
+    "bert": 4449,
+    "roberta": 3365,
+    "modernbert": 7367
    }
   },
   {
@@ -1158,7 +1330,9 @@
     "qwen": 5567,
     "gpt2": 3348,
     "gemma2": 4368,
-    "bert": 3259
+    "bert": 3259,
+    "roberta": 2225,
+    "modernbert": 2929
    }
   },
   {
@@ -1170,7 +1344,9 @@
     "qwen": 949,
     "gpt2": 636,
     "gemma2": 1702,
-    "bert": 2112
+    "bert": 2112,
+    "roberta": 233,
+    "modernbert": 629
    }
   },
   {
@@ -1182,7 +1358,9 @@
     "qwen": 1251,
     "gpt2": 661,
     "gemma2": 1461,
-    "bert": 2111
+    "bert": 2111,
+    "roberta": 82,
+    "modernbert": 952
    }
   },
   {
@@ -1194,7 +1372,9 @@
     "qwen": 4168,
     "gpt2": 2278,
     "gemma2": 4037,
-    "bert": 2558
+    "bert": 2558,
+    "roberta": 675,
+    "modernbert": 2180
    }
   },
   {
@@ -1206,7 +1386,9 @@
     "qwen": 3119,
     "gpt2": 1410,
     "gemma2": 1780,
-    "bert": 2933
+    "bert": 2933,
+    "roberta": 563,
+    "modernbert": 2098
    }
   },
   {
@@ -1218,7 +1400,9 @@
     "qwen": 1459,
     "gpt2": 966,
     "gemma2": 2377,
-    "bert": 2391
+    "bert": 2391,
+    "roberta": 477,
+    "modernbert": 1127
    }
   },
   {
@@ -1230,7 +1414,9 @@
     "qwen": 3501,
     "gpt2": 2173,
     "gemma2": 3782,
-    "bert": 2685
+    "bert": 2685,
+    "roberta": 332,
+    "modernbert": 2792
    }
   },
   {
@@ -1242,7 +1428,9 @@
     "qwen": 2355,
     "gpt2": 1176,
     "gemma2": 2384,
-    "bert": 2373
+    "bert": 2373,
+    "roberta": 476,
+    "modernbert": 1612
    }
   },
   {
@@ -1254,7 +1442,9 @@
     "qwen": 4767,
     "gpt2": 1893,
     "gemma2": 9456,
-    "bert": 2343
+    "bert": 2343,
+    "roberta": 394,
+    "modernbert": 4007
    }
   },
   {
@@ -1266,7 +1456,9 @@
     "qwen": 3349,
     "gpt2": 2756,
     "gemma2": 3712,
-    "bert": 3976
+    "bert": 3976,
+    "roberta": 425,
+    "modernbert": 4376
    }
   },
   {
@@ -1278,7 +1470,9 @@
     "qwen": 7576,
     "gpt2": 4536,
     "gemma2": 7501,
-    "bert": 7597
+    "bert": 7597,
+    "roberta": 850,
+    "modernbert": 7911
    }
   },
   {
@@ -1290,7 +1484,9 @@
     "qwen": 3491,
     "gpt2": 1917,
     "gemma2": 3210,
-    "bert": 3291
+    "bert": 3291,
+    "roberta": 936,
+    "modernbert": 1895
    }
   },
   {
@@ -1302,7 +1498,9 @@
     "qwen": 5322,
     "gpt2": 2761,
     "gemma2": 4552,
-    "bert": 3471
+    "bert": 3471,
+    "roberta": 1272,
+    "modernbert": 3237
    }
   },
   {
@@ -1314,7 +1512,9 @@
     "qwen": 3871,
     "gpt2": 3186,
     "gemma2": 3773,
-    "bert": 3688
+    "bert": 3688,
+    "roberta": 785,
+    "modernbert": 3580
    }
   },
   {
@@ -1326,7 +1526,9 @@
     "qwen": 11372,
     "gpt2": 7630,
     "gemma2": 12610,
-    "bert": 5618
+    "bert": 5618,
+    "roberta": 1963,
+    "modernbert": 11528
    }
   },
   {
@@ -1338,7 +1540,9 @@
     "qwen": 2025,
     "gpt2": 1430,
     "gemma2": 2733,
-    "bert": 2565
+    "bert": 2565,
+    "roberta": 586,
+    "modernbert": 2086
    }
   },
   {
@@ -1350,7 +1554,9 @@
     "qwen": 7468,
     "gpt2": 4056,
     "gemma2": 7658,
-    "bert": 3454
+    "bert": 3454,
+    "roberta": 1767,
+    "modernbert": 5659
    }
   },
   {
@@ -1362,7 +1568,9 @@
     "qwen": 7627,
     "gpt2": 5001,
     "gemma2": 8210,
-    "bert": 5309
+    "bert": 5309,
+    "roberta": 2229,
+    "modernbert": 7471
    }
   },
   {
@@ -1374,7 +1582,9 @@
     "qwen": 8338,
     "gpt2": 3860,
     "gemma2": 9453,
-    "bert": 4284
+    "bert": 4284,
+    "roberta": 297,
+    "modernbert": 7150
    }
   },
   {
@@ -1386,7 +1596,9 @@
     "qwen": 4379,
     "gpt2": 2494,
     "gemma2": 3974,
-    "bert": 3446
+    "bert": 3446,
+    "roberta": 731,
+    "modernbert": 2281
    }
   },
   {
@@ -1398,7 +1610,9 @@
     "qwen": 7813,
     "gpt2": 3965,
     "gemma2": 7803,
-    "bert": 6165
+    "bert": 6165,
+    "roberta": 1162,
+    "modernbert": 4142
    }
   },
   {
@@ -1410,7 +1624,9 @@
     "qwen": 3255,
     "gpt2": 1700,
     "gemma2": 3661,
-    "bert": 2501
+    "bert": 2501,
+    "roberta": 638,
+    "modernbert": 1924
    }
   },
   {
@@ -1422,7 +1638,9 @@
     "qwen": 1895,
     "gpt2": 989,
     "gemma2": 3484,
-    "bert": 3189
+    "bert": 3189,
+    "roberta": 266,
+    "modernbert": 1304
    }
   },
   {
@@ -1434,7 +1652,9 @@
     "qwen": 3412,
     "gpt2": 2267,
     "gemma2": 3679,
-    "bert": 2470
+    "bert": 2470,
+    "roberta": 557,
+    "modernbert": 2561
    }
   },
   {
@@ -1446,7 +1666,9 @@
     "qwen": 470,
     "gpt2": 1441,
     "gemma2": 2203,
-    "bert": 2709
+    "bert": 2709,
+    "roberta": 671,
+    "modernbert": 1091
    }
   },
   {
@@ -1458,7 +1680,9 @@
     "qwen": 1290,
     "gpt2": 826,
     "gemma2": 1833,
-    "bert": 2157
+    "bert": 2157,
+    "roberta": 235,
+    "modernbert": 987
    }
   },
   {
@@ -1470,7 +1694,9 @@
     "qwen": 7149,
     "gpt2": 3747,
     "gemma2": 6514,
-    "bert": 3808
+    "bert": 3808,
+    "roberta": 1078,
+    "modernbert": 5252
    }
   },
   {
@@ -1482,7 +1708,9 @@
     "qwen": 6278,
     "gpt2": 5466,
     "gemma2": 5934,
-    "bert": 5096
+    "bert": 5096,
+    "roberta": 1392,
+    "modernbert": 7289
    }
   },
   {
@@ -1494,7 +1722,9 @@
     "qwen": 6625,
     "gpt2": 4200,
     "gemma2": 7108,
-    "bert": 4341
+    "bert": 4341,
+    "roberta": 647,
+    "modernbert": 6224
    }
   },
   {
@@ -1506,7 +1736,9 @@
     "qwen": 33819,
     "gpt2": 16145,
     "gemma2": 38784,
-    "bert": 12012
+    "bert": 12012,
+    "roberta": 5157,
+    "modernbert": 23175
    }
   },
   {
@@ -1518,7 +1750,9 @@
     "qwen": 2473,
     "gpt2": 2139,
     "gemma2": 2566,
-    "bert": 2326
+    "bert": 2326,
+    "roberta": 544,
+    "modernbert": 2579
    }
   },
   {
@@ -1530,7 +1764,9 @@
     "qwen": 3516,
     "gpt2": 2594,
     "gemma2": 3545,
-    "bert": 2578
+    "bert": 2578,
+    "roberta": 518,
+    "modernbert": 3238
    }
   },
   {
@@ -1542,7 +1778,9 @@
     "qwen": 4332,
     "gpt2": 2648,
     "gemma2": 4638,
-    "bert": 3745
+    "bert": 3745,
+    "roberta": 458,
+    "modernbert": 3894
    }
   },
   {
@@ -1554,7 +1792,9 @@
     "qwen": 13248,
     "gpt2": 7303,
     "gemma2": 14324,
-    "bert": 6661
+    "bert": 6661,
+    "roberta": 327,
+    "modernbert": 10764
    }
   },
   {
@@ -1566,7 +1806,9 @@
     "qwen": 10164,
     "gpt2": 4581,
     "gemma2": 15271,
-    "bert": 5938
+    "bert": 5938,
+    "roberta": 1408,
+    "modernbert": 9100
    }
   },
   {
@@ -1578,7 +1820,9 @@
     "qwen": 17885,
     "gpt2": 6523,
     "gemma2": 36362,
-    "bert": 14056
+    "bert": 14056,
+    "roberta": 1565,
+    "modernbert": 18082
    }
   },
   {
@@ -1590,7 +1834,9 @@
     "qwen": 18279,
     "gpt2": 10171,
     "gemma2": 18493,
-    "bert": 8406
+    "bert": 8406,
+    "roberta": 1968,
+    "modernbert": 13841
    }
   },
   {
@@ -1602,7 +1848,9 @@
     "qwen": 1584,
     "gpt2": 1181,
     "gemma2": 2329,
-    "bert": 2110
+    "bert": 2110,
+    "roberta": 194,
+    "modernbert": 1375
    }
   },
   {
@@ -1614,7 +1862,9 @@
     "qwen": 5591,
     "gpt2": 4283,
     "gemma2": 2306,
-    "bert": 4518
+    "bert": 4518,
+    "roberta": 388,
+    "modernbert": 5739
    }
   },
   {
@@ -1626,7 +1876,9 @@
     "qwen": 22488,
     "gpt2": 14420,
     "gemma2": 22095,
-    "bert": 15768
+    "bert": 15768,
+    "roberta": 1815,
+    "modernbert": 19487
    }
   },
   {
@@ -1638,7 +1890,9 @@
     "qwen": 4143,
     "gpt2": 2444,
     "gemma2": 3787,
-    "bert": 2493
+    "bert": 2493,
+    "roberta": 521,
+    "modernbert": 3484
    }
   },
   {
@@ -1650,7 +1904,9 @@
     "qwen": 24301,
     "gpt2": 11461,
     "gemma2": 22716,
-    "bert": 8636
+    "bert": 8636,
+    "roberta": 5436,
+    "modernbert": 13394
    }
   },
   {
@@ -1662,7 +1918,9 @@
     "qwen": 3793,
     "gpt2": 2846,
     "gemma2": 4563,
-    "bert": 3408
+    "bert": 3408,
+    "roberta": 1110,
+    "modernbert": 2426
    }
   },
   {
@@ -1674,7 +1932,9 @@
     "qwen": 1273,
     "gpt2": 1332,
     "gemma2": 2121,
-    "bert": 3231
+    "bert": 3231,
+    "roberta": 1296,
+    "modernbert": 1071
    }
   },
   {
@@ -1686,7 +1946,9 @@
     "qwen": 882,
     "gpt2": 640,
     "gemma2": 1069,
-    "bert": 2051
+    "bert": 2051,
+    "roberta": 86,
+    "modernbert": 673
    }
   },
   {
@@ -1698,7 +1960,9 @@
     "qwen": 3351,
     "gpt2": 1909,
     "gemma2": 3646,
-    "bert": 2651
+    "bert": 2651,
+    "roberta": 452,
+    "modernbert": 3063
    }
   },
   {
@@ -1710,7 +1974,9 @@
     "qwen": 6559,
     "gpt2": 3292,
     "gemma2": 6082,
-    "bert": 3119
+    "bert": 3119,
+    "roberta": 721,
+    "modernbert": 5454
    }
   },
   {
@@ -1722,7 +1988,9 @@
     "qwen": 34587,
     "gpt2": 21703,
     "gemma2": 42574,
-    "bert": 13066
+    "bert": 13066,
+    "roberta": 5539,
+    "modernbert": 29262
    }
   },
   {
@@ -1734,7 +2002,9 @@
     "qwen": 11133,
     "gpt2": 7313,
     "gemma2": 15126,
-    "bert": 6202
+    "bert": 6202,
+    "roberta": 1446,
+    "modernbert": 11947
    }
   },
   {
@@ -1746,7 +2016,23 @@
     "qwen": 4982,
     "gpt2": 4326,
     "gemma2": 4982,
-    "bert": 3131
+    "bert": 3131,
+    "roberta": 1933,
+    "modernbert": 3943
+   }
+  },
+  {
+   "word": "value",
+   "category": "content_noun",
+   "frequency": 24,
+   "category_share": 1.0,
+   "token_ids": {
+    "qwen": 897,
+    "gpt2": 1988,
+    "gemma2": 1618,
+    "bert": 3643,
+    "roberta": 923,
+    "modernbert": 1318
    }
   },
   {
@@ -1758,7 +2044,9 @@
     "qwen": 16774,
     "gpt2": 7927,
     "gemma2": 16832,
-    "bert": 3580
+    "bert": 3580,
+    "roberta": 2626,
+    "modernbert": 12008
    }
   },
   {
@@ -1770,7 +2058,9 @@
     "qwen": 8123,
     "gpt2": 6115,
     "gemma2": 6620,
-    "bert": 3872
+    "bert": 3872,
+    "roberta": 3149,
+    "modernbert": 4644
    }
   },
   {
@@ -1782,7 +2072,9 @@
     "qwen": 1616,
     "gpt2": 835,
     "gemma2": 1703,
-    "bert": 2126
+    "bert": 2126,
+    "roberta": 169,
+    "modernbert": 1039
    }
   },
   {
@@ -1794,7 +2086,9 @@
     "qwen": 2003,
     "gpt2": 1285,
     "gemma2": 2788,
-    "bert": 2733
+    "bert": 2733,
+    "roberta": 186,
+    "modernbert": 2129
    }
   },
   {
@@ -1806,7 +2100,23 @@
     "qwen": 975,
     "gpt2": 670,
     "gemma2": 1160,
-    "bert": 2147
+    "bert": 2147,
+    "roberta": 173,
+    "modernbert": 789
+   }
+  },
+  {
+   "word": "world",
+   "category": "content_noun",
+   "frequency": 24,
+   "category_share": 1.0,
+   "token_ids": {
+    "qwen": 1879,
+    "gpt2": 995,
+    "gemma2": 2134,
+    "bert": 2088,
+    "roberta": 232,
+    "modernbert": 1533
    }
   },
   {
@@ -1818,7 +2128,9 @@
     "qwen": 1042,
     "gpt2": 614,
     "gemma2": 1162,
-    "bert": 2095
+    "bert": 2095,
+    "roberta": 76,
+    "modernbert": 807
    }
   },
   {
@@ -1830,19 +2142,9 @@
     "qwen": 1635,
     "gpt2": 812,
     "gemma2": 1658,
-    "bert": 2086
-   }
-  },
-  {
-   "word": "yen",
-   "category": "content_noun",
-   "frequency": 56,
-   "category_share": 1.0,
-   "token_ids": {
-    "qwen": 57340,
-    "gpt2": 28808,
-    "gemma2": 42001,
-    "bert": 18371
+    "bert": 2086,
+    "roberta": 107,
+    "modernbert": 1107
    }
   },
   {
@@ -1854,7 +2156,9 @@
     "qwen": 13671,
     "gpt2": 7415,
     "gemma2": 13351,
-    "bert": 7483
+    "bert": 7483,
+    "roberta": 2350,
+    "modernbert": 11066
    }
   },
   {
@@ -1866,7 +2170,9 @@
     "qwen": 4092,
     "gpt2": 1864,
     "gemma2": 4523,
-    "bert": 2429
+    "bert": 2429,
+    "roberta": 309,
+    "modernbert": 2556
    }
   },
   {
@@ -1878,7 +2184,9 @@
     "qwen": 18892,
     "gpt2": 9477,
     "gemma2": 18453,
-    "bert": 3734
+    "bert": 3734,
+    "roberta": 3566,
+    "modernbert": 9288
    }
   },
   {
@@ -1890,7 +2198,9 @@
     "qwen": 3694,
     "gpt2": 2087,
     "gemma2": 4192,
-    "bert": 2794
+    "bert": 2794,
+    "roberta": 355,
+    "modernbert": 2879
    }
   },
   {
@@ -1902,7 +2212,9 @@
     "qwen": 11367,
     "gpt2": 6673,
     "gemma2": 15985,
-    "bert": 9909
+    "bert": 9909,
+    "roberta": 3639,
+    "modernbert": 11323
    }
   },
   {
@@ -1914,7 +2226,9 @@
     "qwen": 7230,
     "gpt2": 4987,
     "gemma2": 11327,
-    "bert": 3530
+    "bert": 3530,
+    "roberta": 1507,
+    "modernbert": 5821
    }
   },
   {
@@ -1926,7 +2240,9 @@
     "qwen": 10491,
     "gpt2": 4260,
     "gemma2": 14846,
-    "bert": 6884
+    "bert": 6884,
+    "roberta": 1697,
+    "modernbert": 5575
    }
   },
   {
@@ -1938,7 +2254,9 @@
     "qwen": 7228,
     "gpt2": 3414,
     "gemma2": 9777,
-    "bert": 2623
+    "bert": 2623,
+    "roberta": 585,
+    "modernbert": 6138
    }
   },
   {
@@ -1950,7 +2268,9 @@
     "qwen": 11792,
     "gpt2": 6325,
     "gemma2": 11559,
-    "bert": 4844
+    "bert": 4844,
+    "roberta": 2033,
+    "modernbert": 7012
    }
   },
   {
@@ -1962,7 +2282,9 @@
     "qwen": 4588,
     "gpt2": 1965,
     "gemma2": 4351,
-    "bert": 2356
+    "bert": 2356,
+    "roberta": 553,
+    "modernbert": 2546
    }
   },
   {
@@ -1974,7 +2296,9 @@
     "qwen": 3118,
     "gpt2": 1912,
     "gemma2": 3482,
-    "bert": 2241
+    "bert": 2241,
+    "roberta": 716,
+    "modernbert": 1754
    }
   },
   {
@@ -1986,7 +2310,9 @@
     "qwen": 6116,
     "gpt2": 2627,
     "gemma2": 5981,
-    "bert": 2150
+    "bert": 2150,
+    "roberta": 1059,
+    "modernbert": 3395
    }
   },
   {
@@ -1998,7 +2324,9 @@
     "qwen": 3635,
     "gpt2": 1716,
     "gemma2": 3831,
-    "bert": 2468
+    "bert": 2468,
+    "roberta": 555,
+    "modernbert": 2489
    }
   },
   {
@@ -2010,7 +2338,9 @@
     "qwen": 6009,
     "gpt2": 2540,
     "gemma2": 6343,
-    "bert": 2211
+    "bert": 2211,
+    "roberta": 880,
+    "modernbert": 3407
    }
   },
   {
@@ -2022,7 +2352,9 @@
     "qwen": 4411,
     "gpt2": 1975,
     "gemma2": 4564,
-    "bert": 2903
+    "bert": 2903,
+    "roberta": 679,
+    "modernbert": 2868
    }
   },
   {
@@ -2034,7 +2366,9 @@
     "qwen": 13605,
     "gpt2": 5804,
     "gemma2": 19267,
-    "bert": 7164
+    "bert": 7164,
+    "roberta": 2046,
+    "modernbert": 11532
    }
   },
   {
@@ -2046,7 +2380,9 @@
     "qwen": 5798,
     "gpt2": 3170,
     "gemma2": 6233,
-    "bert": 2328
+    "bert": 2328,
+    "roberta": 1490,
+    "modernbert": 4270
    }
   },
   {
@@ -2058,7 +2394,9 @@
     "qwen": 3695,
     "gpt2": 2822,
     "gemma2": 4631,
-    "bert": 4965
+    "bert": 4965,
+    "roberta": 907,
+    "modernbert": 4489
    }
   },
   {
@@ -2070,7 +2408,9 @@
     "qwen": 11833,
     "gpt2": 7067,
     "gemma2": 13014,
-    "bert": 9343
+    "bert": 9343,
+    "roberta": 2159,
+    "modernbert": 11280
    }
   },
   {
@@ -2082,7 +2422,9 @@
     "qwen": 2598,
     "gpt2": 1444,
     "gemma2": 3151,
-    "bert": 2170
+    "bert": 2170,
+    "roberta": 373,
+    "modernbert": 1925
    }
   },
   {
@@ -2094,7 +2436,9 @@
     "qwen": 3697,
     "gpt2": 1625,
     "gemma2": 3392,
-    "bert": 2234
+    "bert": 2234,
+    "roberta": 376,
+    "modernbert": 2210
    }
   },
   {
@@ -2106,7 +2450,9 @@
     "qwen": 8881,
     "gpt2": 4073,
     "gemma2": 8830,
-    "bert": 3303
+    "bert": 3303,
+    "roberta": 1726,
+    "modernbert": 4269
    }
   },
   {
@@ -2118,7 +2464,9 @@
     "qwen": 5497,
     "gpt2": 3421,
     "gemma2": 7052,
-    "bert": 2904
+    "bert": 2904,
+    "roberta": 1714,
+    "modernbert": 4391
    }
   },
   {
@@ -2130,7 +2478,9 @@
     "qwen": 7877,
     "gpt2": 4838,
     "gemma2": 7337,
-    "bert": 2701
+    "bert": 2701,
+    "roberta": 1367,
+    "modernbert": 4581
    }
   },
   {
@@ -2142,7 +2492,9 @@
     "qwen": 2525,
     "gpt2": 1282,
     "gemma2": 2063,
-    "bert": 2272
+    "bert": 2272,
+    "roberta": 283,
+    "modernbert": 1705
    }
   },
   {
@@ -2154,7 +2506,9 @@
     "qwen": 5001,
     "gpt2": 2406,
     "gemma2": 5163,
-    "bert": 2746
+    "bert": 2746,
+    "roberta": 567,
+    "modernbert": 3551
    }
   },
   {
@@ -2166,7 +2520,9 @@
     "qwen": 7707,
     "gpt2": 3688,
     "gemma2": 7631,
-    "bert": 4102
+    "bert": 4102,
+    "roberta": 1118,
+    "modernbert": 2429
    }
   },
   {
@@ -2178,7 +2534,9 @@
     "qwen": 8145,
     "gpt2": 5668,
     "gemma2": 8735,
-    "bert": 2949
+    "bert": 2949,
+    "roberta": 2121,
+    "modernbert": 6312
    }
   },
   {
@@ -2190,7 +2548,9 @@
     "qwen": 3060,
     "gpt2": 2555,
     "gemma2": 5374,
-    "bert": 3613
+    "bert": 3613,
+    "roberta": 535,
+    "modernbert": 4035
    }
   },
   {
@@ -2202,7 +2562,9 @@
     "qwen": 8570,
     "gpt2": 3767,
     "gemma2": 7822,
-    "bert": 2506
+    "bert": 2506,
+    "roberta": 1143,
+    "modernbert": 4821
    }
   },
   {
@@ -2214,7 +2576,9 @@
     "qwen": 9539,
     "gpt2": 4477,
     "gemma2": 11614,
-    "bert": 4247
+    "bert": 4247,
+    "roberta": 1388,
+    "modernbert": 7788
    }
   },
   {
@@ -2226,7 +2590,9 @@
     "qwen": 14354,
     "gpt2": 8282,
     "gemma2": 14995,
-    "bert": 5719
+    "bert": 5719,
+    "roberta": 3348,
+    "modernbert": 11440
    }
   },
   {
@@ -2238,7 +2604,9 @@
     "qwen": 3931,
     "gpt2": 2005,
     "gemma2": 3652,
-    "bert": 3013
+    "bert": 3013,
+    "roberta": 847,
+    "modernbert": 2624
    }
   },
   {
@@ -2250,7 +2618,9 @@
     "qwen": 6635,
     "gpt2": 3066,
     "gemma2": 7697,
-    "bert": 2787
+    "bert": 2787,
+    "roberta": 1276,
+    "modernbert": 4425
    }
   },
   {
@@ -2262,7 +2632,9 @@
     "qwen": 18758,
     "gpt2": 7392,
     "gemma2": 26858,
-    "bert": 6430
+    "bert": 6430,
+    "roberta": 1981,
+    "modernbert": 13072
    }
   },
   {
@@ -2274,7 +2646,9 @@
     "qwen": 6188,
     "gpt2": 3562,
     "gemma2": 6869,
-    "bert": 2881
+    "bert": 2881,
+    "roberta": 1887,
+    "modernbert": 4158
    }
   },
   {
@@ -2286,7 +2660,9 @@
     "qwen": 35389,
     "gpt2": 16404,
     "gemma2": 41982,
-    "bert": 21362
+    "bert": 21362,
+    "roberta": 4638,
+    "modernbert": 10557
    }
   },
   {
@@ -2298,7 +2674,9 @@
     "qwen": 12226,
     "gpt2": 5710,
     "gemma2": 15143,
-    "bert": 3333
+    "bert": 3333,
+    "roberta": 1882,
+    "modernbert": 8231
    }
   },
   {
@@ -2310,7 +2688,9 @@
     "qwen": 9482,
     "gpt2": 4444,
     "gemma2": 11807,
-    "bert": 3092
+    "bert": 3092,
+    "roberta": 1249,
+    "modernbert": 7402
    }
   },
   {
@@ -2322,7 +2702,9 @@
     "qwen": 12943,
     "gpt2": 6108,
     "gemma2": 11995,
-    "bert": 4358
+    "bert": 4358,
+    "roberta": 2319,
+    "modernbert": 5998
    }
   },
   {
@@ -2334,7 +2716,9 @@
     "qwen": 3601,
     "gpt2": 2938,
     "gemma2": 5043,
-    "bert": 3517
+    "bert": 3517,
+    "roberta": 421,
+    "modernbert": 3264
    }
   },
   {
@@ -2346,7 +2730,9 @@
     "qwen": 24297,
     "gpt2": 13423,
     "gemma2": 37644,
-    "bert": 24273
+    "bert": 24273,
+    "roberta": 3352,
+    "modernbert": 21973
    }
   },
   {
@@ -2358,7 +2744,9 @@
     "qwen": 3579,
     "gpt2": 1986,
     "gemma2": 3142,
-    "bert": 2227
+    "bert": 2227,
+    "roberta": 652,
+    "modernbert": 2454
    }
   },
   {
@@ -2370,7 +2758,9 @@
     "qwen": 4641,
     "gpt2": 4054,
     "gemma2": 8520,
-    "bert": 3478
+    "bert": 3478,
+    "roberta": 1447,
+    "modernbert": 4242
    }
   },
   {
@@ -2382,7 +2772,9 @@
     "qwen": 11052,
     "gpt2": 3214,
     "gemma2": 10652,
-    "bert": 3062
+    "bert": 3062,
+    "roberta": 1064,
+    "modernbert": 6497
    }
   },
   {
@@ -2394,7 +2786,9 @@
     "qwen": 12729,
     "gpt2": 5717,
     "gemma2": 14431,
-    "bert": 6406
+    "bert": 6406,
+    "roberta": 1658,
+    "modernbert": 4724
    }
   },
   {
@@ -2406,7 +2800,9 @@
     "qwen": 1477,
     "gpt2": 1064,
     "gemma2": 1717,
-    "bert": 2424
+    "bert": 2424,
+    "roberta": 465,
+    "modernbert": 1089
    }
   },
   {
@@ -2418,7 +2814,9 @@
     "qwen": 53881,
     "gpt2": 22643,
     "gemma2": 76303,
-    "bert": 16981
+    "bert": 16981,
+    "roberta": 10110,
+    "modernbert": 44861
    }
   },
   {
@@ -2430,7 +2828,9 @@
     "qwen": 8110,
     "gpt2": 3940,
     "gemma2": 7599,
-    "bert": 2628
+    "bert": 2628,
+    "roberta": 1432,
+    "modernbert": 3560
    }
   },
   {
@@ -2442,7 +2842,9 @@
     "qwen": 2701,
     "gpt2": 1708,
     "gemma2": 2412,
-    "bert": 2206
+    "bert": 2206,
+    "roberta": 511,
+    "modernbert": 1563
    }
   },
   {
@@ -2454,7 +2856,9 @@
     "qwen": 1730,
     "gpt2": 1043,
     "gemma2": 1942,
-    "bert": 2179
+    "bert": 2179,
+    "roberta": 303,
+    "modernbert": 1119
    }
   },
   {
@@ -2466,7 +2870,9 @@
     "qwen": 18163,
     "gpt2": 8618,
     "gemma2": 19246,
-    "bert": 4227
+    "bert": 4227,
+    "roberta": 3491,
+    "modernbert": 12103
    }
   },
   {
@@ -2478,7 +2884,9 @@
     "qwen": 633,
     "gpt2": 651,
     "gemma2": 947,
-    "bert": 2131
+    "bert": 2131,
+    "roberta": 120,
+    "modernbert": 755
    }
   },
   {
@@ -2490,7 +2898,9 @@
     "qwen": 2968,
     "gpt2": 1577,
     "gemma2": 2734,
-    "bert": 2507
+    "bert": 2507,
+    "roberta": 492,
+    "modernbert": 1918
    }
   },
   {
@@ -2502,7 +2912,9 @@
     "qwen": 2661,
     "gpt2": 1813,
     "gemma2": 2764,
-    "bert": 2445
+    "bert": 2445,
+    "roberta": 576,
+    "modernbert": 1677
    }
   },
   {
@@ -2514,7 +2926,9 @@
     "qwen": 6696,
     "gpt2": 3607,
     "gemma2": 6156,
-    "bert": 3957
+    "bert": 3957,
+    "roberta": 2029,
+    "modernbert": 4245
    }
   },
   {
@@ -2526,7 +2940,9 @@
     "qwen": 728,
     "gpt2": 467,
     "gemma2": 871,
-    "bert": 2175
+    "bert": 2175,
+    "roberta": 213,
+    "modernbert": 564
    }
   },
   {
@@ -2538,7 +2954,9 @@
     "qwen": 5780,
     "gpt2": 2925,
     "gemma2": 6128,
-    "bert": 3632
+    "bert": 3632,
+    "roberta": 1411,
+    "modernbert": 4566
    }
   },
   {
@@ -2550,7 +2968,9 @@
     "qwen": 2087,
     "gpt2": 1016,
     "gemma2": 2319,
-    "bert": 2183
+    "bert": 2183,
+    "roberta": 164,
+    "modernbert": 1469
    }
   },
   {
@@ -2562,7 +2982,9 @@
     "qwen": 2684,
     "gpt2": 1392,
     "gemma2": 2371,
-    "bert": 2288
+    "bert": 2288,
+    "roberta": 300,
+    "modernbert": 1694
    }
   },
   {
@@ -2574,7 +2996,9 @@
     "qwen": 7826,
     "gpt2": 3957,
     "gemma2": 8547,
-    "bert": 3652
+    "bert": 3652,
+    "roberta": 1197,
+    "modernbert": 5675
    }
   },
   {
@@ -2586,7 +3010,9 @@
     "qwen": 3432,
     "gpt2": 1719,
     "gemma2": 3372,
-    "bert": 2383
+    "bert": 2383,
+    "roberta": 519,
+    "modernbert": 1907
    }
   },
   {
@@ -2598,7 +3024,9 @@
     "qwen": 5644,
     "gpt2": 2714,
     "gemma2": 4600,
-    "bert": 2218
+    "bert": 2218,
+    "roberta": 547,
+    "modernbert": 2918
    }
   },
   {
@@ -2610,7 +3038,9 @@
     "qwen": 1492,
     "gpt2": 1037,
     "gemma2": 1707,
-    "bert": 2393
+    "bert": 2393,
+    "roberta": 244,
+    "modernbert": 1361
    }
   },
   {
@@ -2622,7 +3052,9 @@
     "qwen": 8910,
     "gpt2": 4193,
     "gemma2": 10088,
-    "bert": 3271
+    "bert": 3271,
+    "roberta": 1147,
+    "modernbert": 6518
    }
   },
   {
@@ -2634,7 +3066,9 @@
     "qwen": 9963,
     "gpt2": 4769,
     "gemma2": 8576,
-    "bert": 3173
+    "bert": 3173,
+    "roberta": 1826,
+    "modernbert": 5877
    }
   },
   {
@@ -2646,7 +3080,9 @@
     "qwen": 7269,
     "gpt2": 2987,
     "gemma2": 4771,
-    "bert": 5335
+    "bert": 5335,
+    "roberta": 1477,
+    "modernbert": 3157
    }
   },
   {
@@ -2658,7 +3094,9 @@
     "qwen": 2924,
     "gpt2": 2291,
     "gemma2": 3707,
-    "bert": 2421
+    "bert": 2421,
+    "roberta": 680,
+    "modernbert": 2486
    }
   },
   {
@@ -2670,7 +3108,9 @@
     "qwen": 5230,
     "gpt2": 3017,
     "gemma2": 5484,
-    "bert": 2443
+    "bert": 2443,
+    "roberta": 1165,
+    "modernbert": 2908
    }
   },
   {
@@ -2682,7 +3122,9 @@
     "qwen": 5646,
     "gpt2": 3407,
     "gemma2": 6566,
-    "bert": 2950
+    "bert": 2950,
+    "roberta": 1171,
+    "modernbert": 3797
    }
   },
   {
@@ -2694,7 +3136,9 @@
     "qwen": 2670,
     "gpt2": 1390,
     "gemma2": 3359,
-    "bert": 2164
+    "bert": 2164,
+    "roberta": 217,
+    "modernbert": 1690
    }
   },
   {
@@ -2706,7 +3150,9 @@
     "qwen": 7172,
     "gpt2": 3220,
     "gemma2": 6629,
-    "bert": 3445
+    "bert": 3445,
+    "roberta": 1130,
+    "modernbert": 2559
    }
   },
   {
@@ -2718,7 +3164,9 @@
     "qwen": 7703,
     "gpt2": 3649,
     "gemma2": 8185,
-    "bert": 4852
+    "bert": 4852,
+    "roberta": 2284,
+    "modernbert": 3629
    }
   },
   {
@@ -2730,7 +3178,9 @@
     "qwen": 16317,
     "gpt2": 8203,
     "gemma2": 11969,
-    "bert": 5393
+    "bert": 5393,
+    "roberta": 4658,
+    "modernbert": 4860
    }
   },
   {
@@ -2742,7 +3192,9 @@
     "qwen": 6398,
     "gpt2": 2950,
     "gemma2": 6664,
-    "bert": 2920
+    "bert": 2920,
+    "roberta": 963,
+    "modernbert": 3206
    }
   },
   {
@@ -2754,7 +3206,9 @@
     "qwen": 10897,
     "gpt2": 4884,
     "gemma2": 11856,
-    "bert": 3843
+    "bert": 3843,
+    "roberta": 1167,
+    "modernbert": 6808
    }
   },
   {
@@ -2766,7 +3220,9 @@
     "qwen": 2506,
     "gpt2": 1394,
     "gemma2": 2745,
-    "bert": 2562
+    "bert": 2562,
+    "roberta": 489,
+    "modernbert": 1978
    }
   },
   {
@@ -2778,7 +3234,9 @@
     "qwen": 1414,
     "gpt2": 760,
     "gemma2": 1230,
-    "bert": 2113
+    "bert": 2113,
+    "roberta": 216,
+    "modernbert": 871
    }
   },
   {
@@ -2790,7 +3248,9 @@
     "qwen": 3881,
     "gpt2": 1900,
     "gemma2": 3836,
-    "bert": 2124
+    "bert": 2124,
+    "roberta": 684,
+    "modernbert": 1929
    }
   },
   {
@@ -2802,7 +3262,9 @@
     "qwen": 11626,
     "gpt2": 5611,
     "gemma2": 16140,
-    "bert": 3390
+    "bert": 3390,
+    "roberta": 1660,
+    "modernbert": 10098
    }
   },
   {
@@ -2814,7 +3276,9 @@
     "qwen": 2990,
     "gpt2": 1085,
     "gemma2": 2389,
-    "bert": 2599
+    "bert": 2599,
+    "roberta": 483,
+    "modernbert": 1421
    }
   },
   {
@@ -2826,7 +3290,9 @@
     "qwen": 6388,
     "gpt2": 3756,
     "gemma2": 8133,
-    "bert": 2877
+    "bert": 2877,
+    "roberta": 981,
+    "modernbert": 4283
    }
   },
   {
@@ -2838,7 +3304,9 @@
     "qwen": 6069,
     "gpt2": 2957,
     "gemma2": 5140,
-    "bert": 2419
+    "bert": 2419,
+    "roberta": 669,
+    "modernbert": 3977
    }
   },
   {
@@ -2850,7 +3318,9 @@
     "qwen": 1401,
     "gpt2": 804,
     "gemma2": 1612,
-    "bert": 2298
+    "bert": 2298,
+    "roberta": 356,
+    "modernbert": 1007
    }
   },
   {
@@ -2862,7 +3332,9 @@
     "qwen": 5558,
     "gpt2": 2626,
     "gemma2": 5501,
-    "bert": 2439
+    "bert": 2439,
+    "roberta": 685,
+    "modernbert": 3663
    }
   },
   {
@@ -2874,7 +3346,9 @@
     "qwen": 1865,
     "gpt2": 925,
     "gemma2": 1644,
-    "bert": 2081
+    "bert": 2081,
+    "roberta": 156,
+    "modernbert": 1160
    }
   },
   {
@@ -2886,7 +3360,9 @@
     "qwen": 1281,
     "gpt2": 787,
     "gemma2": 1501,
-    "bert": 2191
+    "bert": 2191,
+    "roberta": 146,
+    "modernbert": 1056
    }
   },
   {
@@ -2898,7 +3374,9 @@
     "qwen": 3259,
     "gpt2": 1642,
     "gemma2": 3547,
-    "bert": 2437
+    "bert": 2437,
+    "roberta": 442,
+    "modernbert": 2403
    }
   },
   {
@@ -2910,7 +3388,9 @@
     "qwen": 6941,
     "gpt2": 3706,
     "gemma2": 8602,
-    "bert": 2315
+    "bert": 2315,
+    "roberta": 1440,
+    "modernbert": 4907
    }
   },
   {
@@ -2922,7 +3402,9 @@
     "qwen": 1184,
     "gpt2": 761,
     "gemma2": 1476,
-    "bert": 2342
+    "bert": 2342,
+    "roberta": 240,
+    "modernbert": 878
    }
   },
   {
@@ -2934,7 +3416,9 @@
     "qwen": 4362,
     "gpt2": 2622,
     "gemma2": 4880,
-    "bert": 2734
+    "bert": 2734,
+    "roberta": 956,
+    "modernbert": 3058
    }
   },
   {
@@ -2946,7 +3430,9 @@
     "qwen": 10342,
     "gpt2": 4367,
     "gemma2": 9611,
-    "bert": 3264
+    "bert": 3264,
+    "roberta": 1581,
+    "modernbert": 4879
    }
   },
   {
@@ -2958,7 +3444,9 @@
     "qwen": 8900,
     "gpt2": 4438,
     "gemma2": 9336,
-    "bert": 3253
+    "bert": 3253,
+    "roberta": 1661,
+    "modernbert": 5907
    }
   },
   {
@@ -2970,7 +3458,9 @@
     "qwen": 11457,
     "gpt2": 6149,
     "gemma2": 11538,
-    "bert": 3641
+    "bert": 3641,
+    "roberta": 2740,
+    "modernbert": 6960
    }
   },
   {
@@ -2982,7 +3472,9 @@
     "qwen": 24256,
     "gpt2": 12216,
     "gemma2": 33241,
-    "bert": 8617
+    "bert": 8617,
+    "roberta": 1831,
+    "modernbert": 21186
    }
   },
   {
@@ -2994,7 +3486,9 @@
     "qwen": 7171,
     "gpt2": 3432,
     "gemma2": 6838,
-    "bert": 3825
+    "bert": 3825,
+    "roberta": 1199,
+    "modernbert": 5087
    }
   },
   {
@@ -3006,7 +3500,9 @@
     "qwen": 2291,
     "gpt2": 1414,
     "gemma2": 2523,
-    "bert": 3477
+    "bert": 3477,
+    "roberta": 582,
+    "modernbert": 2075
    }
   },
   {
@@ -3018,7 +3514,9 @@
     "qwen": 12515,
     "gpt2": 5989,
     "gemma2": 15576,
-    "bert": 7079
+    "bert": 7079,
+    "roberta": 2746,
+    "modernbert": 10054
    }
   },
   {
@@ -3030,7 +3528,9 @@
     "qwen": 12909,
     "gpt2": 6027,
     "gemma2": 14196,
-    "bert": 3740
+    "bert": 3740,
+    "roberta": 1904,
+    "modernbert": 9355
    }
   },
   {
@@ -3042,7 +3542,9 @@
     "qwen": 6649,
     "gpt2": 3352,
     "gemma2": 7362,
-    "bert": 3488
+    "bert": 3488,
+    "roberta": 708,
+    "modernbert": 5827
    }
   },
   {
@@ -3054,7 +3556,9 @@
     "qwen": 8454,
     "gpt2": 4481,
     "gemma2": 5727,
-    "bert": 6866
+    "bert": 6866,
+    "roberta": 1278,
+    "modernbert": 9269
    }
   },
   {
@@ -3066,7 +3570,9 @@
     "qwen": 14890,
     "gpt2": 9871,
     "gemma2": 16841,
-    "bert": 6871
+    "bert": 6871,
+    "roberta": 6813,
+    "modernbert": 9013
    }
   },
   {
@@ -3078,7 +3584,9 @@
     "qwen": 32605,
     "gpt2": 19744,
     "gemma2": 36900,
-    "bert": 21125
+    "bert": 21125,
+    "roberta": 7663,
+    "modernbert": 33449
    }
   },
   {
@@ -3090,7 +3598,9 @@
     "qwen": 10981,
     "gpt2": 5150,
     "gemma2": 8725,
-    "bert": 3818
+    "bert": 3818,
+    "roberta": 1850,
+    "modernbert": 4081
    }
   },
   {
@@ -3102,7 +3612,9 @@
     "qwen": 3410,
     "gpt2": 2148,
     "gemma2": 3658,
-    "bert": 3073
+    "bert": 3073,
+    "roberta": 694,
+    "modernbert": 2085
    }
   },
   {
@@ -3114,7 +3626,9 @@
     "qwen": 22577,
     "gpt2": 14080,
     "gemma2": 27066,
-    "bert": 13131
+    "bert": 13131,
+    "roberta": 4906,
+    "modernbert": 21016
    }
   },
   {
@@ -3126,7 +3640,9 @@
     "qwen": 2182,
     "gpt2": 1234,
     "gemma2": 2507,
-    "bert": 2404
+    "bert": 2404,
+    "roberta": 342,
+    "modernbert": 1691
    }
   },
   {
@@ -3138,7 +3654,9 @@
     "qwen": 4828,
     "gpt2": 5298,
     "gemma2": 12310,
-    "bert": 5333
+    "bert": 5333,
+    "roberta": 1693,
+    "modernbert": 7164
    }
   },
   {
@@ -3150,7 +3668,9 @@
     "qwen": 9226,
     "gpt2": 4376,
     "gemma2": 9244,
-    "bert": 2992
+    "bert": 2992,
+    "roberta": 1179,
+    "modernbert": 5439
    }
   },
   {
@@ -3162,7 +3682,9 @@
     "qwen": 8643,
     "gpt2": 4251,
     "gemma2": 8951,
-    "bert": 2584
+    "bert": 2584,
+    "roberta": 1348,
+    "modernbert": 4925
    }
   },
   {
@@ -3174,7 +3696,9 @@
     "qwen": 5258,
     "gpt2": 3328,
     "gemma2": 6427,
-    "bert": 4374
+    "bert": 4374,
+    "roberta": 1325,
+    "modernbert": 4763
    }
   },
   {
@@ -3186,7 +3710,9 @@
     "qwen": 3949,
     "gpt2": 2722,
     "gemma2": 4956,
-    "bert": 2363
+    "bert": 2363,
+    "roberta": 829,
+    "modernbert": 2959
    }
   },
   {
@@ -3198,7 +3724,9 @@
     "qwen": 7949,
     "gpt2": 4646,
     "gemma2": 8339,
-    "bert": 5547
+    "bert": 5547,
+    "roberta": 1888,
+    "modernbert": 4796
    }
   },
   {
@@ -3210,7 +3738,9 @@
     "qwen": 8458,
     "gpt2": 3793,
     "gemma2": 9168,
-    "bert": 3464
+    "bert": 3464,
+    "roberta": 1189,
+    "modernbert": 4558
    }
   },
   {
@@ -3222,7 +3752,9 @@
     "qwen": 4961,
     "gpt2": 2098,
     "gemma2": 5504,
-    "bert": 2988
+    "bert": 2988,
+    "roberta": 431,
+    "modernbert": 2361
    }
   },
   {
@@ -3234,7 +3766,9 @@
     "qwen": 1102,
     "gpt2": 1255,
     "gemma2": 2196,
-    "bert": 2765
+    "bert": 2765,
+    "roberta": 898,
+    "modernbert": 906
    }
   },
   {
@@ -3246,7 +3780,9 @@
     "qwen": 10000,
     "gpt2": 4485,
     "gemma2": 9407,
-    "bert": 4125
+    "bert": 4125,
+    "roberta": 1430,
+    "modernbert": 6054
    }
   },
   {
@@ -3258,7 +3794,9 @@
     "qwen": 16009,
     "gpt2": 8278,
     "gemma2": 8270,
-    "bert": 3123
+    "bert": 3123,
+    "roberta": 1458,
+    "modernbert": 9461
    }
   },
   {
@@ -3270,7 +3808,9 @@
     "qwen": 1598,
     "gpt2": 1057,
     "gemma2": 2060,
-    "bert": 2448
+    "bert": 2448,
+    "roberta": 422,
+    "modernbert": 1408
    }
   },
   {
@@ -3282,7 +3822,9 @@
     "qwen": 1053,
     "gpt2": 531,
     "gemma2": 1180,
-    "bert": 2056
+    "bert": 2056,
+    "roberta": 26,
+    "modernbert": 753
    }
   },
   {
@@ -3294,7 +3836,9 @@
     "qwen": 1977,
     "gpt2": 910,
     "gemma2": 1931,
-    "bert": 2360
+    "bert": 2360,
+    "roberta": 224,
+    "modernbert": 1333
    }
   },
   {
@@ -3306,7 +3850,9 @@
     "qwen": 5488,
     "gpt2": 2282,
     "gemma2": 6508,
-    "bert": 3038
+    "bert": 3038,
+    "roberta": 584,
+    "modernbert": 3981
    }
   },
   {
@@ -3318,7 +3864,9 @@
     "qwen": 2727,
     "gpt2": 1139,
     "gemma2": 2889,
-    "bert": 2758
+    "bert": 2758,
+    "roberta": 161,
+    "modernbert": 2296
    }
   },
   {
@@ -3330,7 +3878,9 @@
     "qwen": 13537,
     "gpt2": 7530,
     "gemma2": 17221,
-    "bert": 5115
+    "bert": 5115,
+    "roberta": 1768,
+    "modernbert": 11526
    }
   },
   {
@@ -3342,7 +3892,9 @@
     "qwen": 1490,
     "gpt2": 766,
     "gemma2": 1443,
-    "bert": 2156
+    "bert": 2156,
+    "roberta": 192,
+    "modernbert": 923
    }
   },
   {
@@ -3354,7 +3906,9 @@
     "qwen": 5931,
     "gpt2": 5380,
     "gemma2": 8361,
-    "bert": 6148
+    "bert": 6148,
+    "roberta": 2639,
+    "modernbert": 7703
    }
   },
   {
@@ -3366,7 +3920,9 @@
     "qwen": 10887,
     "gpt2": 6095,
     "gemma2": 16519,
-    "bert": 6224
+    "bert": 6224,
+    "roberta": 1818,
+    "modernbert": 8445
    }
   },
   {
@@ -3378,7 +3934,9 @@
     "qwen": 4559,
     "gpt2": 3677,
     "gemma2": 4874,
-    "bert": 5271
+    "bert": 5271,
+    "roberta": 1331,
+    "modernbert": 5580
    }
   },
   {
@@ -3390,7 +3948,9 @@
     "qwen": 738,
     "gpt2": 900,
     "gemma2": 1142,
-    "bert": 2275
+    "bert": 2275,
+    "roberta": 278,
+    "modernbert": 873
    }
   },
   {
@@ -3402,7 +3962,9 @@
     "qwen": 8542,
     "gpt2": 3751,
     "gemma2": 8588,
-    "bert": 3662
+    "bert": 3662,
+    "roberta": 969,
+    "modernbert": 2692
    }
   },
   {
@@ -3414,7 +3976,9 @@
     "qwen": 6088,
     "gpt2": 2702,
     "gemma2": 7596,
-    "bert": 2853
+    "bert": 2853,
+    "roberta": 1088,
+    "modernbert": 4211
    }
   },
   {
@@ -3426,7 +3990,9 @@
     "qwen": 1896,
     "gpt2": 1011,
     "gemma2": 1987,
-    "bert": 2202
+    "bert": 2202,
+    "roberta": 185,
+    "modernbert": 1379
    }
   },
   {
@@ -3438,7 +4004,9 @@
     "qwen": 4429,
     "gpt2": 2077,
     "gemma2": 3443,
-    "bert": 2579
+    "bert": 2579,
+    "roberta": 551,
+    "modernbert": 2668
    }
   },
   {
@@ -3450,7 +4018,9 @@
     "qwen": 1744,
     "gpt2": 892,
     "gemma2": 1742,
-    "bert": 2228
+    "bert": 2228,
+    "roberta": 206,
+    "modernbert": 1158
    }
   },
   {
@@ -3462,7 +4032,9 @@
     "qwen": 3229,
     "gpt2": 1297,
     "gemma2": 4203,
-    "bert": 2409
+    "bert": 2409,
+    "roberta": 174,
+    "modernbert": 2183
    }
   },
   {
@@ -3474,7 +4046,9 @@
     "qwen": 3867,
     "gpt2": 1718,
     "gemma2": 3895,
-    "bert": 2165
+    "bert": 2165,
+    "roberta": 362,
+    "modernbert": 2335
    }
   },
   {
@@ -3486,7 +4060,9 @@
     "qwen": 30107,
     "gpt2": 14018,
     "gemma2": 46037,
-    "bert": 7007
+    "bert": 7007,
+    "roberta": 2281,
+    "modernbert": 24191
    }
   },
   {
@@ -3498,7 +4074,9 @@
     "qwen": 4460,
     "gpt2": 2111,
     "gemma2": 5326,
-    "bert": 2667
+    "bert": 2667,
+    "roberta": 667,
+    "modernbert": 2820
    }
   },
   {
@@ -3510,7 +4088,9 @@
     "qwen": 990,
     "gpt2": 779,
     "gemma2": 1281,
-    "bert": 2224
+    "bert": 2224,
+    "roberta": 304,
+    "modernbert": 897
    }
   },
   {
@@ -3522,7 +4102,9 @@
     "qwen": 1483,
     "gpt2": 973,
     "gemma2": 1671,
-    "bert": 2109
+    "bert": 2109,
+    "roberta": 341,
+    "modernbert": 908
    }
   },
   {
@@ -3534,7 +4116,9 @@
     "qwen": 1667,
     "gpt2": 1262,
     "gemma2": 2177,
-    "bert": 2478
+    "bert": 2478,
+    "roberta": 634,
+    "modernbert": 970
    }
   },
   {
@@ -3546,7 +4130,9 @@
     "qwen": 1366,
     "gpt2": 765,
     "gemma2": 1938,
-    "bert": 2215
+    "bert": 2215,
+    "roberta": 236,
+    "modernbert": 971
    }
   },
   {
@@ -3558,7 +4144,9 @@
     "qwen": 4829,
     "gpt2": 2227,
     "gemma2": 5466,
-    "bert": 2359
+    "bert": 2359,
+    "roberta": 770,
+    "modernbert": 3078
    }
   },
   {
@@ -3570,7 +4158,9 @@
     "qwen": 6801,
     "gpt2": 3382,
     "gemma2": 8507,
-    "bert": 4122
+    "bert": 4122,
+    "roberta": 1072,
+    "modernbert": 5605
    }
   },
   {
@@ -3582,7 +4172,9 @@
     "qwen": 3937,
     "gpt2": 1816,
     "gemma2": 3815,
-    "bert": 2253
+    "bert": 2253,
+    "roberta": 439,
+    "modernbert": 2427
    }
   },
   {
@@ -3594,7 +4186,9 @@
     "qwen": 3238,
     "gpt2": 1762,
     "gemma2": 3434,
-    "bert": 2551
+    "bert": 2551,
+    "roberta": 447,
+    "modernbert": 2444
    }
   },
   {
@@ -3606,7 +4200,9 @@
     "qwen": 7540,
     "gpt2": 7800,
     "gemma2": 9458,
-    "bert": 10750
+    "bert": 10750,
+    "roberta": 3363,
+    "modernbert": 4917
    }
   },
   {
@@ -3618,7 +4214,9 @@
     "qwen": 264,
     "gpt2": 257,
     "gemma2": 476,
-    "bert": 1037
+    "bert": 1037,
+    "roberta": 10,
+    "modernbert": 247
    }
   },
   {
@@ -3630,7 +4228,9 @@
     "qwen": 36506,
     "gpt2": 15500,
     "gemma2": 47147,
-    "bert": 7548
+    "bert": 7548,
+    "roberta": 10009,
+    "modernbert": 22995
    }
   },
   {
@@ -3642,7 +4242,9 @@
     "qwen": 911,
     "gpt2": 546,
     "gemma2": 1105,
-    "bert": 2055
+    "bert": 2055,
+    "roberta": 59,
+    "modernbert": 670
    }
   },
   {
@@ -3654,7 +4256,9 @@
     "qwen": 3403,
     "gpt2": 2029,
     "gemma2": 3131,
-    "bert": 2682
+    "bert": 2682,
+    "roberta": 1065,
+    "modernbert": 1840
    }
   },
   {
@@ -3666,7 +4270,9 @@
     "qwen": 3941,
     "gpt2": 1973,
     "gemma2": 4492,
-    "bert": 2408
+    "bert": 2408,
+    "roberta": 420,
+    "modernbert": 2439
    }
   },
   {
@@ -3678,7 +4284,9 @@
     "qwen": 1283,
     "gpt2": 706,
     "gemma2": 1452,
-    "bert": 2044
+    "bert": 2044,
+    "roberta": 71,
+    "modernbert": 846
    }
   },
   {
@@ -3690,7 +4298,9 @@
     "qwen": 2348,
     "gpt2": 1028,
     "gemma2": 2691,
-    "bert": 2114
+    "bert": 2114,
+    "roberta": 136,
+    "modernbert": 1411
    }
   },
   {
@@ -3702,7 +4312,9 @@
     "qwen": 4134,
     "gpt2": 2084,
     "gemma2": 3958,
-    "bert": 3283
+    "bert": 3283,
+    "roberta": 536,
+    "modernbert": 3622
    }
   },
   {
@@ -3714,7 +4326,9 @@
     "qwen": 678,
     "gpt2": 477,
     "gemma2": 832,
-    "bert": 2035
+    "bert": 2035,
+    "roberta": 70,
+    "modernbert": 512
    }
   },
   {
@@ -3726,7 +4340,9 @@
     "qwen": 3156,
     "gpt2": 1863,
     "gemma2": 3731,
-    "bert": 2247
+    "bert": 2247,
+    "roberta": 552,
+    "modernbert": 2112
    }
   },
   {
@@ -3738,7 +4354,9 @@
     "qwen": 7892,
     "gpt2": 3584,
     "gemma2": 7546,
-    "bert": 2348
+    "bert": 2348,
+    "roberta": 1712,
+    "modernbert": 3738
    }
   },
   {
@@ -3750,7 +4368,9 @@
     "qwen": 1079,
     "gpt2": 716,
     "gemma2": 1144,
-    "bert": 2572
+    "bert": 2572,
+    "roberta": 524,
+    "modernbert": 717
    }
   },
   {
@@ -3762,7 +4382,9 @@
     "qwen": 22617,
     "gpt2": 10371,
     "gemma2": 24885,
-    "bert": 13463
+    "bert": 13463,
+    "roberta": 2876,
+    "modernbert": 17421
    }
   },
   {
@@ -3774,7 +4396,9 @@
     "qwen": 4221,
     "gpt2": 1871,
     "gemma2": 3932,
-    "bert": 2426
+    "bert": 2426,
+    "roberta": 566,
+    "modernbert": 2190
    }
   },
   {
@@ -3786,7 +4410,9 @@
     "qwen": 458,
     "gpt2": 281,
     "gemma2": 671,
-    "bert": 2019
+    "bert": 2019,
+    "roberta": 41,
+    "modernbert": 271
    }
   },
   {
@@ -3798,7 +4424,9 @@
     "qwen": 323,
     "gpt2": 290,
     "gemma2": 578,
-    "bert": 1998
+    "bert": 1998,
+    "roberta": 8,
+    "modernbert": 285
    }
   },
   {
@@ -3810,7 +4438,9 @@
     "qwen": 2441,
     "gpt2": 1194,
     "gemma2": 2550,
-    "bert": 2178
+    "bert": 2178,
+    "roberta": 277,
+    "modernbert": 1529
    }
   },
   {
@@ -3822,7 +4452,9 @@
     "qwen": 894,
     "gpt2": 597,
     "gemma2": 1089,
-    "bert": 2151
+    "bert": 2151,
+    "roberta": 143,
+    "modernbert": 667
    }
   },
   {
@@ -3834,7 +4466,9 @@
     "qwen": 525,
     "gpt2": 389,
     "gemma2": 708,
-    "bert": 2024
+    "bert": 2024,
+    "roberta": 32,
+    "modernbert": 403
    }
   },
   {
@@ -3846,7 +4480,9 @@
     "qwen": 2163,
     "gpt2": 1088,
     "gemma2": 2449,
-    "bert": 2105
+    "bert": 2105,
+    "roberta": 198,
+    "modernbert": 1475
    }
   },
   {
@@ -3858,7 +4494,9 @@
     "qwen": 438,
     "gpt2": 355,
     "gemma2": 685,
-    "bert": 2004
+    "bert": 2004,
+    "roberta": 25,
+    "modernbert": 347
    }
   },
   {
@@ -3870,7 +4508,9 @@
     "qwen": 518,
     "gpt2": 379,
     "gemma2": 696,
-    "bert": 2012
+    "bert": 2012,
+    "roberta": 23,
+    "modernbert": 387
    }
   },
   {
@@ -3882,7 +4522,9 @@
     "qwen": 387,
     "gpt2": 307,
     "gemma2": 614,
-    "bert": 2022
+    "bert": 2022,
+    "roberta": 28,
+    "modernbert": 320
    }
   },
   {
@@ -3894,7 +4536,9 @@
     "qwen": 1576,
     "gpt2": 780,
     "gemma2": 1861,
-    "bert": 2138
+    "bert": 2138,
+    "roberta": 142,
+    "modernbert": 984
    }
   },
   {
@@ -3906,7 +4550,9 @@
     "qwen": 1012,
     "gpt2": 587,
     "gemma2": 1125,
-    "bert": 2042
+    "bert": 2042,
+    "roberta": 57,
+    "modernbert": 644
    }
   },
   {
@@ -3918,7 +4564,9 @@
     "qwen": 1573,
     "gpt2": 878,
     "gemma2": 1794,
-    "bert": 2077
+    "bert": 2077,
+    "roberta": 137,
+    "modernbert": 1078
    }
   },
   {
@@ -3930,7 +4578,9 @@
     "qwen": 4815,
     "gpt2": 2157,
     "gemma2": 5470,
-    "bert": 2369
+    "bert": 2369,
+    "roberta": 639,
+    "modernbert": 3212
    }
   },
   {
@@ -3942,7 +4592,9 @@
     "qwen": 1660,
     "gpt2": 852,
     "gemma2": 1855,
-    "bert": 2108
+    "bert": 2108,
+    "roberta": 145,
+    "modernbert": 1146
    }
   },
   {
@@ -3954,7 +4606,9 @@
     "qwen": 3685,
     "gpt2": 2174,
     "gemma2": 3582,
-    "bert": 2917
+    "bert": 2917,
+    "roberta": 874,
+    "modernbert": 2708
    }
   },
   {
@@ -3966,7 +4620,9 @@
     "qwen": 27758,
     "gpt2": 13769,
     "gemma2": 24259,
-    "bert": 4661
+    "bert": 4661,
+    "roberta": 12035,
+    "modernbert": 16280
    }
   },
   {
@@ -3978,7 +4634,9 @@
     "qwen": 1948,
     "gpt2": 1022,
     "gemma2": 1865,
-    "bert": 2090
+    "bert": 2090,
+    "roberta": 227,
+    "modernbert": 875
    }
   },
   {
@@ -3990,7 +4648,9 @@
     "qwen": 7797,
     "gpt2": 3675,
     "gemma2": 7781,
-    "bert": 3458
+    "bert": 3458,
+    "roberta": 1684,
+    "modernbert": 4457
    }
   },
   {
@@ -4002,7 +4662,9 @@
     "qwen": 2176,
     "gpt2": 1111,
     "gemma2": 2145,
-    "bert": 2119
+    "bert": 2119,
+    "roberta": 258,
+    "modernbert": 1097
    }
   },
   {
@@ -4014,7 +4676,9 @@
     "qwen": 714,
     "gpt2": 475,
     "gemma2": 901,
-    "bert": 2021
+    "bert": 2021,
+    "roberta": 53,
+    "modernbert": 533
    }
   },
   {
@@ -4026,7 +4690,9 @@
     "qwen": 553,
     "gpt2": 416,
     "gemma2": 731,
-    "bert": 2011
+    "bert": 2011,
+    "roberta": 30,
+    "modernbert": 407
    }
   },
   {
@@ -4038,7 +4704,9 @@
     "qwen": 646,
     "gpt2": 460,
     "gemma2": 798,
-    "bert": 2064
+    "bert": 2064,
+    "roberta": 64,
+    "modernbert": 476
    }
   },
   {
@@ -4050,7 +4718,9 @@
     "qwen": 1410,
     "gpt2": 714,
     "gemma2": 1538,
-    "bert": 2071
+    "bert": 2071,
+    "roberta": 115,
+    "modernbert": 812
    }
   },
   {
@@ -4062,7 +4732,9 @@
     "qwen": 8818,
     "gpt2": 3805,
     "gemma2": 12391,
-    "bert": 2750
+    "bert": 2750,
+    "roberta": 1135,
+    "modernbert": 5747
    }
   },
   {
@@ -4074,7 +4746,9 @@
     "qwen": 1521,
     "gpt2": 750,
     "gemma2": 1498,
-    "bert": 2106
+    "bert": 2106,
+    "roberta": 222,
+    "modernbert": 858
    }
   },
   {
@@ -4086,7 +4760,9 @@
     "qwen": 653,
     "gpt2": 466,
     "gemma2": 749,
-    "bert": 2079
+    "bert": 2079,
+    "roberta": 109,
+    "modernbert": 513
    }
   },
   {
@@ -4098,7 +4774,9 @@
     "qwen": 1558,
     "gpt2": 857,
     "gemma2": 1721,
-    "bert": 2515
+    "bert": 2515,
+    "roberta": 473,
+    "modernbert": 1057
    }
   },
   {
@@ -4110,7 +4788,9 @@
     "qwen": 1495,
     "gpt2": 866,
     "gemma2": 1706,
-    "bert": 2091
+    "bert": 2091,
+    "roberta": 159,
+    "modernbert": 1066
    }
   },
   {
@@ -4122,7 +4802,9 @@
     "qwen": 2337,
     "gpt2": 1141,
     "gemma2": 2290,
-    "bert": 2076
+    "bert": 2076,
+    "roberta": 148,
+    "modernbert": 1309
    }
   },
   {
@@ -4134,7 +4816,9 @@
     "qwen": 1817,
     "gpt2": 1123,
     "gemma2": 1853,
-    "bert": 2169
+    "bert": 2169,
+    "roberta": 349,
+    "modernbert": 1016
    }
   },
   {
@@ -4146,7 +4830,9 @@
     "qwen": 2987,
     "gpt2": 2035,
     "gemma2": 3906,
-    "bert": 2593
+    "bert": 2593,
+    "roberta": 1169,
+    "modernbert": 2057
    }
   },
   {
@@ -4158,7 +4844,9 @@
     "qwen": 1449,
     "gpt2": 790,
     "gemma2": 1535,
-    "bert": 2296
+    "bert": 2296,
+    "roberta": 358,
+    "modernbert": 1046
    }
   },
   {
@@ -4170,7 +4858,9 @@
     "qwen": 3650,
     "gpt2": 2845,
     "gemma2": 7694,
-    "bert": 3272
+    "bert": 3272,
+    "roberta": 4682,
+    "modernbert": 3707
    }
   },
   {
@@ -4182,7 +4872,9 @@
     "qwen": 369,
     "gpt2": 329,
     "gemma2": 604,
-    "bert": 2005
+    "bert": 2005,
+    "roberta": 13,
+    "modernbert": 323
    }
   },
   {
@@ -4194,7 +4886,9 @@
     "qwen": 504,
     "gpt2": 422,
     "gemma2": 774,
-    "bert": 2013
+    "bert": 2013,
+    "roberta": 31,
+    "modernbert": 432
    }
   },
   {
@@ -4206,7 +4900,9 @@
     "qwen": 1030,
     "gpt2": 550,
     "gemma2": 1093,
-    "bert": 2018
+    "bert": 2018,
+    "roberta": 56,
+    "modernbert": 574
    }
   },
   {
@@ -4218,7 +4914,9 @@
     "qwen": 4279,
     "gpt2": 2063,
     "gemma2": 3933,
-    "bert": 2431
+    "bert": 2431,
+    "roberta": 457,
+    "modernbert": 2716
    }
   },
   {
@@ -4230,7 +4928,9 @@
     "qwen": 702,
     "gpt2": 468,
     "gemma2": 919,
-    "bert": 2038
+    "bert": 2038,
+    "roberta": 34,
+    "modernbert": 556
    }
   },
   {
@@ -4242,7 +4942,9 @@
     "qwen": 614,
     "gpt2": 423,
     "gemma2": 791,
-    "bert": 2031
+    "bert": 2031,
+    "roberta": 33,
+    "modernbert": 452
    }
   },
   {
@@ -4254,7 +4956,9 @@
     "qwen": 566,
     "gpt2": 339,
     "gemma2": 693,
-    "bert": 2002
+    "bert": 2002,
+    "roberta": 37,
+    "modernbert": 344
    }
   },
   {
@@ -4266,7 +4970,9 @@
     "qwen": 1059,
     "gpt2": 607,
     "gemma2": 1070,
-    "bert": 2014
+    "bert": 2014,
+    "roberta": 69,
+    "modernbert": 617
    }
   },
   {
@@ -4278,7 +4984,9 @@
     "qwen": 11675,
     "gpt2": 5223,
     "gemma2": 12074,
-    "bert": 2841
+    "bert": 2841,
+    "roberta": 2864,
+    "modernbert": 5972
    }
   },
   {
@@ -4290,7 +4998,9 @@
     "qwen": 1435,
     "gpt2": 683,
     "gemma2": 1357,
-    "bert": 2032
+    "bert": 2032,
+    "roberta": 123,
+    "modernbert": 779
    }
   },
   {
@@ -4302,7 +5012,9 @@
     "qwen": 5561,
     "gpt2": 2241,
     "gemma2": 4916,
-    "bert": 2370
+    "bert": 2370,
+    "roberta": 1003,
+    "modernbert": 2994
    }
   },
   {
@@ -4314,7 +5026,9 @@
     "qwen": 806,
     "gpt2": 465,
     "gemma2": 926,
-    "bert": 2010
+    "bert": 2010,
+    "roberta": 39,
+    "modernbert": 521
    }
   },
   {
@@ -4326,7 +5040,9 @@
     "qwen": 1246,
     "gpt2": 703,
     "gemma2": 1368,
-    "bert": 2129
+    "bert": 2129,
+    "roberta": 141,
+    "modernbert": 849
    }
   },
   {
@@ -4338,7 +5054,9 @@
     "qwen": 600,
     "gpt2": 1312,
     "gemma2": 496,
-    "bert": 1045
+    "bert": 1045,
+    "roberta": 939,
+    "modernbert": 891
    }
   },
   {
@@ -4350,7 +5068,9 @@
     "qwen": 421,
     "gpt2": 611,
     "gemma2": 1013,
-    "bert": 2065
+    "bert": 2065,
+    "roberta": 114,
+    "modernbert": 604
    }
   },
   {
@@ -4362,7 +5082,9 @@
     "qwen": 304,
     "gpt2": 287,
     "gemma2": 575,
-    "bert": 1999
+    "bert": 1999,
+    "roberta": 11,
+    "modernbert": 275
    }
   },
   {
@@ -4374,7 +5096,9 @@
     "qwen": 1119,
     "gpt2": 656,
     "gemma2": 1280,
-    "bert": 2046
+    "bert": 2046,
+    "roberta": 88,
+    "modernbert": 715
    }
   },
   {
@@ -4386,7 +5110,9 @@
     "qwen": 374,
     "gpt2": 318,
     "gemma2": 603,
-    "bert": 2003
+    "bert": 2003,
+    "roberta": 16,
+    "modernbert": 310
    }
   },
   {
@@ -4398,7 +5124,9 @@
     "qwen": 432,
     "gpt2": 340,
     "gemma2": 665,
-    "bert": 2009
+    "bert": 2009,
+    "roberta": 24,
+    "modernbert": 352
    }
   },
   {
@@ -4410,7 +5138,9 @@
     "qwen": 1181,
     "gpt2": 663,
     "gemma2": 1277,
-    "bert": 2049
+    "bert": 2049,
+    "roberta": 63,
+    "modernbert": 697
    }
   },
   {
@@ -4422,7 +5152,9 @@
     "qwen": 5086,
     "gpt2": 2346,
     "gemma2": 5344,
-    "bert": 2993
+    "bert": 2993,
+    "roberta": 1495,
+    "modernbert": 3139
    }
   },
   {
@@ -4434,7 +5166,9 @@
     "qwen": 1075,
     "gpt2": 588,
     "gemma2": 1154,
-    "bert": 2066
+    "bert": 2066,
+    "roberta": 101,
+    "modernbert": 751
    }
   },
   {
@@ -4446,7 +5180,9 @@
     "qwen": 1231,
     "gpt2": 743,
     "gemma2": 1249,
-    "bert": 2089
+    "bert": 2089,
+    "roberta": 189,
+    "modernbert": 778
    }
   },
   {
@@ -4458,7 +5194,9 @@
     "qwen": 752,
     "gpt2": 502,
     "gemma2": 682,
-    "bert": 2033
+    "bert": 2033,
+    "roberta": 162,
+    "modernbert": 479
    }
   },
   {
@@ -4470,7 +5208,9 @@
     "qwen": 2578,
     "gpt2": 1244,
     "gemma2": 2613,
-    "bert": 2453
+    "bert": 2453,
+    "roberta": 429,
+    "modernbert": 1537
    }
   },
   {
@@ -4482,7 +5222,9 @@
     "qwen": 1969,
     "gpt2": 1276,
     "gemma2": 2004,
-    "bert": 2442
+    "bert": 2442,
+    "roberta": 531,
+    "modernbert": 1364
    }
   },
   {
@@ -4494,7 +5236,9 @@
     "qwen": 847,
     "gpt2": 616,
     "gemma2": 970,
-    "bert": 2026
+    "bert": 2026,
+    "roberta": 127,
+    "modernbert": 619
    }
   },
   {
@@ -4506,7 +5250,9 @@
     "qwen": 3143,
     "gpt2": 1474,
     "gemma2": 3018,
-    "bert": 2379
+    "bert": 2379,
+    "roberta": 583,
+    "modernbert": 2822
    }
   },
   {
@@ -4518,7 +5264,9 @@
     "qwen": 13866,
     "gpt2": 6159,
     "gemma2": 12687,
-    "bert": 4445
+    "bert": 4445,
+    "roberta": 5063,
+    "modernbert": 6747
    }
   },
   {
@@ -4530,7 +5278,9 @@
     "qwen": 902,
     "gpt2": 645,
     "gemma2": 793,
-    "bert": 2053
+    "bert": 2053,
+    "roberta": 117,
+    "modernbert": 642
    }
   },
   {
@@ -4542,7 +5292,9 @@
     "qwen": 6329,
     "gpt2": 4249,
     "gemma2": 4641,
-    "bert": 4496
+    "bert": 4496,
+    "roberta": 3486,
+    "modernbert": 4543
    }
   },
   {
@@ -4554,7 +5306,9 @@
     "qwen": 71565,
     "gpt2": 29951,
     "gemma2": 58397,
-    "bert": 26206
+    "bert": 26206,
+    "roberta": 30233,
+    "modernbert": 30812
    }
   },
   {
@@ -4566,7 +5320,9 @@
     "qwen": 315,
     "gpt2": 286,
     "gemma2": 576,
-    "bert": 1997
+    "bert": 1997,
+    "roberta": 9,
+    "modernbert": 273
    }
   },
   {
@@ -4578,7 +5334,9 @@
     "qwen": 1007,
     "gpt2": 572,
     "gemma2": 1401,
-    "bert": 2125
+    "bert": 2125,
+    "roberta": 160,
+    "modernbert": 745
    }
   },
   {
@@ -4590,7 +5348,9 @@
     "qwen": 389,
     "gpt2": 319,
     "gemma2": 611,
-    "bert": 2006
+    "bert": 2006,
+    "roberta": 15,
+    "modernbert": 327
    }
   },
   {
@@ -4602,7 +5362,9 @@
     "qwen": 8630,
     "gpt2": 4291,
     "gemma2": 10401,
-    "bert": 3031
+    "bert": 3031,
+    "roberta": 2500,
+    "modernbert": 4830
    }
   },
   {
@@ -4614,7 +5376,9 @@
     "qwen": 476,
     "gpt2": 393,
     "gemma2": 689,
-    "bert": 2030
+    "bert": 2030,
+    "roberta": 50,
+    "modernbert": 390
    }
   },
   {
@@ -4626,7 +5390,9 @@
     "qwen": 21776,
     "gpt2": 10783,
     "gemma2": 17326,
-    "bert": 11276
+    "bert": 11276,
+    "roberta": 12960,
+    "modernbert": 12758
    }
   },
   {
@@ -4638,7 +5404,9 @@
     "qwen": 1039,
     "gpt2": 674,
     "gemma2": 1167,
-    "bert": 2256
+    "bert": 2256,
+    "roberta": 84,
+    "modernbert": 776
    }
   },
   {
@@ -4650,7 +5418,9 @@
     "qwen": 700,
     "gpt2": 503,
     "gemma2": 921,
-    "bert": 2041
+    "bert": 2041,
+    "roberta": 66,
+    "modernbert": 562
    }
   },
   {
@@ -4662,7 +5432,9 @@
     "qwen": 916,
     "gpt2": 625,
     "gemma2": 1163,
-    "bert": 2058
+    "bert": 2058,
+    "roberta": 81,
+    "modernbert": 689
    }
   },
   {
@@ -4674,7 +5446,9 @@
     "qwen": 817,
     "gpt2": 583,
     "gemma2": 842,
-    "bert": 2566
+    "bert": 2566,
+    "roberta": 228,
+    "modernbert": 591
    }
   },
   {
@@ -4686,7 +5460,9 @@
     "qwen": 5519,
     "gpt2": 5556,
     "gemma2": 2755,
-    "bert": 4606
+    "bert": 4606,
+    "roberta": 2704,
+    "modernbert": 5043
    }
   },
   {
@@ -4698,7 +5474,9 @@
     "qwen": 4880,
     "gpt2": 2236,
     "gemma2": 3213,
-    "bert": 4618
+    "bert": 4618,
+    "roberta": 5658,
+    "modernbert": 3091
    }
   },
   {
@@ -4710,7 +5488,9 @@
     "qwen": 1340,
     "gpt2": 673,
     "gemma2": 1284,
-    "bert": 2016
+    "bert": 2016,
+    "roberta": 79,
+    "modernbert": 703
    }
   },
   {
@@ -4722,7 +5502,9 @@
     "qwen": 1265,
     "gpt2": 815,
     "gemma2": 1412,
-    "bert": 2323
+    "bert": 2323,
+    "roberta": 197,
+    "modernbert": 943
    }
   },
   {
@@ -4734,7 +5516,9 @@
     "qwen": 2474,
     "gpt2": 1201,
     "gemma2": 2754,
-    "bert": 2144
+    "bert": 2144,
+    "roberta": 187,
+    "modernbert": 1580
    }
   },
   {
@@ -4746,7 +5530,9 @@
     "qwen": 1045,
     "gpt2": 617,
     "gemma2": 1009,
-    "bert": 2070
+    "bert": 2070,
+    "roberta": 103,
+    "modernbert": 690
    }
   },
   {
@@ -4758,7 +5544,9 @@
     "qwen": 1091,
     "gpt2": 621,
     "gemma2": 1178,
-    "bert": 2084
+    "bert": 2084,
+    "roberta": 87,
+    "modernbert": 685
    }
   },
   {
@@ -4770,7 +5558,9 @@
     "qwen": 429,
     "gpt2": 326,
     "gemma2": 674,
-    "bert": 2008
+    "bert": 2008,
+    "roberta": 14,
+    "modernbert": 326
    }
   },
   {
@@ -4782,7 +5572,9 @@
     "qwen": 279,
     "gpt2": 262,
     "gemma2": 573,
-    "bert": 1996
+    "bert": 1996,
+    "roberta": 5,
+    "modernbert": 253
    }
   },
   {
@@ -4794,7 +5586,9 @@
     "qwen": 862,
     "gpt2": 511,
     "gemma2": 1024,
-    "bert": 2037
+    "bert": 2037,
+    "roberta": 49,
+    "modernbert": 616
    }
   },
   {
@@ -4806,7 +5600,9 @@
     "qwen": 1105,
     "gpt2": 606,
     "gemma2": 1174,
-    "bert": 2068
+    "bert": 2068,
+    "roberta": 106,
+    "modernbert": 731
    }
   },
   {
@@ -4818,7 +5614,9 @@
     "qwen": 5577,
     "gpt2": 2405,
     "gemma2": 5771,
-    "bert": 3209
+    "bert": 3209,
+    "roberta": 1235,
+    "modernbert": 3746
    }
   },
   {
@@ -4830,7 +5628,9 @@
     "qwen": 1052,
     "gpt2": 612,
     "gemma2": 1104,
-    "bert": 2045
+    "bert": 2045,
+    "roberta": 89,
+    "modernbert": 627
    }
   },
   {
@@ -4842,7 +5642,9 @@
     "qwen": 1493,
     "gpt2": 777,
     "gemma2": 1450,
-    "bert": 2122
+    "bert": 2122,
+    "roberta": 209,
+    "modernbert": 841
    }
   },
   {
@@ -4854,7 +5656,9 @@
     "qwen": 807,
     "gpt2": 484,
     "gemma2": 984,
-    "bert": 2027
+    "bert": 2027,
+    "roberta": 51,
+    "modernbert": 597
    }
   },
   {
@@ -4866,7 +5670,9 @@
     "qwen": 419,
     "gpt2": 428,
     "gemma2": 736,
-    "bert": 2023
+    "bert": 2023,
+    "roberta": 42,
+    "modernbert": 436
    }
   },
   {
@@ -4878,7 +5684,9 @@
     "qwen": 1846,
     "gpt2": 883,
     "gemma2": 1941,
-    "bert": 2216
+    "bert": 2216,
+    "roberta": 167,
+    "modernbert": 1110
    }
   },
   {
@@ -4890,7 +5698,9 @@
     "qwen": 3498,
     "gpt2": 996,
     "gemma2": 2862,
-    "bert": 2295
+    "bert": 2295,
+    "roberta": 600,
+    "modernbert": 2167
    }
   },
   {
@@ -4902,7 +5712,9 @@
     "qwen": 1526,
     "gpt2": 832,
     "gemma2": 1593,
-    "bert": 2083
+    "bert": 2083,
+    "roberta": 149,
+    "modernbert": 949
    }
   },
   {
@@ -4914,7 +5726,9 @@
     "qwen": 6814,
     "gpt2": 3690,
     "gemma2": 6900,
-    "bert": 2802
+    "bert": 2802,
+    "roberta": 1328,
+    "modernbert": 4768
    }
   },
   {
@@ -4926,7 +5740,9 @@
     "qwen": 11956,
     "gpt2": 10597,
     "gemma2": 5525,
-    "bert": 6229
+    "bert": 6229,
+    "roberta": 6612,
+    "modernbert": 7357
    }
   },
   {
@@ -4938,7 +5754,9 @@
     "qwen": 311,
     "gpt2": 284,
     "gemma2": 577,
-    "bert": 2000
+    "bert": 2000,
+    "roberta": 7,
+    "modernbert": 281
    }
   },
   {
@@ -4950,7 +5768,9 @@
     "qwen": 8841,
     "gpt2": 3812,
     "gemma2": 8906,
-    "bert": 2646
+    "bert": 2646,
+    "roberta": 1706,
+    "modernbert": 2584
    }
   },
   {
@@ -4962,7 +5782,9 @@
     "qwen": 1212,
     "gpt2": 739,
     "gemma2": 1362,
-    "bert": 2104
+    "bert": 2104,
+    "roberta": 223,
+    "modernbert": 762
    }
   },
   {
@@ -4974,7 +5796,9 @@
     "qwen": 7241,
     "gpt2": 4556,
     "gemma2": 8841,
-    "bert": 4983
+    "bert": 4983,
+    "roberta": 3867,
+    "modernbert": 5734
    }
   },
   {
@@ -4986,7 +5810,9 @@
     "qwen": 19836,
     "gpt2": 5023,
     "gemma2": 27078,
-    "bert": 4406
+    "bert": 4406,
+    "roberta": 7328,
+    "modernbert": 12401
    }
   },
   {
@@ -4998,7 +5824,9 @@
     "qwen": 3080,
     "gpt2": 1566,
     "gemma2": 3274,
-    "bert": 2127
+    "bert": 2127,
+    "roberta": 454,
+    "modernbert": 1919
    }
   },
   {
@@ -5010,7 +5838,9 @@
     "qwen": 705,
     "gpt2": 510,
     "gemma2": 908,
-    "bert": 2039
+    "bert": 2039,
+    "roberta": 62,
+    "modernbert": 598
    }
   },
   {
@@ -5022,7 +5852,9 @@
     "qwen": 5193,
     "gpt2": 2402,
     "gemma2": 3054,
-    "bert": 2588
+    "bert": 2588,
+    "roberta": 2115,
+    "modernbert": 2220
    }
   },
   {
@@ -5034,7 +5866,9 @@
     "qwen": 601,
     "gpt2": 514,
     "gemma2": 917,
-    "bert": 2149
+    "bert": 2149,
+    "roberta": 201,
+    "modernbert": 441
    }
   },
   {
@@ -5046,7 +5880,9 @@
     "qwen": 19041,
     "gpt2": 9051,
     "gemma2": 17529,
-    "bert": 6431
+    "bert": 6431,
+    "roberta": 4411,
+    "modernbert": 7147
    }
   },
   {
@@ -5058,7 +5894,9 @@
     "qwen": 4566,
     "gpt2": 2884,
     "gemma2": 3998,
-    "bert": 3081
+    "bert": 3081,
+    "roberta": 1241,
+    "modernbert": 3066
    }
   },
   {
@@ -5070,7 +5908,9 @@
     "qwen": 572,
     "gpt2": 373,
     "gemma2": 729,
-    "bert": 2001
+    "bert": 2001,
+    "roberta": 21,
+    "modernbert": 369
    }
   },
   {
@@ -5082,7 +5922,9 @@
     "qwen": 582,
     "gpt2": 356,
     "gemma2": 783,
-    "bert": 2057
+    "bert": 2057,
+    "roberta": 52,
+    "modernbert": 359
    }
   },
   {
@@ -5094,7 +5936,9 @@
     "qwen": 1033,
     "gpt2": 547,
     "gemma2": 1049,
-    "bert": 2020
+    "bert": 2020,
+    "roberta": 58,
+    "modernbert": 497
    }
   },
   {
@@ -5106,7 +5950,9 @@
     "qwen": 1128,
     "gpt2": 644,
     "gemma2": 1212,
-    "bert": 2054
+    "bert": 2054,
+    "roberta": 99,
+    "modernbert": 752
    }
   },
   {
@@ -5118,7 +5964,9 @@
     "qwen": 979,
     "gpt2": 618,
     "gemma2": 1185,
-    "bert": 2043
+    "bert": 2043,
+    "roberta": 77,
+    "modernbert": 672
    }
   },
   {
@@ -5130,7 +5978,9 @@
     "qwen": 15356,
     "gpt2": 8797,
     "gemma2": 18264,
-    "bert": 7188
+    "bert": 7188,
+    "roberta": 8378,
+    "modernbert": 10793
    }
   },
   {
@@ -5142,7 +5992,9 @@
     "qwen": 1380,
     "gpt2": 810,
     "gemma2": 1570,
-    "bert": 2073
+    "bert": 2073,
+    "roberta": 147,
+    "modernbert": 835
    }
   },
   {
@@ -5154,7 +6006,9 @@
     "qwen": 19853,
     "gpt2": 9472,
     "gemma2": 17546,
-    "bert": 6168
+    "bert": 6168,
+    "roberta": 9641,
+    "modernbert": 5727
    }
   },
   {
@@ -5166,7 +6020,9 @@
     "qwen": 47901,
     "gpt2": 23482,
     "gemma2": 43879,
-    "bert": 13557
+    "bert": 13557,
+    "roberta": 23920,
+    "modernbert": 17580
    }
   },
   {
@@ -5178,7 +6034,9 @@
     "qwen": 3425,
     "gpt2": 1771,
     "gemma2": 4270,
-    "bert": 3251
+    "bert": 3251,
+    "roberta": 549,
+    "modernbert": 1880
    }
   },
   {
@@ -5190,7 +6048,9 @@
     "qwen": 892,
     "gpt2": 543,
     "gemma2": 948,
-    "bert": 2029
+    "bert": 2029,
+    "roberta": 61,
+    "modernbert": 534
    }
   },
   {
@@ -5202,7 +6062,9 @@
     "qwen": 53684,
     "gpt2": 26204,
     "gemma2": 75528,
-    "bert": 29221
+    "bert": 29221,
+    "roberta": 29047,
+    "modernbert": 39347
    }
   },
   {
@@ -5214,7 +6076,9 @@
     "qwen": 1393,
     "gpt2": 981,
     "gemma2": 2183,
-    "bert": 2096
+    "bert": 2096,
+    "roberta": 150,
+    "modernbert": 1223
    }
   },
   {
@@ -5226,7 +6090,9 @@
     "qwen": 879,
     "gpt2": 508,
     "gemma2": 1064,
-    "bert": 2040
+    "bert": 2040,
+    "roberta": 54,
+    "modernbert": 665
    }
   },
   {
@@ -5238,7 +6104,9 @@
     "qwen": 8711,
     "gpt2": 4150,
     "gemma2": 7624,
-    "bert": 3183
+    "bert": 3183,
+    "roberta": 2661,
+    "modernbert": 5207
    }
   },
   {
@@ -5250,7 +6118,9 @@
     "qwen": 6693,
     "gpt2": 3025,
     "gemma2": 6305,
-    "bert": 3005
+    "bert": 3005,
+    "roberta": 1060,
+    "modernbert": 3692
    }
   },
   {
@@ -5262,7 +6132,9 @@
     "qwen": 3170,
     "gpt2": 1521,
     "gemma2": 3165,
-    "bert": 2339
+    "bert": 2339,
+    "roberta": 596,
+    "modernbert": 2139
    }
   },
   {
@@ -5274,7 +6146,9 @@
     "qwen": 686,
     "gpt2": 481,
     "gemma2": 877,
-    "bert": 2097
+    "bert": 2097,
+    "roberta": 40,
+    "modernbert": 588
    }
   },
   {
@@ -5286,7 +6160,9 @@
     "qwen": 448,
     "gpt2": 351,
     "gemma2": 675,
-    "bert": 2007
+    "bert": 2007,
+    "roberta": 19,
+    "modernbert": 342
    }
   },
   {
@@ -5298,7 +6174,9 @@
     "qwen": 2878,
     "gpt2": 1626,
     "gemma2": 2819,
-    "bert": 2306
+    "bert": 2306,
+    "roberta": 624,
+    "modernbert": 1561
    }
   },
   {
@@ -5310,7 +6188,9 @@
     "qwen": 2041,
     "gpt2": 1231,
     "gemma2": 2346,
-    "bert": 2302
+    "bert": 2302,
+    "roberta": 396,
+    "modernbert": 1293
    }
   },
   {
@@ -5322,7 +6202,9 @@
     "qwen": 1035,
     "gpt2": 561,
     "gemma2": 1134,
-    "bert": 2052
+    "bert": 2052,
+    "roberta": 74,
+    "modernbert": 651
    }
   },
   {
@@ -5334,7 +6216,9 @@
     "qwen": 498,
     "gpt2": 345,
     "gemma2": 692,
-    "bert": 2017
+    "bert": 2017,
+    "roberta": 47,
+    "modernbert": 368
    }
   },
   {
@@ -5346,7 +6230,9 @@
     "qwen": 697,
     "gpt2": 534,
     "gemma2": 861,
-    "bert": 2115
+    "bert": 2115,
+    "roberta": 110,
+    "modernbert": 634
    }
   },
   {
@@ -5358,7 +6244,9 @@
     "qwen": 6133,
     "gpt2": 3511,
     "gemma2": 5804,
-    "bert": 4426
+    "bert": 4426,
+    "roberta": 2512,
+    "modernbert": 4834
    }
   }
  ]
