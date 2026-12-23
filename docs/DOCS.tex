@@ -383,14 +383,14 @@ loaded with the Transformers library \cite{r19}:
 \footnotesize
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lllllll@{}}
 \toprule
-Model & Repository & Type & Tokenizer & $d$ & Matrix rows & Tied \\
+Model & Repository & Lab & Tokenizer & $d$ & Matrix rows & Tied \\
 \midrule
-GPT-2 & \path|openai-community/gpt2| & decoder & byte-level BPE & 768 & 50,257 & yes \\
-Qwen 2.5 0.5B & \path|Qwen/Qwen2.5-0.5B-Instruct| & decoder & byte-level BPE & 896 & 151,936 & yes \\
-Gemma 2 2B & \path|google/gemma-2-2b| & decoder & SentencePiece & 2,304 & 256,000 & yes \\
-BERT base & \path|bert-base-uncased| & encoder & WordPiece (uncased) & 768 & 30,522 & yes \\
-RoBERTa base & \path|FacebookAI/roberta-base| & encoder & byte-level BPE (GPT-2's tokens) & 768 & 50,265 & yes \\
-ModernBERT base & \path|answerdotai/ModernBERT-base| & encoder & BPE & 768 & 50,368 & yes \\
+GPT-2 & \path|openai-community/gpt2| & OpenAI & byte-level BPE & 768 & 50,257 & yes \\
+Qwen 2.5 0.5B & \path|Qwen/Qwen2.5-0.5B| & Alibaba & byte-level BPE & 896 & 151,936 & yes \\
+Gemma 2B & \path|google/gemma-2b| & Google & SentencePiece & 2,048 & 256,000 & yes \\
+OLMo 1B & \path|allenai/OLMo-1B-hf| & AI2 & byte-level BPE (GPT-NeoX-derived) & 2,048 & 50,304 & yes \\
+SmolLM2 360M & \path|HuggingFaceTB/SmolLM2-360M| & Hugging Face & byte-level BPE & 960 & 49,152 & yes \\
+BLOOM 560M & \path|bigscience/bloom-560m| & BigScience & byte-level BPE (multilingual) & 1,024 & 250,880 & yes \\
 \bottomrule
 \end{tabular*}
 \par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Revisions (commit hashes) are recorded in \texttt{data/dataset.json}. Tied: the input matrix is shared with the output layer (the language-modelling head), so the rows studied are also output word vectors.}}
@@ -486,12 +486,12 @@ Lexical types (lower-cased, alphabetic, no proper nouns) & 7,295 \\
 Excluded artefacts (clitic stems, name-internal forms) & 7 \\
 Excluded: category tie / majority outside the partition & 78 / 1,418 \\
 After disambiguation & 5,792 \\
-Dropped as multi-token (first failing tokenizer) & Qwen 2.5 0.5B 932, GPT-2 61, Gemma 2 2B 4, BERT base 267, RoBERTa base 0, ModernBERT base 135 \\
-Single-token in all 6 tokenizers: noun / verb / function & 2,589 / 1,658 / 146 \\
-\textbf{Balanced dataset $N$} & \textbf{438} (146 per category) \\
+Dropped as multi-token (first failing tokenizer) & GPT-2 876, Qwen 2.5 0.5B 117, Gemma 2B 4, OLMo 1B 247, SmolLM2 360M 62, BLOOM 560M 593 \\
+Single-token in all 6 tokenizers: noun / verb / function & 2,305 / 1,444 / 144 \\
+\textbf{Balanced dataset $N$} & \textbf{432} (144 per category) \\
 \bottomrule
 \end{tabular*}
-\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Dataset hash \texttt{ec2845ada9e9}.}}
+\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Dataset hash \texttt{37ad3d560734}.}}
 \end{table*}
 % END:dataset
 
@@ -850,12 +850,12 @@ the next most frequent nouns, \emph{value} and \emph{world}.
 \toprule
 Model & $d$ & $\overline{\cos}$ & CV$_D$ & Hubs & Hubs, centred & $\Delta$10-NN & $h_{10}$ & $A_{\mathrm{sep}}$ & $s$ (cos / eucl.) & PCA var. & Tied \\
 \midrule
-Qwen 2.5 0.5B & 896 & $+0.044$ & 0.067 & 1.35 / 39 & 2.66 / 54 & 8\% & 0.831 & 0.692 & $+0.031$ / $+0.016$ & 7.8\% & yes \\
-GPT-2 & 768 & $+0.263$ & 0.096 & 1.57 / 47 & 1.60 / 45 & 15\% & 0.837 & 0.686 & $+0.048$ / $+0.026$ & 10.6\% & yes \\
-Gemma 2 2B & 2304 & $+0.070$ & 0.097 & 5.22 / 135 & 3.25 / 72 & 22\% & 0.824 & 0.702 & $+0.044$ / $+0.023$ & 10.8\% & yes \\
-BERT base & 768 & $+0.228$ & 0.111 & 6.83 / 177 & 1.61 / 37 & 29\% & 0.768 & 0.656 & $+0.025$ / $+0.014$ & 11.0\% & yes \\
-RoBERTa base & 768 & $+0.043$ & 0.066 & 1.26 / 41 & 0.74 / 34 & 7\% & 0.859 & 0.708 & $+0.040$ / $+0.021$ & 6.7\% & yes \\
-ModernBERT base & 768 & $+0.070$ & 0.077 & 3.73 / 69 & 1.35 / 37 & 14\% & 0.837 & 0.680 & $+0.041$ / $+0.022$ & 7.9\% & yes \\
+GPT-2 & 768 & $+0.263$ & 0.096 & 1.56 / 47 & 1.55 / 44 & 15\% & 0.836 & 0.687 & $+0.049$ / $+0.026$ & 10.6\% & yes \\
+Qwen 2.5 0.5B & 896 & $+0.043$ & 0.066 & 1.33 / 38 & 2.42 / 50 & 7\% & 0.835 & 0.699 & $+0.032$ / $+0.017$ & 7.7\% & yes \\
+Gemma 2B & 2048 & $+0.767$ & 0.133 & 5.66 / 164 & 1.57 / 44 & 35\% & 0.850 & 0.695 & $+0.056$ / $+0.030$ & 12.6\% & yes \\
+OLMo 1B & 2048 & $+0.056$ & 0.061 & 3.53 / 71 & 2.13 / 50 & 12\% & 0.853 & 0.729 & $+0.038$ / $+0.020$ & 6.9\% & yes \\
+SmolLM2 360M & 960 & $+0.035$ & 0.092 & 2.90 / 67 & 4.79 / 91 & 11\% & 0.804 & 0.674 & $+0.029$ / $+0.016$ & 10.9\% & yes \\
+BLOOM 560M & 1024 & $+0.319$ & 0.092 & 2.02 / 66 & 2.12 / 44 & 25\% & 0.818 & 0.641 & $+0.036$ / $+0.019$ & 8.7\% & yes \\
 \bottomrule
 \end{tabular*}
 \par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{$\overline{\cos}$: mean pairwise cosine; CV$_D$: coefficient of variation of the pairwise distances (concentration); Hubs: skewness of the 10-occurrence / largest 10-occurrence (RADOVANOVI\'C et al.); $\Delta$10-NN: share of the 10 nearest neighbours that change when the mean vector is removed; $h_{10}$: 10-NN category purity (chance $1/3$); $A_{\mathrm{sep}}$: rank separation of the categories (chance 0.5); $s$: Silhouette; PCA var.: variance of the three leading components; Tied: input matrix shared with the output layer (\texttt{config.json}).}}
@@ -871,15 +871,15 @@ ModernBERT base & 768 & $+0.070$ & 0.077 & 3.73 / 69 & 1.35 / 37 & 14\% & 0.837 
 \toprule
 Model & $h_{10}$ & $h_{10}$, no inflection & Same lemma in 10-NN & Zipf tercile purity & $h_{10}$ across Zipf terciles (chance) & PTB tercile purity & $h_{10}$ across PTB terciles (chance) \\
 \midrule
-GPT-2 & 0.837 & 0.826 & 4.6\% & 0.573 & 0.793 (0.289) & 0.526 & 0.738 (0.255) \\
-Qwen 2.5 0.5B & 0.831 & 0.822 & 4.8\% & 0.562 & 0.791 (0.289) & 0.513 & 0.735 (0.255) \\
-Gemma 2 2B & 0.824 & 0.807 & 4.8\% & 0.602 & 0.786 (0.289) & 0.528 & 0.719 (0.255) \\
-BERT base & 0.768 & 0.758 & 4.8\% & 0.611 & 0.742 (0.289) & 0.532 & 0.642 (0.255) \\
-RoBERTa base & 0.859 & 0.850 & 4.8\% & 0.542 & 0.819 (0.289) & 0.522 & 0.779 (0.255) \\
-ModernBERT base & 0.837 & 0.825 & 4.8\% & 0.564 & 0.796 (0.289) & 0.515 & 0.749 (0.255) \\
+GPT-2 & 0.836 & 0.826 & 4.5\% & 0.570 & 0.783 (0.286) & 0.526 & 0.739 (0.253) \\
+Qwen 2.5 0.5B & 0.835 & 0.825 & 4.7\% & 0.564 & 0.787 (0.286) & 0.509 & 0.739 (0.253) \\
+Gemma 2B & 0.850 & 0.840 & 4.6\% & 0.595 & 0.808 (0.286) & 0.537 & 0.751 (0.253) \\
+OLMo 1B & 0.853 & 0.843 & 4.6\% & 0.574 & 0.804 (0.286) & 0.542 & 0.757 (0.253) \\
+SmolLM2 360M & 0.804 & 0.794 & 4.7\% & 0.631 & 0.784 (0.286) & 0.538 & 0.687 (0.253) \\
+BLOOM 560M & 0.818 & 0.806 & 4.7\% & 0.558 & 0.769 (0.286) & 0.513 & 0.719 (0.253) \\
 \bottomrule
 \end{tabular*}
-\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{No inflection: words of the same category that share a lemma (WordNet lemmatizer, WordNet via NLTK 3.9.1) removed from the candidate neighbours; 105 word pairs share a lemma. Tercile purity: share of the 10 neighbours in the same frequency tercile (chance about 1/3). $h_{10}$ across terciles: category purity counted only over neighbours from another tercile; in brackets its chance level, below 1/3 because the categories are spread unevenly over the terciles. Zipf: wordfreq 3.1.1 (SPEER), the primary control; PTB: counts in the one-million-word sample (Spearman correlation with Zipf 0.50). Source: \texttt{results/main\_ec2845ada9e9.json}, commit \texttt{4a6cf66a} (clean working tree), Python 3.12.14, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, AMD EPYC 9V74 80-Core Processor, OpenBLAS kernels Haswell.}}
+\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{No inflection: words of the same category that share a lemma (WordNet lemmatizer, WordNet via NLTK 3.10.4) removed from the candidate neighbours; 101 word pairs share a lemma. Tercile purity: share of the 10 neighbours in the same frequency tercile (chance about 1/3). $h_{10}$ across terciles: category purity counted only over neighbours from another tercile; in brackets its chance level, below 1/3 because the categories are spread unevenly over the terciles. Zipf: wordfreq 3.1.1 (SPEER), the primary control; PTB: counts in the one-million-word sample (Spearman correlation with Zipf 0.50). Source: \texttt{results/main\_37ad3d560734.json}, commit \texttt{301a1774} (clean working tree), Python 3.12.3, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, 13th Gen Intel(R) Core(TM) i9-13900K, OpenBLAS kernels Haswell.}}
 \end{table*}
 % END:lexical
 
@@ -925,39 +925,39 @@ neighbourhood structure.
 \toprule
 Model & Algorithm & $M_T$ & $M_C$ & $Q_{NX}$ & $R_{NX}$ & $B_{NX}$ & $B_{TC}$ & AUC$_{\ln K}$ & $\sigma_\epsilon(B_{NX})$ \\
 \midrule
-Qwen 2.5 0.5B & PCA & 0.830 & 0.829 & 0.206 & 0.187 & $-0.007$ & $-0.001$ & 0.217 & 0.001 \\
-Qwen 2.5 0.5B & t-SNE ($p=5$) & 0.879 & 0.897 & 0.483 & 0.471 & $+0.015$ & $+0.018$ & 0.476 & 0.001 \\
-Qwen 2.5 0.5B & t-SNE ($p=30$) & 0.899 & 0.903 & 0.495 & 0.483 & $-0.030$ & $+0.004$ & 0.502 & 0.001 \\
-Qwen 2.5 0.5B & UMAP & 0.905 & 0.925 & 0.487 & 0.475 & $+0.024$ & $+0.020$ & 0.381 & 0.001 \\
-Qwen 2.5 0.5B & Isomap & 0.789 & 0.908 & 0.242 & 0.224 & $+0.033$ & $+0.120$ & 0.235 & 0.001 \\
-GPT-2 & PCA & 0.827 & 0.846 & 0.217 & 0.198 & $-0.014$ & $+0.019$ & 0.197 & 0.001 \\
-GPT-2 & t-SNE ($p=5$) & 0.897 & 0.909 & 0.462 & 0.449 & $+0.029$ & $+0.011$ & 0.466 & 0.001 \\
-GPT-2 & t-SNE ($p=30$) & 0.905 & 0.904 & 0.482 & 0.469 & $-0.043$ & $-0.001$ & 0.497 & 0.001 \\
-GPT-2 & UMAP & 0.919 & 0.938 & 0.489 & 0.477 & $+0.016$ & $+0.019$ & 0.367 & 0.001 \\
-GPT-2 & Isomap & 0.830 & 0.926 & 0.266 & 0.248 & $+0.016$ & $+0.096$ & 0.244 & 0.001 \\
-Gemma 2 2B & PCA & 0.866 & 0.802 & 0.190 & 0.171 & $-0.008$ & $-0.064$ & 0.235 & 0.001 \\
-Gemma 2 2B & t-SNE ($p=5$) & 0.882 & 0.905 & 0.434 & 0.421 & $+0.022$ & $+0.024$ & 0.468 & 0.001 \\
-Gemma 2 2B & t-SNE ($p=30$) & 0.901 & 0.908 & 0.427 & 0.413 & $-0.029$ & $+0.007$ & 0.482 & 0.001 \\
-Gemma 2 2B & UMAP & 0.915 & 0.934 & 0.434 & 0.421 & $+0.010$ & $+0.019$ & 0.382 & 0.001 \\
-Gemma 2 2B & Isomap & 0.862 & 0.920 & 0.230 & 0.212 & $+0.013$ & $+0.058$ & 0.272 & 0.001 \\
-BERT base & PCA & 0.820 & 0.810 & 0.183 & 0.164 & $-0.005$ & $-0.010$ & 0.229 & 0.001 \\
-BERT base & t-SNE ($p=5$) & 0.875 & 0.849 & 0.429 & 0.416 & $+0.005$ & $-0.026$ & 0.440 & 0.001 \\
-BERT base & t-SNE ($p=30$) & 0.876 & 0.879 & 0.425 & 0.411 & $-0.032$ & $+0.003$ & 0.464 & 0.001 \\
-BERT base & UMAP & 0.895 & 0.903 & 0.430 & 0.416 & $+0.027$ & $+0.008$ & 0.368 & 0.001 \\
-BERT base & Isomap & 0.796 & 0.860 & 0.201 & 0.182 & $+0.010$ & $+0.065$ & 0.225 & 0.001 \\
-RoBERTa base & PCA & 0.816 & 0.870 & 0.221 & 0.203 & $-0.004$ & $+0.054$ & 0.201 & 0.000 \\
-RoBERTa base & t-SNE ($p=5$) & 0.909 & 0.909 & 0.492 & 0.480 & $+0.018$ & $-0.001$ & 0.488 & 0.001 \\
-RoBERTa base & t-SNE ($p=30$) & 0.913 & 0.897 & 0.500 & 0.488 & $-0.052$ & $-0.016$ & 0.505 & 0.001 \\
-RoBERTa base & UMAP & 0.926 & 0.934 & 0.511 & 0.500 & $-0.001$ & $+0.008$ & 0.381 & 0.001 \\
-RoBERTa base & Isomap & 0.814 & 0.920 & 0.263 & 0.245 & $+0.019$ & $+0.106$ & 0.233 & 0.001 \\
-ModernBERT base & PCA & 0.819 & 0.844 & 0.197 & 0.179 & $-0.009$ & $+0.025$ & 0.204 & 0.001 \\
-ModernBERT base & t-SNE ($p=5$) & 0.905 & 0.905 & 0.497 & 0.485 & $+0.013$ & $-0.000$ & 0.484 & 0.001 \\
-ModernBERT base & t-SNE ($p=30$) & 0.905 & 0.899 & 0.493 & 0.481 & $-0.046$ & $-0.006$ & 0.499 & 0.001 \\
-ModernBERT base & UMAP & 0.920 & 0.936 & 0.500 & 0.489 & $+0.021$ & $+0.016$ & 0.389 & 0.001 \\
-ModernBERT base & Isomap & 0.825 & 0.925 & 0.267 & 0.250 & $+0.026$ & $+0.100$ & 0.254 & 0.001 \\
+GPT-2 & PCA & 0.826 & 0.845 & 0.219 & 0.201 & $-0.013$ & $+0.018$ & 0.197 & 0.001 \\
+GPT-2 & t-SNE ($p=5$) & 0.896 & 0.902 & 0.453 & 0.440 & $+0.020$ & $+0.006$ & 0.468 & 0.001 \\
+GPT-2 & t-SNE ($p=30$) & 0.909 & 0.916 & 0.493 & 0.481 & $-0.043$ & $+0.007$ & 0.497 & 0.001 \\
+GPT-2 & UMAP & 0.915 & 0.938 & 0.472 & 0.460 & $+0.022$ & $+0.023$ & 0.363 & 0.001 \\
+GPT-2 & Isomap & 0.825 & 0.926 & 0.269 & 0.251 & $+0.020$ & $+0.102$ & 0.247 & 0.001 \\
+Qwen 2.5 0.5B & PCA & 0.831 & 0.832 & 0.209 & 0.190 & $-0.009$ & $+0.001$ & 0.218 & 0.001 \\
+Qwen 2.5 0.5B & t-SNE ($p=5$) & 0.877 & 0.899 & 0.475 & 0.463 & $+0.013$ & $+0.022$ & 0.480 & 0.001 \\
+Qwen 2.5 0.5B & t-SNE ($p=30$) & 0.894 & 0.892 & 0.480 & 0.468 & $-0.025$ & $-0.002$ & 0.492 & 0.001 \\
+Qwen 2.5 0.5B & UMAP & 0.904 & 0.926 & 0.495 & 0.483 & $+0.023$ & $+0.021$ & 0.386 & 0.001 \\
+Qwen 2.5 0.5B & Isomap & 0.784 & 0.913 & 0.248 & 0.231 & $+0.024$ & $+0.129$ & 0.236 & 0.001 \\
+Gemma 2B & PCA & 0.852 & 0.885 & 0.240 & 0.222 & $-0.003$ & $+0.033$ & 0.249 & 0.001 \\
+Gemma 2B & t-SNE ($p=5$) & 0.861 & 0.819 & 0.398 & 0.384 & $-0.001$ & $-0.042$ & 0.448 & 0.001 \\
+Gemma 2B & t-SNE ($p=30$) & 0.859 & 0.864 & 0.401 & 0.387 & $-0.029$ & $+0.005$ & 0.455 & 0.001 \\
+Gemma 2B & UMAP & 0.884 & 0.925 & 0.404 & 0.390 & $+0.024$ & $+0.041$ & 0.327 & 0.001 \\
+Gemma 2B & Isomap & 0.811 & 0.893 & 0.212 & 0.193 & $-0.017$ & $+0.083$ & 0.218 & 0.001 \\
+OLMo 1B & PCA & 0.855 & 0.824 & 0.233 & 0.215 & $-0.011$ & $-0.031$ & 0.215 & 0.001 \\
+OLMo 1B & t-SNE ($p=5$) & 0.901 & 0.908 & 0.473 & 0.460 & $+0.014$ & $+0.006$ & 0.484 & 0.001 \\
+OLMo 1B & t-SNE ($p=30$) & 0.899 & 0.903 & 0.470 & 0.458 & $-0.031$ & $+0.004$ & 0.502 & 0.001 \\
+OLMo 1B & UMAP & 0.929 & 0.937 & 0.493 & 0.481 & $+0.005$ & $+0.009$ & 0.387 & 0.001 \\
+OLMo 1B & Isomap & 0.846 & 0.930 & 0.276 & 0.258 & $+0.013$ & $+0.084$ & 0.265 & 0.001 \\
+SmolLM2 360M & PCA & 0.842 & 0.795 & 0.197 & 0.177 & $-0.006$ & $-0.046$ & 0.239 & 0.000 \\
+SmolLM2 360M & t-SNE ($p=5$) & 0.875 & 0.885 & 0.452 & 0.439 & $+0.004$ & $+0.010$ & 0.464 & 0.001 \\
+SmolLM2 360M & t-SNE ($p=30$) & 0.893 & 0.892 & 0.449 & 0.436 & $-0.042$ & $-0.001$ & 0.487 & 0.001 \\
+SmolLM2 360M & UMAP & 0.906 & 0.919 & 0.460 & 0.447 & $+0.019$ & $+0.013$ & 0.372 & 0.001 \\
+SmolLM2 360M & Isomap & 0.829 & 0.915 & 0.236 & 0.218 & $+0.029$ & $+0.086$ & 0.252 & 0.001 \\
+BLOOM 560M & PCA & 0.800 & 0.809 & 0.191 & 0.172 & $-0.005$ & $+0.009$ & 0.179 & 0.001 \\
+BLOOM 560M & t-SNE ($p=5$) & 0.853 & 0.872 & 0.425 & 0.411 & $+0.023$ & $+0.019$ & 0.449 & 0.001 \\
+BLOOM 560M & t-SNE ($p=30$) & 0.863 & 0.891 & 0.425 & 0.411 & $-0.027$ & $+0.029$ & 0.466 & 0.001 \\
+BLOOM 560M & UMAP & 0.874 & 0.919 & 0.428 & 0.415 & $+0.026$ & $+0.044$ & 0.340 & 0.001 \\
+BLOOM 560M & Isomap & 0.802 & 0.909 & 0.224 & 0.205 & $+0.019$ & $+0.106$ & 0.212 & 0.001 \\
 \bottomrule
 \end{tabular*}
-\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Random layouts (Table~\ref{tab:baselines}): i.i.d.\ points give $M_T \approx 0.50$, $Q_{NX} \approx 0.023$, $R_{NX} \approx 0.000$, AUC $\approx 0.001$ and $B_{NX}$ within $\pm 0.006$ (2 SD); a random linear projection gives $B_{NX}$ from $+0.005$ to $+0.010$. $\sigma_\epsilon$: SD of $B_{NX}(10)$ when the reference vectors receive noise of norm 0.01 and the layout is kept. Source: \texttt{results/main\_ec2845ada9e9.json}, commit \texttt{4a6cf66a} (clean working tree), Python 3.12.14, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, AMD EPYC 9V74 80-Core Processor, OpenBLAS kernels Haswell.}}
+\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Random layouts (Table~\ref{tab:baselines}): i.i.d.\ points give $M_T \approx 0.50$, $Q_{NX} \approx 0.023$, $R_{NX} \approx 0.000$, AUC $\approx 0.000$ and $B_{NX}$ within $\pm 0.005$ (2 SD); a random linear projection gives $B_{NX}$ from $+0.005$ to $+0.009$. $\sigma_\epsilon$: SD of $B_{NX}(10)$ when the reference vectors receive noise of norm 0.01 and the layout is kept. Source: \texttt{results/main\_37ad3d560734.json}, commit \texttt{301a1774} (clean working tree), Python 3.12.3, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, 13th Gen Intel(R) Core(TM) i9-13900K, OpenBLAS kernels Haswell.}}
 \end{table*}
 % END:main
 
@@ -978,18 +978,18 @@ ModernBERT base & Isomap & 0.825 & 0.925 & 0.267 & 0.250 & $+0.026$ & $+0.100$ &
 \toprule
 Model & Layout & $M_T$ & $Q_{NX}$ & $B_{NX}$ & AUC$_{\ln K}$ & $h_{10}$ & $A_{\mathrm{sep}}$ & $s$ & $\mathrm{SNS}$ & $r_D$ \\
 \midrule
-Qwen 2.5 0.5B & i.i.d. points & 0.503 & 0.025 & $-0.000$ & 0.001 & 0.331 & 0.501 & $-0.019$ & 0.389 & $+0.001$ \\
-Qwen 2.5 0.5B & random linear & 0.545 & 0.046 & $+0.008$ & 0.026 & 0.354 & 0.513 & $-0.018$ & 0.383 & $+0.078$ \\
-GPT-2 & i.i.d. points & 0.504 & 0.023 & $-0.000$ & 0.001 & 0.328 & 0.500 & $-0.018$ & 0.389 & $+0.011$ \\
-GPT-2 & random linear & 0.563 & 0.051 & $+0.005$ & 0.038 & 0.387 & 0.527 & $-0.011$ & 0.385 & $+0.138$ \\
-Gemma 2 2B & i.i.d. points & 0.508 & 0.022 & $-0.001$ & 0.001 & 0.330 & 0.500 & $-0.019$ & 0.392 & $+0.017$ \\
-Gemma 2 2B & random linear & 0.553 & 0.045 & $+0.007$ & 0.031 & 0.366 & 0.518 & $-0.017$ & 0.386 & $+0.131$ \\
-BERT base & i.i.d. points & 0.505 & 0.023 & $+0.001$ & -0.000 & 0.328 & 0.500 & $-0.018$ & 0.390 & $+0.005$ \\
-BERT base & random linear & 0.566 & 0.048 & $+0.006$ & 0.039 & 0.361 & 0.518 & $-0.017$ & 0.385 & $+0.146$ \\
-RoBERTa base & i.i.d. points & 0.504 & 0.023 & $+0.001$ & -0.000 & 0.328 & 0.500 & $-0.018$ & 0.388 & $+0.002$ \\
-RoBERTa base & random linear & 0.549 & 0.047 & $+0.007$ & 0.029 & 0.364 & 0.515 & $-0.015$ & 0.387 & $+0.086$ \\
-ModernBERT base & i.i.d. points & 0.502 & 0.023 & $+0.000$ & -0.000 & 0.328 & 0.500 & $-0.018$ & 0.388 & $+0.002$ \\
-ModernBERT base & random linear & 0.553 & 0.052 & $+0.010$ & 0.032 & 0.374 & 0.521 & $-0.013$ & 0.386 & $+0.101$ \\
+GPT-2 & i.i.d. points & 0.506 & 0.024 & $+0.000$ & 0.001 & 0.329 & 0.500 & $-0.018$ & 0.389 & $+0.004$ \\
+GPT-2 & random linear & 0.563 & 0.051 & $+0.006$ & 0.038 & 0.388 & 0.527 & $-0.011$ & 0.386 & $+0.138$ \\
+Qwen 2.5 0.5B & i.i.d. points & 0.504 & 0.023 & $+0.000$ & -0.001 & 0.332 & 0.501 & $-0.019$ & 0.390 & $-0.003$ \\
+Qwen 2.5 0.5B & random linear & 0.546 & 0.047 & $+0.009$ & 0.026 & 0.354 & 0.514 & $-0.017$ & 0.383 & $+0.078$ \\
+Gemma 2B & i.i.d. points & 0.503 & 0.023 & $+0.001$ & -0.000 & 0.328 & 0.500 & $-0.018$ & 0.396 & $-0.007$ \\
+Gemma 2B & random linear & 0.559 & 0.046 & $+0.005$ & 0.039 & 0.395 & 0.533 & $-0.007$ & 0.387 & $+0.161$ \\
+OLMo 1B & i.i.d. points & 0.504 & 0.023 & $+0.001$ & -0.000 & 0.328 & 0.500 & $-0.018$ & 0.392 & $-0.000$ \\
+OLMo 1B & random linear & 0.540 & 0.045 & $+0.009$ & 0.024 & 0.369 & 0.518 & $-0.016$ & 0.387 & $+0.072$ \\
+SmolLM2 360M & i.i.d. points & 0.504 & 0.025 & $+0.001$ & 0.001 & 0.325 & 0.500 & $-0.017$ & 0.392 & $-0.004$ \\
+SmolLM2 360M & random linear & 0.567 & 0.050 & $+0.008$ & 0.038 & 0.371 & 0.523 & $-0.014$ & 0.387 & $+0.128$ \\
+BLOOM 560M & i.i.d. points & 0.503 & 0.023 & $-0.000$ & -0.000 & 0.331 & 0.500 & $-0.018$ & 0.390 & $+0.004$ \\
+BLOOM 560M & random linear & 0.545 & 0.045 & $+0.007$ & 0.030 & 0.369 & 0.519 & $-0.016$ & 0.388 & $+0.107$ \\
 \bottomrule
 \end{tabular*}
 \par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Means over 10 seeds. i.i.d.: 438 Gaussian points in $\mathbb{R}^3$, unrelated to the data; random linear: projection of the vectors on a random orthonormal 3-D basis. $K=10$.}}
@@ -1043,39 +1043,39 @@ reference vectors moves \(B_{NX}(10)\) by at most 0.0010 (SD, column
 \toprule
 Model & Algorithm & $h_{10}$: $\mathbb{R}^d \to \mathbb{R}^3$ & $A_{\mathrm{sep}}$: $\mathbb{R}^d \to \mathbb{R}^3$ & $s$ (3-D) & $DB$ (3-D) \\
 \midrule
-Qwen 2.5 0.5B & PCA & 0.831 $\to$ 0.803 & 0.692 $\to$ 0.700 & $+0.162$ & 1.603 \\
-Qwen 2.5 0.5B & t-SNE ($p=5$) & 0.831 $\to$ 0.815 & 0.692 $\to$ 0.789 & $+0.247$ & 1.395 \\
-Qwen 2.5 0.5B & t-SNE ($p=30$) & 0.831 $\to$ 0.818 & 0.692 $\to$ 0.775 & $+0.218$ & 1.607 \\
-Qwen 2.5 0.5B & UMAP & 0.831 $\to$ 0.871 & 0.692 $\to$ 0.872 & $+0.370$ & 1.006 \\
-Qwen 2.5 0.5B & Isomap & 0.831 $\to$ 0.813 & 0.692 $\to$ 0.822 & $+0.275$ & 1.201 \\
-GPT-2 & PCA & 0.837 $\to$ 0.817 & 0.686 $\to$ 0.746 & $+0.237$ & 1.472 \\
-GPT-2 & t-SNE ($p=5$) & 0.837 $\to$ 0.842 & 0.686 $\to$ 0.790 & $+0.240$ & 1.369 \\
-GPT-2 & t-SNE ($p=30$) & 0.837 $\to$ 0.813 & 0.686 $\to$ 0.755 & $+0.182$ & 2.062 \\
-GPT-2 & UMAP & 0.837 $\to$ 0.858 & 0.686 $\to$ 0.841 & $+0.375$ & 0.941 \\
-GPT-2 & Isomap & 0.837 $\to$ 0.844 & 0.686 $\to$ 0.837 & $+0.314$ & 1.105 \\
-Gemma 2 2B & PCA & 0.824 $\to$ 0.833 & 0.702 $\to$ 0.762 & $+0.242$ & 1.409 \\
-Gemma 2 2B & t-SNE ($p=5$) & 0.824 $\to$ 0.810 & 0.702 $\to$ 0.785 & $+0.248$ & 1.261 \\
-Gemma 2 2B & t-SNE ($p=30$) & 0.824 $\to$ 0.840 & 0.702 $\to$ 0.790 & $+0.246$ & 1.368 \\
-Gemma 2 2B & UMAP & 0.824 $\to$ 0.855 & 0.702 $\to$ 0.849 & $+0.366$ & 0.959 \\
-Gemma 2 2B & Isomap & 0.824 $\to$ 0.847 & 0.702 $\to$ 0.796 & $+0.299$ & 1.122 \\
-BERT base & PCA & 0.768 $\to$ 0.814 & 0.656 $\to$ 0.702 & $+0.161$ & 1.731 \\
-BERT base & t-SNE ($p=5$) & 0.768 $\to$ 0.815 & 0.656 $\to$ 0.754 & $+0.209$ & 1.530 \\
-BERT base & t-SNE ($p=30$) & 0.768 $\to$ 0.762 & 0.656 $\to$ 0.699 & $+0.136$ & 2.221 \\
-BERT base & UMAP & 0.768 $\to$ 0.840 & 0.656 $\to$ 0.808 & $+0.252$ & 1.406 \\
-BERT base & Isomap & 0.768 $\to$ 0.809 & 0.656 $\to$ 0.695 & $+0.169$ & 1.413 \\
-RoBERTa base & PCA & 0.859 $\to$ 0.863 & 0.708 $\to$ 0.818 & $+0.330$ & 1.170 \\
-RoBERTa base & t-SNE ($p=5$) & 0.859 $\to$ 0.850 & 0.708 $\to$ 0.807 & $+0.270$ & 1.276 \\
-RoBERTa base & t-SNE ($p=30$) & 0.859 $\to$ 0.862 & 0.708 $\to$ 0.795 & $+0.216$ & 1.672 \\
-RoBERTa base & UMAP & 0.859 $\to$ 0.897 & 0.708 $\to$ 0.874 & $+0.391$ & 0.915 \\
-RoBERTa base & Isomap & 0.859 $\to$ 0.896 & 0.708 $\to$ 0.877 & $+0.359$ & 0.964 \\
-ModernBERT base & PCA & 0.837 $\to$ 0.814 & 0.680 $\to$ 0.746 & $+0.252$ & 1.383 \\
-ModernBERT base & t-SNE ($p=5$) & 0.837 $\to$ 0.823 & 0.680 $\to$ 0.750 & $+0.209$ & 1.435 \\
-ModernBERT base & t-SNE ($p=30$) & 0.837 $\to$ 0.837 & 0.680 $\to$ 0.769 & $+0.204$ & 1.850 \\
-ModernBERT base & UMAP & 0.837 $\to$ 0.885 & 0.680 $\to$ 0.845 & $+0.358$ & 0.995 \\
-ModernBERT base & Isomap & 0.837 $\to$ 0.888 & 0.680 $\to$ 0.843 & $+0.336$ & 1.059 \\
+GPT-2 & PCA & 0.836 $\to$ 0.819 & 0.687 $\to$ 0.748 & $+0.241$ & 1.463 \\
+GPT-2 & t-SNE ($p=5$) & 0.836 $\to$ 0.846 & 0.687 $\to$ 0.784 & $+0.242$ & 1.297 \\
+GPT-2 & t-SNE ($p=30$) & 0.836 $\to$ 0.839 & 0.687 $\to$ 0.770 & $+0.225$ & 1.519 \\
+GPT-2 & UMAP & 0.836 $\to$ 0.859 & 0.687 $\to$ 0.840 & $+0.375$ & 0.931 \\
+GPT-2 & Isomap & 0.836 $\to$ 0.842 & 0.687 $\to$ 0.837 & $+0.315$ & 1.096 \\
+Qwen 2.5 0.5B & PCA & 0.835 $\to$ 0.806 & 0.699 $\to$ 0.706 & $+0.173$ & 1.560 \\
+Qwen 2.5 0.5B & t-SNE ($p=5$) & 0.835 $\to$ 0.820 & 0.699 $\to$ 0.796 & $+0.257$ & 1.379 \\
+Qwen 2.5 0.5B & t-SNE ($p=30$) & 0.835 $\to$ 0.825 & 0.699 $\to$ 0.771 & $+0.213$ & 1.605 \\
+Qwen 2.5 0.5B & UMAP & 0.835 $\to$ 0.869 & 0.699 $\to$ 0.870 & $+0.374$ & 0.993 \\
+Qwen 2.5 0.5B & Isomap & 0.835 $\to$ 0.823 & 0.699 $\to$ 0.831 & $+0.288$ & 1.159 \\
+Gemma 2B & PCA & 0.850 $\to$ 0.855 & 0.695 $\to$ 0.801 & $+0.313$ & 1.215 \\
+Gemma 2B & t-SNE ($p=5$) & 0.850 $\to$ 0.861 & 0.695 $\to$ 0.809 & $+0.271$ & 1.274 \\
+Gemma 2B & t-SNE ($p=30$) & 0.850 $\to$ 0.846 & 0.695 $\to$ 0.761 & $+0.177$ & 1.827 \\
+Gemma 2B & UMAP & 0.850 $\to$ 0.894 & 0.695 $\to$ 0.872 & $+0.438$ & 0.767 \\
+Gemma 2B & Isomap & 0.850 $\to$ 0.854 & 0.695 $\to$ 0.819 & $+0.306$ & 1.145 \\
+OLMo 1B & PCA & 0.853 $\to$ 0.843 & 0.729 $\to$ 0.777 & $+0.287$ & 1.271 \\
+OLMo 1B & t-SNE ($p=5$) & 0.853 $\to$ 0.858 & 0.729 $\to$ 0.803 & $+0.265$ & 1.274 \\
+OLMo 1B & t-SNE ($p=30$) & 0.853 $\to$ 0.832 & 0.729 $\to$ 0.781 & $+0.206$ & 1.839 \\
+OLMo 1B & UMAP & 0.853 $\to$ 0.891 & 0.729 $\to$ 0.850 & $+0.391$ & 0.879 \\
+OLMo 1B & Isomap & 0.853 $\to$ 0.881 & 0.729 $\to$ 0.869 & $+0.363$ & 1.039 \\
+SmolLM2 360M & PCA & 0.804 $\to$ 0.762 & 0.674 $\to$ 0.662 & $+0.096$ & 2.246 \\
+SmolLM2 360M & t-SNE ($p=5$) & 0.804 $\to$ 0.809 & 0.674 $\to$ 0.755 & $+0.200$ & 1.573 \\
+SmolLM2 360M & t-SNE ($p=30$) & 0.804 $\to$ 0.792 & 0.674 $\to$ 0.718 & $+0.154$ & 2.593 \\
+SmolLM2 360M & UMAP & 0.804 $\to$ 0.844 & 0.674 $\to$ 0.830 & $+0.287$ & 1.425 \\
+SmolLM2 360M & Isomap & 0.804 $\to$ 0.817 & 0.674 $\to$ 0.795 & $+0.254$ & 1.362 \\
+BLOOM 560M & PCA & 0.818 $\to$ 0.828 & 0.641 $\to$ 0.736 & $+0.211$ & 1.422 \\
+BLOOM 560M & t-SNE ($p=5$) & 0.818 $\to$ 0.813 & 0.641 $\to$ 0.778 & $+0.238$ & 1.401 \\
+BLOOM 560M & t-SNE ($p=30$) & 0.818 $\to$ 0.834 & 0.641 $\to$ 0.770 & $+0.220$ & 1.547 \\
+BLOOM 560M & UMAP & 0.818 $\to$ 0.867 & 0.641 $\to$ 0.849 & $+0.338$ & 1.094 \\
+BLOOM 560M & Isomap & 0.818 $\to$ 0.827 & 0.641 $\to$ 0.812 & $+0.287$ & 1.238 \\
 \bottomrule
 \end{tabular*}
-\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{$h_{10}$ (local) and $A_{\mathrm{sep}}$ (global, rank-based) are computed the same way in both spaces and do not depend on the spread of the distances; the Silhouette and $DB$ do, so they are reported for the projections only. Source: \texttt{results/main\_ec2845ada9e9.json}, commit \texttt{4a6cf66a} (clean working tree), Python 3.12.14, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, AMD EPYC 9V74 80-Core Processor, OpenBLAS kernels Haswell.}}
+\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{$h_{10}$ (local) and $A_{\mathrm{sep}}$ (global, rank-based) are computed the same way in both spaces and do not depend on the spread of the distances; the Silhouette and $DB$ do, so they are reported for the projections only. Source: \texttt{results/main\_37ad3d560734.json}, commit \texttt{301a1774} (clean working tree), Python 3.12.3, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, 13th Gen Intel(R) Core(TM) i9-13900K, OpenBLAS kernels Haswell.}}
 \end{table*}
 % END:category
 
@@ -1088,45 +1088,45 @@ ModernBERT base & Isomap & 0.837 $\to$ 0.888 & 0.680 $\to$ 0.843 & $+0.336$ & 1.
 \toprule
 Model & Space & $h_{10}$: all / unambiguous & $A_{\mathrm{sep}}$: all / unambiguous \\
 \midrule
-GPT-2 & original ($\mathbb{R}^d$) & 0.837 / 0.871 & 0.686 / 0.706 \\
- & PCA & 0.817 / 0.850 & 0.746 / 0.764 \\
- & t-SNE ($p=5$) & 0.842 / 0.879 & 0.790 / 0.812 \\
- & t-SNE ($p=30$) & 0.813 / 0.844 & 0.755 / 0.770 \\
- & UMAP & 0.858 / 0.901 & 0.841 / 0.858 \\
- & Isomap & 0.844 / 0.893 & 0.837 / 0.856 \\
-Qwen 2.5 0.5B & original ($\mathbb{R}^d$) & 0.831 / 0.871 & 0.692 / 0.707 \\
- & PCA & 0.803 / 0.850 & 0.700 / 0.715 \\
- & t-SNE ($p=5$) & 0.815 / 0.856 & 0.789 / 0.816 \\
- & t-SNE ($p=30$) & 0.818 / 0.861 & 0.775 / 0.800 \\
- & UMAP & 0.871 / 0.912 & 0.872 / 0.897 \\
- & Isomap & 0.813 / 0.858 & 0.822 / 0.842 \\
-Gemma 2 2B & original ($\mathbb{R}^d$) & 0.824 / 0.855 & 0.702 / 0.726 \\
- & PCA & 0.833 / 0.873 & 0.762 / 0.785 \\
- & t-SNE ($p=5$) & 0.810 / 0.852 & 0.785 / 0.808 \\
- & t-SNE ($p=30$) & 0.840 / 0.878 & 0.790 / 0.811 \\
- & UMAP & 0.855 / 0.897 & 0.849 / 0.876 \\
- & Isomap & 0.847 / 0.890 & 0.796 / 0.823 \\
-BERT base & original ($\mathbb{R}^d$) & 0.768 / 0.797 & 0.656 / 0.663 \\
- & PCA & 0.814 / 0.849 & 0.702 / 0.712 \\
- & t-SNE ($p=5$) & 0.815 / 0.851 & 0.754 / 0.766 \\
- & t-SNE ($p=30$) & 0.762 / 0.786 & 0.699 / 0.708 \\
- & UMAP & 0.840 / 0.882 & 0.808 / 0.822 \\
- & Isomap & 0.809 / 0.846 & 0.695 / 0.704 \\
-RoBERTa base & original ($\mathbb{R}^d$) & 0.859 / 0.900 & 0.708 / 0.727 \\
- & PCA & 0.863 / 0.904 & 0.818 / 0.843 \\
- & t-SNE ($p=5$) & 0.850 / 0.889 & 0.807 / 0.831 \\
- & t-SNE ($p=30$) & 0.862 / 0.899 & 0.795 / 0.813 \\
- & UMAP & 0.897 / 0.943 & 0.874 / 0.885 \\
- & Isomap & 0.896 / 0.936 & 0.877 / 0.896 \\
-ModernBERT base & original ($\mathbb{R}^d$) & 0.837 / 0.878 & 0.680 / 0.699 \\
- & PCA & 0.814 / 0.848 & 0.746 / 0.769 \\
- & t-SNE ($p=5$) & 0.823 / 0.862 & 0.750 / 0.764 \\
- & t-SNE ($p=30$) & 0.837 / 0.870 & 0.769 / 0.790 \\
- & UMAP & 0.885 / 0.927 & 0.845 / 0.869 \\
- & Isomap & 0.888 / 0.928 & 0.843 / 0.871 \\
+GPT-2 & original ($\mathbb{R}^d$) & 0.836 / 0.872 & 0.687 / 0.707 \\
+ & PCA & 0.819 / 0.853 & 0.748 / 0.767 \\
+ & t-SNE ($p=5$) & 0.846 / 0.886 & 0.784 / 0.809 \\
+ & t-SNE ($p=30$) & 0.839 / 0.878 & 0.770 / 0.787 \\
+ & UMAP & 0.859 / 0.906 & 0.840 / 0.856 \\
+ & Isomap & 0.842 / 0.893 & 0.837 / 0.857 \\
+Qwen 2.5 0.5B & original ($\mathbb{R}^d$) & 0.835 / 0.876 & 0.699 / 0.715 \\
+ & PCA & 0.806 / 0.852 & 0.706 / 0.722 \\
+ & t-SNE ($p=5$) & 0.820 / 0.867 & 0.796 / 0.827 \\
+ & t-SNE ($p=30$) & 0.825 / 0.860 & 0.771 / 0.792 \\
+ & UMAP & 0.869 / 0.917 & 0.870 / 0.898 \\
+ & Isomap & 0.823 / 0.882 & 0.831 / 0.853 \\
+Gemma 2B & original ($\mathbb{R}^d$) & 0.850 / 0.899 & 0.695 / 0.713 \\
+ & PCA & 0.855 / 0.901 & 0.801 / 0.826 \\
+ & t-SNE ($p=5$) & 0.861 / 0.905 & 0.809 / 0.844 \\
+ & t-SNE ($p=30$) & 0.846 / 0.890 & 0.761 / 0.786 \\
+ & UMAP & 0.894 / 0.941 & 0.872 / 0.891 \\
+ & Isomap & 0.854 / 0.898 & 0.819 / 0.850 \\
+OLMo 1B & original ($\mathbb{R}^d$) & 0.853 / 0.892 & 0.729 / 0.752 \\
+ & PCA & 0.843 / 0.886 & 0.777 / 0.800 \\
+ & t-SNE ($p=5$) & 0.858 / 0.897 & 0.803 / 0.825 \\
+ & t-SNE ($p=30$) & 0.832 / 0.869 & 0.781 / 0.796 \\
+ & UMAP & 0.891 / 0.930 & 0.850 / 0.869 \\
+ & Isomap & 0.881 / 0.924 & 0.869 / 0.894 \\
+SmolLM2 360M & original ($\mathbb{R}^d$) & 0.804 / 0.841 & 0.674 / 0.685 \\
+ & PCA & 0.762 / 0.802 & 0.662 / 0.673 \\
+ & t-SNE ($p=5$) & 0.809 / 0.848 & 0.755 / 0.781 \\
+ & t-SNE ($p=30$) & 0.792 / 0.825 & 0.718 / 0.734 \\
+ & UMAP & 0.844 / 0.880 & 0.830 / 0.853 \\
+ & Isomap & 0.817 / 0.861 & 0.795 / 0.817 \\
+BLOOM 560M & original ($\mathbb{R}^d$) & 0.818 / 0.851 & 0.641 / 0.657 \\
+ & PCA & 0.828 / 0.884 & 0.736 / 0.759 \\
+ & t-SNE ($p=5$) & 0.813 / 0.852 & 0.778 / 0.798 \\
+ & t-SNE ($p=30$) & 0.834 / 0.874 & 0.770 / 0.792 \\
+ & UMAP & 0.867 / 0.908 & 0.849 / 0.871 \\
+ & Isomap & 0.827 / 0.874 & 0.812 / 0.836 \\
 \bottomrule
 \end{tabular*}
-\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Unambiguous: the word's category covers at least 90\% of its PTB occurrences (380 of 438 words: 126 nouns, 125 verbs, 129 function words). Ranks are recomputed inside the subset. Chance: $h_{10} \approx 1/3$, $A_{\mathrm{sep}} = 0.5$. Source: \texttt{results/main\_ec2845ada9e9.json}, commit \texttt{4a6cf66a} (clean working tree), Python 3.12.14, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, AMD EPYC 9V74 80-Core Processor, OpenBLAS kernels Haswell.}}
+\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Unambiguous: the word's category covers at least 90\% of its PTB occurrences (374 of 438 words: 124 nouns, 123 verbs, 127 function words). Ranks are recomputed inside the subset. Chance: $h_{10} \approx 1/3$, $A_{\mathrm{sep}} = 0.5$. Source: \texttt{results/main\_37ad3d560734.json}, commit \texttt{301a1774} (clean working tree), Python 3.12.3, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, 13th Gen Intel(R) Core(TM) i9-13900K, OpenBLAS kernels Haswell.}}
 \end{table*}
 % END:unambiguous
 
@@ -1159,39 +1159,39 @@ projections.
 \toprule
 Model & Algorithm & $\mathrm{SNS}$ & $r_D$ & $\rho_D$ & $\rho_{\mathrm{dens}}(K{=}10)$ & $r_{\mathrm{dens}}(K{=}10)$ \\
 \midrule
-Qwen 2.5 0.5B & PCA & 0.432 & $+0.466$ & $+0.491$ & $-0.456$ & $-0.480$ \\
-Qwen 2.5 0.5B & t-SNE ($p=5$) & 0.372 & $+0.372$ & $+0.325$ & $+0.368$ & $+0.398$ \\
-Qwen 2.5 0.5B & t-SNE ($p=30$) & 0.345 & $+0.431$ & $+0.409$ & $+0.612$ & $+0.619$ \\
-Qwen 2.5 0.5B & UMAP & 0.462 & $+0.415$ & $+0.427$ & $+0.444$ & $+0.438$ \\
-Qwen 2.5 0.5B & Isomap & 0.377 & $+0.486$ & $+0.506$ & $+0.147$ & $+0.165$ \\
-GPT-2 & PCA & 0.389 & $+0.298$ & $+0.247$ & $-0.466$ & $-0.549$ \\
-GPT-2 & t-SNE ($p=5$) & 0.373 & $+0.407$ & $+0.352$ & $+0.483$ & $+0.526$ \\
-GPT-2 & t-SNE ($p=30$) & 0.359 & $+0.496$ & $+0.468$ & $+0.716$ & $+0.699$ \\
-GPT-2 & UMAP & 0.465 & $+0.385$ & $+0.355$ & $+0.352$ & $+0.380$ \\
-GPT-2 & Isomap & 0.386 & $+0.488$ & $+0.470$ & $+0.428$ & $+0.426$ \\
-Gemma 2 2B & PCA & 0.400 & $+0.490$ & $+0.533$ & $-0.449$ & $-0.395$ \\
-Gemma 2 2B & t-SNE ($p=5$) & 0.371 & $+0.438$ & $+0.446$ & $+0.368$ & $+0.471$ \\
-Gemma 2 2B & t-SNE ($p=30$) & 0.339 & $+0.500$ & $+0.512$ & $+0.457$ & $+0.593$ \\
-Gemma 2 2B & UMAP & 0.399 & $+0.565$ & $+0.625$ & $+0.276$ & $+0.269$ \\
-Gemma 2 2B & Isomap & 0.396 & $+0.676$ & $+0.758$ & $+0.618$ & $+0.600$ \\
-BERT base & PCA & 0.397 & $+0.639$ & $+0.664$ & $+0.108$ & $+0.131$ \\
-BERT base & t-SNE ($p=5$) & 0.519 & $+0.133$ & $+0.302$ & $+0.294$ & $+0.198$ \\
-BERT base & t-SNE ($p=30$) & 0.332 & $+0.475$ & $+0.450$ & $+0.615$ & $+0.626$ \\
-BERT base & UMAP & 0.427 & $+0.514$ & $+0.548$ & $+0.302$ & $+0.311$ \\
-BERT base & Isomap & 0.488 & $+0.637$ & $+0.691$ & $+0.243$ & $+0.250$ \\
-RoBERTa base & PCA & 0.389 & $+0.349$ & $+0.348$ & $-0.424$ & $-0.447$ \\
-RoBERTa base & t-SNE ($p=5$) & 0.376 & $+0.384$ & $+0.326$ & $+0.353$ & $+0.384$ \\
-RoBERTa base & t-SNE ($p=30$) & 0.359 & $+0.428$ & $+0.401$ & $+0.489$ & $+0.502$ \\
-RoBERTa base & UMAP & 0.509 & $+0.362$ & $+0.372$ & $+0.313$ & $+0.310$ \\
-RoBERTa base & Isomap & 0.387 & $+0.423$ & $+0.411$ & $+0.218$ & $+0.217$ \\
-ModernBERT base & PCA & 0.396 & $+0.406$ & $+0.443$ & $-0.369$ & $-0.357$ \\
-ModernBERT base & t-SNE ($p=5$) & 0.369 & $+0.371$ & $+0.319$ & $+0.414$ & $+0.425$ \\
-ModernBERT base & t-SNE ($p=30$) & 0.347 & $+0.454$ & $+0.417$ & $+0.553$ & $+0.590$ \\
-ModernBERT base & UMAP & 0.409 & $+0.436$ & $+0.416$ & $+0.371$ & $+0.360$ \\
-ModernBERT base & Isomap & 0.382 & $+0.522$ & $+0.548$ & $+0.364$ & $+0.377$ \\
+GPT-2 & PCA & 0.390 & $+0.287$ & $+0.234$ & $-0.477$ & $-0.557$ \\
+GPT-2 & t-SNE ($p=5$) & 0.410 & $+0.344$ & $+0.360$ & $+0.470$ & $+0.310$ \\
+GPT-2 & t-SNE ($p=30$) & 0.347 & $+0.471$ & $+0.425$ & $+0.713$ & $+0.700$ \\
+GPT-2 & UMAP & 0.456 & $+0.393$ & $+0.362$ & $+0.361$ & $+0.382$ \\
+GPT-2 & Isomap & 0.386 & $+0.488$ & $+0.469$ & $+0.405$ & $+0.410$ \\
+Qwen 2.5 0.5B & PCA & 0.431 & $+0.450$ & $+0.479$ & $-0.474$ & $-0.500$ \\
+Qwen 2.5 0.5B & t-SNE ($p=5$) & 0.375 & $+0.368$ & $+0.321$ & $+0.394$ & $+0.426$ \\
+Qwen 2.5 0.5B & t-SNE ($p=30$) & 0.345 & $+0.396$ & $+0.362$ & $+0.549$ & $+0.561$ \\
+Qwen 2.5 0.5B & UMAP & 0.473 & $+0.414$ & $+0.430$ & $+0.401$ & $+0.418$ \\
+Qwen 2.5 0.5B & Isomap & 0.381 & $+0.472$ & $+0.489$ & $+0.153$ & $+0.159$ \\
+Gemma 2B & PCA & 0.375 & $+0.528$ & $+0.510$ & $-0.070$ & $-0.059$ \\
+Gemma 2B & t-SNE ($p=5$) & 0.415 & $+0.273$ & $+0.372$ & $+0.481$ & $+0.363$ \\
+Gemma 2B & t-SNE ($p=30$) & 0.340 & $+0.490$ & $+0.477$ & $+0.668$ & $+0.636$ \\
+Gemma 2B & UMAP & 0.430 & $+0.440$ & $+0.420$ & $+0.216$ & $+0.214$ \\
+Gemma 2B & Isomap & 0.376 & $+0.474$ & $+0.458$ & $-0.146$ & $-0.125$ \\
+OLMo 1B & PCA & 0.420 & $+0.245$ & $+0.273$ & $-0.553$ & $-0.601$ \\
+OLMo 1B & t-SNE ($p=5$) & 0.367 & $+0.410$ & $+0.379$ & $+0.347$ & $+0.456$ \\
+OLMo 1B & t-SNE ($p=30$) & 0.368 & $+0.463$ & $+0.482$ & $+0.569$ & $+0.623$ \\
+OLMo 1B & UMAP & 0.409 & $+0.430$ & $+0.418$ & $+0.358$ & $+0.338$ \\
+OLMo 1B & Isomap & 0.384 & $+0.500$ & $+0.541$ & $+0.455$ & $+0.419$ \\
+SmolLM2 360M & PCA & 0.446 & $+0.637$ & $+0.644$ & $-0.423$ & $-0.471$ \\
+SmolLM2 360M & t-SNE ($p=5$) & 0.631 & $+0.203$ & $+0.334$ & $+0.402$ & $+0.145$ \\
+SmolLM2 360M & t-SNE ($p=30$) & 0.349 & $+0.425$ & $+0.444$ & $+0.609$ & $+0.645$ \\
+SmolLM2 360M & UMAP & 0.430 & $+0.483$ & $+0.508$ & $+0.378$ & $+0.382$ \\
+SmolLM2 360M & Isomap & 0.370 & $+0.625$ & $+0.681$ & $+0.357$ & $+0.368$ \\
+BLOOM 560M & PCA & 0.418 & $+0.226$ & $+0.193$ & $-0.593$ & $-0.622$ \\
+BLOOM 560M & t-SNE ($p=5$) & 0.424 & $+0.281$ & $+0.319$ & $+0.419$ & $+0.335$ \\
+BLOOM 560M & t-SNE ($p=30$) & 0.338 & $+0.456$ & $+0.411$ & $+0.710$ & $+0.711$ \\
+BLOOM 560M & UMAP & 0.406 & $+0.378$ & $+0.329$ & $+0.386$ & $+0.407$ \\
+BLOOM 560M & Isomap & 0.380 & $+0.421$ & $+0.387$ & $+0.411$ & $+0.402$ \\
 \bottomrule
 \end{tabular*}
-\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Random layouts reach SNS 0.383 to 0.392 (Table~\ref{tab:baselines}): with concentrated original distances the optimal SNS equals $\sqrt{1-c^2}$, $c$ the cosine between the two distance vectors, so it mostly measures how uniform the projected distances are. $r_D$, $\rho_D$: Pearson and Spearman correlation of all pairwise distances; $\rho_{\mathrm{dens}}$, $r_{\mathrm{dens}}$: Spearman and Pearson correlation of the log local radius (one point ejected far from the cloud dominates the Pearson value). Source: \texttt{results/main\_ec2845ada9e9.json}, commit \texttt{4a6cf66a} (clean working tree), Python 3.12.14, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, AMD EPYC 9V74 80-Core Processor, OpenBLAS kernels Haswell.}}
+\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Random layouts reach SNS 0.383 to 0.396 (Table~\ref{tab:baselines}): with concentrated original distances the optimal SNS equals $\sqrt{1-c^2}$, $c$ the cosine between the two distance vectors, so it mostly measures how uniform the projected distances are. $r_D$, $\rho_D$: Pearson and Spearman correlation of all pairwise distances; $\rho_{\mathrm{dens}}$, $r_{\mathrm{dens}}$: Spearman and Pearson correlation of the log local radius (one point ejected far from the cloud dominates the Pearson value). Source: \texttt{results/main\_37ad3d560734.json}, commit \texttt{301a1774} (clean working tree), Python 3.12.3, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, 13th Gen Intel(R) Core(TM) i9-13900K, OpenBLAS kernels Haswell.}}
 \end{table*}
 % END:scope
 
@@ -1204,39 +1204,39 @@ ModernBERT base & Isomap & 0.382 & $+0.522$ & $+0.548$ & $+0.364$ & $+0.377$ \\
 \toprule
 Model & Algorithm & $M_T$ & $Q_{NX}$ & $B_{NX}$ & AUC$_{\ln K}$ & $h_{10}$ & $A_{\mathrm{sep}}$ & $s$ \\
 \midrule
-Qwen 2.5 0.5B & PCA & 0.830 / 0.759 & 0.206 / 0.139 & $-0.007$ / $+0.004$ & 0.217 / 0.170 & 0.803 / 0.639 & 0.700 / 0.665 & $+0.162$ / $+0.076$ \\
-Qwen 2.5 0.5B & t-SNE ($p=5$) & 0.879 / 0.870 & 0.483 / 0.455 & $+0.015$ / $+0.018$ & 0.476 / 0.463 & 0.815 / 0.811 & 0.789 / 0.800 & $+0.247$ / $+0.286$ \\
-Qwen 2.5 0.5B & t-SNE ($p=30$) & 0.899 / 0.877 & 0.495 / 0.446 & $-0.030$ / $-0.007$ & 0.502 / 0.472 & 0.818 / 0.844 & 0.775 / 0.835 & $+0.218$ / $+0.303$ \\
-Qwen 2.5 0.5B & UMAP & 0.905 / 0.888 & 0.487 / 0.462 & $+0.024$ / $+0.030$ & 0.381 / 0.349 & 0.871 / 0.866 & 0.872 / 0.869 & $+0.370$ / $+0.389$ \\
-Qwen 2.5 0.5B & Isomap & 0.789 / 0.756 & 0.242 / 0.177 & $+0.033$ / $+0.030$ & 0.235 / 0.190 & 0.813 / 0.784 & 0.822 / 0.844 & $+0.275$ / $+0.335$ \\
-GPT-2 & PCA & 0.827 / 0.745 & 0.217 / 0.158 & $-0.014$ / $-0.003$ & 0.197 / 0.150 & 0.817 / 0.724 & 0.746 / 0.725 & $+0.237$ / $+0.244$ \\
-GPT-2 & t-SNE ($p=5$) & 0.897 / 0.882 & 0.462 / 0.434 & $+0.029$ / $+0.011$ & 0.466 / 0.454 & 0.842 / 0.840 & 0.790 / 0.802 & $+0.240$ / $+0.298$ \\
-GPT-2 & t-SNE ($p=30$) & 0.905 / 0.890 & 0.482 / 0.455 & $-0.043$ / $-0.026$ & 0.497 / 0.461 & 0.813 / 0.847 & 0.755 / 0.824 & $+0.182$ / $+0.301$ \\
-GPT-2 & UMAP & 0.919 / 0.905 & 0.489 / 0.450 & $+0.016$ / $+0.011$ & 0.367 / 0.338 & 0.858 / 0.855 & 0.841 / 0.836 & $+0.375$ / $+0.376$ \\
-GPT-2 & Isomap & 0.830 / 0.767 & 0.266 / 0.185 & $+0.016$ / $+0.011$ & 0.244 / 0.196 & 0.844 / 0.850 & 0.837 / 0.862 & $+0.314$ / $+0.391$ \\
-Gemma 2 2B & PCA & 0.866 / 0.812 & 0.190 / 0.134 & $-0.008$ / $-0.004$ & 0.235 / 0.199 & 0.833 / 0.703 & 0.762 / 0.717 & $+0.242$ / $+0.162$ \\
-Gemma 2 2B & t-SNE ($p=5$) & 0.882 / 0.865 & 0.434 / 0.403 & $+0.022$ / $+0.019$ & 0.468 / 0.456 & 0.810 / 0.819 & 0.785 / 0.803 & $+0.248$ / $+0.296$ \\
-Gemma 2 2B & t-SNE ($p=30$) & 0.901 / 0.888 & 0.427 / 0.392 & $-0.029$ / $-0.003$ & 0.482 / 0.465 & 0.840 / 0.840 & 0.790 / 0.829 & $+0.246$ / $+0.339$ \\
-Gemma 2 2B & UMAP & 0.915 / 0.896 & 0.434 / 0.398 & $+0.010$ / $+0.027$ & 0.382 / 0.336 & 0.855 / 0.842 & 0.849 / 0.843 & $+0.366$ / $+0.369$ \\
-Gemma 2 2B & Isomap & 0.862 / 0.791 & 0.230 / 0.165 & $+0.013$ / $+0.019$ & 0.272 / 0.215 & 0.847 / 0.782 & 0.796 / 0.814 & $+0.299$ / $+0.338$ \\
-BERT base & PCA & 0.820 / 0.771 & 0.183 / 0.136 & $-0.005$ / $-0.000$ & 0.229 / 0.190 & 0.814 / 0.729 & 0.702 / 0.672 & $+0.161$ / $+0.094$ \\
-BERT base & t-SNE ($p=5$) & 0.875 / 0.858 & 0.429 / 0.395 & $+0.005$ / $-0.008$ & 0.440 / 0.426 & 0.815 / 0.811 & 0.754 / 0.785 & $+0.209$ / $+0.266$ \\
-BERT base & t-SNE ($p=30$) & 0.876 / 0.877 & 0.425 / 0.397 & $-0.032$ / $-0.030$ & 0.464 / 0.437 & 0.762 / 0.815 & 0.699 / 0.784 & $+0.136$ / $+0.248$ \\
-BERT base & UMAP & 0.895 / 0.867 & 0.430 / 0.389 & $+0.027$ / $+0.037$ & 0.368 / 0.320 & 0.840 / 0.851 & 0.808 / 0.804 & $+0.252$ / $+0.295$ \\
-BERT base & Isomap & 0.796 / 0.754 & 0.201 / 0.149 & $+0.010$ / $+0.017$ & 0.225 / 0.189 & 0.809 / 0.678 & 0.695 / 0.669 & $+0.169$ / $+0.054$ \\
-RoBERTa base & PCA & 0.816 / 0.769 & 0.221 / 0.159 & $-0.004$ / $+0.012$ & 0.201 / 0.166 & 0.863 / 0.809 & 0.818 / 0.827 & $+0.330$ / $+0.369$ \\
-RoBERTa base & t-SNE ($p=5$) & 0.909 / 0.897 & 0.492 / 0.468 & $+0.018$ / $+0.003$ & 0.488 / 0.469 & 0.850 / 0.838 & 0.807 / 0.813 & $+0.270$ / $+0.309$ \\
-RoBERTa base & t-SNE ($p=30$) & 0.913 / 0.904 & 0.500 / 0.477 & $-0.052$ / $-0.021$ & 0.505 / 0.476 & 0.862 / 0.853 & 0.795 / 0.855 & $+0.216$ / $+0.346$ \\
-RoBERTa base & UMAP & 0.926 / 0.912 & 0.511 / 0.484 & $-0.001$ / $+0.030$ & 0.381 / 0.353 & 0.897 / 0.898 & 0.874 / 0.876 & $+0.391$ / $+0.405$ \\
-RoBERTa base & Isomap & 0.814 / 0.744 & 0.263 / 0.179 & $+0.019$ / $+0.026$ & 0.233 / 0.178 & 0.896 / 0.889 & 0.877 / 0.913 & $+0.359$ / $+0.468$ \\
-ModernBERT base & PCA & 0.819 / 0.762 & 0.197 / 0.146 & $-0.009$ / $-0.002$ & 0.204 / 0.169 & 0.814 / 0.715 & 0.746 / 0.720 & $+0.252$ / $+0.214$ \\
-ModernBERT base & t-SNE ($p=5$) & 0.905 / 0.894 & 0.497 / 0.472 & $+0.013$ / $-0.003$ & 0.484 / 0.469 & 0.823 / 0.837 & 0.750 / 0.786 & $+0.209$ / $+0.281$ \\
-ModernBERT base & t-SNE ($p=30$) & 0.905 / 0.903 & 0.493 / 0.482 & $-0.046$ / $-0.024$ & 0.499 / 0.480 & 0.837 / 0.881 & 0.769 / 0.862 & $+0.204$ / $+0.368$ \\
-ModernBERT base & UMAP & 0.920 / 0.902 & 0.500 / 0.474 & $+0.021$ / $+0.029$ & 0.389 / 0.348 & 0.885 / 0.877 & 0.845 / 0.807 & $+0.358$ / $+0.341$ \\
-ModernBERT base & Isomap & 0.825 / 0.759 & 0.267 / 0.189 & $+0.026$ / $+0.018$ & 0.254 / 0.198 & 0.888 / 0.874 & 0.843 / 0.869 & $+0.336$ / $+0.417$ \\
+GPT-2 & PCA & 0.826 / 0.746 & 0.219 / 0.160 & $-0.013$ / $-0.004$ & 0.197 / 0.150 & 0.819 / 0.732 & 0.748 / 0.735 & $+0.241$ / $+0.257$ \\
+GPT-2 & t-SNE ($p=5$) & 0.896 / 0.880 & 0.453 / 0.433 & $+0.020$ / $+0.014$ & 0.468 / 0.450 & 0.846 / 0.853 & 0.784 / 0.786 & $+0.242$ / $+0.277$ \\
+GPT-2 & t-SNE ($p=30$) & 0.909 / 0.892 & 0.493 / 0.458 & $-0.043$ / $-0.020$ & 0.497 / 0.461 & 0.839 / 0.857 & 0.770 / 0.834 & $+0.225$ / $+0.329$ \\
+GPT-2 & UMAP & 0.915 / 0.906 & 0.472 / 0.441 & $+0.022$ / $+0.025$ & 0.363 / 0.333 & 0.859 / 0.840 & 0.840 / 0.848 & $+0.375$ / $+0.402$ \\
+GPT-2 & Isomap & 0.825 / 0.777 & 0.269 / 0.196 & $+0.020$ / $+0.019$ & 0.247 / 0.202 & 0.842 / 0.853 & 0.837 / 0.864 & $+0.315$ / $+0.392$ \\
+Qwen 2.5 0.5B & PCA & 0.831 / 0.761 & 0.209 / 0.142 & $-0.009$ / $+0.003$ & 0.218 / 0.172 & 0.806 / 0.669 & 0.706 / 0.675 & $+0.173$ / $+0.097$ \\
+Qwen 2.5 0.5B & t-SNE ($p=5$) & 0.877 / 0.867 & 0.475 / 0.454 & $+0.013$ / $+0.010$ & 0.480 / 0.467 & 0.820 / 0.816 & 0.796 / 0.797 & $+0.257$ / $+0.281$ \\
+Qwen 2.5 0.5B & t-SNE ($p=30$) & 0.894 / 0.872 & 0.480 / 0.445 & $-0.025$ / $-0.007$ & 0.492 / 0.477 & 0.825 / 0.829 & 0.771 / 0.824 & $+0.213$ / $+0.290$ \\
+Qwen 2.5 0.5B & UMAP & 0.904 / 0.886 & 0.495 / 0.454 & $+0.023$ / $+0.027$ & 0.386 / 0.335 & 0.869 / 0.874 & 0.870 / 0.865 & $+0.374$ / $+0.379$ \\
+Qwen 2.5 0.5B & Isomap & 0.784 / 0.745 & 0.248 / 0.179 & $+0.024$ / $+0.031$ & 0.236 / 0.189 & 0.823 / 0.805 & 0.831 / 0.860 & $+0.288$ / $+0.362$ \\
+Gemma 2B & PCA & 0.852 / 0.760 & 0.240 / 0.164 & $-0.003$ / $+0.010$ & 0.249 / 0.177 & 0.855 / 0.820 & 0.801 / 0.832 & $+0.313$ / $+0.380$ \\
+Gemma 2B & t-SNE ($p=5$) & 0.861 / 0.836 & 0.398 / 0.365 & $-0.001$ / $+0.011$ & 0.448 / 0.430 & 0.861 / 0.878 & 0.809 / 0.854 & $+0.271$ / $+0.381$ \\
+Gemma 2B & t-SNE ($p=30$) & 0.859 / 0.851 & 0.401 / 0.366 & $-0.029$ / $+0.009$ & 0.455 / 0.432 & 0.846 / 0.876 & 0.761 / 0.860 & $+0.177$ / $+0.382$ \\
+Gemma 2B & UMAP & 0.884 / 0.874 & 0.404 / 0.367 & $+0.024$ / $+0.031$ & 0.327 / 0.303 & 0.894 / 0.894 & 0.872 / 0.887 & $+0.438$ / $+0.461$ \\
+Gemma 2B & Isomap & 0.811 / 0.761 & 0.212 / 0.162 & $-0.017$ / $+0.002$ & 0.218 / 0.186 & 0.854 / 0.828 & 0.819 / 0.826 & $+0.306$ / $+0.350$ \\
+OLMo 1B & PCA & 0.855 / 0.774 & 0.233 / 0.170 & $-0.011$ / $-0.000$ & 0.215 / 0.168 & 0.843 / 0.815 & 0.777 / 0.794 & $+0.287$ / $+0.345$ \\
+OLMo 1B & t-SNE ($p=5$) & 0.901 / 0.883 & 0.473 / 0.446 & $+0.014$ / $+0.009$ & 0.484 / 0.470 & 0.858 / 0.844 & 0.803 / 0.825 & $+0.265$ / $+0.330$ \\
+OLMo 1B & t-SNE ($p=30$) & 0.899 / 0.895 & 0.470 / 0.448 & $-0.031$ / $-0.015$ & 0.502 / 0.486 & 0.832 / 0.872 & 0.781 / 0.862 & $+0.206$ / $+0.374$ \\
+OLMo 1B & UMAP & 0.929 / 0.913 & 0.493 / 0.449 & $+0.005$ / $+0.002$ & 0.387 / 0.360 & 0.891 / 0.874 & 0.850 / 0.875 & $+0.391$ / $+0.412$ \\
+OLMo 1B & Isomap & 0.846 / 0.769 & 0.276 / 0.189 & $+0.013$ / $+0.025$ & 0.265 / 0.201 & 0.881 / 0.871 & 0.869 / 0.896 & $+0.363$ / $+0.453$ \\
+SmolLM2 360M & PCA & 0.842 / 0.789 & 0.197 / 0.132 & $-0.006$ / $-0.013$ & 0.239 / 0.200 & 0.762 / 0.584 & 0.662 / 0.637 & $+0.096$ / $+0.027$ \\
+SmolLM2 360M & t-SNE ($p=5$) & 0.875 / 0.866 & 0.452 / 0.435 & $+0.004$ / $+0.013$ & 0.464 / 0.451 & 0.809 / 0.818 & 0.755 / 0.804 & $+0.200$ / $+0.292$ \\
+SmolLM2 360M & t-SNE ($p=30$) & 0.893 / 0.874 & 0.449 / 0.422 & $-0.042$ / $-0.022$ & 0.487 / 0.463 & 0.792 / 0.799 & 0.718 / 0.800 & $+0.154$ / $+0.286$ \\
+SmolLM2 360M & UMAP & 0.906 / 0.883 & 0.460 / 0.426 & $+0.019$ / $+0.047$ & 0.372 / 0.337 & 0.844 / 0.833 & 0.830 / 0.825 & $+0.287$ / $+0.311$ \\
+SmolLM2 360M & Isomap & 0.829 / 0.771 & 0.236 / 0.162 & $+0.029$ / $+0.026$ & 0.252 / 0.200 & 0.817 / 0.731 & 0.795 / 0.773 & $+0.254$ / $+0.226$ \\
+BLOOM 560M & PCA & 0.800 / 0.739 & 0.191 / 0.122 & $-0.005$ / $+0.000$ & 0.179 / 0.146 & 0.828 / 0.659 & 0.736 / 0.694 & $+0.211$ / $+0.130$ \\
+BLOOM 560M & t-SNE ($p=5$) & 0.853 / 0.843 & 0.425 / 0.399 & $+0.023$ / $+0.020$ & 0.449 / 0.435 & 0.813 / 0.826 & 0.778 / 0.798 & $+0.238$ / $+0.293$ \\
+BLOOM 560M & t-SNE ($p=30$) & 0.863 / 0.841 & 0.425 / 0.392 & $-0.027$ / $-0.018$ & 0.466 / 0.430 & 0.834 / 0.832 & 0.770 / 0.806 & $+0.220$ / $+0.310$ \\
+BLOOM 560M & UMAP & 0.874 / 0.853 & 0.428 / 0.384 & $+0.026$ / $+0.042$ & 0.340 / 0.294 & 0.867 / 0.846 & 0.849 / 0.848 & $+0.338$ / $+0.364$ \\
+BLOOM 560M & Isomap & 0.802 / 0.715 & 0.224 / 0.148 & $+0.019$ / $+0.017$ & 0.212 / 0.150 & 0.827 / 0.822 & 0.812 / 0.840 & $+0.287$ / $+0.365$ \\
 \bottomrule
 \end{tabular*}
-\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Each cell: 3-D / 2-D. The 2-D layouts are separate runs with the same parameters and n\_components = 2, not the first two axes of the 3-D layout. Source: \texttt{results/main\_ec2845ada9e9.json}, commit \texttt{4a6cf66a} (clean working tree), Python 3.12.14, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, AMD EPYC 9V74 80-Core Processor, OpenBLAS kernels Haswell.}}
+\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Each cell: 3-D / 2-D. The 2-D layouts are separate runs with the same parameters and n\_components = 2, not the first two axes of the 3-D layout. Source: \texttt{results/main\_37ad3d560734.json}, commit \texttt{301a1774} (clean working tree), Python 3.12.3, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, 13th Gen Intel(R) Core(TM) i9-13900K, OpenBLAS kernels Haswell.}}
 \end{table*}
 % END:twod
 
@@ -1316,24 +1316,24 @@ view).}
 \toprule
 Model & Configuration & $M_T$ & $M_C$ & $Q_{NX}$ & $B_{NX}$ & $B_{NX}$ [min, max] & AUC$_{\ln K}$ \\
 \midrule
-Qwen 2.5 0.5B & t-SNE $p=5$ & 0.881$\pm$0.004 & 0.899$\pm$0.001 & 0.485$\pm$0.005 & $+0.016$$\pm$0.004 & $[+0.011, +0.021]$ & 0.478$\pm$0.002 \\
-Qwen 2.5 0.5B & t-SNE $p=30$ & 0.893$\pm$0.006 & 0.900$\pm$0.007 & 0.484$\pm$0.008 & $-0.033$$\pm$0.003 & $[-0.036, -0.030]$ & 0.498$\pm$0.003 \\
-Qwen 2.5 0.5B & UMAP & 0.906$\pm$0.002 & 0.924$\pm$0.001 & 0.492$\pm$0.006 & $+0.025$$\pm$0.005 & $[+0.016, +0.029]$ & 0.381$\pm$0.003 \\
-GPT-2 & t-SNE $p=5$ & 0.897$\pm$0.002 & 0.911$\pm$0.002 & 0.461$\pm$0.001 & $+0.029$$\pm$0.003 & $[+0.027, +0.034]$ & 0.467$\pm$0.002 \\
-GPT-2 & t-SNE $p=30$ & 0.910$\pm$0.004 & 0.913$\pm$0.007 & 0.491$\pm$0.007 & $-0.046$$\pm$0.005 & $[-0.053, -0.041]$ & 0.505$\pm$0.006 \\
-GPT-2 & UMAP & 0.917$\pm$0.001 & 0.938$\pm$0.000 & 0.481$\pm$0.005 & $+0.009$$\pm$0.007 & $[-0.001, +0.016]$ & 0.365$\pm$0.003 \\
-Gemma 2 2B & t-SNE $p=5$ & 0.883$\pm$0.002 & 0.892$\pm$0.014 & 0.437$\pm$0.003 & $+0.018$$\pm$0.004 & $[+0.013, +0.022]$ & 0.467$\pm$0.004 \\
-Gemma 2 2B & t-SNE $p=30$ & 0.896$\pm$0.005 & 0.891$\pm$0.018 & 0.420$\pm$0.009 & $-0.036$$\pm$0.005 & $[-0.040, -0.029]$ & 0.483$\pm$0.004 \\
-Gemma 2 2B & UMAP & 0.914$\pm$0.001 & 0.935$\pm$0.000 & 0.432$\pm$0.003 & $+0.009$$\pm$0.006 & $[+0.002, +0.018]$ & 0.380$\pm$0.004 \\
-BERT base & t-SNE $p=5$ & 0.876$\pm$0.002 & 0.865$\pm$0.015 & 0.427$\pm$0.003 & $+0.005$$\pm$0.002 & $[+0.000, +0.007]$ & 0.442$\pm$0.002 \\
-BERT base & t-SNE $p=30$ & 0.874$\pm$0.007 & 0.853$\pm$0.020 & 0.417$\pm$0.010 & $-0.037$$\pm$0.004 & $[-0.043, -0.032]$ & 0.453$\pm$0.008 \\
-BERT base & UMAP & 0.892$\pm$0.003 & 0.906$\pm$0.001 & 0.429$\pm$0.004 & $+0.024$$\pm$0.005 & $[+0.015, +0.027]$ & 0.364$\pm$0.004 \\
-RoBERTa base & t-SNE $p=5$ & 0.907$\pm$0.002 & 0.910$\pm$0.002 & 0.489$\pm$0.002 & $+0.014$$\pm$0.003 & $[+0.011, +0.018]$ & 0.488$\pm$0.002 \\
-RoBERTa base & t-SNE $p=30$ & 0.918$\pm$0.005 & 0.902$\pm$0.004 & 0.506$\pm$0.006 & $-0.046$$\pm$0.004 & $[-0.052, -0.043]$ & 0.510$\pm$0.005 \\
-RoBERTa base & UMAP & 0.927$\pm$0.002 & 0.933$\pm$0.001 & 0.511$\pm$0.005 & $+0.006$$\pm$0.007 & $[-0.002, +0.013]$ & 0.383$\pm$0.005 \\
-ModernBERT base & t-SNE $p=5$ & 0.904$\pm$0.002 & 0.905$\pm$0.005 & 0.495$\pm$0.002 & $+0.010$$\pm$0.003 & $[+0.008, +0.014]$ & 0.485$\pm$0.001 \\
-ModernBERT base & t-SNE $p=30$ & 0.909$\pm$0.003 & 0.899$\pm$0.007 & 0.498$\pm$0.004 & $-0.045$$\pm$0.003 & $[-0.050, -0.041]$ & 0.507$\pm$0.006 \\
-ModernBERT base & UMAP & 0.920$\pm$0.001 & 0.935$\pm$0.001 & 0.504$\pm$0.003 & $+0.016$$\pm$0.007 & $[+0.006, +0.022]$ & 0.392$\pm$0.005 \\
+GPT-2 & t-SNE $p=5$ & 0.897$\pm$0.001 & 0.907$\pm$0.004 & 0.455$\pm$0.001 & $+0.022$$\pm$0.004 & $[+0.016, +0.026]$ & 0.468$\pm$0.002 \\
+GPT-2 & t-SNE $p=30$ & 0.912$\pm$0.005 & 0.916$\pm$0.005 & 0.495$\pm$0.002 & $-0.043$$\pm$0.002 & $[-0.047, -0.040]$ & 0.498$\pm$0.010 \\
+GPT-2 & UMAP & 0.916$\pm$0.004 & 0.938$\pm$0.002 & 0.475$\pm$0.004 & $+0.005$$\pm$0.012 & $[-0.009, +0.022]$ & 0.365$\pm$0.006 \\
+Qwen 2.5 0.5B & t-SNE $p=5$ & 0.883$\pm$0.003 & 0.901$\pm$0.002 & 0.482$\pm$0.004 & $+0.012$$\pm$0.007 & $[+0.001, +0.019]$ & 0.482$\pm$0.001 \\
+Qwen 2.5 0.5B & t-SNE $p=30$ & 0.891$\pm$0.003 & 0.891$\pm$0.006 & 0.482$\pm$0.004 & $-0.032$$\pm$0.005 & $[-0.037, -0.025]$ & 0.496$\pm$0.002 \\
+Qwen 2.5 0.5B & UMAP & 0.907$\pm$0.002 & 0.926$\pm$0.001 & 0.493$\pm$0.002 & $+0.018$$\pm$0.005 & $[+0.010, +0.023]$ & 0.382$\pm$0.005 \\
+Gemma 2B & t-SNE $p=5$ & 0.860$\pm$0.001 & 0.836$\pm$0.015 & 0.396$\pm$0.002 & $+0.001$$\pm$0.005 & $[-0.006, +0.006]$ & 0.447$\pm$0.002 \\
+Gemma 2B & t-SNE $p=30$ & 0.860$\pm$0.004 & 0.867$\pm$0.026 & 0.398$\pm$0.006 & $-0.031$$\pm$0.010 & $[-0.046, -0.019]$ & 0.460$\pm$0.012 \\
+Gemma 2B & UMAP & 0.887$\pm$0.002 & 0.926$\pm$0.001 & 0.410$\pm$0.004 & $+0.018$$\pm$0.005 & $[+0.010, +0.024]$ & 0.336$\pm$0.006 \\
+OLMo 1B & t-SNE $p=5$ & 0.896$\pm$0.003 & 0.906$\pm$0.007 & 0.472$\pm$0.004 & $+0.017$$\pm$0.004 & $[+0.014, +0.025]$ & 0.485$\pm$0.002 \\
+OLMo 1B & t-SNE $p=30$ & 0.907$\pm$0.005 & 0.908$\pm$0.006 & 0.477$\pm$0.005 & $-0.037$$\pm$0.005 & $[-0.043, -0.031]$ & 0.507$\pm$0.004 \\
+OLMo 1B & UMAP & 0.923$\pm$0.004 & 0.939$\pm$0.001 & 0.489$\pm$0.003 & $-0.005$$\pm$0.009 & $[-0.015, +0.005]$ & 0.390$\pm$0.004 \\
+SmolLM2 360M & t-SNE $p=5$ & 0.879$\pm$0.003 & 0.891$\pm$0.007 & 0.456$\pm$0.003 & $+0.011$$\pm$0.006 & $[+0.004, +0.019]$ & 0.468$\pm$0.003 \\
+SmolLM2 360M & t-SNE $p=30$ & 0.886$\pm$0.005 & 0.888$\pm$0.008 & 0.446$\pm$0.009 & $-0.034$$\pm$0.005 & $[-0.042, -0.030]$ & 0.481$\pm$0.004 \\
+SmolLM2 360M & UMAP & 0.906$\pm$0.001 & 0.918$\pm$0.001 & 0.460$\pm$0.002 & $+0.021$$\pm$0.005 & $[+0.014, +0.027]$ & 0.375$\pm$0.003 \\
+BLOOM 560M & t-SNE $p=5$ & 0.855$\pm$0.003 & 0.881$\pm$0.009 & 0.425$\pm$0.002 & $+0.022$$\pm$0.005 & $[+0.013, +0.028]$ & 0.450$\pm$0.003 \\
+BLOOM 560M & t-SNE $p=30$ & 0.860$\pm$0.005 & 0.887$\pm$0.006 & 0.426$\pm$0.006 & $-0.028$$\pm$0.004 & $[-0.032, -0.023]$ & 0.469$\pm$0.004 \\
+BLOOM 560M & UMAP & 0.878$\pm$0.002 & 0.918$\pm$0.001 & 0.433$\pm$0.004 & $+0.026$$\pm$0.009 & $[+0.010, +0.033]$ & 0.339$\pm$0.002 \\
 \bottomrule
 \end{tabular*}
 \par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Mean $\pm$ sample standard deviation over seeds \{0, 1, 2, 3, 42\}. An ordering between two configurations is stated in the text only when the seed ranges do not overlap. Brackets: smallest and largest value over the seeds.}}
@@ -1347,27 +1347,27 @@ ModernBERT base & UMAP & 0.920$\pm$0.001 & 0.935$\pm$0.001 & 0.504$\pm$0.003 & $
 \toprule
 Model & Configuration & $h_{10}$ & $A_{\mathrm{sep}}$ & $DB$ & $\mathrm{SNS}$ & $r_D$ & $\rho_{\mathrm{dens}}$ \\
 \midrule
-Qwen 2.5 0.5B & t-SNE $p=5$ & 0.816$\pm$0.007 & 0.788$\pm$0.006 & 1.375$\pm$0.028 & 0.375$\pm$0.006 & $+0.368$$\pm$0.005 & $+0.384$$\pm$0.011 \\
-Qwen 2.5 0.5B & t-SNE $p=30$ & 0.808$\pm$0.008 & 0.768$\pm$0.010 & 1.652$\pm$0.111 & 0.342$\pm$0.003 & $+0.428$$\pm$0.007 & $+0.585$$\pm$0.016 \\
-Qwen 2.5 0.5B & UMAP & 0.872$\pm$0.003 & 0.873$\pm$0.002 & 1.005$\pm$0.015 & 0.468$\pm$0.006 & $+0.410$$\pm$0.004 & $+0.436$$\pm$0.024 \\
-GPT-2 & t-SNE $p=5$ & 0.840$\pm$0.003 & 0.785$\pm$0.004 & 1.343$\pm$0.064 & 0.371$\pm$0.005 & $+0.412$$\pm$0.012 & $+0.488$$\pm$0.005 \\
-GPT-2 & t-SNE $p=30$ & 0.827$\pm$0.009 & 0.777$\pm$0.013 & 1.705$\pm$0.203 & 0.353$\pm$0.004 & $+0.507$$\pm$0.009 & $+0.722$$\pm$0.009 \\
-GPT-2 & UMAP & 0.860$\pm$0.002 & 0.842$\pm$0.006 & 0.936$\pm$0.035 & 0.446$\pm$0.016 & $+0.404$$\pm$0.012 & $+0.380$$\pm$0.019 \\
-Gemma 2 2B & t-SNE $p=5$ & 0.815$\pm$0.005 & 0.783$\pm$0.002 & 1.319$\pm$0.050 & 0.461$\pm$0.112 & $+0.311$$\pm$0.141 & $+0.335$$\pm$0.037 \\
-Gemma 2 2B & t-SNE $p=30$ & 0.825$\pm$0.011 & 0.779$\pm$0.011 & 1.430$\pm$0.071 & 0.344$\pm$0.006 & $+0.499$$\pm$0.029 & $+0.468$$\pm$0.021 \\
-Gemma 2 2B & UMAP & 0.854$\pm$0.005 & 0.848$\pm$0.004 & 0.966$\pm$0.017 & 0.396$\pm$0.003 & $+0.566$$\pm$0.006 & $+0.267$$\pm$0.014 \\
-BERT base & t-SNE $p=5$ & 0.813$\pm$0.003 & 0.753$\pm$0.005 & 1.541$\pm$0.071 & 0.439$\pm$0.076 & $+0.250$$\pm$0.105 & $+0.296$$\pm$0.014 \\
-BERT base & t-SNE $p=30$ & 0.790$\pm$0.018 & 0.722$\pm$0.019 & 2.109$\pm$0.344 & 0.345$\pm$0.013 & $+0.404$$\pm$0.062 & $+0.588$$\pm$0.033 \\
-BERT base & UMAP & 0.848$\pm$0.008 & 0.799$\pm$0.007 & 1.376$\pm$0.038 & 0.411$\pm$0.011 & $+0.521$$\pm$0.006 & $+0.319$$\pm$0.029 \\
-RoBERTa base & t-SNE $p=5$ & 0.850$\pm$0.002 & 0.810$\pm$0.003 & 1.237$\pm$0.025 & 0.376$\pm$0.001 & $+0.388$$\pm$0.004 & $+0.355$$\pm$0.010 \\
-RoBERTa base & t-SNE $p=30$ & 0.855$\pm$0.006 & 0.790$\pm$0.003 & 1.732$\pm$0.041 & 0.359$\pm$0.003 & $+0.428$$\pm$0.004 & $+0.506$$\pm$0.023 \\
-RoBERTa base & UMAP & 0.897$\pm$0.002 & 0.869$\pm$0.005 & 0.960$\pm$0.048 & 0.507$\pm$0.012 & $+0.361$$\pm$0.010 & $+0.331$$\pm$0.033 \\
-ModernBERT base & t-SNE $p=5$ & 0.825$\pm$0.008 & 0.753$\pm$0.007 & 1.397$\pm$0.043 & 0.371$\pm$0.018 & $+0.368$$\pm$0.036 & $+0.405$$\pm$0.016 \\
-ModernBERT base & t-SNE $p=30$ & 0.833$\pm$0.011 & 0.762$\pm$0.014 & 1.835$\pm$0.231 & 0.347$\pm$0.005 & $+0.459$$\pm$0.009 & $+0.572$$\pm$0.036 \\
-ModernBERT base & UMAP & 0.880$\pm$0.003 & 0.850$\pm$0.006 & 0.978$\pm$0.026 & 0.413$\pm$0.010 & $+0.442$$\pm$0.007 & $+0.383$$\pm$0.015 \\
+GPT-2 & t-SNE $p=5$ & 0.845$\pm$0.003 & 0.782$\pm$0.009 & 1.316$\pm$0.035 & 0.416$\pm$0.058 & $+0.348$$\pm$0.070 & $+0.465$$\pm$0.022 \\
+GPT-2 & t-SNE $p=30$ & 0.836$\pm$0.007 & 0.768$\pm$0.015 & 1.533$\pm$0.077 & 0.346$\pm$0.004 & $+0.479$$\pm$0.041 & $+0.729$$\pm$0.011 \\
+GPT-2 & UMAP & 0.860$\pm$0.003 & 0.837$\pm$0.013 & 0.954$\pm$0.044 & 0.460$\pm$0.025 & $+0.386$$\pm$0.028 & $+0.383$$\pm$0.025 \\
+Qwen 2.5 0.5B & t-SNE $p=5$ & 0.821$\pm$0.005 & 0.798$\pm$0.005 & 1.348$\pm$0.034 & 0.375$\pm$0.008 & $+0.374$$\pm$0.008 & $+0.397$$\pm$0.014 \\
+Qwen 2.5 0.5B & t-SNE $p=30$ & 0.816$\pm$0.008 & 0.766$\pm$0.009 & 1.746$\pm$0.178 & 0.347$\pm$0.002 & $+0.417$$\pm$0.013 & $+0.583$$\pm$0.023 \\
+Qwen 2.5 0.5B & UMAP & 0.876$\pm$0.005 & 0.872$\pm$0.002 & 1.006$\pm$0.015 & 0.474$\pm$0.012 & $+0.412$$\pm$0.004 & $+0.418$$\pm$0.014 \\
+Gemma 2B & t-SNE $p=5$ & 0.869$\pm$0.006 & 0.802$\pm$0.012 & 1.317$\pm$0.037 & 0.544$\pm$0.108 & $+0.156$$\pm$0.086 & $+0.471$$\pm$0.013 \\
+Gemma 2B & t-SNE $p=30$ & 0.851$\pm$0.009 & 0.779$\pm$0.018 & 1.587$\pm$0.234 & 0.353$\pm$0.037 & $+0.446$$\pm$0.089 & $+0.675$$\pm$0.009 \\
+Gemma 2B & UMAP & 0.898$\pm$0.004 & 0.878$\pm$0.016 & 0.798$\pm$0.049 & 0.419$\pm$0.009 & $+0.460$$\pm$0.016 & $+0.281$$\pm$0.043 \\
+OLMo 1B & t-SNE $p=5$ & 0.857$\pm$0.005 & 0.805$\pm$0.002 & 1.258$\pm$0.021 & 0.402$\pm$0.076 & $+0.371$$\pm$0.094 & $+0.383$$\pm$0.024 \\
+OLMo 1B & t-SNE $p=30$ & 0.845$\pm$0.009 & 0.792$\pm$0.013 & 1.644$\pm$0.168 & 0.362$\pm$0.010 & $+0.467$$\pm$0.008 & $+0.550$$\pm$0.021 \\
+OLMo 1B & UMAP & 0.890$\pm$0.003 & 0.867$\pm$0.009 & 0.903$\pm$0.021 & 0.420$\pm$0.008 & $+0.445$$\pm$0.009 & $+0.343$$\pm$0.013 \\
+SmolLM2 360M & t-SNE $p=5$ & 0.802$\pm$0.006 & 0.757$\pm$0.003 & 1.591$\pm$0.035 & 0.414$\pm$0.121 & $+0.344$$\pm$0.079 & $+0.417$$\pm$0.013 \\
+SmolLM2 360M & t-SNE $p=30$ & 0.781$\pm$0.014 & 0.723$\pm$0.023 & 2.247$\pm$0.338 & 0.344$\pm$0.004 & $+0.431$$\pm$0.017 & $+0.594$$\pm$0.026 \\
+SmolLM2 360M & UMAP & 0.842$\pm$0.006 & 0.835$\pm$0.007 & 1.364$\pm$0.047 & 0.441$\pm$0.008 & $+0.471$$\pm$0.011 & $+0.402$$\pm$0.021 \\
+BLOOM 560M & t-SNE $p=5$ & 0.818$\pm$0.004 & 0.773$\pm$0.015 & 1.424$\pm$0.067 & 0.455$\pm$0.166 & $+0.297$$\pm$0.133 & $+0.449$$\pm$0.030 \\
+BLOOM 560M & t-SNE $p=30$ & 0.816$\pm$0.018 & 0.747$\pm$0.028 & 2.116$\pm$0.721 & 0.341$\pm$0.003 & $+0.473$$\pm$0.019 & $+0.716$$\pm$0.019 \\
+BLOOM 560M & UMAP & 0.865$\pm$0.002 & 0.851$\pm$0.002 & 1.062$\pm$0.022 & 0.408$\pm$0.005 & $+0.369$$\pm$0.008 & $+0.367$$\pm$0.017 \\
 \bottomrule
 \end{tabular*}
-\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Mean $\pm$ sample standard deviation over seeds \{0, 1, 2, 3, 42\}. An ordering between two configurations is stated in the text only when the seed ranges do not overlap. Source: \texttt{results/sensitivity\_ec2845ada9e9.json}, commit \texttt{4a6cf66a} (clean working tree), Python 3.12.14, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, AMD EPYC 7763 64-Core Processor, OpenBLAS kernels Haswell.}}
+\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Mean $\pm$ sample standard deviation over seeds \{0, 1, 2, 3, 42\}. An ordering between two configurations is stated in the text only when the seed ranges do not overlap. Source: \texttt{results/sensitivity\_37ad3d560734.json}, commit \texttt{301a1774} (clean working tree), Python 3.12.3, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, 13th Gen Intel(R) Core(TM) i9-13900K, OpenBLAS kernels Haswell.}}
 \end{table*}
 % END:sensitivity
 
@@ -1397,30 +1397,30 @@ deviation up to 0.34), one more reason it is not used to compare spaces.
 \toprule
 Model & Algorithm & Canonical & Centred ref., same layout & Centred, re-projected & Euclidean metric & Exact t-SNE \\
 \midrule
-Qwen 2.5 0.5B & t-SNE ($p=5$) & $+0.016$ & $+0.014$ {\tiny $[+0.010, +0.022]$} & $+0.013$ {\tiny $[+0.010, +0.018]$} & $+0.018$ {\tiny $[+0.016, +0.022]$} & $+0.010$ {\tiny $[+0.005, +0.016]$} \\
-Qwen 2.5 0.5B & t-SNE ($p=30$) & $-0.033$ & $-0.036$ {\tiny $[-0.041, -0.032]$} & $-0.037$ {\tiny $[-0.042, -0.031]$} & $-0.030$ {\tiny $[-0.035, -0.022]$} & $-0.030$ {\tiny $[-0.037, -0.024]$} \\
-Qwen 2.5 0.5B & UMAP & $+0.025$ & $+0.023$ {\tiny $[+0.015, +0.028]$} & $+0.010$ {\tiny $[+0.000, +0.017]$} & $+0.013$ {\tiny $[+0.005, +0.024]$} & -- \\
-Qwen 2.5 0.5B & Isomap & $+0.033$ & $+0.035$ & $+0.028$ & $+0.008$ & -- \\
-GPT-2 & t-SNE ($p=5$) & $+0.029$ & $+0.016$ {\tiny $[+0.011, +0.023]$} & $+0.010$ {\tiny $[+0.004, +0.017]$} & $+0.027$ {\tiny $[+0.024, +0.030]$} & $+0.026$ {\tiny $[+0.019, +0.029]$} \\
-GPT-2 & t-SNE ($p=30$) & $-0.046$ & $-0.052$ {\tiny $[-0.054, -0.050]$} & $-0.059$ {\tiny $[-0.068, -0.051]$} & $-0.032$ {\tiny $[-0.037, -0.024]$} & $-0.032$ {\tiny $[-0.037, -0.025]$} \\
-GPT-2 & UMAP & $+0.009$ & $+0.001$ {\tiny $[-0.009, +0.006]$} & $-0.005$ {\tiny $[-0.012, +0.001]$} & $+0.008$ {\tiny $[+0.001, +0.015]$} & -- \\
-GPT-2 & Isomap & $+0.016$ & $+0.009$ & $+0.026$ & $+0.002$ & -- \\
-Gemma 2 2B & t-SNE ($p=5$) & $+0.018$ & $+0.015$ {\tiny $[+0.005, +0.021]$} & $+0.018$ {\tiny $[+0.014, +0.028]$} & $+0.011$ {\tiny $[+0.004, +0.018]$} & $+0.012$ {\tiny $[+0.006, +0.018]$} \\
-Gemma 2 2B & t-SNE ($p=30$) & $-0.036$ & $-0.042$ {\tiny $[-0.050, -0.034]$} & $-0.035$ {\tiny $[-0.042, -0.032]$} & $-0.037$ {\tiny $[-0.044, -0.032]$} & $-0.028$ {\tiny $[-0.039, -0.018]$} \\
-Gemma 2 2B & UMAP & $+0.009$ & $+0.012$ {\tiny $[+0.003, +0.019]$} & $+0.016$ {\tiny $[+0.012, +0.024]$} & $+0.010$ {\tiny $[+0.002, +0.018]$} & -- \\
-Gemma 2 2B & Isomap & $+0.013$ & $+0.007$ & $+0.007$ & $-0.003$ & -- \\
-BERT base & t-SNE ($p=5$) & $+0.005$ & $-0.012$ {\tiny $[-0.017, -0.008]$} & $+0.007$ {\tiny $[+0.006, +0.010]$} & $+0.004$ {\tiny $[+0.001, +0.011]$} & $+0.004$ {\tiny $[-0.002, +0.006]$} \\
-BERT base & t-SNE ($p=30$) & $-0.037$ & $-0.045$ {\tiny $[-0.050, -0.040]$} & $-0.044$ {\tiny $[-0.054, -0.036]$} & $-0.032$ {\tiny $[-0.039, -0.029]$} & $-0.030$ {\tiny $[-0.038, -0.024]$} \\
-BERT base & UMAP & $+0.024$ & $+0.009$ {\tiny $[+0.004, +0.016]$} & $-0.001$ {\tiny $[-0.009, +0.011]$} & $+0.024$ {\tiny $[+0.016, +0.031]$} & -- \\
-BERT base & Isomap & $+0.010$ & $+0.006$ & $+0.022$ & $-0.001$ & -- \\
-RoBERTa base & t-SNE ($p=5$) & $+0.014$ & $+0.014$ {\tiny $[+0.013, +0.016]$} & $+0.012$ {\tiny $[+0.005, +0.015]$} & $+0.014$ {\tiny $[+0.011, +0.016]$} & $+0.014$ {\tiny $[+0.010, +0.017]$} \\
-RoBERTa base & t-SNE ($p=30$) & $-0.046$ & $-0.049$ {\tiny $[-0.052, -0.044]$} & $-0.045$ {\tiny $[-0.047, -0.040]$} & $-0.036$ {\tiny $[-0.042, -0.029]$} & $-0.036$ {\tiny $[-0.039, -0.031]$} \\
-RoBERTa base & UMAP & $+0.006$ & $+0.002$ {\tiny $[-0.007, +0.014]$} & $+0.003$ {\tiny $[-0.004, +0.013]$} & $+0.005$ {\tiny $[-0.002, +0.014]$} & -- \\
-RoBERTa base & Isomap & $+0.019$ & $+0.019$ & $+0.034$ & $-0.003$ & -- \\
-ModernBERT base & t-SNE ($p=5$) & $+0.010$ & $-0.001$ {\tiny $[-0.007, +0.002]$} & $+0.013$ {\tiny $[+0.009, +0.019]$} & $+0.014$ {\tiny $[+0.009, +0.019]$} & $+0.008$ {\tiny $[+0.003, +0.013]$} \\
-ModernBERT base & t-SNE ($p=30$) & $-0.045$ & $-0.046$ {\tiny $[-0.055, -0.034]$} & $-0.037$ {\tiny $[-0.047, -0.029]$} & $-0.036$ {\tiny $[-0.041, -0.027]$} & $-0.033$ {\tiny $[-0.037, -0.029]$} \\
-ModernBERT base & UMAP & $+0.016$ & $+0.011$ {\tiny $[+0.002, +0.017]$} & $+0.002$ {\tiny $[-0.004, +0.007]$} & $+0.014$ {\tiny $[+0.007, +0.021]$} & -- \\
-ModernBERT base & Isomap & $+0.026$ & $+0.019$ & $+0.042$ & $+0.020$ & -- \\
+GPT-2 & t-SNE ($p=5$) & $+0.022$ & $+0.004$ {\tiny $[+0.000, +0.010]$} & $+0.019$ {\tiny $[+0.013, +0.025]$} & $+0.026$ {\tiny $[+0.020, +0.030]$} & $+0.027$ {\tiny $[+0.023, +0.031]$} \\
+GPT-2 & t-SNE ($p=30$) & $-0.043$ & $-0.049$ {\tiny $[-0.053, -0.047]$} & $-0.056$ {\tiny $[-0.073, -0.051]$} & $-0.029$ {\tiny $[-0.034, -0.025]$} & $-0.029$ {\tiny $[-0.036, -0.022]$} \\
+GPT-2 & UMAP & $+0.005$ & $-0.004$ {\tiny $[-0.016, +0.006]$} & $-0.007$ {\tiny $[-0.025, +0.007]$} & $+0.009$ {\tiny $[+0.001, +0.019]$} & -- \\
+GPT-2 & Isomap & $+0.020$ & $+0.015$ & $+0.022$ & $+0.008$ & -- \\
+Qwen 2.5 0.5B & t-SNE ($p=5$) & $+0.012$ & $+0.011$ {\tiny $[+0.004, +0.014]$} & $+0.016$ {\tiny $[+0.012, +0.022]$} & $+0.019$ {\tiny $[+0.013, +0.023]$} & $+0.011$ {\tiny $[+0.007, +0.015]$} \\
+Qwen 2.5 0.5B & t-SNE ($p=30$) & $-0.032$ & $-0.034$ {\tiny $[-0.039, -0.024]$} & $-0.037$ {\tiny $[-0.040, -0.033]$} & $-0.032$ {\tiny $[-0.038, -0.027]$} & $-0.030$ {\tiny $[-0.039, -0.019]$} \\
+Qwen 2.5 0.5B & UMAP & $+0.018$ & $+0.019$ {\tiny $[+0.010, +0.026]$} & $+0.011$ {\tiny $[+0.008, +0.014]$} & $+0.026$ {\tiny $[+0.019, +0.031]$} & -- \\
+Qwen 2.5 0.5B & Isomap & $+0.024$ & $+0.028$ & $+0.043$ & $+0.016$ & -- \\
+Gemma 2B & t-SNE ($p=5$) & $+0.001$ & $-0.005$ {\tiny $[-0.012, -0.001]$} & $+0.026$ {\tiny $[+0.019, +0.031]$} & $+0.005$ {\tiny $[-0.010, +0.021]$} & $+0.012$ {\tiny $[+0.002, +0.016]$} \\
+Gemma 2B & t-SNE ($p=30$) & $-0.031$ & $-0.045$ {\tiny $[-0.054, -0.035]$} & $-0.044$ {\tiny $[-0.048, -0.033]$} & $-0.024$ {\tiny $[-0.031, -0.016]$} & $-0.021$ {\tiny $[-0.029, -0.015]$} \\
+Gemma 2B & UMAP & $+0.018$ & $+0.004$ {\tiny $[-0.007, +0.012]$} & $-0.012$ {\tiny $[-0.022, -0.004]$} & $+0.016$ {\tiny $[+0.012, +0.021]$} & -- \\
+Gemma 2B & Isomap & $-0.017$ & $-0.016$ & $+0.007$ & $-0.011$ & -- \\
+OLMo 1B & t-SNE ($p=5$) & $+0.017$ & $+0.014$ {\tiny $[+0.010, +0.019]$} & $+0.010$ {\tiny $[+0.006, +0.012]$} & $+0.017$ {\tiny $[+0.011, +0.021]$} & $+0.021$ {\tiny $[+0.019, +0.024]$} \\
+OLMo 1B & t-SNE ($p=30$) & $-0.037$ & $-0.038$ {\tiny $[-0.045, -0.031]$} & $-0.042$ {\tiny $[-0.046, -0.038]$} & $-0.036$ {\tiny $[-0.042, -0.032]$} & $-0.028$ {\tiny $[-0.033, -0.018]$} \\
+OLMo 1B & UMAP & $-0.005$ & $-0.011$ {\tiny $[-0.021, -0.004]$} & $-0.011$ {\tiny $[-0.023, +0.000]$} & $-0.002$ {\tiny $[-0.011, +0.007]$} & -- \\
+OLMo 1B & Isomap & $+0.013$ & $+0.016$ & $+0.024$ & $+0.005$ & -- \\
+SmolLM2 360M & t-SNE ($p=5$) & $+0.011$ & $+0.003$ {\tiny $[-0.005, +0.011]$} & $+0.004$ {\tiny $[-0.004, +0.013]$} & $+0.014$ {\tiny $[+0.009, +0.019]$} & $+0.005$ {\tiny $[-0.004, +0.010]$} \\
+SmolLM2 360M & t-SNE ($p=30$) & $-0.034$ & $-0.038$ {\tiny $[-0.051, -0.033]$} & $-0.045$ {\tiny $[-0.052, -0.040]$} & $-0.029$ {\tiny $[-0.038, -0.021]$} & $-0.026$ {\tiny $[-0.037, -0.019]$} \\
+SmolLM2 360M & UMAP & $+0.021$ & $+0.021$ {\tiny $[+0.014, +0.028]$} & $+0.020$ {\tiny $[+0.005, +0.033]$} & $+0.019$ {\tiny $[+0.010, +0.024]$} & -- \\
+SmolLM2 360M & Isomap & $+0.029$ & $+0.029$ & $+0.022$ & $+0.012$ & -- \\
+BLOOM 560M & t-SNE ($p=5$) & $+0.022$ & $+0.006$ {\tiny $[+0.002, +0.009]$} & $+0.014$ {\tiny $[+0.011, +0.016]$} & $+0.021$ {\tiny $[+0.016, +0.025]$} & $+0.018$ {\tiny $[+0.011, +0.022]$} \\
+BLOOM 560M & t-SNE ($p=30$) & $-0.028$ & $-0.046$ {\tiny $[-0.055, -0.037]$} & $-0.056$ {\tiny $[-0.064, -0.047]$} & $-0.024$ {\tiny $[-0.033, -0.018]$} & $-0.023$ {\tiny $[-0.027, -0.019]$} \\
+BLOOM 560M & UMAP & $+0.026$ & $+0.009$ {\tiny $[-0.004, +0.019]$} & $+0.007$ {\tiny $[-0.003, +0.015]$} & $+0.029$ {\tiny $[+0.011, +0.037]$} & -- \\
+BLOOM 560M & Isomap & $+0.019$ & $+0.016$ & $+0.025$ & $+0.008$ & -- \\
 \bottomrule
 \end{tabular*}
 \par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{t-SNE and UMAP: mean over the seeds \{0, 1, 2, 3, 42\} with the smallest and largest value; Isomap is deterministic. Centred: mean vector of the 438 words removed, then renormalised (cosine is not invariant to translation). Euclidean: Euclidean instead of cosine inside t-SNE, UMAP and Isomap (scikit-learn's t-SNE squares non-Euclidean distances). Exact: t-SNE with the exact gradient instead of Barnes-Hut. }}
@@ -1434,33 +1434,33 @@ ModernBERT base & Isomap & $+0.026$ & $+0.019$ & $+0.042$ & $+0.020$ & -- \\
 \toprule
 Model & Algorithm & Canonical & Centred ref., same layout & Centred, re-projected & Euclidean metric & Exact t-SNE \\
 \midrule
-Qwen 2.5 0.5B & t-SNE ($p=5$) & 0.485 & 0.483$\pm$0.005 & 0.485$\pm$0.003 & 0.485$\pm$0.003 & 0.440$\pm$0.006 \\
-Qwen 2.5 0.5B & t-SNE ($p=30$) & 0.484 & 0.481$\pm$0.008 & 0.485$\pm$0.004 & 0.464$\pm$0.007 & 0.439$\pm$0.009 \\
-Qwen 2.5 0.5B & UMAP & 0.492 & 0.491$\pm$0.006 & 0.495$\pm$0.003 & 0.489$\pm$0.006 & -- \\
-Qwen 2.5 0.5B & Isomap & 0.242 & 0.234 & 0.248 & 0.227 & -- \\
-GPT-2 & t-SNE ($p=5$) & 0.461 & 0.476$\pm$0.001 & 0.481$\pm$0.003 & 0.456$\pm$0.005 & 0.441$\pm$0.004 \\
-GPT-2 & t-SNE ($p=30$) & 0.491 & 0.510$\pm$0.009 & 0.524$\pm$0.005 & 0.481$\pm$0.008 & 0.487$\pm$0.007 \\
-GPT-2 & UMAP & 0.481 & 0.493$\pm$0.004 & 0.513$\pm$0.003 & 0.477$\pm$0.006 & -- \\
-GPT-2 & Isomap & 0.266 & 0.263 & 0.270 & 0.247 & -- \\
-Gemma 2 2B & t-SNE ($p=5$) & 0.437 & 0.447$\pm$0.002 & 0.455$\pm$0.002 & 0.431$\pm$0.006 & 0.405$\pm$0.002 \\
-Gemma 2 2B & t-SNE ($p=30$) & 0.420 & 0.438$\pm$0.009 & 0.446$\pm$0.004 & 0.414$\pm$0.005 & 0.403$\pm$0.010 \\
-Gemma 2 2B & UMAP & 0.432 & 0.441$\pm$0.002 & 0.461$\pm$0.006 & 0.433$\pm$0.006 & -- \\
-Gemma 2 2B & Isomap & 0.230 & 0.238 & 0.252 & 0.219 & -- \\
-BERT base & t-SNE ($p=5$) & 0.427 & 0.456$\pm$0.003 & 0.484$\pm$0.004 & 0.428$\pm$0.002 & 0.410$\pm$0.003 \\
-BERT base & t-SNE ($p=30$) & 0.417 & 0.456$\pm$0.014 & 0.494$\pm$0.007 & 0.407$\pm$0.004 & 0.411$\pm$0.005 \\
-BERT base & UMAP & 0.429 & 0.470$\pm$0.004 & 0.494$\pm$0.005 & 0.427$\pm$0.002 & -- \\
-BERT base & Isomap & 0.201 & 0.219 & 0.230 & 0.182 & -- \\
-RoBERTa base & t-SNE ($p=5$) & 0.489 & 0.495$\pm$0.002 & 0.496$\pm$0.003 & 0.489$\pm$0.002 & 0.459$\pm$0.002 \\
-RoBERTa base & t-SNE ($p=30$) & 0.506 & 0.512$\pm$0.005 & 0.514$\pm$0.006 & 0.491$\pm$0.010 & 0.491$\pm$0.006 \\
-RoBERTa base & UMAP & 0.511 & 0.519$\pm$0.005 & 0.525$\pm$0.003 & 0.516$\pm$0.003 & -- \\
-RoBERTa base & Isomap & 0.263 & 0.266 & 0.266 & 0.248 & -- \\
-ModernBERT base & t-SNE ($p=5$) & 0.495 & 0.510$\pm$0.003 & 0.519$\pm$0.002 & 0.494$\pm$0.004 & 0.467$\pm$0.005 \\
-ModernBERT base & t-SNE ($p=30$) & 0.498 & 0.513$\pm$0.006 & 0.528$\pm$0.010 & 0.477$\pm$0.012 & 0.476$\pm$0.005 \\
-ModernBERT base & UMAP & 0.504 & 0.518$\pm$0.005 & 0.529$\pm$0.006 & 0.502$\pm$0.005 & -- \\
-ModernBERT base & Isomap & 0.267 & 0.271 & 0.257 & 0.255 & -- \\
+GPT-2 & t-SNE ($p=5$) & 0.455 & 0.473$\pm$0.001 & 0.481$\pm$0.001 & 0.457$\pm$0.004 & 0.443$\pm$0.003 \\
+GPT-2 & t-SNE ($p=30$) & 0.495 & 0.516$\pm$0.004 & 0.522$\pm$0.007 & 0.480$\pm$0.009 & 0.487$\pm$0.005 \\
+GPT-2 & UMAP & 0.475 & 0.493$\pm$0.004 & 0.518$\pm$0.003 & 0.479$\pm$0.004 & -- \\
+GPT-2 & Isomap & 0.269 & 0.266 & 0.281 & 0.253 & -- \\
+Qwen 2.5 0.5B & t-SNE ($p=5$) & 0.482 & 0.480$\pm$0.003 & 0.482$\pm$0.005 & 0.482$\pm$0.006 & 0.440$\pm$0.004 \\
+Qwen 2.5 0.5B & t-SNE ($p=30$) & 0.482 & 0.480$\pm$0.003 & 0.482$\pm$0.003 & 0.460$\pm$0.007 & 0.440$\pm$0.009 \\
+Qwen 2.5 0.5B & UMAP & 0.493 & 0.492$\pm$0.003 & 0.494$\pm$0.003 & 0.495$\pm$0.005 & -- \\
+Qwen 2.5 0.5B & Isomap & 0.248 & 0.241 & 0.263 & 0.238 & -- \\
+Gemma 2B & t-SNE ($p=5$) & 0.396 & 0.435$\pm$0.004 & 0.471$\pm$0.003 & 0.391$\pm$0.003 & 0.379$\pm$0.003 \\
+Gemma 2B & t-SNE ($p=30$) & 0.398 & 0.437$\pm$0.006 & 0.505$\pm$0.006 & 0.397$\pm$0.009 & 0.392$\pm$0.008 \\
+Gemma 2B & UMAP & 0.410 & 0.454$\pm$0.004 & 0.517$\pm$0.005 & 0.412$\pm$0.002 & -- \\
+Gemma 2B & Isomap & 0.212 & 0.233 & 0.285 & 0.203 & -- \\
+OLMo 1B & t-SNE ($p=5$) & 0.472 & 0.485$\pm$0.003 & 0.493$\pm$0.004 & 0.471$\pm$0.003 & 0.441$\pm$0.004 \\
+OLMo 1B & t-SNE ($p=30$) & 0.477 & 0.492$\pm$0.004 & 0.501$\pm$0.004 & 0.463$\pm$0.007 & 0.452$\pm$0.004 \\
+OLMo 1B & UMAP & 0.489 & 0.505$\pm$0.004 & 0.516$\pm$0.004 & 0.490$\pm$0.006 & -- \\
+OLMo 1B & Isomap & 0.276 & 0.278 & 0.268 & 0.258 & -- \\
+SmolLM2 360M & t-SNE ($p=5$) & 0.456 & 0.451$\pm$0.004 & 0.452$\pm$0.002 & 0.457$\pm$0.004 & 0.417$\pm$0.006 \\
+SmolLM2 360M & t-SNE ($p=30$) & 0.446 & 0.439$\pm$0.007 & 0.438$\pm$0.005 & 0.431$\pm$0.006 & 0.433$\pm$0.003 \\
+SmolLM2 360M & UMAP & 0.460 & 0.449$\pm$0.002 & 0.448$\pm$0.004 & 0.458$\pm$0.002 & -- \\
+SmolLM2 360M & Isomap & 0.236 & 0.229 & 0.228 & 0.221 & -- \\
+BLOOM 560M & t-SNE ($p=5$) & 0.425 & 0.447$\pm$0.003 & 0.466$\pm$0.004 & 0.421$\pm$0.003 & 0.397$\pm$0.007 \\
+BLOOM 560M & t-SNE ($p=30$) & 0.426 & 0.452$\pm$0.007 & 0.480$\pm$0.009 & 0.412$\pm$0.008 & 0.413$\pm$0.005 \\
+BLOOM 560M & UMAP & 0.433 & 0.457$\pm$0.005 & 0.491$\pm$0.005 & 0.431$\pm$0.006 & -- \\
+BLOOM 560M & Isomap & 0.224 & 0.228 & 0.253 & 0.206 & -- \\
 \bottomrule
 \end{tabular*}
-\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Mean $\pm$ sample standard deviation over the same seeds. Source: \texttt{results/robustness\_ec2845ada9e9.json}, commit \texttt{4a6cf66a} (clean working tree), Python 3.12.14, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, AMD EPYC 9V74 80-Core Processor, OpenBLAS kernels Haswell.}}
+\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Mean $\pm$ sample standard deviation over the same seeds. Source: \texttt{results/robustness\_37ad3d560734.json}, commit \texttt{301a1774} (clean working tree), Python 3.12.3, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, 13th Gen Intel(R) Core(TM) i9-13900K, OpenBLAS kernels Haswell.}}
 \end{table*}
 % END:robustness
 
@@ -1473,12 +1473,12 @@ ModernBERT base & Isomap & 0.267 & 0.271 & 0.257 & 0.255 & -- \\
 \toprule
 Model & PCA $M_T$ / $M_C$ & PCA-NC $M_T$ / $M_C$ & PCA-NC $B_{NX}$ \\
 \midrule
-Qwen 2.5 0.5B & 0.830 / 0.829 & 0.792 / 0.793 & $+0.001$ \\
-GPT-2 & 0.827 / 0.846 & 0.764 / 0.799 & $-0.002$ \\
-Gemma 2 2B & 0.866 / 0.802 & 0.841 / 0.763 & $-0.008$ \\
-BERT base & 0.820 / 0.810 & 0.780 / 0.746 & $-0.009$ \\
-RoBERTa base & 0.816 / 0.870 & 0.803 / 0.852 & $+0.026$ \\
-ModernBERT base & 0.819 / 0.844 & 0.811 / 0.820 & $-0.011$ \\
+GPT-2 & 0.826 / 0.845 & 0.765 / 0.800 & $-0.001$ \\
+Qwen 2.5 0.5B & 0.831 / 0.832 & 0.795 / 0.799 & $-0.003$ \\
+Gemma 2B & 0.852 / 0.885 & 0.775 / 0.841 & $-0.002$ \\
+OLMo 1B & 0.855 / 0.824 & 0.822 / 0.809 & $+0.005$ \\
+SmolLM2 360M & 0.842 / 0.795 & 0.812 / 0.761 & $-0.021$ \\
+BLOOM 560M & 0.800 / 0.809 & 0.760 / 0.770 & $-0.001$ \\
 \bottomrule
 \end{tabular*}
 \end{table*}
@@ -1517,24 +1517,24 @@ model and changes sign in three; its sign is not interpreted.
 \toprule
 Pair & PCA & t-SNE ($p=5$) & t-SNE ($p=30$) & UMAP & Isomap \\
 \midrule
-Qwen 2.5 0.5B $-$ GPT-2 & $-0.013$ {\tiny (49)} & $+0.017$ {\tiny (50)} & $-0.020$ {\tiny (46)} & $+0.013$ {\tiny (41)} & $-0.018$ {\tiny (43)} \\
-Qwen 2.5 0.5B $-$ Gemma 2 2B & $+0.014$ {\tiny (48)} & $+0.050$$^{\ast\dagger}$ {\tiny (50)} & $+0.059$$^{\ast\dagger}$ {\tiny (50)} & $+0.063$$^{\ast\dagger}$ {\tiny (50)} & $+0.007$ {\tiny (35)} \\
-Qwen 2.5 0.5B $-$ BERT base & $+0.025$ {\tiny (50)} & $+0.054$$^{\ast\dagger}$ {\tiny (50)} & $+0.076$$^{\ast\dagger}$ {\tiny (50)} & $+0.073$$^{\ast\dagger}$ {\tiny (50)} & $+0.039$$^\ast$ {\tiny (50)} \\
-Qwen 2.5 0.5B $-$ RoBERTa base & $-0.016$ {\tiny (47)} & $-0.015$ {\tiny (48)} & $-0.033$ {\tiny (50)} & $-0.014$ {\tiny (48)} & $-0.016$ {\tiny (43)} \\
-Qwen 2.5 0.5B $-$ ModernBERT base & $+0.004$ {\tiny (37)} & $-0.020$ {\tiny (50)} & $-0.025$ {\tiny (49)} & $-0.010$ {\tiny (42)} & $-0.016$ {\tiny (48)} \\
-GPT-2 $-$ Gemma 2 2B & $+0.027$ {\tiny (49)} & $+0.033$$^\ast$ {\tiny (50)} & $+0.079$$^{\ast\dagger}$ {\tiny (50)} & $+0.050$$^{\ast\dagger}$ {\tiny (50)} & $+0.026$ {\tiny (49)} \\
-GPT-2 $-$ BERT base & $+0.038$$^\ast$ {\tiny (50)} & $+0.037$ {\tiny (50)} & $+0.096$$^{\ast\dagger}$ {\tiny (50)} & $+0.060$$^{\ast\dagger}$ {\tiny (50)} & $+0.057$$^{\ast\dagger}$ {\tiny (50)} \\
-GPT-2 $-$ RoBERTa base & $-0.003$ {\tiny (34)} & $-0.032$ {\tiny (50)} & $-0.013$ {\tiny (44)} & $-0.027$ {\tiny (49)} & $+0.003$ {\tiny (27)} \\
-GPT-2 $-$ ModernBERT base & $+0.017$ {\tiny (49)} & $-0.037$$^\ast$ {\tiny (50)} & $-0.006$ {\tiny (31)} & $-0.023$ {\tiny (50)} & $+0.002$ {\tiny (28)} \\
-Gemma 2 2B $-$ BERT base & $+0.011$ {\tiny (42)} & $+0.004$ {\tiny (31)} & $+0.017$ {\tiny (44)} & $+0.010$ {\tiny (40)} & $+0.032$ {\tiny (50)} \\
-Gemma 2 2B $-$ RoBERTa base & $-0.029$ {\tiny (49)} & $-0.065$$^{\ast\dagger}$ {\tiny (50)} & $-0.092$$^{\ast\dagger}$ {\tiny (50)} & $-0.077$$^{\ast\dagger}$ {\tiny (50)} & $-0.023$ {\tiny (46)} \\
-Gemma 2 2B $-$ ModernBERT base & $-0.009$ {\tiny (42)} & $-0.070$$^{\ast\dagger}$ {\tiny (50)} & $-0.084$$^{\ast\dagger}$ {\tiny (50)} & $-0.073$$^{\ast\dagger}$ {\tiny (50)} & $-0.023$ {\tiny (48)} \\
-BERT base $-$ RoBERTa base & $-0.040$ {\tiny (50)} & $-0.068$$^{\ast\dagger}$ {\tiny (50)} & $-0.109$$^{\ast\dagger}$ {\tiny (50)} & $-0.087$$^{\ast\dagger}$ {\tiny (50)} & $-0.055$$^{\ast\dagger}$ {\tiny (50)} \\
-BERT base $-$ ModernBERT base & $-0.020$ {\tiny (48)} & $-0.074$$^{\ast\dagger}$ {\tiny (50)} & $-0.101$$^{\ast\dagger}$ {\tiny (50)} & $-0.083$$^{\ast\dagger}$ {\tiny (50)} & $-0.055$$^{\ast\dagger}$ {\tiny (50)} \\
-RoBERTa base $-$ ModernBERT base & $+0.020$ {\tiny (50)} & $-0.005$ {\tiny (35)} & $+0.008$ {\tiny (39)} & $+0.005$ {\tiny (34)} & $-0.000$ {\tiny (28)} \\
+GPT-2 $-$ Qwen 2.5 0.5B & $+0.013$ {\tiny (45)} & $-0.018$ {\tiny (46)} & $+0.018$ {\tiny (49)} & $-0.016$ {\tiny (48)} & $+0.015$ {\tiny (44)} \\
+GPT-2 $-$ Gemma 2B & $-0.017$ {\tiny (50)} & $+0.065$$^{\ast\dagger}$ {\tiny (50)} & $+0.102$$^{\ast\dagger}$ {\tiny (50)} & $+0.076$$^{\ast\dagger}$ {\tiny (50)} & $+0.051$$^{\ast\dagger}$ {\tiny (50)} \\
+GPT-2 $-$ OLMo 1B & $-0.009$ {\tiny (37)} & $-0.011$ {\tiny (47)} & $+0.026$ {\tiny (49)} & $-0.004$ {\tiny (35)} & $+0.008$ {\tiny (41)} \\
+GPT-2 $-$ SmolLM2 360M & $+0.026$ {\tiny (50)} & $+0.013$ {\tiny (44)} & $+0.052$$^\ast$ {\tiny (50)} & $+0.026$ {\tiny (50)} & $+0.037$$^\ast$ {\tiny (50)} \\
+GPT-2 $-$ BLOOM 560M & $+0.033$$^\ast$ {\tiny (50)} & $+0.042$$^\ast$ {\tiny (50)} & $+0.071$$^{\ast\dagger}$ {\tiny (50)} & $+0.049$$^\ast$ {\tiny (50)} & $+0.048$$^{\ast\dagger}$ {\tiny (50)} \\
+Qwen 2.5 0.5B $-$ Gemma 2B & $-0.029$$^\ast$ {\tiny (50)} & $+0.083$$^{\ast\dagger}$ {\tiny (50)} & $+0.084$$^{\ast\dagger}$ {\tiny (50)} & $+0.092$$^{\ast\dagger}$ {\tiny (50)} & $+0.037$ {\tiny (49)} \\
+Qwen 2.5 0.5B $-$ OLMo 1B & $-0.021$ {\tiny (50)} & $+0.006$ {\tiny (37)} & $+0.008$ {\tiny (38)} & $+0.012$ {\tiny (43)} & $-0.007$ {\tiny (36)} \\
+Qwen 2.5 0.5B $-$ SmolLM2 360M & $+0.014$ {\tiny (49)} & $+0.030$ {\tiny (49)} & $+0.033$ {\tiny (50)} & $+0.042$$^\ast$ {\tiny (50)} & $+0.022$ {\tiny (49)} \\
+Qwen 2.5 0.5B $-$ BLOOM 560M & $+0.020$ {\tiny (50)} & $+0.060$$^{\ast\dagger}$ {\tiny (50)} & $+0.053$$^{\ast\dagger}$ {\tiny (50)} & $+0.065$$^{\ast\dagger}$ {\tiny (50)} & $+0.033$ {\tiny (50)} \\
+Gemma 2B $-$ OLMo 1B & $+0.008$ {\tiny (40)} & $-0.076$$^{\ast\dagger}$ {\tiny (50)} & $-0.076$$^{\ast\dagger}$ {\tiny (50)} & $-0.080$$^{\ast\dagger}$ {\tiny (50)} & $-0.043$$^{\ast\dagger}$ {\tiny (50)} \\
+Gemma 2B $-$ SmolLM2 360M & $+0.043$$^\ast$ {\tiny (50)} & $-0.052$$^{\ast\dagger}$ {\tiny (50)} & $-0.051$$^\ast$ {\tiny (50)} & $-0.050$$^{\ast\dagger}$ {\tiny (50)} & $-0.014$ {\tiny (46)} \\
+Gemma 2B $-$ BLOOM 560M & $+0.049$$^{\ast\dagger}$ {\tiny (50)} & $-0.023$ {\tiny (49)} & $-0.031$ {\tiny (49)} & $-0.027$ {\tiny (48)} & $-0.003$ {\tiny (33)} \\
+OLMo 1B $-$ SmolLM2 360M & $+0.035$$^\ast$ {\tiny (50)} & $+0.024$ {\tiny (49)} & $+0.025$ {\tiny (49)} & $+0.031$ {\tiny (50)} & $+0.029$ {\tiny (50)} \\
+OLMo 1B $-$ BLOOM 560M & $+0.041$$^{\ast\dagger}$ {\tiny (50)} & $+0.053$$^{\ast\dagger}$ {\tiny (50)} & $+0.045$$^\ast$ {\tiny (50)} & $+0.053$$^{\ast\dagger}$ {\tiny (50)} & $+0.040$$^{\ast\dagger}$ {\tiny (50)} \\
+SmolLM2 360M $-$ BLOOM 560M & $+0.006$ {\tiny (38)} & $+0.030$ {\tiny (50)} & $+0.020$ {\tiny (47)} & $+0.023$ {\tiny (50)} & $+0.011$ {\tiny (44)} \\
 \bottomrule
 \end{tabular*}
-\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Mean of the paired difference over 50 repetitions; each takes the same random 80\% of the words for both models, projects them again with seed = repetition index and evaluates at $K = 8$ (the same fraction of the other words as $K = 10$ in the full sample). In brackets: repetitions, of 50, with the sign of the mean. $^\ast$: an ordering stated in the text, under the rule mean $\pm 2.935$ SD excludes zero (Bonferroni over the 15 pairs of a configuration) and the difference on all 438 words has the same sign; $^\dagger$: the delete-$d$ jackknife interval of the full-sample difference (McINTOSH) also excludes zero. Without a mark the two models are not distinguished. Descriptive intervals, not tests. The analysis with the layouts fixed is in Table~\ref{tab:modelcomp-fixed}. Source: \texttt{results/resampling\_ec2845ada9e9.json}, commit \texttt{4a6cf66a} (clean working tree), Python 3.12.14, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, Intel(R) Xeon(R) 6975P-C, OpenBLAS kernels Haswell.}}
+\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Mean of the paired difference over 50 repetitions; each takes the same random 80\% of the words for both models, projects them again with seed = repetition index and evaluates at $K = 8$ (the same fraction of the other words as $K = 10$ in the full sample). In brackets: repetitions, of 50, with the sign of the mean. $^\ast$: an ordering stated in the text, under the rule mean $\pm 2.935$ SD excludes zero (Bonferroni over the 15 pairs of a configuration) and the difference on all 438 words has the same sign; $^\dagger$: the delete-$d$ jackknife interval of the full-sample difference (McINTOSH) also excludes zero. Without a mark the two models are not distinguished. Descriptive intervals, not tests. The analysis with the layouts fixed is in Table~\ref{tab:modelcomp-fixed}. Source: \texttt{results/resampling\_37ad3d560734.json}, commit \texttt{301a1774} (clean working tree), Python 3.12.3, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, 13th Gen Intel(R) Core(TM) i9-13900K, OpenBLAS kernels Haswell.}}
 \end{table*}
 % END:modelcomp
 
@@ -1762,24 +1762,24 @@ is reported for completeness; no statement in the text rests on it.
 \toprule
 Pair & PCA & t-SNE ($p=5$) & t-SNE ($p=30$) & UMAP & Isomap \\
 \midrule
-Qwen 2.5 0.5B $-$ GPT-2 & $-0.011$ & $+0.021$$^\ast$ & $+0.013$ & $-0.002$ & $-0.023$$^\ast$ \\
-Qwen 2.5 0.5B $-$ Gemma 2 2B & $+0.016$$^\ast$ & $+0.049$$^\ast$ & $+0.068$$^\ast$ & $+0.052$$^\ast$ & $+0.012$ \\
-Qwen 2.5 0.5B $-$ BERT base & $+0.023$$^\ast$ & $+0.053$$^\ast$ & $+0.070$$^\ast$ & $+0.057$$^\ast$ & $+0.041$$^\ast$ \\
-Qwen 2.5 0.5B $-$ RoBERTa base & $-0.016$ & $-0.009$ & $-0.005$ & $-0.024$$^\ast$ & $-0.020$$^\ast$ \\
-Qwen 2.5 0.5B $-$ ModernBERT base & $+0.008$ & $-0.014$$^\ast$ & $+0.001$ & $-0.013$ & $-0.025$$^\ast$ \\
-GPT-2 $-$ Gemma 2 2B & $+0.026$$^\ast$ & $+0.028$$^\ast$ & $+0.055$$^\ast$ & $+0.055$$^\ast$ & $+0.036$$^\ast$ \\
-GPT-2 $-$ BERT base & $+0.034$$^\ast$ & $+0.032$$^\ast$ & $+0.057$$^\ast$ & $+0.059$$^\ast$ & $+0.065$$^\ast$ \\
-GPT-2 $-$ RoBERTa base & $-0.005$ & $-0.030$$^\ast$ & $-0.018$$^\ast$ & $-0.022$$^\ast$ & $+0.003$ \\
-GPT-2 $-$ ModernBERT base & $+0.019$$^\ast$ & $-0.035$$^\ast$ & $-0.012$ & $-0.011$ & $-0.002$ \\
-Gemma 2 2B $-$ BERT base & $+0.007$ & $+0.005$ & $+0.002$ & $+0.005$ & $+0.029$$^\ast$ \\
-Gemma 2 2B $-$ RoBERTa base & $-0.031$$^\ast$ & $-0.058$$^\ast$ & $-0.073$$^\ast$ & $-0.076$$^\ast$ & $-0.033$$^\ast$ \\
-Gemma 2 2B $-$ ModernBERT base & $-0.007$ & $-0.063$$^\ast$ & $-0.066$$^\ast$ & $-0.066$$^\ast$ & $-0.037$$^\ast$ \\
-BERT base $-$ RoBERTa base & $-0.039$$^\ast$ & $-0.062$$^\ast$ & $-0.075$$^\ast$ & $-0.081$$^\ast$ & $-0.062$$^\ast$ \\
-BERT base $-$ ModernBERT base & $-0.015$$^\ast$ & $-0.068$$^\ast$ & $-0.068$$^\ast$ & $-0.071$$^\ast$ & $-0.066$$^\ast$ \\
-RoBERTa base $-$ ModernBERT base & $+0.024$$^\ast$ & $-0.005$ & $+0.007$ & $+0.011$ & $-0.005$ \\
+GPT-2 $-$ Qwen 2.5 0.5B & $+0.010$ & $-0.022$$^\ast$ & $+0.013$ & $-0.023$$^\ast$ & $+0.020$$^\ast$ \\
+GPT-2 $-$ Gemma 2B & $-0.020$$^\ast$ & $+0.055$$^\ast$ & $+0.092$$^\ast$ & $+0.069$$^\ast$ & $+0.056$$^\ast$ \\
+GPT-2 $-$ OLMo 1B & $-0.014$ & $-0.020$$^\ast$ & $+0.023$$^\ast$ & $-0.021$$^\ast$ & $-0.007$ \\
+GPT-2 $-$ SmolLM2 360M & $+0.023$$^\ast$ & $+0.001$ & $+0.044$$^\ast$ & $+0.013$ & $+0.033$$^\ast$ \\
+GPT-2 $-$ BLOOM 560M & $+0.028$$^\ast$ & $+0.029$$^\ast$ & $+0.068$$^\ast$ & $+0.044$$^\ast$ & $+0.045$$^\ast$ \\
+Qwen 2.5 0.5B $-$ Gemma 2B & $-0.031$$^\ast$ & $+0.077$$^\ast$ & $+0.079$$^\ast$ & $+0.091$$^\ast$ & $+0.036$$^\ast$ \\
+Qwen 2.5 0.5B $-$ OLMo 1B & $-0.024$$^\ast$ & $+0.002$ & $+0.010$ & $+0.002$ & $-0.027$$^\ast$ \\
+Qwen 2.5 0.5B $-$ SmolLM2 360M & $+0.012$$^\ast$ & $+0.023$$^\ast$ & $+0.031$$^\ast$ & $+0.036$$^\ast$ & $+0.012$ \\
+Qwen 2.5 0.5B $-$ BLOOM 560M & $+0.017$$^\ast$ & $+0.050$$^\ast$ & $+0.055$$^\ast$ & $+0.067$$^\ast$ & $+0.025$$^\ast$ \\
+Gemma 2B $-$ OLMo 1B & $+0.006$ & $-0.075$$^\ast$ & $-0.069$$^\ast$ & $-0.089$$^\ast$ & $-0.064$$^\ast$ \\
+Gemma 2B $-$ SmolLM2 360M & $+0.043$$^\ast$ & $-0.054$$^\ast$ & $-0.048$$^\ast$ & $-0.056$$^\ast$ & $-0.024$$^\ast$ \\
+Gemma 2B $-$ BLOOM 560M & $+0.048$$^\ast$ & $-0.027$$^\ast$ & $-0.024$$^\ast$ & $-0.025$$^\ast$ & $-0.012$ \\
+OLMo 1B $-$ SmolLM2 360M & $+0.037$$^\ast$ & $+0.021$$^\ast$ & $+0.021$$^\ast$ & $+0.033$$^\ast$ & $+0.040$$^\ast$ \\
+OLMo 1B $-$ BLOOM 560M & $+0.042$$^\ast$ & $+0.048$$^\ast$ & $+0.045$$^\ast$ & $+0.065$$^\ast$ & $+0.052$$^\ast$ \\
+SmolLM2 360M $-$ BLOOM 560M & $+0.005$ & $+0.028$$^\ast$ & $+0.024$$^\ast$ & $+0.031$$^\ast$ & $+0.012$ \\
 \bottomrule
 \end{tabular*}
-\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Difference on all 438 words. 200 random subsets of 80\% of the words with each layout fixed, evaluated at $K = 8$: the variation due to the choice of words alone, without the projection's own variability. $^\ast$: mean $\pm 1.96$ SD of the paired differences excludes zero. Not used for statements in the text (see Table~\ref{tab:modelcomp}). Source: \texttt{results/main\_ec2845ada9e9.json}, commit \texttt{4a6cf66a} (clean working tree), Python 3.12.14, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, AMD EPYC 9V74 80-Core Processor, OpenBLAS kernels Haswell.}}
+\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Difference on all 438 words. 200 random subsets of 80\% of the words with each layout fixed, evaluated at $K = 8$: the variation due to the choice of words alone, without the projection's own variability. $^\ast$: mean $\pm 1.96$ SD of the paired differences excludes zero. Not used for statements in the text (see Table~\ref{tab:modelcomp}). Source: \texttt{results/main\_37ad3d560734.json}, commit \texttt{301a1774} (clean working tree), Python 3.12.3, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, 13th Gen Intel(R) Core(TM) i9-13900K, OpenBLAS kernels Haswell.}}
 \end{table*}
 % END:modelcomp-fixed
 
