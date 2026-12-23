@@ -64,7 +64,7 @@ def import_synthetic(base: str, n: int, seed: int = 0) -> tuple[str, list[str]]:
 
 
 def run(url: str, seconds: float, headless: bool, gpu: bool, profile: bool = False,
-        tokens: list[str] | None = None, channel: str | None = None) -> dict:
+        tokens: list[str] | None = None, channel: str | None = None, labels: bool = True) -> dict:
     from playwright.sync_api import sync_playwright
 
     # ANGLE over EGL: the GPU driver when there is one; on headless Linux/WSL
@@ -82,7 +82,11 @@ def run(url: str, seconds: float, headless: bool, gpu: bool, profile: bool = Fal
         page.goto(url, wait_until="domcontentloaded")
         # the viewer exposes __focusCamera once a projection is loaded
         page.wait_for_function("typeof window.__focusCamera === 'function'", timeout=180_000)
+        page.evaluate(f"window.__ensySetLabels && window.__ensySetLabels({json.dumps(labels)})")
         page.wait_for_timeout(3000)
+        page_info = page.evaluate("""() => { const c = document.querySelector('canvas');
+            return { canvas: c ? [c.width, c.height] : null, devicePixelRatio: window.devicePixelRatio,
+                     visibility: document.visibilityState, hasFocus: document.hasFocus() }; }""")
         renderer = page.evaluate(
             "(() => { const c = document.createElement('canvas').getContext('webgl');"
             " const e = c && c.getExtension('WEBGL_debug_renderer_info');"
@@ -112,12 +116,16 @@ def run(url: str, seconds: float, headless: bool, gpu: bool, profile: bool = Fal
         r0 = page.evaluate("window.__ensyRenderCount ?? null")
         t0 = time.perf_counter()
         i = 0
+        perf = []
         while time.perf_counter() - t0 < seconds:
             toks = tokens or FOCUS_TOKENS
             tok = toks[i % len(toks)]
             page.evaluate(f"window.__focusCamera({json.dumps(tok)}, 10, true, 1.0)")
             i += 1
             page.wait_for_timeout(700)
+            p = page.evaluate("window.__ensyPerf ?? null")
+            if p:
+                perf.append(p)
         elapsed = time.perf_counter() - t0
         m1 = _metrics(cdp)
         f1 = page.evaluate("window.__benchFrames")
@@ -146,6 +154,14 @@ def run(url: str, seconds: float, headless: bool, gpu: bool, profile: bool = Fal
         "style_recalc_ms_per_s": round(1000 * per_s("RecalcStyleDuration"), 1),
         "layouts_per_s": round(per_s("LayoutCount"), 1),
         "app_renders_per_s": None if r0 is None or r1 is None else round((r1 - r0) / elapsed, 1),
+        # the viewer's own profiling (scope document, Sec. 8.4), sampled every 0.7 s
+        "labels": labels,
+        **page_info,
+        "selection_loop_ms_mean": round(float(np.mean([q["selectionLoopMs"] for q in perf])), 3) if perf else None,
+        "draw_calls_median": float(np.median([q["drawCalls"] for q in perf])) if perf else None,
+        "gpu_mb_approx": round(float(np.median([q["gpuBytesApprox"] for q in perf])) / 2**20, 2)
+        if perf and "gpuBytesApprox" in perf[0] else None,
+        "visible_labels_median": float(np.median([q["visibleLabels"] for q in perf])) if perf else None,
         **({"hot_functions_self_ms_per_s": {k: round(v / elapsed, 1) for k, v in hot}} if hot else {}),
     }
 
@@ -172,6 +188,7 @@ def main(argv=None):
     ap.add_argument("--json", default=None, help="write the runs to this file")
     ap.add_argument("--profile", action="store_true", help="also report the hottest JS functions (self time)")
     ap.add_argument("--channel", default=None, help="installed browser instead of Playwright's Chromium (msedge, chrome)")
+    ap.add_argument("--labels", choices=("on", "off"), default="on", help="token labels drawn or not")
     ap.add_argument("--import-n", type=int, default=None, help="measure a synthetic imported dataset of N points")
     args = ap.parse_args(argv)
     url, tokens = args.url, None
@@ -185,7 +202,7 @@ def main(argv=None):
     runs = []
     for k in range(args.repeat):
         r = run(url, args.seconds, headless=not args.headed, gpu=not args.no_gpu, profile=args.profile, tokens=tokens,
-                channel=args.channel)
+                channel=args.channel, labels=args.labels == "on")
         r["n_points"] = args.import_n
         print(json.dumps(r), flush=True)
         runs.append(r)

@@ -20,6 +20,38 @@ export interface PerfSample {
   geometries: number;
   textures: number;
   visibleLabels: number;
+  /** approximate GPU memory of the scene: vertex and index buffers plus textures (RGBA8) */
+  gpuBytesApprox: number;
+}
+
+/** Approximate GPU memory of a scene: every geometry's attribute and index
+ * buffers plus every texture at 4 bytes per texel, each counted once. A lower
+ * bound (render targets, mipmaps and driver overhead are not counted). */
+function approxGpuBytes(scene: THREE.Object3D): number {
+  const geoms = new Set<string>();
+  const texs = new Set<string>();
+  let bytes = 0;
+  scene.traverse((obj) => {
+    const mesh = obj as THREE.Mesh;
+    const g = mesh.geometry as THREE.BufferGeometry | undefined;
+    if (g && !geoms.has(g.uuid)) {
+      geoms.add(g.uuid);
+      for (const a of Object.values(g.attributes)) bytes += (a as THREE.BufferAttribute).array?.byteLength ?? 0;
+      if (g.index) bytes += g.index.array.byteLength;
+    }
+    const mats = Array.isArray(mesh.material) ? mesh.material : mesh.material ? [mesh.material] : [];
+    for (const m of mats) {
+      for (const v of Object.values(m as unknown as Record<string, unknown>)) {
+        const t = v as THREE.Texture;
+        if (t && (t as THREE.Texture).isTexture && !texs.has(t.uuid)) {
+          texs.add(t.uuid);
+          const img = t.image as { width?: number; height?: number } | undefined;
+          if (img?.width && img?.height) bytes += img.width * img.height * 4;
+        }
+      }
+    }
+  });
+  return bytes;
 }
 
 interface LabelEntry {
@@ -228,6 +260,8 @@ export const SpaceVisualizer: React.FC<SpaceVisualizerProps> = ({
   const pinnedIdRef = useRef<number | null>(null);
   const colorsDirtyRef = useRef(true);
   const perfRef = useRef({ frames: 0, frameTime: 0, selection: 0, visibleLabels: 0 });
+  /** token labels drawn (benchmark hook window.__ensySetLabels; the UI always draws them) */
+  const labelsOnRef = useRef(true);
   const onPerfUpdateRef = useRef(onPerfUpdate);
   const gridGroupRef = useRef<THREE.Group | null>(null);
   const lastTimeRef = useRef(performance.now());
@@ -791,7 +825,7 @@ export const SpaceVisualizer: React.FC<SpaceVisualizerProps> = ({
         if (currTime - lastTime >= 1000) {
           const fpsNow = (frameCount * 1000) / (currTime - lastTime);
           onFPSUpdate(Math.round(fpsNow));
-          onPerfUpdateRef.current?.({
+          const sample: PerfSample = {
             fps: fpsNow,
             frameTimeMs: perfRef.current.frameTime / frameCount,
             selectionLoopMs: perfRef.current.selection / frameCount,
@@ -799,7 +833,10 @@ export const SpaceVisualizer: React.FC<SpaceVisualizerProps> = ({
             geometries: renderer.info.memory.geometries,
             textures: renderer.info.memory.textures,
             visibleLabels: perfRef.current.visibleLabels,
-          });
+            gpuBytesApprox: approxGpuBytes(scene),
+          };
+          onPerfUpdateRef.current?.(sample);
+          (window as unknown as { __ensyPerf?: PerfSample }).__ensyPerf = sample;
           perfRef.current.frameTime = 0;
           perfRef.current.selection = 0;
           frameCount = 0;
@@ -1254,6 +1291,12 @@ export const SpaceVisualizer: React.FC<SpaceVisualizerProps> = ({
         return true;
       }
       return false;
+    };
+
+    // Benchmark hook (docs/bench_frontend.py): token labels on or off, to measure
+    // the frame time with and without the label pass. The UI always draws them.
+    (window as any).__ensySetLabels = (on: boolean) => {
+      labelsOnRef.current = on;
     };
 
     // Camera auto-framing: aim the camera so a token's K-neighbourhood (by both
@@ -2407,7 +2450,7 @@ export const SpaceVisualizer: React.FC<SpaceVisualizerProps> = ({
     const occupied = new Set<number>();
     const cols = Math.ceil(width / CELL) + 2;
     const tokens = projectedLabels
-      .filter((p) => p.type === "token" && p.fade > 0)
+      .filter((p) => p.type === "token" && p.fade > 0 && labelsOnRef.current)
       .sort((a, b) =>
         (a.id === hoveredIdRef.current ? -1 : 0) - (b.id === hoveredIdRef.current ? -1 : 0) || a.dist - b.dist);
     const placed = new Set<HTMLDivElement>();
