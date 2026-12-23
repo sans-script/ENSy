@@ -1,5 +1,19 @@
 # Where we stopped (23 December 2026)
 
+## Left running on the workstation at 17:58 (check first when resuming)
+
+- `.cache/final.sh` (log `/tmp/final.log`, ends in FINALDONE): screenshots with the
+  current interface, copies `ci-local/*_37ad3d560734.*` (six-model run on the
+  workstation, all five analyses finished: RES=0) into `results/`, runs
+  `docs/update_results.py` (tables in DOCS.tex, curves figure), commits and pushes.
+  If PUSH failed, push from the workstation (`git pull --rebase` first).
+- Then: dispatch experiment.yml on dev; its compare job must find the committed
+  results identical (CI run 51418463637 already passed with the same dataset, but
+  its artifacts could not be downloaded here: cloud proxy blocks blob storage and
+  the workstation has SSH only, no API token).
+- Interface pending check on a current Chrome (>= 133): labels centred with CSS
+  text-box (Chromium 130 used for screenshots does not support it).
+
 ## Done on 23 December, afternoon (no academic sources needed)
 
 - Dependency bump validated: CI 51399839262 reproduced every number and layout of
