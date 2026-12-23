@@ -54,10 +54,23 @@ Drawing the labels costs about a quarter of the frame rate with the GPU; this
 session was again one of the slower WSL sessions (compare the table above), so
 only the on/off contrast within the session is read. The llvmpipe run with
 labels off at N = 438 was repeated alone, because its first run overlapped
-another job on the machine. The notebook runs of that afternoon are not
-included: the laptop was on battery (12 %), and the browser held every frame at
-35.5 ms (about 28 FPS) with labels on or off, the power-saving cap rather than
-the viewer; they will be repeated on mains power.
+another job on the machine. The notebook runs of that afternoon were discarded:
+the laptop was on battery (12 %) and the browser held every frame at 35.5 ms.
+
+**Notebook on mains power (23 December 2026, evening).** Ryzen 5 5500U with its
+Radeon iGPU, Edge 159 (ANGLE, Direct3D 11), on the editor-like workbench (canvas
+854 x 596 px, smaller than the 940 x 900 px canvas of the workstation runs above)
+and the six-model dataset (N = 432, Qwen, UMAP). Files
+`fps_radeon-5500u_edge_n{432,3000}_labels-{on,off}.json`.
+
+| N | Labels on | Labels off |
+|---|---|---|
+| 432 | 57.8 to 58.8 FPS; median 16.7 ms, p95 16.8 ms | 59.1 to 59.2 FPS; median 16.7 ms, p95 16.8 ms |
+| 3,000 | 44.8 to 46.2 FPS; median 16.7 ms, p95 33.4 ms | 52.9 to 53.9 FPS; median 16.7 ms, p95 33.3 ms |
+
+At N = 432 the viewer holds the 60 Hz display rate with or without labels; at
+N = 3,000 drawing the labels costs about 8 FPS. The canvas and dataset differ from
+the workstation runs, so the two tables are not compared with each other.
 
 Reproduce:
 
