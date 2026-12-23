@@ -132,6 +132,14 @@ trabalhos futuros.
     limitados a 4, o número de núcleos do runner que gera os resultados
     canônicos (`ensy/projection.py`, `N_THREADS`; teste
     `tests/test_projection_threads.py`).
+19. **Figuras com valores que não batiam com as tabelas.** As figuras e o GIF
+    tinham sido gerados na nuvem desta sessão, num processador com AVX-512; os
+    painéis de UMAP (e o B_NX do card) diferiam dos números canônicos. Além
+    disso, o card mostrava TeX cru (`M_T`, `B_NX`). Agora: símbolos compostos
+    (itálico, subscrito real, `ρ_D`); as posições são calculadas pelo workflow
+    *ENSy Figure layouts* num runner sem AVX-512 (execução 51210234106) e o
+    script confere cada valor contra `results/main_*.json` (K = 10) antes de
+    desenhar, falhando se diferir em mais de 10⁻⁶.
 
 ---
 
@@ -179,7 +187,10 @@ kernels e threads ficam registrados em cada resultado.
 execuções 51204333839 (Intel Xeon 8370C) e 51207008528 (AMD EPYC 9V74), já com
 kernels e threads fixos, deram t-SNE idêntico ao canônico, mas UMAP diferente
 em até 0,07 (B_NX do Qwen 0,037; medidas do escopo até 0,074). As duas
-execuções com AVX-512 concordam entre si a 10⁻⁶. O que foi testado e não
+execuções com AVX-512 concordam entre si a 10⁻⁶, e o modelo de CPU não é o
+que decide: a execução 51210234106 (figuras) caiu noutro EPYC 9V74, sem
+AVX-512 exposto pela máquina virtual, e reproduziu o UMAP exatamente. O que
+foi testado e não
 resolveu: fixar o alvo de compilação do Numba (`NUMBA_CPU_NAME=haswell`, com
 e sem `NUMBA_CPU_FEATURES` sem AVX-512) e desligar o despacho AVX-512 do NumPy
 (`NPY_DISABLE_CPU_FEATURES`), testados na nuvem desta sessão (Xeon com

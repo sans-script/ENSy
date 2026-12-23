@@ -455,7 +455,7 @@ def figures(args):
         _grid(panels, 3, out_dir / f"projections_{mk}.png")
         # print version (paper): 2 columns, type and dots twice as large, values in the tables
         panels = [_panel_png(L[a], words, cats, label_ids, NAMES[a], None, scale=2.0, card=False, zoom=1.25) for a in SEQUENCE]
-        panels.append(_legend_png(*panels[0].size, note))
+        panels.append(_legend_png(*panels[0].size, note[:2]))  # no values drawn: they are in the tables
         _grid(panels, 2, out_dir / f"projections_{mk}_print.png")
     panels = [_panel_png(per_model[mk]["umap"], words, cats, label_ids, MODEL_NAMES[mk], "UMAP") for mk in MODEL_NAMES]
     _grid(panels, 2, out_dir / "umap_models.png")
