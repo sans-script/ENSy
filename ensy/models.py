@@ -56,7 +56,17 @@ MODELS: dict[str, ModelSpec] = {
 
 
 def hf_token() -> str | None:
-    return os.environ.get("HF_TOKEN") or os.environ.get("HUGGING_FACE_HUB_TOKEN")
+    """HF_TOKEN / HUGGING_FACE_HUB_TOKEN, else the token saved by `hf auth login`
+    (the ranged downloads call requests directly and would not find it)."""
+    tok = os.environ.get("HF_TOKEN") or os.environ.get("HUGGING_FACE_HUB_TOKEN")
+    if tok:
+        return tok
+    try:
+        from huggingface_hub import get_token
+
+        return get_token()
+    except Exception:  # huggingface_hub missing or too old
+        return None
 
 
 def load_tokenizer(key: str, revision: str | None = None):
