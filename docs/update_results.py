@@ -551,7 +551,7 @@ def table_models(r: dict, ds: dict) -> str:
 
 def table_dataset(ds: dict) -> str:
     c = ds["counts"]
-    drop = ", ".join(f"{MODELS[k]} {v}" for k, v in c["dropped_multi_token"].items())
+    drop = ", ".join(f"{MODELS[k].split()[0]} {v}" for k, v in c["dropped_multi_token"].items())
     per = c["single_token_per_category"]
     rows = [["PTB tokens (NLTK sample)", f"{c['ptb_tokens']:,}"],
             ["Lexical types (lower-cased, alphabetic, no proper nouns)", f"{c['lexical_types']:,}"],
