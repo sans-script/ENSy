@@ -82,6 +82,12 @@ Paused because the notebook "alex" is on battery (12%). Work branch: `dev`.
    tokenizer 250,680 (card) vs 250,880 rows (padding rows are never looked up).
    BLOOM applies a LayerNorm right after the embedding layer (StableEmbedding):
    the rows studied are before it (same treatment as BERT's word-piece table).
+   Vocabulary overlap (`scripts/vocab_overlap.py`, tokens compared as text, 23 Dec):
+   GPT-2, OLMo and SmolLM2 share about 36-37k forms (Jaccard 0.57-0.59); all other
+   pairs 0.12-0.32. Raw strings gave Gemma 0.04-0.07 only because of the space
+   marker. For the paper: describe this, do not build a "tokenizer regime" factor
+   (the 432 words are one token in every model, and the trio also differs in
+   scale, positions and training tokens).
    Re-run the probe with the pinned transformers 5.27 and fixed revisions when
    the specs go into ensy/models.py.
    Rejected and why: Llama 3 8B / Mistral 7B (untied and 7-8B, confound tying with
