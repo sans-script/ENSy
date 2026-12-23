@@ -21,12 +21,14 @@ from pathlib import Path
 from PIL import Image
 from playwright.sync_api import Page, sync_playwright
 
-# Every figure is 16:9. 3D views: the window is sized so the area between the
-# 320 px and 340 px sidebars is exactly 1600 x 900. Whole-window figures use a
-# 1600 x 900 window. Narrow interface panels are centred on a 16:9 canvas.
-VIEWPORT = {"width": 320 + 1600 + 340, "height": 900}
+# Every figure is 16:9. 3D views are clipped to the editor area of the
+# workbench ([data-region="viewport"]), about 1600 x 900 with the default panel
+# sizes. Whole-window figures use a 1600 x 900 window. Narrow interface panels
+# are centred on a 16:9 canvas.
+# Window large enough that the editor area (the 3D viewport) is about 1600 x 900
+# with the workbench chrome (title bar, activity bar, side bars, tabs, panel).
+VIEWPORT = {"width": 48 + 320 + 7 + 1600 + 7 + 340, "height": 38 + 32 + 900 + 7 + 200}
 WINDOW_16_9 = {"width": 1600, "height": 900}
-VIEWPORT_CLIP = {"x": 320, "y": 0, "width": 1600, "height": 900}
 APPROACH_MS = 1000  # forward flight after the isometric preset (14 units/s along the aim)
 DEVICE_SCALE = 2  # screenshots at 2x pixel density
 BASE_SETTINGS = {
@@ -136,7 +138,8 @@ class Tour:
     def view(self, name: str) -> Path:
         """The 3D viewport only (between the two sidebars)."""
         path = self.out / f"{name}.png"
-        self.page.screenshot(path=str(path), clip=VIEWPORT_CLIP)
+        box = self.page.locator('[data-region="viewport"]').bounding_box()
+        self.page.screenshot(path=str(path), clip=box)
         print("  ", path.name)
         return path
 
