@@ -179,7 +179,9 @@ def main():
     args.out.mkdir(parents=True, exist_ok=True)
 
     with sync_playwright() as p:
-        browser = p.chromium.launch(channel=args.channel or None)
+        # bundled Chromium on a machine without a GPU needs ANGLE over EGL for WebGL
+        gl = [] if args.channel else ["--use-gl=angle", "--use-angle=gl-egl", "--ignore-gpu-blocklist", "--enable-gpu"]
+        browser = p.chromium.launch(channel=args.channel or None, args=gl)
         page = browser.new_page(viewport=VIEWPORT, device_scale_factor=DEVICE_SCALE)
         t = Tour(page, args.base_url, args.out)
 
