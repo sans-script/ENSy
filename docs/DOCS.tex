@@ -1450,14 +1450,29 @@ RoBERTa base $-$ ModernBERT base & $+0.020$ {\tiny (50)} & $-0.005$ {\tiny (35)}
 % END:modelcomp
 
 Under the same projection, the models differ in how faithfully their
-input-embedding space can be projected, but the order depends on the
-measure, the projection and the preprocessing (Table~\ref{tab:modelcomp}).
-By \(Q_{NX}(10)\), BERT is below Qwen and GPT-2 under every projection,
-and Gemma 2 and BERT are never distinguished under t-SNE or UMAP. At
-perplexity 5, Qwen is above GPT-2 by \(Q_{NX}\) while GPT-2 is above Qwen
-by trustworthiness: the two measures order the models differently.
-With centred vectors BERT's deficit disappears
-(Table~\ref{tab:robustness}).
+input-embedding space can be projected (Table~\ref{tab:modelcomp}). The
+table states an ordering only under the rule agreed in the review: the
+re-projection mean \(\pm 2.935\) SD excludes zero (Bonferroni over the 15
+pairs of a configuration \cite[Sec.~3.2]{r45}) and the difference on all
+438 words has the same sign. By \(Q_{NX}(10)\) the rule supports 29 of
+the 75 comparisons, and they follow one pattern. BERT and Gemma 2, the
+two spaces with the strongest hubs (Section~\ref{sec:results-original}),
+have the two lowest values under every configuration and are never
+distinguished from each other. BERT is below 16 of its 20 comparisons
+with the other four models, and Gemma 2 is below those four under both
+t-SNE configurations and UMAP. Among GPT-2, Qwen, RoBERTa and ModernBERT
+the rule orders only one pair (ModernBERT above GPT-2 under t-SNE at
+perplexity 5). The two other encoders are among the best projected, so
+nothing follows about encoders as a class: three models per family could
+not support it in any case (a complete separation of three from three has
+probability 1/20 for a direction fixed in advance). By trustworthiness
+the ordering differs: under PCA and Isomap, Gemma 2 is above all five
+other models. The two measures weigh different errors (hard intrusions
+for \(M_T\), all shared neighbours for \(Q_{NX}\)), so a statement about
+models names its measure. Removing the mean vector lifts BERT from last
+to fourth or fifth under t-SNE and UMAP, but not under Isomap
+(Table~\ref{tab:robustness-q}). These are descriptions of six spaces; no
+cause is tested.
 
 \section{Discussion}\label{sec:discussion}
 
@@ -1944,6 +1959,37 @@ doi:10.1109/TVCG.2013.153.
 N. Kim, B. Van Durme, S. R. Bowman, D. Das, and E. Pavlick, ``What do you
 learn from context? Probing for sentence structure in contextualized word
 representations,'' in \emph{Proc. ICLR}, 2019, arXiv:1905.06316.
+
+\bibitem{r44} Y. Liu, M. Ott, N. Goyal, J. Du, M. Joshi, D. Chen, O. Levy,
+M. Lewis, L. Zettlemoyer, and V. Stoyanov, ``RoBERTa: A robustly optimized
+BERT pretraining approach,'' arXiv:1907.11692, 2019.
+
+\bibitem{r45} J. Demšar, ``Statistical comparisons of classifiers over
+multiple data sets,'' \emph{J. Mach. Learn. Res.}, vol.~7, pp.~1--30, 2006.
+
+\bibitem{r46} A. McIntosh, ``The jackknife estimation method,''
+arXiv:1606.00497, 2016.
+
+\bibitem{r47} T. Hesterberg, ``What teachers should know about the
+bootstrap: Resampling in the undergraduate statistics curriculum,''
+arXiv:1411.5279, 2014.
+
+\bibitem{r48} R. Speer, ``rspeer/wordfreq: v3.0,'' Zenodo, 2022,
+doi:10.5281/zenodo.7199437.
+
+\bibitem{r49} G. A. Miller, ``WordNet: A lexical database for English,''
+\emph{Commun. ACM}, vol.~38, no.~11, pp.~39--41, 1995.
+
+\bibitem{r50} B. Warner \emph{et al.}, ``Smarter, better, faster, longer: A
+modern bidirectional encoder for fast, memory efficient, and long context
+finetuning and inference,'' arXiv:2412.13663, 2024.
+
+\bibitem{r51} I. Suzuki, K. Hara, M. Shimbo, M. Saerens, and K. Fukumizu,
+``Centering similarity measures to reduce hubs,'' in \emph{Proc. EMNLP},
+2013, pp.~613--623.
+
+\bibitem{r52} W3C, ``Gamepad,'' W3C Working Draft. [Online]. Available:
+https://www.w3.org/TR/gamepad/
 \end{thebibliography}
 
 \end{document}
