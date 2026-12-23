@@ -1,18 +1,22 @@
 # Where we stopped (23 December 2026)
 
-## Left running on the workstation at 17:58 (check first when resuming)
+## Done on 23 December, evening
 
-- `.cache/final.sh` (log `/tmp/final.log`, ends in FINALDONE): screenshots with the
-  current interface, copies `ci-local/*_37ad3d560734.*` (six-model run on the
-  workstation, all five analyses finished: RES=0) into `results/`, runs
-  `docs/update_results.py` (tables in DOCS.tex, curves figure), commits and pushes.
-  If PUSH failed, push from the workstation (`git pull --rebase` first).
-- Then: dispatch experiment.yml on dev; its compare job must find the committed
-  results identical (CI run 51418463637 already passed with the same dataset, but
-  its artifacts could not be downloaded here: cloud proxy blocks blob storage and
-  the workstation has SSH only, no API token).
-- Interface pending check on a current Chrome (>= 133): labels centred with CSS
-  text-box (Chromium 130 used for screenshots does not support it).
+- `final.sh` finished: results of the six-model run committed (0af8417), tables and
+  curves regenerated. CI 51451412015 dispatched on dev with them: extract, main,
+  sensitivity and robustness passed; check that resampling and compare pass.
+- Notebook (Ryzen 5 5500U, Radeon iGPU, Edge 159) benchmarks on mains power with the
+  new workbench and N = 432 (c1dcadb, 3cc6764); battery runs set aside, not deleted.
+- Equal top gap for the editor and bottom-panel tab strips (d0fdae1).
+- Text centring (CSS text-box) confirmed in Edge 159. Screenshots recaptured on the
+  workstation (Linux, so the numbers match the committed results) with Chromium from
+  Playwright 1.66 in a separate venv `.cache/venv-shot` (project pins unchanged): 0342d5c.
+- Cross-platform finding: on Windows (notebook) with the same packages and pins, Isomap
+  is identical, PCA differs by <= 2.1e-15, and t-SNE/UMAP give different layouts
+  (Qwen 2.5, K = 10: T up to 0.0013, B_NX up to 0.009; UMAP +0.014 vs +0.023).
+  Linux workstation reproduces the committed layouts bit for bit. Claim scoped to
+  Linux in `ensy/__init__.py` and README section 7 (43a4176, bc0c685). Cause of the
+  PCA last-bit difference not isolated. The paper (DOCS.tex) must state this.
 
 ## Done on 23 December, afternoon (no academic sources needed)
 
