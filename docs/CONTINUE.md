@@ -94,6 +94,26 @@ Paused because the notebook "alex" is on battery (12%). Work branch: `dev`.
    scale; Mistral's 32k vocabulary shrinks N), OLMo 2 1B (untied), Llama 3.2 1B
    (distilled), Gemma 2 2B (distilled), XLNet (permutation LM), encoders and Mamba
    (other question).
+2b. **Methodology changes for the six-model set (proposed 23 Dec)**
+   - Question: how much do projection faithfulness and category geometry vary
+     across six families of tied causal Transformers (base checkpoints)? Scope
+     sentence lists what is out (encoders, SSMs, untied, distilled, instruction-tuned).
+   - Selection criteria as a numbered inclusion list + rejection table (appendix).
+   - Checkpoint table columns: lab, params, d, tokenizer type, vocab / rows,
+     training tokens, training sequence length, position scheme (learned / RoPE /
+     ALiBi), extra ops on the embedding (BLOOM LayerNorm after it; Gemma multiplies
+     by sqrt(d) in the forward pass: irrelevant after L2 normalisation, say so),
+     revision.
+   - Dataset: unchanged procedure, 6 tokenizers, N = 432; state that the studied
+     words are one token in every model (segmentation of the items is identical),
+     tokenizer effects can only be indirect; vocabulary-overlap table as description.
+   - Analyses unchanged (6 x 5 configurations, 15 pairs, z = 2.935, lexical controls,
+     centring, 2-D, resampling). Remove: decoder/encoder framing (UI labels, tables),
+     the GPT-2/RoBERTa shared-token paragraph, the "three per family / 1/20" argument.
+   - Model properties (hubs, mean cosine, d, vocabulary size, training tokens) are
+     listed next to the results, never fitted (6 points): descriptions, no correlations.
+   - Limitations: no causal attribution; 124M to 2B; GPT-2/OLMo/SmolLM2 tokenizers
+     overlap (Jaccard ~0.58); only English single-token words.
 3. **Interface**: VS Code-like layout (sketch: `docs/design/panel-layout-sketch.png`):
    activity bar + resizable left side bar, central editor area with tabs
    (e.g. "gpt2-t-sne"), resizable bottom panel, resizable right panel, title bar
