@@ -71,5 +71,19 @@ README, audit, test plan and the code.
 | SmolLM2 at COLM 2025 | B | Not verified; the arXiv version is cited |
 | package.json scripts mixing path styles | C | Documented in README section 15 (Windows paths) |
 
+## Check of reviewer B's corrections in NotebookLM
+
+The reviewers worked without NotebookLM (reviewer B fetched the primary sources on
+the web). The facts behind B's corrections were then checked in the NotebookLM
+notebook of the project, on the full-text reports: Gemma's 8,192 context length is
+in the text, not in Table 1; Gemma's Table 1 gives a vocabulary of 256,128 and Table
+2 gives 524,550,144 embedding and 1,981,884,416 non-embedding parameters for the 2B
+model; the SmolLM2 report gives no sequence length for the 360M model (Table 6
+describes the 1.7B model); BLOOM Sec. 3.3 gives 250,680 vocabulary items with 200
+reserved, and ROOTS has about 341 billion tokens (Sec. 3.5 and Table 3, not Sec. 3.1,
+which the text had cited and was corrected); Qwen2.5 Sec. 3.1 describes the data and
+the 18 trillion tokens, and Table 1 gives tied embeddings for 0.5B; GPT-2 Sec. 2.3
+says the model largely follows GPT. All nine statements were confirmed.
+
 Raw reports were returned to the session that ran the review and are summarised
 here; every numerical claim in the text is checked by `docs/check_claims.py`.

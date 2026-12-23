@@ -448,14 +448,14 @@ Qwen 2.5 0.5B & web text, code, mathematics and synthetic data \cite[Sec.~3.1]{r
 Gemma 2B & primarily English web documents, mathematics and code \cite{r16} & 3 T \cite{r16} & 8,192 \cite{r16} & RoPE \cite{r16} \\
 OLMo 1B & Dolma \cite{r55} & 2 T \cite[Table~1]{r55}; 3 T in the checkpoint's model card$^b$ & 2,048 \cite[Sec.~3.1]{r55} & RoPE \cite[Sec.~2.1]{r55} \\
 SmolLM2 360M & DCLM filtered with the FineWeb-Edu classifier, Stack-Edu, InfiMM-WebMath, FineMath, Cosmopedia \cite[Sec.~6]{r56} & 4 T \cite[Sec.~6]{r56} & not reported for 360M; 8,192 in the checkpoint's configuration$^c$ & RoPE$^c$ \\
-BLOOM 560M & ROOTS, 46 natural and 13 programming languages \cite{r57} & 341 B \cite[Sec.~3.1, Table~3]{r57} & 2,048 \cite[Table~3]{r57} & ALiBi \cite[Sec.~3.2.3]{r57} \\
+BLOOM 560M & ROOTS, 46 natural and 13 programming languages \cite{r57} & 341 B \cite[Sec.~3.5, Table~3]{r57} & 2,048 \cite[Table~3]{r57} & ALiBi \cite[Sec.~3.2.3]{r57} \\
 \bottomrule
 \end{tabularx}
 \par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{$^a$ Not stated in the report, which follows the earlier GPT architecture \cite[Sec.~2.3]{r17}; read from the checkpoint (a position table \texttt{wpe}). $^b$ The report's Table~1 gives 2 T for OLMo 1B; the model card of \path|allenai/OLMo-1B-hf|, the checkpoint used, gives 3 T. $^c$ The report gives the sequence length (2,048, before an extension to 8k) and RoPE for SmolLM2 1.7B \cite[Table~6]{r56}; the 360M model shares that architecture \cite[Sec.~6]{r56}, and its \texttt{config.json} sets 8,192 positions. Sequence length and positions act inside the network and do not change the static rows studied; they are listed as description. T: trillion, B: billion.}}
 \end{table*}
 
 The models differ in size (124M to about 2.5B parameters, Gemma's 2B
-counting only the non-embedding weights \cite{r16}), width (\(d\) from 768
+counting only the non-embedding weights \cite[Table~2]{r16}), width (\(d\) from 768
 to 2,048), vocabulary (49,152 to 256,000 rows), corpus, number of
 training tokens and positional scheme, all at once
 (Tables~\ref{tab:model-checkpoints} and~\ref{tab:model-training}).
