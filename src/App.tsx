@@ -7,6 +7,7 @@ import { MetricsPanel } from './components/MetricsPanel';
 import { PresentationRemote } from './components/PresentationRemote';
 import { Algorithm, ColorLayer, ExternalDataset, ModelKey, SemanticNode, SemanticSpace } from './types';
 import { ImportDialog } from './components/ImportDialog';
+import { Workbench } from './components/Workbench';
 
 // Automation/deep-link URL parameters (?model=&algorithm=&k=&focus=&animate=),
 // read once at module scope so every lazy initializer below sees the same
@@ -25,8 +26,13 @@ const urlFocusRaw = URL_PARAMS.get('focus');
 const urlAnimate = URL_PARAMS.get('animate');
 const urlZoom = URL_PARAMS.get('zoom');
 
+/** Short projection names for the editor tabs ("gpt2-t-sne"). */
+const ALG_TAB: Record<string, string> = {
+  umap: 'umap', tsne: 't-sne-p5', tsne_p30: 't-sne-p30', pca: 'pca', isomap: 'isomap', pca_nc: 'pca-nc',
+};
+
 const initialModelKey = (): ModelKey =>
-  urlModel && /^(qwen|gemma2|gpt2|bert|ext-.+)$/.test(urlModel) ? (urlModel as ModelKey) : 'qwen';
+  urlModel && /^(gpt2|qwen|gemma|olmo|smollm2|bloom|ext-.+)$/.test(urlModel) ? (urlModel as ModelKey) : 'qwen';
 const initialProjectionType = (): Algorithm =>
   urlAlgorithm && /^(umap|tsne|tsne_p30|pca|isomap|pca_nc|bm\d+)$/.test(urlAlgorithm)
     ? (urlAlgorithm as Algorithm)
@@ -74,6 +80,12 @@ export default function App() {
   const [fps, setFps] = useState(0);
   const [projectionType, setProjectionType] = useState<Algorithm>(initialProjectionType);
   const [modelKey, setModelKey] = useState<ModelKey>(initialModelKey);
+  // Editor tabs: every (model, projection) pair opened in this session.
+  const [tabs, setTabs] = useState<{ model: ModelKey; alg: Algorithm }[]>([]);
+  useEffect(() => {
+    setTabs((ts) => (ts.some((t) => t.model === modelKey && t.alg === projectionType)
+      ? ts : [...ts, { model: modelKey, alg: projectionType }]));
+  }, [modelKey, projectionType]);
   const [colorLayer, setColorLayer] = useState<ColorLayer>('category');
   const [metricK, setMetricK] = useState(initialMetricK);
   // Gamepad presentation walkthrough (PresentationRemote): while true, the
@@ -419,57 +431,100 @@ export default function App() {
     setShowZAxis(v);
   }, []);
 
-  return (
-    <div className="flex w-screen h-screen overflow-hidden bg-[#fcfcfc] font-serif antialiased select-none">
-      
-      {/* Left Sidebar Layout (Optics and general dashboard properties) */}
-      <SidebarLeft
-        modelName={semanticSpace?.meta?.model ?? '—'}
-        modelKey={modelKey}
-        onModelKeyChange={changeModel}
-        externals={externals}
-        onImportClick={() => setImportOpen(true)}
-        projectionType={projectionType}
-        onProjectionTypeChange={setProjectionType}
-        colorLayer={colorLayer}
-        onColorLayerChange={setColorLayer}
-        metricK={metricK}
-        kMax={semanticSpace?.meta?.K_slider_max ?? 20}
-        onMetricKChange={setMetricK}
-        probeEnabled={probeEnabled}
-        onProbeEnabledChange={setProbeEnabled}
-        perf={perf}
-        embeddingDim={semanticSpace?.meta?.embedding_dim ?? 0}
-        totalTokens={semanticSpace?.meta?.total_tokens ?? 0}
-        fps={fps}
-        coords={cameraCoords}
-        currentFilter={currentFilter}
-        onFilterChange={setCurrentFilter}
-        cameraMode={cameraMode}
-        onCameraModeChange={userCameraModeChange}
-        fov={fov}
-        onFovChange={setFov}
-        onApplyPreset={applyPreset}
-        showXAxis={showXAxis}
-        onShowXAxisChange={setShowXAxis}
-        showYAxis={showYAxis}
-        onShowYAxisChange={userShowYAxisChange}
-        showZAxis={showZAxis}
-        onShowZAxisChange={userShowZAxisChange}
-        showGridPlanes={showGridPlanes}
-        onShowGridPlanesChange={setShowGridPlanes}
-        showPlaneBackground={showPlaneBackground}
-        onShowPlaneBackgroundChange={setShowPlaneBackground}
-        mouseSensitivity={mouseSensitivity}
-        onMouseSensitivityChange={setMouseSensitivity}
-        showBottomHud={showBottomHud}
-        onShowBottomHudChange={setShowBottomHud}
-        status={status}
-      />
+  const tabLabel = (m: ModelKey, a: Algorithm) => {
+    const ext = externals.find((e) => e.key === m);
+    const alg = ext?.bookmarks.find((b) => b.id === a)?.label ?? ALG_TAB[a as string] ?? a;
+    return `${ext ? ext.name : m}-${alg}`;
+  };
+  const activeTabId = `${modelKey}|${projectionType}`;
+  const commandParts = [tabLabel(modelKey, projectionType), `K = ${metricK}`, `N = ${semanticSpace?.meta?.total_tokens ?? '…'}`];
 
-      {/* Main Viewport Column */}
-      <div className="flex-1 h-full relative bg-[#fcfcfc] overflow-hidden border-none p-0 flex flex-col">
-        {/* Three.js interactive canvas visualizer */}
+  return (
+    <>
+    <Workbench
+      commandParts={commandParts}
+      onImportClick={() => setImportOpen(true)}
+      onNewTab={() => {
+        // open the first projection of the current model that has no tab yet
+        const order: Algorithm[] = ['umap', 'tsne', 'tsne_p30', 'pca', 'isomap', 'pca_nc'];
+        const next = order.find((a) => !tabs.some((t) => t.model === modelKey && t.alg === a));
+        if (next) setProjectionType(next);
+      }}
+      tabs={tabs.map((t) => ({ id: `${t.model}|${t.alg}`, label: tabLabel(t.model, t.alg) }))}
+      activeTab={activeTabId}
+      onSelectTab={(id) => {
+        const [m, a] = id.split('|') as [ModelKey, Algorithm];
+        if (m !== modelKey) changeModel(m);
+        setProjectionType(a);
+      }}
+      onCloseTab={(id) => {
+        setTabs((ts) => {
+          const i = ts.findIndex((t) => `${t.model}|${t.alg}` === id);
+          const rest = ts.filter((_, k) => k !== i);
+          if (id === activeTabId && rest.length) {
+            const next = rest[Math.max(0, i - 1)];
+            if (next.model !== modelKey) changeModel(next.model);
+            setProjectionType(next.alg);
+          }
+          return rest.length ? rest : ts;
+        });
+      }}
+      left={
+      <SidebarLeft
+          modelName={semanticSpace?.meta?.model ?? 'n/a'}
+          modelKey={modelKey}
+          onModelKeyChange={changeModel}
+          externals={externals}
+          onImportClick={() => setImportOpen(true)}
+          projectionType={projectionType}
+          onProjectionTypeChange={setProjectionType}
+          colorLayer={colorLayer}
+          onColorLayerChange={setColorLayer}
+          metricK={metricK}
+          kMax={semanticSpace?.meta?.K_slider_max ?? 20}
+          onMetricKChange={setMetricK}
+          probeEnabled={probeEnabled}
+          onProbeEnabledChange={setProbeEnabled}
+          perf={perf}
+          embeddingDim={semanticSpace?.meta?.embedding_dim ?? 0}
+          totalTokens={semanticSpace?.meta?.total_tokens ?? 0}
+          fps={fps}
+          coords={cameraCoords}
+          currentFilter={currentFilter}
+          onFilterChange={setCurrentFilter}
+          cameraMode={cameraMode}
+          onCameraModeChange={userCameraModeChange}
+          fov={fov}
+          onFovChange={setFov}
+          onApplyPreset={applyPreset}
+          showXAxis={showXAxis}
+          onShowXAxisChange={setShowXAxis}
+          showYAxis={showYAxis}
+          onShowYAxisChange={userShowYAxisChange}
+          showZAxis={showZAxis}
+          onShowZAxisChange={userShowZAxisChange}
+          showGridPlanes={showGridPlanes}
+          onShowGridPlanesChange={setShowGridPlanes}
+          showPlaneBackground={showPlaneBackground}
+          onShowPlaneBackgroundChange={setShowPlaneBackground}
+          mouseSensitivity={mouseSensitivity}
+          onMouseSensitivityChange={setMouseSensitivity}
+          showBottomHud={showBottomHud}
+          onShowBottomHudChange={setShowBottomHud}
+          status={status}
+        />
+      }
+      right={
+      <SidebarRight
+        activeNode={activeNode}
+        nodes={semanticSpace?.nodes ?? null}
+        metricK={metricK}
+        probeEnabled={probeEnabled}
+        modelKey={modelKey}
+      />
+      }
+      editor={
+        <>
         {isReady && (
           <SpaceVisualizer
             colorLayer={colorLayer}
@@ -506,7 +561,17 @@ export default function App() {
           onPresentationModeChange={setPresentationMode}
         />
 
+
+        {showBottomHud && <BottomHUD />}
+        </>
+      }
+      bottomTabs={[
+        {
+          id: 'metrics',
+          label: 'Co-ranking metrics',
+          content: (
         <MetricsPanel
+          docked
           meta={semanticSpace?.meta ?? null}
           metricK={metricK}
           colorLayer={colorLayer}
@@ -514,22 +579,11 @@ export default function App() {
           error={loadError}
           loading={status === 'LOADING'}
         />
-
-        {/* Floating keys HUD indicators */}
-        {showBottomHud && <BottomHUD />}
-      </div>
-
-      {/* Right Sidebar Layout (Semantic nearest neighbors calculations inspector) */}
-      <SidebarRight
-        activeNode={activeNode}
-        nodes={semanticSpace?.nodes ?? null}
-        metricK={metricK}
-        probeEnabled={probeEnabled}
-        modelKey={modelKey}
-      />
-
-      {importOpen && <ImportDialog onClose={() => setImportOpen(false)} onImported={handleImported} />}
-      
-    </div>
+          ),
+        },
+      ]}
+    />
+    {importOpen && <ImportDialog onClose={() => setImportOpen(false)} onImported={handleImported} />}
+    </>
   );
 }

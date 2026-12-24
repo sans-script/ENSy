@@ -16,17 +16,20 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from pathlib import Path
 
 from PIL import Image
 from playwright.sync_api import Page, sync_playwright
 
-# Every figure is 16:9. 3D views: the window is sized so the area between the
-# 320 px and 340 px sidebars is exactly 1600 x 900. Whole-window figures use a
-# 1600 x 900 window. Narrow interface panels are centred on a 16:9 canvas.
-VIEWPORT = {"width": 320 + 1600 + 340, "height": 900}
+# Every figure is 16:9. 3D views are clipped to the editor area of the
+# workbench ([data-region="viewport"]), about 1600 x 900 with the default panel
+# sizes. Whole-window figures use a 1600 x 900 window. Narrow interface panels
+# are centred on a 16:9 canvas.
+# Window large enough that the editor area (the 3D viewport) is about 1600 x 900
+# with the workbench chrome (title bar, activity bar, side bars, tabs, panel).
+VIEWPORT = {"width": 48 + 320 + 7 + 1600 + 7 + 340, "height": 38 + 32 + 900 + 7 + 200}
 WINDOW_16_9 = {"width": 1600, "height": 900}
-VIEWPORT_CLIP = {"x": 320, "y": 0, "width": 1600, "height": 900}
 APPROACH_MS = 1000  # forward flight after the isometric preset (14 units/s along the aim)
 DEVICE_SCALE = 2  # screenshots at 2x pixel density
 BASE_SETTINGS = {
@@ -34,8 +37,7 @@ BASE_SETTINGS = {
     "probeEnabled": False, "currentFilter": "all", "metricK": 10,
     "showBottomHud": True, "cameraMode": "perspective", "fov": 30,
 }
-MODEL_NAMES = {"qwen": "Qwen 2.5 0.5B-Instruct", "gemma2": "Gemma 2 2B",
-               "gpt2": "GPT-2", "bert": "BERT base uncased"}
+MODEL_NAMES = {"gpt2": "GPT-2", "qwen": "Qwen 2.5 0.5B", "gemma": "Gemma 2B", "olmo": "OLMo 1B", "smollm2": "SmolLM2 360M", "bloom": "BLOOM 560M"}
 ALGO_NAMES = {"pca": "PCA (centered)", "tsne": "t-SNE (perplexity 5)",
               "tsne_p30": "t-SNE (perplexity 30)", "umap": "UMAP", "isomap": "Isomap"}
 
@@ -137,7 +139,8 @@ class Tour:
     def view(self, name: str) -> Path:
         """The 3D viewport only (between the two sidebars)."""
         path = self.out / f"{name}.png"
-        self.page.screenshot(path=str(path), clip=VIEWPORT_CLIP)
+        box = self.page.locator('[data-region="viewport"]').bounding_box()
+        self.page.screenshot(path=str(path), clip=box)
         print("  ", path.name)
         return path
 
@@ -174,7 +177,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--base-url", default="http://127.0.0.1:3000/")
     ap.add_argument("--out", type=Path, default=Path(__file__).resolve().parent / "screenshots")
-    ap.add_argument("--channel", default="msedge", help="browser channel ('' for bundled Chromium)")
+    ap.add_argument("--channel", default="msedge" if os.name == "nt" else "",
+                    help="browser channel ('' for bundled Chromium; default: Edge on Windows)")
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
 
@@ -198,7 +202,7 @@ def main():
         clean = dict(probeEnabled=False, showBottomHud=False, showGridPlanes=False, showPlaneBackground=False)
 
         print("[2] the five projections of one model (same camera)")
-        t.open(modelKey="gemma2", projectionType="pca", **clean)
+        t.open(modelKey="gemma", projectionType="pca", **clean)
         for algo in ALGO_NAMES:
             t.choose("Projection", algo)
             t.wait_for_data()
@@ -206,7 +210,7 @@ def main():
             t.approach(APPROACH_MS)
             t.view(f"fig02_{algo}")
 
-        print("[3] the same algorithm across the four models")
+        print("[3] the same algorithm across the six models")
         t.open(modelKey="qwen", projectionType="umap", **clean)
         for model in MODEL_NAMES:
             t.choose("Model", model)
@@ -226,7 +230,7 @@ def main():
         t.view("fig05_behaviour_k20")
 
         print("[5] neighbourhood probing after flying towards a token")
-        t.open(modelKey="bert", projectionType="umap", **{**clean, "probeEnabled": True})
+        t.open(modelKey="bloom", projectionType="umap", **{**clean, "probeEnabled": True})
         t.preset("Isometric")
         t.approach(APPROACH_MS)
         t.pin("wanted")  # a verb in the visible cluster; the pin holds while the reticle is empty
@@ -237,11 +241,11 @@ def main():
         # span the full text width of the manuscript
         hi = browser.new_page(viewport=VIEWPORT, device_scale_factor=4)
         th = Tour(hi, args.base_url, args.out)
+        # the bottom panel at its largest, so the whole metrics card is visible
+        hi.goto(args.base_url.rstrip("/") + "/api/health")
+        hi.evaluate("localStorage.setItem('ensy.workbench.v1', JSON.stringify({sizes: {bottom: 480}}))")
         th.open(modelKey="gpt2", projectionType="isomap")
-        # on a white page the card's hard drop shadow reads as a stray border, and the
-        # translucent card would let the scene show through
-        hi.add_style_tag(content=r"div.absolute.bottom-\[16px\].right-\[16px\]{box-shadow:none !important;background:#ffffff !important}")
-        th.panel("fig08_metrics_panel", "div.absolute.bottom-\\[16px\\].right-\\[16px\\]", scale=4)
+        th.panel("fig08_metrics_panel", "[data-region=\"metrics\"]", scale=4)
         hi.close()
 
         print("[7] camera modes")

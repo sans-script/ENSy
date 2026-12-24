@@ -1,17 +1,18 @@
 # ─── Backend & ML Runtime ────────────────────────────────────
 fastapi==0.115.8
 uvicorn==0.34.0
-torch==2.6.0
-transformers==4.49.0
-accelerate==1.4.0
+torch==2.16.0
+transformers==5.27.1
 scikit-learn==1.6.1
 umap-learn==0.5.7
 numpy==2.1.3
 scipy==1.15.2
-nltk==3.9.1
-huggingface_hub==0.36.2
+nltk==3.10.4
+wordfreq==3.1.1
+huggingface_hub==2.8.0
 safetensors==0.8.0
-tokenizers==0.21.4
+requests==2.34.2  # HTTP Range extraction (ensy/models.py); no longer pulled in by huggingface_hub 2
+tokenizers==0.23.3
 # Transitive dependencies of umap-learn / scikit-learn, pinned to the versions of
 # the canonical October 2026 run: unpinned, they changed between CI runs
 # (pynndescent 0.6.0 -> 0.8.2, numba 0.68.0 -> 0.68.1) and UMAP with them.
@@ -22,12 +23,12 @@ threadpoolctl==3.7.0
 joblib==1.6.0
 
 # ─── Testing & Quality Assurance ─────────────────────────────
-pytest==8.3.5
-pytest-playwright==0.5.2
-pytest-asyncio==0.24.0
+pytest==9.2.0
+pytest-playwright==0.10.0
+pytest-asyncio==1.5.0
 httpx==0.28.1  # FastAPI TestClient (tests/test_interop_api.py)
 playwright==1.48.0
-Pillow==11.0.0
+Pillow==13.0.0
 pixelmatch==0.3.0
 # ─── Documentation ───────────────────────────────────────────
 # docs/build_pdf.py downloads Tectonic (LaTeX) into .tools/ on first use;

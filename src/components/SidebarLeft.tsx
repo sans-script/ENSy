@@ -1,5 +1,5 @@
 import React from 'react';
-import { Sliders } from 'lucide-react';
+import { IconControls } from './icons';
 import { Algorithm, ColorLayer, ExternalDataset, ModelKey } from '../types';
 import type { PerfSample } from './SpaceVisualizer';
 import { Dropdown } from './Dropdown';
@@ -96,7 +96,7 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({
   status,
 }) => {
   return (
-    <aside className="w-[320px] h-full border-r border-[#111111] bg-[#fcfcfc] flex flex-col p-[18px] overflow-y-auto shrink-0 select-none font-sans text-[#111111]">
+    <aside className="w-full h-full bg-[#fcfcfc] flex flex-col p-[18px] overflow-y-auto shrink-0 select-none font-sans text-[#111111]">
       <div className="flex flex-col gap-[14px]">
         {/* Manifold Properties Section */}
         <div>
@@ -144,16 +144,16 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({
 
             <div className="text-[13px] flex justify-between items-center">
               <span className="font-serif">Refresh Rate</span>
-              <span className="font-times-numbers text-[14px] font-semibold text-black">{fps > 0 ? fps.toFixed(1) : '—'}</span>
+              <span className="font-times-numbers text-[14px] font-semibold text-black">{fps > 0 ? fps.toFixed(1) : 'n/a'}</span>
             </div>
 
-            {/* Engineering profiling (plan 8.4) — not a scientific result */}
+            {/* Engineering profiling (plan 8.4) (not a scientific result) */}
             {[
-              ['Frame Time', perf ? `${perf.frameTimeMs.toFixed(2)} ms` : '—'],
-              ['Reticle Loop', perf ? `${perf.selectionLoopMs.toFixed(3)} ms` : '—'],
-              ['Draw Calls', perf ? String(perf.drawCalls) : '—'],
-              ['Geometries', perf ? String(perf.geometries) : '—'],
-              ['Rendered Labels', perf ? String(perf.visibleLabels) : '—'],
+              ['Frame Time', perf ? `${perf.frameTimeMs.toFixed(2)} ms` : 'n/a'],
+              ['Reticle Loop', perf ? `${perf.selectionLoopMs.toFixed(3)} ms` : 'n/a'],
+              ['Draw Calls', perf ? String(perf.drawCalls) : 'n/a'],
+              ['Geometries', perf ? String(perf.geometries) : 'n/a'],
+              ['Rendered Labels', perf ? String(perf.visibleLabels) : 'n/a'],
             ].map(([label, value]) => (
               <div key={label} className="text-[13px] flex justify-between items-center">
                 <span className="font-serif">{label}</span>
@@ -196,14 +196,16 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({
               value={modelKey}
               onChange={onModelKeyChange}
               options={[
-                { value: 'qwen', label: 'Qwen 2.5 0.5B-Instruct', text: 'Qwen 2.5 0.5B-Instruct' },
-                { value: 'gemma2', label: 'Gemma 2 2B', text: 'Gemma 2 2B — google/gemma-2-2b' },
-                { value: 'gpt2', label: 'GPT-2 (124M)', text: 'GPT-2 124M — openai-community/gpt2' },
-                { value: 'bert', label: 'BERT base uncased', text: 'BERT base uncased' },
+                { value: 'gpt2', label: 'GPT-2 (124M)', text: 'GPT-2 124M (OpenAI): openai-community/gpt2' },
+                { value: 'qwen', label: 'Qwen 2.5 0.5B', text: 'Qwen 2.5 0.5B base (Alibaba): Qwen/Qwen2.5-0.5B' },
+                { value: 'gemma', label: 'Gemma 2B', text: 'Gemma 2B v1 (Google): google/gemma-2b' },
+                { value: 'olmo', label: 'OLMo 1B', text: 'OLMo 1B (AI2): allenai/OLMo-1B-hf' },
+                { value: 'smollm2', label: 'SmolLM2 360M', text: 'SmolLM2 360M (Hugging Face): HuggingFaceTB/SmolLM2-360M' },
+                { value: 'bloom', label: 'BLOOM 560M', text: 'BLOOM 560M (BigScience): bigscience/bloom-560m' },
                 ...externals.map((e) => ({
                   value: e.key,
                   label: `Imported: ${e.name}`,
-                  text: `Imported: ${e.name} — ${e.N} × ${e.dim}`,
+                  text: `Imported: ${e.name}: ${e.N} × ${e.dim}`,
                 })),
               ]}
             />
@@ -225,7 +227,7 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({
                 ...(externals.find((e) => e.key === modelKey)?.bookmarks ?? []).map((b) => ({
                   value: b.id,
                   label: `Bookmark: ${b.label}`,
-                  text: `Projector bookmark — ${b.label} (${b.kind}, ${b.dims}D, measured as given)`,
+                  text: `Projector bookmark: ${b.label} (${b.kind}, ${b.dims}D, measured as given)`,
                 })),
               ]}
             />
@@ -233,9 +235,9 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({
           <button
             type="button"
             onClick={onImportClick}
-            className="col-span-2 bg-white border border-[#111111] rounded-sm py-1.5 px-1 text-center cursor-pointer font-medium transition-all duration-75 text-[10px] text-[#111111] hover:bg-slate-50 shadow-[0_1.5px_0_0_#111111] active:translate-y-[1.5px] active:shadow-none"
+            className="col-span-2 flex items-center justify-center bg-white border border-[#111111] rounded-sm h-[29px] px-1 optical-center text-center cursor-pointer font-medium transition-all duration-75 text-[10px] text-[#111111] hover:bg-slate-50 shadow-[0_1.5px_0_0_#111111] active:translate-y-[1.5px] active:shadow-none"
           >
-            Import from TF Embedding Projector…
+            <span className="cap-box">Import from TF Embedding Projector…</span>
           </button>
           <div className="col-span-2 min-w-0">
             <span className="block text-xs font-bold text-[#111111] tracking-wide mb-1.5">Colour Layer:</span>
@@ -260,11 +262,11 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({
             type="button"
             onClick={() => onProbeEnabledChange(!probeEnabled)}
             aria-pressed={probeEnabled}
-            className={`col-span-2 flex items-center justify-center gap-1.5 bg-white border rounded-sm py-2 px-1 text-center cursor-pointer font-medium transition-all duration-75 text-[10px]
+            className={`col-span-2 flex items-center justify-center gap-1.5 bg-white border rounded-sm h-[33px] px-1 optical-center text-center cursor-pointer font-medium transition-all duration-75 text-[10px]
               ${probeEnabled ? 'bg-[#009E73]/10 border-[#009E73] text-[#007A5A] font-bold shadow-none translate-y-[1.5px]' : 'hover:bg-slate-50 shadow-[0_1.5px_0_0_#111111] translate-y-0 text-[#111111] border-[#111111]'}`}
           >
             <span className={`w-2 h-2 rounded-full ${probeEnabled ? 'bg-[#009E73]' : 'bg-slate-300'}`} />
-            Neighbourhood probing on reticle target
+            <span className="cap-box">Neighbourhood probing on reticle target</span>
           </button>
           <div className="col-span-2 min-w-0">
             <span className="block text-xs font-bold text-[#111111] tracking-wide mb-1.5">Quadrant Filter:</span>
@@ -332,7 +334,7 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({
           <div className="flex flex-col gap-1.5 mb-4">
             <div className="flex justify-between text-xs font-semibold text-[#111111]">
               <span className="flex items-center gap-1">
-                <Sliders className="w-3.5 h-3.5 text-[#111111]" />
+                <IconControls size={14} className="text-[#111111]" />
                 Field of View (FOV)
               </span>
               <span className="font-times-numbers font-bold text-black text-[14px]">{fov}</span>
@@ -359,30 +361,30 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({
               <button
                 type="button"
                 onClick={() => onApplyPreset('front')}
-                className="flex items-center justify-center gap-1.5 bg-white border border-[#111111] rounded-sm py-2 px-1 text-center cursor-pointer font-medium transition-all duration-75 text-[10px] text-[#111111] hover:bg-slate-50 shadow-[0_1.5px_0_0_#111111] active:translate-y-[1.5px] active:shadow-none"
+                className="flex items-center justify-center gap-1.5 bg-white border border-[#111111] rounded-sm h-[33px] px-1 optical-center text-center cursor-pointer font-medium transition-all duration-75 text-[10px] text-[#111111] hover:bg-slate-50 shadow-[0_1.5px_0_0_#111111] active:translate-y-[1.5px] active:shadow-none"
               >
-                Front (XY)
+                <span className="cap-box">Front (XY)</span>
               </button>
               <button
                 type="button"
                 onClick={() => onApplyPreset('top')}
-                className="flex items-center justify-center gap-1.5 bg-white border border-[#111111] rounded-sm py-2 px-1 text-center cursor-pointer font-medium transition-all duration-75 text-[10px] text-[#111111] hover:bg-slate-50 shadow-[0_1.5px_0_0_#111111] active:translate-y-[1.5px] active:shadow-none"
+                className="flex items-center justify-center gap-1.5 bg-white border border-[#111111] rounded-sm h-[33px] px-1 optical-center text-center cursor-pointer font-medium transition-all duration-75 text-[10px] text-[#111111] hover:bg-slate-50 shadow-[0_1.5px_0_0_#111111] active:translate-y-[1.5px] active:shadow-none"
               >
-                Top (XZ)
+                <span className="cap-box">Top (XZ)</span>
               </button>
               <button
                 type="button"
                 onClick={() => onApplyPreset('side')}
-                className="flex items-center justify-center gap-1.5 bg-white border border-[#111111] rounded-sm py-2 px-1 text-center cursor-pointer font-medium transition-all duration-75 text-[10px] text-[#111111] hover:bg-slate-50 shadow-[0_1.5px_0_0_#111111] active:translate-y-[1.5px] active:shadow-none"
+                className="flex items-center justify-center gap-1.5 bg-white border border-[#111111] rounded-sm h-[33px] px-1 optical-center text-center cursor-pointer font-medium transition-all duration-75 text-[10px] text-[#111111] hover:bg-slate-50 shadow-[0_1.5px_0_0_#111111] active:translate-y-[1.5px] active:shadow-none"
               >
-                Side (YZ)
+                <span className="cap-box">Side (YZ)</span>
               </button>
               <button
                 type="button"
                 onClick={() => onApplyPreset('iso')}
-                className="flex items-center justify-center gap-1.5 bg-white border border-[#111111] rounded-sm py-2 px-1 text-center cursor-pointer font-medium transition-all duration-75 text-[10px] text-[#111111] hover:bg-slate-50 shadow-[0_1.5px_0_0_#111111] active:translate-y-[1.5px] active:shadow-none"
+                className="flex items-center justify-center gap-1.5 bg-white border border-[#111111] rounded-sm h-[33px] px-1 optical-center text-center cursor-pointer font-medium transition-all duration-75 text-[10px] text-[#111111] hover:bg-slate-50 shadow-[0_1.5px_0_0_#111111] active:translate-y-[1.5px] active:shadow-none"
               >
-                Isometric
+                <span className="cap-box">Isometric</span>
               </button>
             </div>
           </div>
@@ -400,52 +402,52 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({
               <button
                 type="button"
                 onClick={() => onShowXAxisChange(!showXAxis)}
-                className={`flex items-center justify-center gap-1.5 bg-white border rounded-sm py-2 px-1 text-center cursor-pointer font-medium transition-all duration-75 text-[10px]
+                className={`flex items-center justify-center gap-1.5 bg-white border rounded-sm h-[33px] px-1 optical-center text-center cursor-pointer font-medium transition-all duration-75 text-[10px]
                   ${showXAxis ? 'bg-[#ff0000]/10 border-[#ff0000] text-[#cc0000] font-bold shadow-none translate-y-[1.5px]' : 'hover:bg-slate-50 shadow-[0_1.5px_0_0_#111111] translate-y-0 text-[#111111] border-[#111111]'}`}
               >
                 <span className={`w-2 h-2 rounded-full ${showXAxis ? 'bg-[#ff0000]' : 'bg-slate-300'}`} />
-                X Axis
+                <span className="cap-box">X Axis</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => onShowYAxisChange(!showYAxis)}
-                className={`flex items-center justify-center gap-1.5 bg-white border rounded-sm py-2 px-1 text-center cursor-pointer font-medium transition-all duration-75 text-[10px]
+                className={`flex items-center justify-center gap-1.5 bg-white border rounded-sm h-[33px] px-1 optical-center text-center cursor-pointer font-medium transition-all duration-75 text-[10px]
                   ${showYAxis ? 'bg-[#00ff00]/10 border-[#00bb00] text-[#008800] font-bold shadow-none translate-y-[1.5px]' : 'hover:bg-slate-50 shadow-[0_1.5px_0_0_#111111] translate-y-0 text-[#111111] border-[#111111]'}`}
               >
                 <span className={`w-2 h-2 rounded-full ${showYAxis ? 'bg-[#00bb00]' : 'bg-slate-300'}`} />
-                Y Axis
+                <span className="cap-box">Y Axis</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => onShowZAxisChange(!showZAxis)}
-                className={`flex items-center justify-center gap-1.5 bg-white border rounded-sm py-2 px-1 text-center cursor-pointer font-medium transition-all duration-75 text-[10px]
+                className={`flex items-center justify-center gap-1.5 bg-white border rounded-sm h-[33px] px-1 optical-center text-center cursor-pointer font-medium transition-all duration-75 text-[10px]
                   ${showZAxis ? 'bg-[#0000ff]/10 border-[#0000ff] text-[#0000cc] font-bold shadow-none translate-y-[1.5px]' : 'hover:bg-slate-50 shadow-[0_1.5px_0_0_#111111] translate-y-0 text-[#111111] border-[#111111]'}`}
               >
                 <span className={`w-2 h-2 rounded-full ${showZAxis ? 'bg-[#0000ff]' : 'bg-slate-300'}`} />
-                Z Axis
+                <span className="cap-box">Z Axis</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => onShowGridPlanesChange(!showGridPlanes)}
-                className={`flex items-center justify-center gap-1.5 bg-white border rounded-sm py-2 px-1 text-center cursor-pointer font-medium transition-all duration-75 text-[10px]
+                className={`flex items-center justify-center gap-1.5 bg-white border rounded-sm h-[33px] px-1 optical-center text-center cursor-pointer font-medium transition-all duration-75 text-[10px]
                   ${showGridPlanes ? 'bg-[#111111]/15 border-[#111111] text-[#111111] font-bold shadow-none translate-y-[1.5px]' : 'hover:bg-slate-50 shadow-[0_1.5px_0_0_#111111] translate-y-0 text-[#111111] border-[#111111]'}`}
               >
                 <span className={`w-2 h-2 rounded-full ${showGridPlanes ? 'bg-[#111111]' : 'bg-slate-300'}`} />
-                Planes Grid
+                <span className="cap-box">Planes Grid</span>
               </button>
             </div>
 
             <button
                 type="button"
                 onClick={() => onShowPlaneBackgroundChange(!showPlaneBackground)}
-                className={`flex items-center justify-center gap-1.5 bg-white border rounded-sm py-2 px-1 text-center cursor-pointer font-medium transition-all duration-75 text-[10px] w-full
+                className={`flex items-center justify-center gap-1.5 bg-white border rounded-sm h-[33px] px-1 optical-center text-center cursor-pointer font-medium transition-all duration-75 text-[10px] w-full
                   ${showPlaneBackground ? 'bg-[#111111]/15 border-[#111111] text-[#111111] font-bold shadow-none translate-y-[1.5px]' : 'hover:bg-slate-50 shadow-[0_1.5px_0_0_#111111] translate-y-0 text-[#111111] border-[#111111]'}`}
               >
                 <span className={`w-2 h-2 rounded-full ${showPlaneBackground ? 'bg-[#111111]' : 'bg-slate-300'}`} />
-                Planes Background
+                <span className="cap-box">Planes Background</span>
             </button>
 
           <div className="pt-2 border-t border-dashed border-[#cccccc]">
@@ -479,11 +481,11 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({
             <button
                 type="button"
                 onClick={() => onShowBottomHudChange(!showBottomHud)}
-                className={`flex items-center justify-center gap-1.5 bg-white border rounded-sm py-2 px-1 text-center cursor-pointer font-medium transition-all duration-75 text-[10px] w-full
+                className={`flex items-center justify-center gap-1.5 bg-white border rounded-sm h-[33px] px-1 optical-center text-center cursor-pointer font-medium transition-all duration-75 text-[10px] w-full
                   ${showBottomHud ? 'bg-[#111111]/15 border-[#111111] text-[#111111] font-bold shadow-none translate-y-[1.5px]' : 'hover:bg-slate-50 shadow-[0_1.5px_0_0_#111111] translate-y-0 text-[#111111] border-[#111111]'}`}
               >
                 <span className={`w-2 h-2 rounded-full ${showBottomHud ? 'bg-[#111111]' : 'bg-slate-300'}`} />
-                Bottom HUD (Press H)
+                <span className="cap-box">Bottom HUD (Press H)</span>
             </button>
           </div>
           </div>

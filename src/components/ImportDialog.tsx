@@ -85,7 +85,7 @@ export const ImportDialog: React.FC<ImportDialogProps> = ({ onClose, onImported 
 
         <div className="flex flex-col gap-2.5 text-[12px]">
           <label className="flex flex-col gap-1">
-            <span className="font-bold">Vectors (TSV) — required</span>
+            <span className="font-bold">Vectors (TSV): required</span>
             <input type="file" accept=".tsv,.txt" className={FILE_INPUT} onChange={(e) => setVectors(e.target.files?.[0] ?? null)} />
           </label>
           <label className="flex flex-col gap-1">

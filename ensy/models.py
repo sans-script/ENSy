@@ -3,8 +3,7 @@
 Only the input embedding matrix is read -- no forward pass. The tensor is read
 straight from the checkpoint's safetensors file -- by default only the needed
 rows, via HTTP Range requests -- and is the same tensor that
-``model.get_input_embeddings().weight`` returns (verified for Qwen/BERT in
-tests/test_models.py) without materialising the whole model in RAM.
+``model.get_input_embeddings().weight`` returns (verified in tests/test_models.py) without materialising the whole model in RAM.
 """
 from __future__ import annotations
 
@@ -23,34 +22,46 @@ import numpy as np
 class ModelSpec:
     key: str
     hf_id: str
-    family: str  # "decoder" | "encoder"
-    # Surface form looked up in the tokenizer. Byte-level BPE (Qwen) and
-    # SentencePiece (Gemma) distinguish "run" (word-internal / text-initial)
-    # from " run" (word-initial in running text); the latter is the lexical
-    # word token. WordPiece (BERT) has no such distinction for whole words.
+    family: str  # "decoder" for every model of the study (causal LM); kept in the records
+    # Surface form looked up in the tokenizer. Byte-level BPE and SentencePiece
+    # distinguish "run" (word-internal / text-initial) from " run" (word-initial
+    # in running text); the latter is the lexical word token. True for all six.
     space_prefix: bool
     embedding_key_suffixes: tuple[str, ...]
     gated: bool = False
 
 
+# Six causal Transformers from six labs, each pre-trained from scratch by
+# next-token prediction, base checkpoints (no instruction tuning, no
+# distillation), input matrix tied to the output layer (docs/CONTINUE.md).
+# All tokenizers mark a word-initial token by its leading space, so the
+# lexical word token is " " + word in every model.
 MODELS: dict[str, ModelSpec] = {
-    "qwen": ModelSpec(
-        "qwen", "Qwen/Qwen2.5-0.5B-Instruct", "decoder", True,
-        ("embed_tokens.weight",),
-    ),
-    # GPT-2 (OpenAI, 2019): an earlier generation with a different corpus
-    # (WebText) and training recipe; byte-level BPE like Qwen.
     "gpt2": ModelSpec(
         "gpt2", "openai-community/gpt2", "decoder", True,
         ("wte.weight",),
     ),
-    "gemma2": ModelSpec(
-        "gemma2", "google/gemma-2-2b", "decoder", True,
+    "qwen": ModelSpec(
+        "qwen", "Qwen/Qwen2.5-0.5B", "decoder", True,
+        ("embed_tokens.weight",),
+    ),
+    "gemma": ModelSpec(
+        "gemma", "google/gemma-2b", "decoder", True,
         ("embed_tokens.weight",), gated=True,
     ),
-    "bert": ModelSpec(
-        "bert", "bert-base-uncased", "encoder", False,
-        ("embeddings.word_embeddings.weight",),
+    "olmo": ModelSpec(
+        "olmo", "allenai/OLMo-1B-hf", "decoder", True,
+        ("embed_tokens.weight",),
+    ),
+    "smollm2": ModelSpec(
+        "smollm2", "HuggingFaceTB/SmolLM2-360M", "decoder", True,
+        ("embed_tokens.weight",),
+    ),
+    # BLOOM applies a LayerNorm right after the embedding layer; the rows read
+    # here are the table before it, as for every other model.
+    "bloom": ModelSpec(
+        "bloom", "bigscience/bloom-560m", "decoder", True,
+        ("word_embeddings.weight",),
     ),
 }
 
@@ -86,8 +97,9 @@ def config_facts(key: str, revision: str | None = None) -> dict | None:
         cfg = json.loads(Path(path).read_text(encoding="utf-8"))
     except Exception:
         return None
-    width = cfg.get("hidden_size", cfg.get("n_embd"))
-    # GPT-2's config has no tie_word_embeddings key; transformers' default is True.
+    width = cfg.get("hidden_size", cfg.get("n_embd", cfg.get("n_embed")))
+    # GPT-2's and BLOOM's configs have no tie_word_embeddings key; transformers'
+    # default is True (tests/test_models.py::test_input_matrix_is_tied).
     tied = cfg.get("tie_word_embeddings", True)
     return {"tie_word_embeddings": bool(tied), "tie_word_embeddings_explicit": "tie_word_embeddings" in cfg,
             "vocab_size": cfg.get("vocab_size"), "hidden_size": width,
@@ -156,17 +168,23 @@ def _ranged_get(session, url: str, start: int, end: int) -> bytes:
     token = hf_token()
     if token:
         headers["Authorization"] = f"Bearer {token}"
-    for attempt in range(4):
+    attempts = 8
+    for attempt in range(attempts):
         try:
             r = session.get(url, headers=headers, timeout=60)
             if r.status_code == 206 and len(r.content) == end - start + 1:
                 return r.content
+            if r.status_code == 429:  # rate limited: wait as the Hub asks, then retry
+                wait = float(r.headers.get("Retry-After", 0) or 0)
+                time.sleep(min(max(wait, 2 ** attempt), 120))
+                continue
             r.raise_for_status()
             raise IOError(f"server ignored Range (HTTP {r.status_code})")
         except Exception:
-            if attempt == 3:
+            if attempt == attempts - 1:
                 raise
-            time.sleep(2 ** attempt)
+            time.sleep(min(2 ** attempt, 60))
+    raise IOError(f"rate limited after {attempts} attempts: {url}")
 
 
 def _safetensors_header(key: str, fname: str, revision: str | None, session) -> dict:
@@ -262,6 +280,9 @@ class EmbeddingCache:
         """disk_dir: optional folder that keeps the extracted raw rows between runs
         (one .npy per model revision and token-id list); None keeps memory only."""
         self._store: dict[tuple, np.ndarray] = {}
+        # ENSY_EMBEDDING_CACHE: default folder (CI extracts the rows once and
+        # shares them between jobs, which also avoids the Hub's rate limit)
+        disk_dir = disk_dir or os.environ.get("ENSY_EMBEDDING_CACHE")
         self._disk = Path(disk_dir) if disk_dir else None
 
     def _disk_path(self, key: str, ids: list, revision: str | None) -> Path | None:

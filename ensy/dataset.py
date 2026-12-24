@@ -5,7 +5,7 @@ Source: the free PTB sample distributed with NLTK (WSJ section: 199 files,
 available, point ``ptb_tagged_words`` at it and rebuild -- everything else is
 unchanged and the dataset hash will reflect the new source.
 
-Run:  python -m ensy.dataset [--models qwen,gemma2,gpt2,bert] [--out data/dataset.json]
+Run:  python -m ensy.dataset [--models gpt2,qwen,gemma,olmo,smollm2,bloom] [--out data/dataset.json]
 """
 from __future__ import annotations
 
@@ -22,7 +22,8 @@ from . import models as M
 CATEGORIES = ("content_noun", "content_verb", "function_word")
 
 # PTB tag -> reference partition. Proper nouns (NNP/NNPS) are excluded because
-# the lower-casing needed for BERT-uncased would merge them with common words.
+# lower-casing (kept from the first model set, which had an uncased model, so
+# the dataset rules stay fixed) would merge them with common words.
 TAG_TO_CATEGORY = {
     "NN": "content_noun", "NNS": "content_noun",
     "VB": "content_verb", "VBD": "content_verb", "VBG": "content_verb",

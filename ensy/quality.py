@@ -157,13 +157,17 @@ def local_density(X_high: np.ndarray, Y_low: np.ndarray, Ks) -> list[dict]:
 
 # ── category structure and hubs (same definitions in every space) ──────────
 
-def knn_purity(D: np.ndarray, labels: np.ndarray, K: int = 10) -> float:
+def knn_purity(D: np.ndarray, labels: np.ndarray, K: int = 10, exclude: np.ndarray | None = None) -> float:
     """Neighbourhood hit: mean fraction of each point's K nearest neighbours
     that share its category (ESPADOTO et al., 2021). Chance is sum_c p_c^2
     (1/3 for three balanced categories). Local and scale-free, so it can be
-    compared between the original space and a projection."""
+    compared between the original space and a projection. ``exclude`` (N x N,
+    boolean) removes pairs from the candidate neighbours, e.g. inflections of
+    the same lemma (ensy/lexical.py); the K nearest remaining points are used."""
     D = np.asarray(D, dtype=np.float64).copy()
     np.fill_diagonal(D, np.inf)
+    if exclude is not None:
+        D[np.asarray(exclude, dtype=bool)] = np.inf
     nn = np.argsort(D, axis=1, kind="stable")[:, :K]
     labels = np.asarray(labels)
     return float((labels[nn] == labels[:, None]).mean())

@@ -1,389 +1,482 @@
-# Relatório de auditoria e consolidação: ENSy v2.2.0
+# Audit and consolidation report: ENSy v2.2.0 to v2.3.0
 
-Auditoria técnica, científica e documental feita em 22 de dezembro de 2026, na
-branch `dev`. Compara o projeto com o **documento de escopo aprovado**
+> Sections 1 to 10 record the audit of 22 and 23 December 2026 as it was carried
+> out, on earlier model sets (four, then six models including encoders). The
+> change to the current set of six tied causal Transformers and the closing
+> state are in section 12.
+
+Technical, scientific and documentation audit carried out on 22 December 2026, on the
+`dev` branch. It compares the project with the **approved scope document**
 ("Geometric Analysis of Embedding Spaces Through Dimensionality Reduction"),
-com o plano de implementação v2.1.2/v2.1.3 (`docs/notes/`) e com o próprio
-código.
+with the v2.1.2/v2.1.3 implementation plan (`docs/notes/`) and with the
+code itself.
 
-Convenção de estado: **OK** = implementado e verificado; **CORRIGIDO** = havia
-defeito, corrigido nesta etapa; **NOVO** = faltava, implementado nesta etapa;
-**PENDENTE** = depende de algo fora do nosso controle (hardware, login), com o
-motivo declarado.
+Status convention: **OK** = implemented and verified; **FIXED** = there was a
+defect, fixed in this stage; **NEW** = it was missing, implemented in this stage;
+**PENDING** = depends on something outside our control (hardware, login), with the
+reason stated.
 
 ---
 
-## 1. Resumo
+## 1. Summary
 
-| Área | Situação antes | O que mudou |
+| Area | Situation before | What changed |
 |---|---|---|
-| Objetivos do escopo | 3 das 4 métricas do quadro de avaliação (escopo, 5.3) **não existiam**: Davies-Bouldin, densidade local, estrutura global (stress / correlação de distâncias). Sem elas, a parte H3 da hipótese não era testável | Implementadas em `ensy/quality.py`, com testes, na API, no painel, nos resultados e no artigo |
-| Hipótese do escopo | Ausente do artigo | Declarada (H1–H3), com o critério de cada parte fixado no protocolo, e discutida contra os dados |
-| Discussão teórica (escopo, 6.1) | Ausente do artigo | Seção teórica sobre espaços de Hilbert reais e complexos, com as 5 fontes do escopo verificadas |
-| Lentidão do visualizador | O `App` re-renderizava a árvore React inteira a cada frame; rótulos redesenhados como texto a cada frame; shaders recompilados ao voar | 3 correções; ~6× mais quadros e layout 5–9× menor na mesma máquina (seção 6) |
-| Gamepad (DualShock 4) | Controle parado travava o teclado; sem tratamento de mapeamento não padrão; um único controle lido sem critério | Módulo `src/gamepad.ts`; 16/16 verificações com controle simulado; testes físicos USB/BT pendentes |
-| Reprodutibilidade | O CI "canônico" usava `ubuntu-latest` e dependências transitivas soltas; uma reexecução em dezembro deu t-SNE/UMAP diferentes em até 0,05 | Imagem, Python e dependências transitivas fixados; CPU e kernels BLAS registrados em cada resultado |
-| README | Desatualizado (3 modelos, tabela de status dizendo "pendente" para tudo que já existia, links quebrados, `T` "planejado") | Reescrito por inteiro como documentação técnica; GIF e figuras comparativas |
-| Artigo (LaTeX) | Coerente no essencial; faltavam as métricas, a hipótese, a seção teórica e o controle por gamepad; uma afirmação frágil; erro de digitação na forma " run" | Revisado (seção 5) |
+| Scope objectives | 3 of the 4 metrics of the evaluation framework (scope, 5.3) **did not exist**: Davies-Bouldin, local density, global structure (stress / distance correlation). Without them, part H3 of the hypothesis was not testable | Implemented in `ensy/quality.py`, with tests, in the API, in the panel, in the results and in the paper |
+| Scope hypothesis | Absent from the paper | Stated (H1–H3), with the criterion for each part fixed in the protocol, and discussed against the data |
+| Theoretical discussion (scope, 6.1) | Absent from the paper | Theoretical section on real and complex Hilbert spaces, with the 5 scope sources verified |
+| Viewer slowness | `App` re-rendered the entire React tree every frame; labels redrawn as text every frame; shaders recompiled while flying | 3 fixes; ~6× more frames and 5–9× less layout on the same machine (section 6) |
+| Gamepad (DualShock 4) | An idle controller locked the keyboard; no handling of non-standard mapping; a single controller read without a criterion | Module `src/gamepad.ts`; 16/16 checks with a simulated controller; physical USB/BT tests pending |
+| Reproducibility | The "canonical" CI used `ubuntu-latest` and loose transitive dependencies; a rerun in December gave t-SNE/UMAP differing by up to 0.05 | Image, Python and transitive dependencies pinned; CPU and BLAS kernels recorded in each result |
+| README | Outdated (3 models, status table saying "pending" for everything that already existed, broken links, `T` "planned") | Entirely rewritten as technical documentation; GIF and comparative figures |
+| Paper (LaTeX) | Coherent in essence; it lacked the metrics, the hypothesis, the theoretical section and the gamepad control; one fragile claim; typo in the form " run" | Revised (section 5) |
 
 ---
 
-## 2. Objetivos revisados e matriz de rastreabilidade
+## 2. Revised objectives and traceability matrix
 
-Objetivo geral (escopo, 1.5): analisar quantitativa e qualitativamente como as
-principais técnicas de projeção influenciam a interpretação geométrica de
-espaços semânticos de modelos de linguagem.
+General objective (scope, 1.5): analyse quantitatively and qualitatively how the
+main projection techniques influence the geometric interpretation of
+semantic spaces of language models.
 
-| Objetivo / requisito | Funcionalidade | Algoritmo ou procedimento | Implementação | Estado | Critério de verificação |
+| Objective / requirement | Functionality | Algorithm or procedure | Implementation | Status | Verification criterion |
 |---|---|---|---|---|---|
-| **O1** Plataforma de visual analytics (escopo: "Semantic Manifold Vector Visualizer"; hoje ENSy) | Visualizador 3D, camadas de cor, inspetor, links profundos | WebGL, uma `BufferGeometry`, seleção por retículo | `src/App.tsx`, `src/components/SpaceVisualizer.tsx`, `SidebarLeft/Right.tsx` | OK; desempenho **CORRIGIDO** | TEST_PLAN OBJ-1, UI-1…UI-7 |
-| **O2** Comparar PCA, t-SNE, UMAP, Isomap por confiança e continuidade | Curvas M_T(K), M_C(K) para K = 1…50; painel; matriz 4 × 5 | Matriz de co-ranking (Lee & Verleysen, 2009); T&C (Venna & Kaski, 2001) | `ensy/coranking.py` (`metrics_from_q`), `ensy/experiment.py` | OK | AUT-1 (igual ao `sklearn.manifold.trustworthiness` a 1e-12); OBJ-2 |
-| **O3** Avaliar a preservação dos agrupamentos | Silhouette e Davies-Bouldin da partição de referência, no espaço original e em cada projeção | Rousseeuw (1987); Davies & Bouldin (1979) | `experiment.silhouette`, `quality.davies_bouldin` | Silhouette OK; DB **NOVO** | AUT-2 (`test_davies_bouldin_matches_definition`); OBJ-3 |
-| **O4** Diagnosticar falsos vizinhos e vizinhos ausentes | Probing (verde/vermelho/azul); mapa de comportamento B_NX,i | Conjuntos T_K, F_K, M_K; decomposição por ponto de B_NX | `coranking.neighbourhood_probe`, `coranking.local_b_nx`, camadas em `SpaceVisualizer` | OK | AUT-1 (média de B_NX,i = B_NX a 1e-12); OBJ-4 |
-| R1a Vizinhança | idem O2 | idem | idem | OK | idem |
-| R1b Separação de clusters | idem O3 | idem | idem | **NOVO** (DB) | idem |
-| R1c Densidade local (escopo: "Local Density Estimation", UMAP) | r_dens(K) por projeção | Raio local de Narayan, Berger & Cho (2021), pesos uniformes nos K vizinhos; correlação de Pearson dos logaritmos | `quality.local_radius`, `quality.local_density` | **NOVO** | AUT-2 (`test_density_*`) |
-| R1d Estrutura global (escopo: "Stress / correlação de distâncias", Isomap, PCA) | SNS e ρ_D por projeção | Stress normalizado por escala (Smelser, Miller & Kobourov, 2024); Spearman das distâncias (ZADU) | `quality.scale_normalised_stress`, `quality.global_structure` | **NOVO** | AUT-2 (`test_optimal_alpha_*`, `test_isometry_is_perfect`) |
-| R2 Isomap: filtrar componentes desconexas | Só a componente gigante é projetada; palavras removidas listadas | Tenenbaum et al. (2000), nota 19 | `projection.project` (ramo `isomap`) | OK; mensagem da interface **CORRIGIDA** (dizia que o scikit-learn "ligava" componentes) | `test_isomap_keeps_only_giant_component` |
-| R3 Protocolo reprodutível | Dataset com hash, revisões fixadas, parâmetros explícitos, sementes, CI | n/a | `ensy/dataset.py`, `projection.PARAMS`, `.github/workflows/experiment.yml` | **CORRIGIDO** (fixação do runner e das dependências transitivas) | AUT-8; seção 4 |
-| Hipótese H1–H3 | n/a | Critérios fixados no protocolo do artigo | `docs/DOCS.tex`, `docs/check_claims.py` | **NOVO** | `check_claims.py` |
-| Controle por gamepad (requisito de interação do projeto) | Voo e modo apresentação | API Gamepad, layout padrão W3C | `src/gamepad.ts`, `SpaceVisualizer`, `PresentationRemote` | **CORRIGIDO**; físico **PENDENTE** | `docs/check_gamepad.py`; TEST_PLAN GP-1…GP-13 |
+| **O1** Visual analytics platform (scope: "Semantic Manifold Vector Visualizer"; today ENSy) | 3D viewer, colour layers, inspector, deep links | WebGL, one `BufferGeometry`, reticle selection | `src/App.tsx`, `src/components/SpaceVisualizer.tsx`, `SidebarLeft/Right.tsx` | OK; performance **FIXED** | TEST_PLAN OBJ-1, UI-1…UI-7 |
+| **O2** Compare PCA, t-SNE, UMAP, Isomap by trustworthiness and continuity | Curves M_T(K), M_C(K) for K = 1…50; panel; 4 × 5 matrix | Co-ranking matrix (Lee & Verleysen, 2009); T&C (Venna & Kaski, 2001) | `ensy/coranking.py` (`metrics_from_q`), `ensy/experiment.py` | OK | AUT-1 (equal to `sklearn.manifold.trustworthiness` to 1e-12); OBJ-2 |
+| **O3** Evaluate the preservation of groupings | Silhouette and Davies-Bouldin of the reference partition, in the original space and in each projection | Rousseeuw (1987); Davies & Bouldin (1979) | `experiment.silhouette`, `quality.davies_bouldin` | Silhouette OK; DB **NEW** | AUT-2 (`test_davies_bouldin_matches_definition`); OBJ-3 |
+| **O4** Diagnose false neighbours and missing neighbours | Probing (green/red/blue); behaviour map B_NX,i | Sets T_K, F_K, M_K; per-point decomposition of B_NX | `coranking.neighbourhood_probe`, `coranking.local_b_nx`, layers in `SpaceVisualizer` | OK | AUT-1 (mean of B_NX,i = B_NX to 1e-12); OBJ-4 |
+| R1a Neighbourhood | same as O2 | same | same | OK | same |
+| R1b Cluster separation | same as O3 | same | same | **NEW** (DB) | same |
+| R1c Local density (scope: "Local Density Estimation", UMAP) | r_dens(K) per projection | Local radius of Narayan, Berger & Cho (2021), uniform weights over the K neighbours; Pearson correlation of the logarithms | `quality.local_radius`, `quality.local_density` | **NEW** | AUT-2 (`test_density_*`) |
+| R1d Global structure (scope: "Stress / distance correlation", Isomap, PCA) | SNS and ρ_D per projection | Scale-normalised stress (Smelser, Miller & Kobourov, 2024); Spearman of the distances (ZADU) | `quality.scale_normalised_stress`, `quality.global_structure` | **NEW** | AUT-2 (`test_optimal_alpha_*`, `test_isometry_is_perfect`) |
+| R2 Isomap: filter disconnected components | Only the giant component is projected; removed words listed | Tenenbaum et al. (2000), note 19 | `projection.project` (`isomap` branch) | OK; interface message **FIXED** (it said scikit-learn "linked" components) | `test_isomap_keeps_only_giant_component` |
+| R3 Reproducible protocol | Dataset with hash, pinned revisions, explicit parameters, seeds, CI | n/a | `ensy/dataset.py`, `projection.PARAMS`, `.github/workflows/experiment.yml` | **FIXED** (pinning of the runner and of the transitive dependencies) | AUT-8; section 4 |
+| Hypothesis H1–H3 | n/a | Criteria fixed in the paper's protocol | `docs/DOCS.tex`, `docs/check_claims.py` | **NEW** | `check_claims.py` |
+| Gamepad control (interaction requirement of the project) | Flight and presentation mode | Gamepad API, W3C standard layout | `src/gamepad.ts`, `SpaceVisualizer`, `PresentationRemote` | **FIXED**; physical **PENDING** | `docs/check_gamepad.py`; TEST_PLAN GP-1…GP-13 |
 
-Itens do escopo explicitamente fora do experimento, e assim declarados no
-artigo: embeddings contextuais; aplicações (RAG, Quantum ML) e extensões
-(dinâmica temporal, alinhamento entre modelos), que o escopo coloca como
-trabalhos futuros.
+Scope items explicitly outside the experiment, and declared as such in the
+paper: contextual embeddings; applications (RAG, Quantum ML) and extensions
+(temporal dynamics, alignment between models), which the scope places as
+future work.
 
 ---
 
-## 3. Lacunas encontradas e como foram resolvidas
+## 3. Gaps found and how they were resolved
 
-### 3.1 Científicas
+### 3.1 Scientific
 
-1. **Métricas do escopo ausentes.** O quadro 5.3 do escopo associa a cada
-   conceito uma métrica; Davies-Bouldin, densidade local e estrutura global
-   não existiam em código nem no artigo. Implementadas com fundamentação
-   verificada nas fontes primárias (seção 7). Duas escolhas foram declaradas:
-   - o stress é o **normalizado por escala** (SNS), não o de Kruskal cru,
-     porque o cru muda com a escala arbitrária de t-SNE/UMAP e permite
-     qualquer ordenação dos métodos (Smelser et al., 2024);
-   - o raio local usa **pesos uniformes** nos K vizinhos em vez dos pesos de
-     kernel do densMAP, para que o mesmo número sirva às quatro técnicas.
-2. **Erro de fórmula na fonte do stress.** O preprint (arXiv:2408.07724v2,
-   seção 3.2.3) imprime α* com Σ d² (alta dimensão) no denominador; a derivada
-   que o próprio texto iguala a zero dá Σ δ² (projeção). O código usa a forma
-   derivada e `test_optimal_alpha_minimises_normalised_stress` confirma
-   numericamente que ela é o minimizador e a impressa não é.
-3. **Hipótese não declarada nem testada.** Agora H1–H3 constam da introdução,
-   cada uma com o critério no protocolo, e a discussão diz o que os dados
-   apoiam e o que contrariam.
-4. **Afirmação frágil no artigo.** "Com perplexidade 30, o sinal de B_TC
-   difere entre modelos" não se manteve numa reexecução (os quatro valores
-   ficam perto de zero). O texto foi reescrito para dizer o que é robusto.
-5. **Seção teórica do escopo ausente** (6.1: espaços de Hilbert, barren
-   plateaus, custo de medição, NISQ, não clonagem). Escrita como nota teórica,
-   sem experimento, com as 5 fontes verificadas.
-6. **Forma de superfície.** O artigo dizia que no Qwen "`run` e `run`" são
-   linhas diferentes; a segunda é "`␣run`" (o LaTeX engolia o espaço).
+1. **Scope metrics missing.** Framework 5.3 of the scope associates a metric with each
+   concept; Davies-Bouldin, local density and global structure
+   did not exist in code nor in the paper. Implemented with foundations
+   verified in the primary sources (section 7). Two choices were declared:
+   - the stress is the **scale-normalised** one (SNS), not raw Kruskal stress,
+     because the raw one changes with the arbitrary scale of t-SNE/UMAP and allows
+     any ordering of the methods (Smelser et al., 2024);
+   - the local radius uses **uniform weights** over the K neighbours instead of the
+     densMAP kernel weights, so that the same number serves the four techniques.
+2. **Formula error in the stress source.** The preprint (arXiv:2408.07724v2,
+   section 3.2.3) prints α* with Σ d² (high dimension) in the denominator; the derivative
+   that the text itself sets to zero gives Σ δ² (projection). The code uses the derived
+   form and `test_optimal_alpha_minimises_normalised_stress` confirms
+   numerically that it is the minimiser and the printed one is not.
+3. **Hypothesis neither stated nor tested.** H1–H3 now appear in the introduction,
+   each with its criterion in the protocol, and the discussion says what the data
+   support and what they contradict.
+4. **Fragile claim in the paper.** "With perplexity 30, the sign of B_TC
+   differs between models" did not hold in a rerun (the four values
+   stay close to zero). The text was rewritten to say what is robust.
+5. **Scope theoretical section missing** (6.1: Hilbert spaces, barren
+   plateaus, measurement cost, NISQ, no-cloning). Written as a theoretical note,
+   without an experiment, with the 5 sources verified.
+6. **Surface form.** The paper said that in Qwen "`run` and `run`" are
+   different rows; the second is "`␣run`" (LaTeX swallowed the space).
 
-### 3.2 Técnicas
+### 3.2 Technical
 
-7. **Re-renderização por frame (causa principal da lentidão).** O laço de
-   renderização chamava `setCameraCoords` a cada frame, e o React refazia a
-   árvore inteira 60 vezes por segundo. A pose agora fica num `ref`; o
-   mostrador de X/Y/Z atualiza no máximo a cada 100 ms.
-8. **Configurações não eram salvas durante o voo.** O intervalo de "salvar a
-   cada segundo" dependia daquele estado e era recriado a cada frame, sem
-   nunca disparar. Agora salva ao mudar uma configuração e quando a câmera para.
-9. **MathJax varrendo o documento a cada 1,2 s**, sem necessidade (todas as
-   fórmulas passam pelo componente `<Tex>`). Removido.
-10. **Rótulos redesenhados por frame.** `strokeText` era a função de JavaScript
-    mais cara do laço. Cada palavra agora é rasterizada uma vez e reutilizada.
-11. **Recompilação de shaders.** A grade adaptativa descartava os materiais a
-    cada mudança de zoom, e o three.js recompilava os programas. Materiais
-    agora são compartilhados e nunca descartados.
-12. **Gamepad parado travava o teclado.** O polling zerava a cada frame as
-    flags que W/A/S/D ligam. Estados separados e somados.
-13. **Mapeamento não padrão** (por exemplo, Firefox no Windows) era lido com
-    índices errados. Agora é detectado, avisado e ignorado.
-14. **Dependências de template não usadas** (`@google/genai`, `express`,
-    `dotenv`, `motion` etc.). Removidas.
-15. **README desatualizado e com links quebrados.** Reescrito.
-16. **Mensagem do Isomap** dizia que o scikit-learn ligava componentes; o
-    código remove os pontos fora da componente gigante. Corrigida e lista as
-    palavras removidas.
-17. **Servidor iniciava duas vezes e podia travar.** `uvicorn.run("app:app")`
-    importava `app.py` uma segunda vez: o dataset era carregado duas vezes e
-    duas threads de aquecimento disputavam a CPU. Agora o objeto é passado
-    direto. Além disso, a thread de aquecimento começava na importação do
-    módulo e importava extensões C de forma preguiçosa; uma importação dessas
-    durante uma chamada ao threadpoolctl em outra thread trava o processo
-    (o carregador dinâmico e o GIL esperam um pelo outro). Isso foi observado
-    na workstation: a suíte de testes parou para sempre ao importar `app`.
-    Agora as extensões são importadas na thread principal antes de qualquer
-    outra thread, e o aquecimento só começa quando o servidor é iniciado, não
-    na importação.
-18. **t-SNE lento e dependente do número de threads.** Numa CPU híbrida de 32
-    threads (i9-13900K, a workstation), o t-SNE do Qwen levou 2,2 s com
-    `OMP_NUM_THREADS=4` e 62,5 s com 8; um t-SNE de 60 pontos levou 0,87 s e
-    37,8 s. Além disso, com semente fixa, o resultado mudava com o número de
-    threads (até 21,7 unidades entre 1 e 4 threads de BLAS; 0,38 entre 1 e 4
-    de OpenMP). t-SNE e UMAP agora rodam com todos os pools de BLAS e OpenMP
-    limitados a 4, o número de núcleos do runner que gera os resultados
-    canônicos (`ensy/projection.py`, `N_THREADS`; teste
+7. **Per-frame re-rendering (main cause of the slowness).** The rendering loop
+   called `setCameraCoords` every frame, and React rebuilt the
+   entire tree 60 times per second. The pose now lives in a `ref`; the
+   X/Y/Z readout updates at most every 100 ms.
+8. **Settings were not saved during flight.** The "save
+   every second" interval depended on that state and was recreated every frame, without
+   ever firing. It now saves when a setting changes and when the camera stops.
+9. **MathJax scanning the document every 1.2 s**, unnecessarily (all
+   formulas go through the `<Tex>` component). Removed.
+10. **Labels redrawn per frame.** `strokeText` was the most expensive JavaScript function
+    in the loop. Each word is now rasterised once and reused.
+11. **Shader recompilation.** The adaptive grid discarded the materials at
+    every zoom change, and three.js recompiled the programs. Materials
+    are now shared and never discarded.
+12. **An idle gamepad locked the keyboard.** The polling reset every frame the
+    flags that W/A/S/D set. States separated and summed.
+13. **Non-standard mapping** (for example, Firefox on Windows) was read with
+    wrong indices. It is now detected, reported and ignored.
+14. **Unused template dependencies** (`@google/genai`, `express`,
+    `dotenv`, `motion` etc.). Removed.
+15. **README outdated and with broken links.** Rewritten.
+16. **Isomap message** said scikit-learn linked components; the
+    code removes the points outside the giant component. Fixed, and it lists the
+    removed words.
+17. **Server started twice and could hang.** `uvicorn.run("app:app")`
+    imported `app.py` a second time: the dataset was loaded twice and
+    two warm-up threads competed for the CPU. The object is now passed
+    directly. In addition, the warm-up thread started at module import
+    and imported C extensions lazily; one such import
+    during a threadpoolctl call in another thread deadlocks the process
+    (the dynamic loader and the GIL wait for each other). This was observed
+    on the workstation: the test suite stopped forever when importing `app`.
+    The extensions are now imported in the main thread before any
+    other thread, and the warm-up only starts when the server is started, not
+    on import.
+18. **t-SNE slow and dependent on the number of threads.** On a hybrid 32-thread
+    CPU (i9-13900K, the workstation), the Qwen t-SNE took 2.2 s with
+    `OMP_NUM_THREADS=4` and 62.5 s with 8; a 60-point t-SNE took 0.87 s and
+    37.8 s. In addition, with a fixed seed, the result changed with the number of
+    threads (up to 21.7 units between 1 and 4 BLAS threads; 0.38 between 1 and 4
+    OpenMP threads). t-SNE and UMAP now run with all BLAS and OpenMP pools
+    limited to 4, the number of cores of the runner that generates the canonical
+    results (`ensy/projection.py`, `N_THREADS`; test
     `tests/test_projection_threads.py`).
-19. **Figuras com valores que não batiam com as tabelas.** As figuras e o GIF
-    tinham sido gerados na nuvem desta sessão, num processador com AVX-512; os
-    painéis de UMAP (e o B_NX do card) diferiam dos números canônicos. Além
-    disso, o card mostrava TeX cru (`M_T`, `B_NX`). Agora: símbolos compostos
-    (itálico, subscrito real, `ρ_D`); as posições são calculadas pelo workflow
-    *ENSy Figure layouts* num runner sem AVX-512 (execução 51210234106) e o
-    script confere cada valor contra `results/main_*.json` (K = 10) antes de
-    desenhar, falhando se diferir em mais de 10⁻⁶.
+19. **Figures with values that did not match the tables.** The figures and the GIF
+    had been generated in this session's cloud, on a processor with AVX-512; the
+    UMAP panels (and the card's B_NX) differed from the canonical numbers. In
+    addition, the card showed raw TeX (`M_T`, `B_NX`). Now: composed symbols
+    (italic, real subscript, `ρ_D`); the positions are computed by the
+    *ENSy Figure layouts* workflow on a runner without AVX-512 (run 51210234106) and the
+    script checks each value against `results/main_*.json` (K = 10) before
+    drawing, failing if it differs by more than 10⁻⁶.
 
 ---
 
-## 4. Reprodutibilidade: o que foi encontrado
+## 4. Reproducibility: what was found
 
-Reexecutar o workflow canônico em dezembro, com o mesmo código e o mesmo
-dataset, deu:
+Rerunning the canonical workflow in December, with the same code and the same
+dataset, gave:
 
-| Configurações | Diferença máxima para os resultados versionados (outubro) |
+| Configurations | Maximum difference from the versioned results (October) |
 |---|---|
-| PCA, PCA-NC, Isomap (determinísticos) | 0 (exato) |
-| t-SNE e UMAP | até 0,05 em M_T, Q_NX, B_NX |
+| PCA, PCA-NC, Isomap (deterministic) | 0 (exact) |
+| t-SNE and UMAP | up to 0.05 in M_T, Q_NX, B_NX |
 
-Investigação, uma variável por vez (execuções do workflow *ENSy Experiment*):
+Investigation, one variable at a time (runs of the *ENSy Experiment* workflow):
 
-| Execução | O que mudou | Diferença para outubro | Diferença para a anterior |
+| Run | What changed | Difference from October | Difference from the previous one |
 |---|---|---|---|
-| 51193247770 | nada (só código novo) | 0,05 | n/a |
-| 51195030433 | imagem `ubuntu-24.04`, Python 3.12.14 | 0,05 | n/a |
-| 51197014634 | + dependências transitivas fixadas nas versões de outubro (`pynndescent` 0.6.0, `numba` 0.68.0, `threadpoolctl` 3.7.0); registro de CPU | 0,05 | 1,3·10⁻⁶ |
-| 51198503602 | + kernels OpenBLAS fixos (`OPENBLAS_CORETYPE=Haswell`) | 0,05 | n/a |
-| 51200246207 | repetição da anterior | n/a | **1,1·10⁻⁶** |
-| 51204333839 | + 4 threads fixas; caiu num Intel Xeon 8370C (AVX-512) | t-SNE 0; UMAP até 0,07 | n/a |
-| 51207008528 | + alvo do Numba fixo (depois revertido); AMD EPYC 9V74 (AVX-512) | t-SNE 0; UMAP até 0,07 | 1,1·10⁻⁶ para a anterior |
+| 51193247770 | nothing (new code only) | 0.05 | n/a |
+| 51195030433 | image `ubuntu-24.04`, Python 3.12.14 | 0.05 | n/a |
+| 51197014634 | + transitive dependencies pinned at the October versions (`pynndescent` 0.6.0, `numba` 0.68.0, `threadpoolctl` 3.7.0); CPU recording | 0.05 | 1.3·10⁻⁶ |
+| 51198503602 | + fixed OpenBLAS kernels (`OPENBLAS_CORETYPE=Haswell`) | 0.05 | n/a |
+| 51200246207 | repetition of the previous one | n/a | **1.1·10⁻⁶** |
+| 51204333839 | + 4 fixed threads; landed on an Intel Xeon 8370C (AVX-512) | t-SNE 0; UMAP up to 0.07 | n/a |
+| 51207008528 | + fixed Numba target (later reverted); AMD EPYC 9V74 (AVX-512) | t-SNE 0; UMAP up to 0.07 | 1.1·10⁻⁶ from the previous one |
 
-Conclusão: as dependências não eram a causa. Duas execuções na mesma CPU
-concordam a 10⁻⁶ mesmo com versões transitivas diferentes. Duas escolhas de
-hardware mudam uma projeção estocástica com semente fixa:
+Conclusion: the dependencies were not the cause. Two runs on the same CPU
+agree to 10⁻⁶ even with different transitive versions. Two hardware choices
+change a stochastic projection with a fixed seed:
 
-1. **Os kernels de álgebra linear** que o OpenBLAS escolhe para o processador
-   (a execução 51197014634 caiu num AMD EPYC 9V74 com AVX-512, kernels
-   "SkylakeX"; as outras, em EPYC 7763, kernels "Haswell").
-2. **O número de threads de BLAS e OpenMP**, que muda a ordem das somas
-   paralelas. Medido na workstation, t-SNE do Qwen: 1 contra 4 threads de BLAS
-   moveu pontos em até 21,7 unidades; 1 contra 4 de OpenMP, 0,38.
+1. **The linear algebra kernels** that OpenBLAS chooses for the processor
+   (run 51197014634 landed on an AMD EPYC 9V74 with AVX-512, "SkylakeX"
+   kernels; the others, on EPYC 7763, "Haswell" kernels).
+2. **The number of BLAS and OpenMP threads**, which changes the order of the parallel
+   sums. Measured on the workstation, Qwen t-SNE: 1 versus 4 BLAS threads
+   moved points by up to 21.7 units; 1 versus 4 OpenMP threads, 0.38.
 
-O resultado de outubro não registrava a CPU e não pode ser recriado. Ficaram
-fixos: imagem e Python, dependências transitivas, kernels Haswell do OpenBLAS
-(`ensy/__init__.py` define `OPENBLAS_CORETYPE` ao importar o pacote, em CPUs
-x86-64 com AVX2; o workflow o declara também) e 4 threads para t-SNE e UMAP
-(`ensy/projection.py`, `N_THREADS`, igual ao número de núcleos do runner); CPU,
-kernels e threads ficam registrados em cada resultado.
+The October result did not record the CPU and cannot be recreated. The following
+were pinned: image and Python, transitive dependencies, OpenBLAS Haswell kernels
+(`ensy/__init__.py` sets `OPENBLAS_CORETYPE` when importing the package, on
+x86-64 CPUs with AVX2; the workflow also declares it) and 4 threads for t-SNE and UMAP
+(`ensy/projection.py`, `N_THREADS`, equal to the number of cores of the runner); CPU,
+kernels and threads are recorded in each result.
 
-**Limitação que continua aberta: UMAP em processadores com AVX-512.** As
-execuções 51204333839 (Intel Xeon 8370C) e 51207008528 (AMD EPYC 9V74), já com
-kernels e threads fixos, deram t-SNE idêntico ao canônico, mas UMAP diferente
-em até 0,07 (B_NX do Qwen 0,037; medidas do escopo até 0,074). As duas
-execuções com AVX-512 concordam entre si a 10⁻⁶, e o modelo de CPU não é o
-que decide: a execução 51210234106 (figuras) caiu noutro EPYC 9V74, sem
-AVX-512 exposto pela máquina virtual, e reproduziu o UMAP exatamente. O que
-foi testado e não
-resolveu: fixar o alvo de compilação do Numba (`NUMBA_CPU_NAME=haswell`, com
-e sem `NUMBA_CPU_FEATURES` sem AVX-512) e desligar o despacho AVX-512 do NumPy
-(`NPY_DISABLE_CPU_FEATURES`), testados na nuvem desta sessão (Xeon com
-AVX-512). A causa restante não foi isolada; o artigo declara que a reprodução
-bit a bit do UMAP está estabelecida só para processadores sem AVX-512. Como
-os runners do GitHub variam de processador, o passo de comparação do CI
-reporta essa diferença quando cai numa máquina com AVX-512.
+**Resolved (23 December 2026): bit-identical layouts on any x86-64 processor
+with AVX2.** The difference first attributed to AVX-512 was bisected stage by
+stage (scripts in `scripts/`: `layout_fingerprint.py`, `tsne_stages.py`,
+`tsne_trace.py`; workflow `.github/workflows/fingerprint.yml`). It had five
+separate causes, none of which is the instruction set as such:
 
-Os números canônicos do artigo são os da execução 51198503602 (AMD EPYC 7763,
-sem AVX-512).
+| Stage | Cause | Evidence | Fix |
+|---|---|---|---|
+| Cosine distances in t-SNE (scikit-learn) | the float32 Gram matrix depends on the number of BLAS threads | Gram matrix of Qwen: 1, 2 and 4 threads give three different matrices on the i9; the same count (1 or 2) gives the same matrix on the i9 and on a 2-core Xeon with AVX-512 | BLAS single-threaded inside the projections (`ensy/projection.py`) |
+| UMAP curve parameters a, b | `find_ab_params` fits through NumPy's `exp`/`power`, which have AVX-512 implementations | a = 1.5769434602697652 (Xeon) vs 1.57694346046584 (i9); with NumPy's AVX-512 groups disabled the Xeon gives the i9 value | `a`, `b` written out in `PARAMS` (the values umap-learn fits) and `NPY_DISABLE_CPU_FEATURES` for the AVX-512 groups (`ensy/__init__.py`) |
+| UMAP numba code (σ, optimiser) | numba compiles for the host; `NUMBA_CPU_NAME` alone keeps the host's feature list, AVX-512 included, which is why the October test failed | with an explicit feature list the optimiser's machine code has the same SHA-256 on both CPUs (no `zmm` registers) | `NUMBA_CPU_NAME=haswell` and an explicit `NUMBA_CPU_FEATURES` (`ensy/__init__.py`) |
+| Isomap | `eigen_solver="auto"` uses ARPACK for three components, and Isomap gives ARPACK no random state | three runs on one machine, three different layouts (1.5·10⁻⁶) | `eigen_solver="dense"`, the exact eigendecomposition of classical MDS |
+| t-SNE optimiser | scikit-learn sums the normalisation term of the Barnes-Hut gradient over OpenMP threads (`sum_Q += size * qijZ` in a `prange`, `_barnes_hut_tsne.pyx`, lines 181 to 221 in 1.6.1), a reduction with unspecified order | Gemma 2, perplexity 5: rows, k-NN, P and initialisation identical on the i9 and on Xeon 6975P-C / EPYC runners; gradient different from iteration 525, positions from iteration 700 | OpenMP single-threaded for t-SNE (Gemma 2: 1.3 s → 2.0 s) |
 
-**Reprodução em outro processador sem AVX-512.** Com esses ajustes, a
-workstation (Intel Core i9-13900K) refez a matriz principal dos quatro modelos e comparou com a execução canônica (AMD EPYC 7763):
+Result: the 30 layouts of the six models (fingerprints of
+`scripts/layout_fingerprint.py`) are bit-identical on an Intel Core i9-13900K
+(32 threads, AVX2) and a 4-core Intel Xeon 6973P-C runner with AVX-512
+(fingerprint run 51363468812). The CI no longer refuses AVX-512 runners and
+checks every layout bit for bit against the committed ones
+(`.github/workflows/experiment.yml`, job `compare`). The workstation's own
+environment also had a drift that the bisection exposed: its venv held numba
+0.65.1 and llvmlite 0.47.0 instead of the pinned 0.68.0 and 0.50.0; it was
+re-synchronised with `requirements.txt`.
 
-| Configurações | Diferença máxima |
+The canonical numbers of the paper were then those of run 51198503602 (AMD EPYC
+7763, without AVX-512). For the current model set see section 12.
+
+**Reproduction on another processor without AVX-512.** With these settings, the
+workstation (Intel Core i9-13900K) redid the main matrix of the four models and compared it with the canonical run (AMD EPYC 7763):
+
+| Configurations | Maximum difference |
 |---|---|
-| t-SNE p5, t-SNE p30, UMAP (4 modelos) | 0 (idênticos) |
-| PCA | 0 (≤ 2·10⁻¹⁶ nas medidas do escopo) |
-| Isomap | ≤ 2,1·10⁻⁶ |
+| t-SNE p5, t-SNE p30, UMAP (4 models) | 0 (identical) |
+| PCA | 0 (≤ 2·10⁻¹⁶ in the scope measures) |
+| Isomap | ≤ 2.1·10⁻⁶ |
 
-O Gemma 2 também foi refeito depois que a workstation recebeu o token do
-Hugging Face: as cinco configurações bateram (máx. 8,4·10⁻⁸, Isomap). Isso
-revelou um defeito: o leitor de linhas por intervalo HTTP só lia `HF_TOKEN` do
-ambiente e ignorava o token salvo por `hf auth login` (corrigido em
+Gemma 2 was also redone after the workstation received the Hugging
+Face token: the five configurations matched (max. 8.4·10⁻⁸, Isomap). This
+revealed a defect: the HTTP range row reader only read `HF_TOKEN` from the
+environment and ignored the token saved by `hf auth login` (fixed in
 `ensy/models.py`).
 
-Conclusão para o artigo: todas as afirmações quantitativas, exceto uma (item 4
-da seção 3), continuaram valendo com os números de dezembro
-(`docs/check_claims.py`). Isso reforça o que o artigo já dizia: para métodos
-estocásticos, o relato correto é a distribuição sobre sementes, não um valor.
+Conclusion for the paper: all quantitative claims, except one (item 4
+of section 3), remained valid with the December numbers
+(`docs/check_claims.py`). This reinforces what the paper already said: for stochastic
+methods, the correct report is the distribution over seeds, not a single value.
 
 ---
 
-## 5. Documento acadêmico (`docs/DOCS.tex`)
+## 5. Academic document (`docs/DOCS.tex`)
 
-Alterações:
+Changes:
 
-- Versão 2.2.0, dezembro de 2026.
-- Introdução: pergunta de pesquisa alinhada ao escopo ("estrutura geométrica",
-  não só vizinhança), hipótese H1–H3, contribuições.
-- Fundamentação: Davies-Bouldin; nova subseção "Global structure and local
-  density" com SNS, α*, ρ_D, R_K e r_dens.
-- Métodos: protocolo com as novas métricas e o critério de cada hipótese.
-- Comparação visual: as 9 capturas em página inteira foram trocadas por 2
-  figuras compostas legíveis na impressão (5 projeções do Gemma; UMAP nos 4
-  modelos), com alinhamento de Procrustes declarado e sem plano decorativo.
-- Resultados e discussão: tabela das métricas do escopo; discussão das
-  hipóteses; densidade invertida pelo PCA; afirmação frágil reescrita.
-- Nota teórica sobre espaços de Hilbert reais e complexos.
-- Apêndices: API completa, tecla `P`, tabela do gamepad.
-- Referências r24–r32 (todas verificadas, com DOI ou arXiv).
+- Version 2.2.0, December 2026.
+- Introduction: research question aligned with the scope ("geometric structure",
+  not only neighbourhood), hypothesis H1–H3, contributions.
+- Background: Davies-Bouldin; new subsection "Global structure and local
+  density" with SNS, α*, ρ_D, R_K and r_dens.
+- Methods: protocol with the new metrics and the criterion for each hypothesis.
+- Visual comparison: the 9 full-page screenshots were replaced by 2
+  composite figures legible in print (5 projections of Gemma; UMAP in the 4
+  models), with Procrustes alignment declared and without a decorative plane.
+- Results and discussion: table of the scope metrics; discussion of the
+  hypotheses; density inverted by PCA; fragile claim rewritten.
+- Theoretical note on real and complex Hilbert spaces.
+- Appendices: full API, `P` key, gamepad table.
+- References r24–r32 (all verified, with DOI or arXiv).
 
-Compilação: 16 páginas, sem referências ou citações indefinidas (seção 8).
+Compilation: 16 pages, without undefined references or citations (section 8).
 
 ---
 
-## 6. Desempenho
+## 6. Performance
 
-Medido com `docs/bench_frontend.py` na workstation do laboratório (32 núcleos,
-RTX 4070 Ti), Chromium sem GPU (o WSL não expõe o driver D3D12 ao Mesa), Qwen 2.5
-com UMAP, 3 execuções de 15 s com a câmera voando entre tokens:
+Measured with `docs/bench_frontend.py` on the laboratory workstation (32 cores,
+RTX 4070 Ti), Chromium without GPU (WSL does not expose the D3D12 driver to Mesa), Qwen 2.5
+with UMAP, 3 runs of 15 s with the camera flying between tokens:
 
-| | Original (`production`, 59df94d) | `dev` (correções 7–11) |
+| | Original (`production`, 59df94d) | `dev` (fixes 7–11) |
 |---|---|---|
-| Quadros por segundo | 1,3–1,4 | 3,7–8,7 |
-| Layout (ms por segundo) | 124–145 | 15–28 |
-| Renderizações do `App` por segundo | ≈ 1 por quadro | ≤ 10 (limitado) |
+| Frames per second | 1.3–1.4 | 3.7–8.7 |
+| Layout (ms per second) | 124–145 | 15–28 |
+| `App` renders per second | ≈ 1 per frame | ≤ 10 (throttled) |
 
-O FPS absoluto é baixo porque o WebGL roda em software nessa máquina; numa
-máquina com GPU os números serão outros. A comparação relativa (mesma máquina,
-mesmo navegador) é o que importa. Depois das correções, a thread principal
-passa a maior parte do tempo ociosa: o gargalo restante nessa máquina é a
-rasterização em software, que não existe com GPU.
+The absolute FPS is low because WebGL runs in software on this machine; on a
+machine with a GPU the numbers will be different. The relative comparison (same machine,
+same browser) is what matters. After the fixes, the main thread
+spends most of its time idle: the remaining bottleneck on this machine is
+software rasterisation, which does not exist with a GPU.
 
-**A medir:** FPS na máquina de apresentação, com GPU, com o mesmo script.
+**To be measured:** FPS on the presentation machine, with a GPU, with the same script.
 
 ---
 
-## 7. Fontes bibliográficas
+## 7. Bibliographic sources
 
-Fontes já usadas no projeto e conferidas contra o código (Lee & Verleysen 2009;
+Sources already used in the project and checked against the code (Lee & Verleysen 2009;
 Venna & Kaski 2001, 2006; van der Maaten & Hinton 2008; McInnes et al. 2018;
-Tenenbaum et al. 2000; Rousseeuw 1987; Pearson 1901; Hotelling 1933). A revisão
-científica anterior (`docs/notes/v2.1.3_revisao_cientifica.md`) já as tinha lido
-no texto integral, inclusive pelas fontes do NotebookLM.
+Tenenbaum et al. 2000; Rousseeuw 1987; Pearson 1901; Hotelling 1933). The previous scientific
+review (`docs/notes/v2.1.3_scientific_review.md`) had already read them
+in full text, including through the NotebookLM sources.
 
-**Novas fontes consultadas nesta etapa**, todas com URL pública verificada:
+**New sources consulted in this stage**, all with a verified public URL:
 
-| Referência | Para quê | URL |
+| Reference | What for | URL |
 |---|---|---|
-| Davies & Bouldin (1979), IEEE TPAMI 1(2):224–227 | definição do DB | https://doi.org/10.1109/TPAMI.1979.4766909 |
-| Smelser, Miller & Kobourov (2024), BELIV | stress normalizado por escala; α* | https://arxiv.org/abs/2408.07724 |
-| Jeon et al. (2023), ZADU, IEEE VIS | ρ de Spearman e SNS como medidas padrão; citado no escopo | https://arxiv.org/abs/2308.00282 |
-| Narayan, Berger & Cho (2021), Nat. Biotechnol. 39:765–774 | raio local e correlação de densidade | https://doi.org/10.1038/s41587-020-00801-7 |
+| Davies & Bouldin (1979), IEEE TPAMI 1(2):224–227 | definition of DB | https://doi.org/10.1109/TPAMI.1979.4766909 |
+| Smelser, Miller & Kobourov (2024), BELIV | scale-normalised stress; α* | https://arxiv.org/abs/2408.07724 |
+| Jeon et al. (2023), ZADU, IEEE VIS | Spearman's ρ and SNS as standard measures; cited in the scope | https://arxiv.org/abs/2308.00282 |
+| Narayan, Berger & Cho (2021), Nat. Biotechnol. 39:765–774 | local radius and density correlation | https://doi.org/10.1038/s41587-020-00801-7 |
 | Wang et al. (2019), WWW, pp. 3293–3299 | Semantic Hilbert Space | https://doi.org/10.1145/3308558.3313516 |
-| Havlíček et al. (2019), Nature 567:209–212 | estimação de kernel quântico por medições | https://doi.org/10.1038/s41586-019-0980-2 |
+| Havlíček et al. (2019), Nature 567:209–212 | quantum kernel estimation through measurements | https://doi.org/10.1038/s41586-019-0980-2 |
 | McClean et al. (2018), Nat. Commun. 9:4812 | barren plateaus | https://doi.org/10.1038/s41467-018-07090-4 |
-| Preskill (2018), Quantum 2:79 | NISQ, ruído limita o tamanho dos circuitos | https://doi.org/10.22331/q-2018-08-06-79 |
-| Wootters & Zurek (1982), Nature 299:802–803 | não clonagem | https://doi.org/10.1038/299802a0 |
-| W3C Gamepad, layout padrão | índices dos botões e eixos | https://www.w3.org/TR/gamepad/#remapping |
+| Preskill (2018), Quantum 2:79 | NISQ, noise limits the size of circuits | https://doi.org/10.22331/q-2018-08-06-79 |
+| Wootters & Zurek (1982), Nature 299:802–803 | no-cloning | https://doi.org/10.1038/299802a0 |
+| W3C Gamepad, standard layout | indices of the buttons and axes | https://www.w3.org/TR/gamepad/#remapping |
 
-**NotebookLM.** A conexão com o NotebookLM no notebook do Alex está
-configurada, mas a sessão do Google salva pelo `nlm` foi rejeitada pelo serviço
+**NotebookLM.** The connection to NotebookLM in Alex's notebook is
+configured, but the Google session saved by `nlm` was rejected by the service
 ("NotebookLM rejected the credentials extracted from the saved browser
-profile"). Até rodar `nlm login --clear`, as fontes do caderno não puderam ser
-reconsultadas nesta etapa; as novas afirmações foram conferidas diretamente nas
-fontes primárias listadas acima.
+profile"). Until `nlm login --clear` is run, the notebook sources could not be
+consulted again in this stage; the new claims were checked directly in the
+primary sources listed above.
 
 ---
 
-## 8. Testes executados e resultados
+## 8. Tests run and results
 
-| Teste | Tipo | Onde | Resultado |
+| Test | Type | Where | Result |
 |---|---|---|---|
-| `tests/test_quality.py` (10) | AUT | nuvem | passou |
-| `tests/test_coranking.py` (28) | AUT | nuvem | passou |
-| `tests/test_projector.py`, `tests/test_interop_api.py` (16) | AUT | nuvem | passou |
-| `npm run lint` (tsc) | AUT | nuvem | zero erros |
-| `vite build` | AUT | nuvem e workstation | ok |
-| Reprodução local a partir das linhas extraídas | AUT | nuvem | PCA, PCA-NC, Isomap idênticos aos versionados |
-| Reprodução da matriz principal em outro processador (4 modelos; Haswell, 4 threads) | AUT | workstation (i9-13900K) | idêntica à execução canônica (máx. 2,1·10⁻⁶) |
-| `tests/test_projection_threads.py` (limite externo de threads não vaza) | AUT | nuvem | passou |
-| Workflow canônico (CI), 5 execuções | AUT | GitHub Actions | todas verdes (validação, hash do dataset, matriz, ablação, sensibilidade); diferenças na seção 4 |
-| Suíte completa `pytest tests` (72, inclui `test_dataset` e `test_models` com Hugging Face) | AUT | workstation | 72 passaram |
-| `tests/test_api.py` (servidor no ar, Qwen) | AUT | workstation | 46 passaram |
-| `docs/check_gamepad.py` (DualShock 4 simulado) | AUT | workstation | 16/16 com a máquina ociosa. Com o aquecimento antigo ocupando ~25 núcleos (item 18), 4 verificações dependentes de tempo falharam; depois da correção, 16/16 |
-| `docs/bench_frontend.py` | AUT | workstation | seção 6 |
-| `docs/check_claims.py` (todas as afirmações numéricas do texto, inclusive H1–H3) | AUT | nuvem | 0 falhas com os números canônicos |
-| Compilação do artigo (Tectonic) | AUT | workstation | 16 páginas; sem referências indefinidas nem caixas estouradas; só avisos *underfull* cosméticos |
+| `tests/test_quality.py` (10) | AUT | cloud | passed |
+| `tests/test_coranking.py` (28) | AUT | cloud | passed |
+| `tests/test_projector.py`, `tests/test_interop_api.py` (16) | AUT | cloud | passed |
+| `npm run lint` (tsc) | AUT | cloud | zero errors |
+| `vite build` | AUT | cloud and workstation | ok |
+| Local reproduction from the extracted rows | AUT | cloud | PCA, PCA-NC, Isomap identical to the versioned ones |
+| Reproduction of the main matrix on another processor (4 models; Haswell, 4 threads) | AUT | workstation (i9-13900K) | identical to the canonical run (max. 2.1·10⁻⁶) |
+| `tests/test_projection_threads.py` (external thread limit does not leak) | AUT | cloud | passed |
+| Canonical workflow (CI), 5 runs | AUT | GitHub Actions | all green (validation, dataset hash, matrix, ablation, sensitivity); differences in section 4 |
+| Full suite `pytest tests` (72, includes `test_dataset` and `test_models` with Hugging Face) | AUT | workstation | 72 passed |
+| `tests/test_api.py` (server running, Qwen) | AUT | workstation | 46 passed |
+| `docs/check_gamepad.py` (simulated DualShock 4) | AUT | workstation | 16/16 with the machine idle. With the old warm-up occupying ~25 cores (item 18), 4 time-dependent checks failed; after the fix, 16/16 |
+| `docs/bench_frontend.py` | AUT | workstation | section 6 |
+| `docs/check_claims.py` (all numerical claims of the text, including H1–H3) | AUT | cloud | 0 failures with the canonical numbers |
+| Compilation of the paper (Tectonic) | AUT | workstation | 16 pages; no undefined references nor overfull boxes; only cosmetic *underfull* warnings |
 
-Na nuvem, `tests/test_dataset.py` e `tests/test_models.py` não rodam (o proxy
-bloqueia o Hugging Face); na workstation e no CI rodam e passam.
+In the cloud, `tests/test_dataset.py` and `tests/test_models.py` do not run (the proxy
+blocks Hugging Face); on the workstation and in CI they run and pass.
 
 ---
 
-## 9. Pendências
+## 9. Pending items
 
-| Pendência | Por que está pendente | Como fechar |
+State at the close of 23 December 2026 (section 12). The items of the earlier
+version of this table (GPU frame rate, NotebookLM login, screenshots) are done.
+
+| Pending item | Why it is pending | How to close it |
 |---|---|---|
-| Testes físicos do DualShock 4 por USB e Bluetooth (GP-1…GP-13) | precisam do controle | roteiro em `TEST_PLAN.md`, seção 6; ajustar `GAMEPAD_LOOK_SPEED` e `STICK_DEADZONE` se necessário |
-| FPS numa máquina com GPU | a workstation não expõe a GPU ao navegador dentro do WSL | `python docs/bench_frontend.py` na máquina de apresentação |
-| Reconsulta das fontes no NotebookLM | login do Google expirado | `nlm login --clear` e depois pedir a reconsulta |
-| Capturas de tela do artigo (`docs/screenshots/`) | foram feitas em outubro; os valores visíveis nos painéis de t-SNE/UMAP podem diferir dos novos números canônicos | `python docs/capture_screenshots.py` com o servidor e o `HF_TOKEN` |
-| Distribuição como aplicativo instalável | pedido novo, fora do escopo aprovado (o plano v2.1.2 listava "sem empacotamento desktop" como não-objetivo) | ver avaliação no relatório final da conversa |
+| Physical tests of the DualShock 4 over USB and Bluetooth (GP-1…GP-13) | they require the controller in hand; a simulated controller passes 16/16 | script in `TEST_PLAN.md`, section 6; adjust `GAMEPAD_LOOK_SPEED` and `STICK_DEADZONE` if necessary |
+| Cause of the last-bit PCA difference on Windows | found on 23 December (section 12); results are reproduced on Linux, and the paper states the limit | compare the LAPACK/OpenBLAS paths of the Windows and Linux wheels stage by stage, as was done for AVX-512 (section 4) |
+| Distribution as an installable application | outside the approved scope (the v2.1.2 plan listed "no desktop packaging" as a non-goal) | not planned |
 
 ---
 
-## 10. Situação do DualShock 4
+## 10. Status of the DualShock 4
 
-- Mapeamento: layout padrão W3C, nomes do DS4 em `src/gamepad.ts`; documentado no
-  README (seção 10) e no apêndice do artigo.
-- Detecção e identificação: o painel mostra "DualShock 4 (054c:05c4)" ou
-  "(054c:09cc)"; sem controle, "sem controle"; mapeamento não padrão, aviso.
-- Zona morta radial com reescala (0,18); gatilhos com limiar 0,1.
-- Botões por borda de subida: segurar não repete; só um controle é lido.
-- Desconexão para o movimento na hora; reconexão volta sem recarregar.
-- Teclado e gamepad independentes.
-- **Verificado com controle simulado (16/16). Não verificado com o controle
-  físico.** A API não informa USB ou Bluetooth, então os dois modos só podem ser
-  verificados à mão, com o roteiro do plano de testes.
+- Mapping: W3C standard layout, DS4 names in `src/gamepad.ts`; documented in the
+  README (section 10) and in the appendix of the paper.
+- Detection and identification: the panel shows "DualShock 4 (054c:05c4)" or
+  "(054c:09cc)"; without a controller, "no controller"; with a non-standard mapping, a warning.
+- Radial dead zone with rescaling (0.18); triggers with threshold 0.1.
+- Buttons on rising edge: holding does not repeat; only one controller is read.
+- Disconnection stops movement immediately; reconnection resumes without reloading.
+- Keyboard and gamepad independent.
+- **Verified with a simulated controller (16/16). Not verified with the physical
+  controller.** The API does not report USB or Bluetooth, so the two modes can only be
+  verified by hand, with the script of the test plan.
 
 ---
 
-## 10. Banca simulada e revisão por pares (23 de dezembro de 2026)
+## 11. Mock examination panel and peer review (23 December 2026)
 
-Três examinadores e três revisores especialistas, simulados por agentes
-independentes, arguiram e revisaram a versão 2.2.0. Relatórios:
-[`docs/review/RELATORIO_BANCA_SIMULADA.md`](review/RELATORIO_BANCA_SIMULADA.md)
-(aprovado com ressalvas, nota 7,7) e
-[`docs/review/RELATORIO_REVISAO_PARES.md`](review/RELATORIO_REVISAO_PARES.md)
-(revisões maiores). Material bruto em `docs/review/banca/` e
-`docs/review/revisores/`.
+Three examiners and three expert reviewers, simulated by independent
+agents, examined and reviewed version 2.2.0. Reports:
+[`docs/review/MOCK_DEFENCE_REPORT.md`](review/MOCK_DEFENCE_REPORT.md)
+(approved with reservations, grade 7.7) and
+[`docs/review/PEER_REVIEW_REPORT.md`](review/PEER_REVIEW_REPORT.md)
+(major revisions). Raw material in `docs/review/panel/` and
+`docs/review/reviewers/`.
 
-Mudanças resultantes (versão 2.3.0):
+Resulting changes (version 2.3.0):
 
-- **Código:** curvas R_NX/B_NX/Q_NX para todo K e AUC em log K
-  (`ensy/coranking.py`); pureza 10-NN, separação por postos, hubness,
-  correlação de Pearson das distâncias e densidade por Spearman
-  (`ensy/quality.py`); descritores do espaço original, controle de
-  frequência, linhas de base aleatórias, estabilidade de B_NX sob ruído,
-  referência centralizada, comparação pareada entre modelos e arquivo de
-  robustez (centralizado, euclidiano, t-SNE exato) (`ensy/experiment.py`);
-  parâmetros de UMAP e Isomap escritos por extenso e KL final do t-SNE
-  registrado (`ensy/projection.py`); fatos do `config.json` por modelo
+- **Code:** R_NX/B_NX/Q_NX curves for every K and AUC in log K
+  (`ensy/coranking.py`); 10-NN purity, rank-based separation, hubness,
+  Pearson correlation of the distances and density by Spearman
+  (`ensy/quality.py`); descriptors of the original space, frequency
+  control, random baselines, stability of B_NX under noise,
+  centred reference, paired comparison between models and robustness
+  file (centred, Euclidean, exact t-SNE) (`ensy/experiment.py`);
+  UMAP and Isomap parameters written out in full and the final t-SNE KL
+  recorded (`ensy/projection.py`); `config.json` facts per model
   (`ensy/models.py`).
-- **CI:** recusa runners com AVX-512, `pipefail`, `--strict --tol 1e-5`,
-  compara sensibilidade e robustez, roda toda a suíte Python.
-- **Resultados:** execução 51245184233 (AMD EPYC 7763), idêntica à anterior
-  em todas as medidas antigas (comparação estrita passou).
-- **Artigo:** Resultados e Discussão reescritos; regra de decisão;
-  hipóteses H2 e H3 relidas e marcadas como exploratórias; trabalhos
-  relacionados; limitações ampliadas; `docs/check_claims.py` reescrito.
-- **Figuras:** câmera ortográfica com todos os pontos, Procrustes descrito
-  como rotação ou reflexão, paleta Okabe-Ito com traços e marcadores
-  distintos, nova figura R_NX(K) e B_NX(K) com faixas de sementes; cores da
-  sondagem no frontend também Okabe-Ito.
+- **CI:** refuses runners with AVX-512, `pipefail`, `--strict --tol 1e-5`,
+  compares sensitivity and robustness, runs the whole Python suite.
+- **Results:** run 51245184233 (AMD EPYC 7763), identical to the previous one
+  in all the old measures (strict comparison passed).
+- **Paper:** Results and Discussion rewritten; decision rule;
+  hypotheses H2 and H3 reread and marked as exploratory; related
+  work; extended limitations; `docs/check_claims.py` rewritten.
+- **Figures:** orthographic camera with all points, Procrustes described
+  as rotation or reflection, Okabe-Ito palette with distinct line styles and markers,
+  new figure R_NX(K) and B_NX(K) with seed bands; probing colours
+  in the frontend also Okabe-Ito.
+
+---
+
+## 12. Six tied causal Transformers and closing state (23 December 2026)
+
+**Model set.** The earlier sets mixed decoders and encoders and included a
+distilled checkpoint (Gemma 2 2B) and an instruction-tuned one (Qwen 2.5
+Instruct). The set was replaced by one class with fixed inclusion criteria:
+Transformer pre-trained from scratch by next-token prediction, base
+checkpoint, input matrix tied to the output layer, one model per laboratory
+(paper, section "Models"): GPT-2, Qwen 2.5 0.5B, Gemma 2B (v1), OLMo 1B,
+SmolLM2 360M, BLOOM 560M. Tying is a test (`tests/test_models.py::test_input_matrix_is_tied`).
+Every fact about the models in the paper (data, tokens, sequence length,
+positions, tokenizer, tying, BLOOM's embedding LayerNorm, Gemma 2's
+distillation) was checked in the authors' reports through NotebookLM
+(notebook "TCC ENSy: Redução de Dimensionalidade e Embeddings (fontes)", full-text
+PDFs added on 23 December) and the bibliographic data on the ACL Anthology.
+
+**Dataset.** Rebuilt with transformers 5.27.1: N = 432 (144 per category),
+hash `37ad3d560734`. The other five models together keep 146 function words;
+BLOOM's tokenizer splits two.
+
+**Results and reproduction.** The five analyses were computed on the
+workstation (Intel Core i9-13900K, Linux, no AVX-512) with the commands of the
+canonical workflow and committed (0af8417). Workflow run 51451412015 on dev
+reproduced every number (largest difference 3.7e-9, in the main and ablation
+files; source not traced) on three processors (main matrix, ablation and
+resampling on an Intel Xeon Platinum 8573C with AVX-512; sensitivity on an Intel
+Xeon 6973P-C with AVX-512; robustness on an AMD EPYC 7763) and the 36 saved
+layouts of the main matrix and the ablation (72 arrays with the Isomap index
+vectors) bit for bit. The compare job now fails if a committed result or a CI
+result is missing, and checks the number of saved layouts.
+
+**Tests on the workstation** (pinned environment, `.venv-new`): `pytest tests`
+without the API suite, 97 passed; `tests/test_api.py` with the server, 46
+passed; `docs/check_claims.py`, 0 failures. The test configuration now imports
+`ensy` first, so the kernel settings apply during the tests, and `ensy` warns
+when it is imported after NumPy or numba.
+
+**Windows.** On the notebook (Ryzen 5 5500U, Windows), with the same package
+versions and kernel settings, Isomap is identical, PCA differs by at most
+2.1e-15, and t-SNE and UMAP reach different layouts (Qwen 2.5 at K = 10:
+trustworthiness up to 0.0013 and B_NX up to 0.009 apart; UMAP B_NX +0.014 on
+Windows, +0.023 on Linux). The cause of the PCA difference was not isolated.
+The claim of bit-identical layouts was scoped to Linux in `ensy/__init__.py`,
+the README and the paper.
+
+**Paper.** Prose rewritten for the new set (abstract, introduction, models with
+a table of pre-training facts, dataset, every results subsection, discussion,
+limitations, conclusion, appendices); references r54 to r58 added (Gemma 2,
+OLMo, SmolLM2, BLOOM, Press and Wolf), RoBERTa and ModernBERT removed.
+`docs/check_claims.py` rewritten for the new prose: 0 failures. Findings that
+changed with the new set: t-SNE at perplexity 30 is extrusive in every model,
+seed and variant in 3D but not in Gemma in 2D; Gemma and BLOOM, the spaces with
+the strongest common direction, are the least faithfully projected; centring
+lifts Gemma but not BLOOM.
+
+**Interface.** Editor-like workbench (title bar with command box, activity bar,
+side bars, tabs per model and projection, bottom panel), own icon set, Chrome-
+style tabs; screenshots recaptured on the workstation with a Chromium that
+supports CSS `text-box`, so the numbers in them equal the committed results.
+
+**Frame rate.** Notebook (native, Edge 159): N = 432 at the 60 Hz display rate
+with or without labels; N = 3,000: 44.8 to 46.2 FPS with labels, 52.9 to 53.9
+without. Workstation (WSL): 21 to 32 FPS at N = 432 in a slow session
+(`docs/benchmarks/README.md`).
+
+**Dependencies.** Security bump (Pillow, nltk, transformers, huggingface_hub,
+tokenizers, torch, pytest family, requests explicit, accelerate removed, vite,
+npm audit fix) validated by CI with identical numbers. The Dependabot alerts
+of `production` close when `dev` is merged.
+
+**Review.** A new round of three independent reviewers on this version, and what
+was changed in answer, is recorded in
+[`review/ROUND4_SIX_MODELS.md`](review/ROUND4_SIX_MODELS.md). The main change:
+the rule for differences between models now also requires the full-sample
+difference +- 2.935 jackknife SE to exclude zero (7 of 75 comparisons by Q_NX
+instead of 34).
+

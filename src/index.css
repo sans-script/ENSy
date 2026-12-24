@@ -146,3 +146,21 @@ body {
     scrollbar-color: #111111 transparent;
   }
 }
+
+/* Vertical centring of short serif labels in boxes (selectors, buttons).
+   line-height 1 alone centres the font's em box, whose position depends on the
+   installed font's metrics (Times New Roman on Windows sits low, its Linux
+   substitute high). text-box trims the label to cap height and baseline, so the
+   flex parent centres the capitals exactly, whatever the font. */
+.optical-center {
+  line-height: 1;
+}
+.cap-box {
+  display: block;
+  text-box: trim-both cap alphabetic;
+  /* the trimmed box is only cap-high: clip sideways only, or descenders would be cut */
+  overflow-x: clip;
+  overflow-y: visible;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

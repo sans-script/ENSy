@@ -34,27 +34,52 @@ PARAMS: dict[str, dict] = {
              "metric": "cosine", "random_state": SEED, "init": "spectral",
              "n_epochs": None, "learning_rate": 1.0, "spread": 1.0,
              "negative_sample_rate": 5, "repulsion_strength": 1.0,
-             "local_connectivity": 1.0, "set_op_mix_ratio": 1.0},
+             "local_connectivity": 1.0, "set_op_mix_ratio": 1.0,
+             # The curve 1 / (1 + a d^(2b)) that umap-learn fits for spread 1.0 and
+             # min_dist 0.1 (umap.umap_.find_ab_params), written out: the fit runs
+             # through NumPy's processor-specific exp/power and its last digits
+             # change with the CPU (1.5769434602697652 / 0.8950608778515733 on an
+             # AVX-512 Xeon), which changed the whole layout.
+             "a": 1.57694346046584, "b": 0.8950608779639974},
+    # eigen_solver "dense": the exact eigendecomposition of classical MDS on the
+    # geodesic distances (TENENBAUM et al., 2000). "auto" picks ARPACK for three
+    # components, and Isomap gives ARPACK no random state, so its starting vector
+    # and the last digits of the layout changed on every call (1.5e-6 on Qwen);
+    # the dense result agrees with ARPACK's to 3e-6 and is the same on every run.
     "isomap": {"n_components": N_COMPONENTS, "n_neighbors": 15, "metric": "cosine",
-               "eigen_solver": "auto", "path_method": "auto", "neighbors_algorithm": "auto"},
+               "eigen_solver": "dense", "path_method": "auto", "neighbors_algorithm": "auto"},
 }
 
-# Threads for the stochastic projections (BLAS and OpenMP). With a fixed seed,
-# t-SNE still changes with the thread count: on Qwen, 1 vs 4 BLAS threads moved
-# points by up to 21.7 units and 1 vs 4 OpenMP threads by 0.38 (parallel sums in
-# the PCA initialisation, the distances and the Barnes-Hut gradient). 4 is the
-# core count of the GitHub-hosted runner that produces the canonical results.
-# It also avoids a large slowdown on many-core hybrid CPUs: on an i9-13900K
-# (32 threads), t-SNE on Qwen took 2.2 s with OMP_NUM_THREADS=4 and 62.5 s with 8.
-N_THREADS = 4
+# Threads for the stochastic projections.
+#
+# BLAS (OpenBLAS) runs single-threaded. The cosine distances that scikit-learn
+# computes for t-SNE come from a float32 Gram matrix, and its last bits depend
+# on the number of BLAS threads: on the i9-13900K, 1, 2 and 4 threads gave three
+# different matrices for Qwen, while the same thread count (1 or 2) gave the same
+# matrix on the i9 and on a 2-core AVX-512 Xeon. The optimisers amplify a
+# last-bit change into a different layout. (umap-learn computes its cosine
+# distances without BLAS; its differences had other causes, see ensy/__init__.py
+# and PARAMS["umap"].) PCA and Isomap run inside the same limit.
+#
+# OpenMP runs single-threaded as well. scikit-learn's Barnes-Hut gradient sums
+# the normalisation term of t-SNE over OpenMP threads (sum_Q += size * qijZ
+# inside a prange, sklearn/manifold/_barnes_hut_tsne.pyx, lines 181 to 221 in
+# 1.6.1), an OpenMP reduction whose combination order is unspecified, so its
+# last bits are not fixed: on
+# Gemma 2 2B (an earlier model set; perplexity 5) the positions were identical on an i9-13900K and on
+# Intel Xeon and AMD EPYC runners up to iteration 675, the gradient differed
+# from iteration 525, and the final layouts differed. One thread fixes the
+# order. It costs time (Gemma 2 2B: 1.3 s with 4 threads, 2.0 s with one).
+N_THREADS = 1
+BLAS_THREADS = 1
 
 
 def _pinned_threads():
-    """Limit every loaded BLAS and OpenMP pool to N_THREADS (call after importing
-    the estimator, so that its runtimes are loaded when the limit is set)."""
+    """Pin BLAS to BLAS_THREADS and OpenMP to N_THREADS (call after importing the
+    estimator, so that its runtimes are loaded when the limits are set)."""
     from threadpoolctl import threadpool_limits
 
-    return threadpool_limits(limits=N_THREADS)
+    return threadpool_limits(limits={"blas": BLAS_THREADS, "openmp": N_THREADS})
 
 MAIN_ALGORITHMS = ("pca", "tsne", "tsne_p30", "umap", "isomap")
 
@@ -90,7 +115,8 @@ def project(X: np.ndarray, algorithm: str, overrides: dict | None = None) -> tup
     p = {**PARAMS[algorithm], **(overrides or {})}
     diag: dict = {}
     if algorithm in ("pca", "pca_nc"):
-        Y, diag = _svd_projection(X, center=p["centering"], n=p["n_components"])
+        with _pinned_threads():
+            Y, diag = _svd_projection(X, center=p["centering"], n=p["n_components"])
     elif algorithm in ("tsne", "tsne_p30"):
         from sklearn.manifold import TSNE
 
@@ -99,7 +125,7 @@ def project(X: np.ndarray, algorithm: str, overrides: dict | None = None) -> tup
         with _pinned_threads():
             est = TSNE(**p)
             Y = est.fit_transform(X)
-        diag["threads"] = N_THREADS
+        diag["threads"] = {"blas": BLAS_THREADS, "openmp": N_THREADS}
         diag["kl_divergence"] = float(est.kl_divergence_)
         diag["n_iter"] = int(est.n_iter_)
     elif algorithm == "umap":
@@ -110,7 +136,7 @@ def project(X: np.ndarray, algorithm: str, overrides: dict | None = None) -> tup
             warnings.filterwarnings("ignore", message=".*n_jobs.*")
             with _pinned_threads():
                 Y = umap.UMAP(**p).fit_transform(X)
-        diag["threads"] = N_THREADS
+        diag["threads"] = {"blas": BLAS_THREADS, "openmp": N_THREADS}
     elif algorithm == "isomap":
         from sklearn.manifold import Isomap
 
@@ -125,7 +151,8 @@ def project(X: np.ndarray, algorithm: str, overrides: dict | None = None) -> tup
         diag["removed"] = np.flatnonzero(labels != giant).tolist()
         with warnings.catch_warnings(record=True) as caught:
             warnings.simplefilter("always")
-            Y = Isomap(**p).fit_transform(X[kept])
+            with _pinned_threads():
+                Y = Isomap(**p).fit_transform(X[kept])
         diag["warnings"] = sorted({str(w.message)[:160] for w in caught})
     else:
         raise KeyError(algorithm)

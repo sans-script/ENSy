@@ -28,3 +28,10 @@ docs/.tex-build/
 
 # Local agent settings
 .claude/
+docs/*.aux
+docs/*.bbl
+docs/*.blg
+docs/*.out
+docs/*.log
+docs/*.fls
+docs/*.fdb_latexmk

@@ -43,7 +43,7 @@ from ensy.experiment import CATEGORY_INDEX  # noqa: E402
 SEQUENCE = ["pca", "tsne", "tsne_p30", "umap", "isomap"]
 NAMES = {"pca": "PCA", "tsne": "t-SNE, perplexity 5", "tsne_p30": "t-SNE, perplexity 30",
          "umap": "UMAP", "isomap": "Isomap", "pca_nc": "PCA, not centred"}
-MODEL_NAMES = {"qwen": "Qwen 2.5 0.5B-Instruct", "gemma2": "Gemma 2 2B", "gpt2": "GPT-2", "bert": "BERT base uncased"}
+MODEL_NAMES = {"gpt2": "GPT-2", "qwen": "Qwen 2.5 0.5B", "gemma": "Gemma 2B", "olmo": "OLMo 1B", "smollm2": "SmolLM2 360M", "bloom": "BLOOM 560M"}
 COLORS = {"content_noun": (0x43, 0x38, 0xCA), "content_verb": (0xA1, 0x62, 0x07), "function_word": (0xBE, 0x18, 0x5D)}
 CAT_LABEL = {"content_noun": "noun", "content_verb": "verb", "function_word": "function word"}
 FONT = "TeX Gyre Termes"
@@ -230,9 +230,10 @@ def render_frame(ctx, W, H, P3, alpha_info, words, cats, label_ids, yaw, info, m
         ctx.set_source_rgb(r / 400, g / 400, b / 400)
         ctx.fill()
 
-    # header
+    # header: the title changes with the configuration, so during a transition it
+    # fades out and the next one fades in, with the same alpha as the metrics card
     ctx.select_font_face(FONT, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
-    ctx.set_source_rgb(0.07, 0.07, 0.07)
+    ctx.set_source_rgba(0.07, 0.07, 0.07, info.get("title_alpha", 1.0))
     ctx.set_font_size(30 * scale)
     ctx.move_to(36, 22 + 30 * scale)
     ctx.show_text(info["title"])
@@ -241,7 +242,7 @@ def render_frame(ctx, W, H, P3, alpha_info, words, cats, label_ids, yaw, info, m
         ctx.set_font_size(18 * scale)
         ctx.set_source_rgb(0.33, 0.33, 0.33)
         ctx.move_to(36, 50 + 30 * scale)
-        ctx.show_text(f"{model_name} · input embeddings · N = {len(words)} word types")
+        ctx.show_text(f"{model_name}, input embeddings, N = {len(words)} word types")
 
     # metrics card (alpha fades it during transitions)
     if info.get("metrics") and alpha_info > 0:
@@ -360,8 +361,9 @@ def main(argv=None):
             else:
                 t = ease((k - n_hold + 1) / n_morph)
                 P3 = (1 - t) * L[a]["Yv"] + t * L[b]["Yv"]
-                info = {"title": f"{NAMES[a]}  →  {NAMES[b]}", "metrics": metrics(a) if t < 0.5 else metrics(b)}
                 alpha = abs(1 - 2 * t)
+                nxt = a if t < 0.5 else b
+                info = {"title": NAMES[nxt], "metrics": metrics(nxt), "title_alpha": alpha}
             render_frame(ctx, W, H, P3, alpha, words, cats, label_ids, yaw, info, MODEL_NAMES[args.model])
             surface.write_to_png(str(tmp / f"f{frame:05d}.png"))
             frame += 1
@@ -440,7 +442,8 @@ def _grid(images, cols, out, gap=6):
 
 def figures(args):
     """Paper figures: the five projections of one model (2 x 3 grid with a legend
-    cell) and UMAP across the four models (2 x 2), same alignment as the GIF."""
+    cell) and UMAP across the six models (decoders in the first row, encoders in
+    the second), same alignment as the GIF."""
     ds = json.loads((ROOT / "data" / "dataset.json").read_text(encoding="utf-8"))
     labels = np.array([CATEGORY_INDEX[it["category"]] for it in ds["items"]])
     words = [it["word"] for it in ds["items"]]
@@ -472,10 +475,10 @@ def figures(args):
         _grid(panels, 2, out_dir / f"projections_{mk}_print.png")
     panels = [_panel_png(per_model[mk]["umap"], words, cats, label_ids, MODEL_NAMES[mk], "UMAP", ortho=True)
               for mk in MODEL_NAMES]
-    _grid(panels, 2, out_dir / "umap_models.png")
+    _grid(panels, 3, out_dir / "umap_models.png")
     panels = [_panel_png(per_model[mk]["umap"], words, cats, label_ids, MODEL_NAMES[mk], None, scale=2.0, card=False, ortho=True)
               for mk in MODEL_NAMES]
-    _grid(panels, 2, out_dir / "umap_models_print.png")
+    _grid(panels, 3, out_dir / "umap_models_print.png")
 
 
 if __name__ == "__main__":

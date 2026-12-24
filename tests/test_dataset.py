@@ -46,17 +46,17 @@ def test_balance_is_equal_and_frequency_ranked():
 
 def test_hash_is_order_sensitive_and_stable():
     items = [{"word": "a"}, {"word": "b"}]
-    h = D.dataset_hash(items, ["qwen", "bert"])
-    assert h == D.dataset_hash(items, ["bert", "qwen"])
-    assert h != D.dataset_hash(items[::-1], ["qwen", "bert"])
+    h = D.dataset_hash(items, ["qwen", "gpt2"])
+    assert h == D.dataset_hash(items, ["gpt2", "qwen"])
+    assert h != D.dataset_hash(items[::-1], ["qwen", "gpt2"])
 
 
 @pytest.mark.network
-@pytest.mark.parametrize("key", ["qwen", "bert"])
+@pytest.mark.parametrize("key", list(M.MODELS))
 def test_single_token_criterion(key):
     tok = M.load_tokenizer(key)
     assert M.single_token_id(tok, key, "the") is not None
-    assert M.single_token_id(tok, key, "xylophone") is None      # several subwords
+    assert M.single_token_id(tok, key, "antidisestablishmentarianism") is None  # several subwords
     assert M.single_token_id(tok, key, "zzqx") is None
 
 

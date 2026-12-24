@@ -6,7 +6,7 @@ from ensy import models as M
 from ensy import projection as P
 
 @pytest.mark.network
-@pytest.mark.parametrize("key,expected_dim", [("qwen", 896), ("bert", 768)])
+@pytest.mark.parametrize("key,expected_dim", [("gpt2", 768), ("qwen", 896), ("olmo", 2048), ("smollm2", 960), ("bloom", 1024)])
 def test_safetensors_matrix_equals_get_input_embeddings(key, expected_dim):
     from transformers import AutoModel
 
@@ -19,7 +19,7 @@ def test_safetensors_matrix_equals_get_input_embeddings(key, expected_dim):
 
 
 @pytest.mark.network
-@pytest.mark.parametrize("key", ["qwen", "bert"])
+@pytest.mark.parametrize("key", list(M.MODELS))
 def test_ranged_rows_equal_full_matrix(key):
     """HTTP Range extraction is bit-identical to the full-download reference path."""
     W = M.embedding_matrix(key)
@@ -76,3 +76,14 @@ def test_pca_matches_centered_svd():
     ref = PCA(n_components=3, svd_solver="full").fit_transform(X)
     np.testing.assert_allclose(np.abs(Y), np.abs(ref), atol=1e-8)  # up to column sign
     assert len(info["explained_variance_ratio"]) == 3
+
+
+@pytest.mark.network
+@pytest.mark.parametrize("key", list(M.MODELS))
+def test_input_matrix_is_tied(key):
+    """Selection criterion: the input matrix is shared with the output layer, so
+    the rows studied are also the output word vectors (docs/CONTINUE.md)."""
+    from transformers import AutoConfig
+
+    cfg = AutoConfig.from_pretrained(M.MODELS[key].hf_id, token=M.hf_token())
+    assert cfg.tie_word_embeddings is True

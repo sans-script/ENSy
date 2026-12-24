@@ -1,8 +1,8 @@
 """
-tests/test_api.py — REST API contract tests for the SMVV FastAPI backend.
+tests/test_api.py: REST API contract tests for the SMVV FastAPI backend.
 
 Validates response schema, field types, value ranges, and error handling
-for all four projection engines. No browser required — pure HTTP.
+for all four projection engines. No browser required, pure HTTP.
 
 Usage:
     .venv-tests/Scripts/pytest tests/test_api.py -v

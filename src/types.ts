@@ -11,8 +11,8 @@ export interface Neighbor {
   cosine_similarity: number;
 }
 
-/** The four models of the paper, or a dataset imported from the TF Embedding Projector. */
-export type ModelKey = 'qwen' | 'gemma2' | 'gpt2' | 'bert' | `ext-${string}`;
+/** The six models of the paper, or a dataset imported from the TF Embedding Projector. */
+export type ModelKey = 'gpt2' | 'qwen' | 'gemma' | 'olmo' | 'smollm2' | 'bloom' | `ext-${string}`;
 /** ENSy's projections, or a Projector bookmark of an imported dataset (measured as given). */
 export type Algorithm = 'umap' | 'tsne' | 'tsne_p30' | 'pca' | 'isomap' | 'pca_nc' | `bm${number}`;
 

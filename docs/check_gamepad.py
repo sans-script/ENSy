@@ -84,12 +84,12 @@ def main(argv=None) -> int:
         def moved(a, b, tol=1e-3) -> bool:
             return a is None or b is None or max(abs(x - y) for x, y in zip(a, b)) > tol
 
-        check("no controller: panel says so", "sem controle" in panel.inner_text())
+        check("no controller: panel says so", "no controller" in panel.inner_text())
 
         pad("p.connected = true", 300)
         text = panel.inner_text()
         check("detection: standard DualShock 4 recognised",
-              "controle conectado" in text and "DualShock 4 (054c:09cc)" in text, text.replace("\n", " | ")[:120])
+              "controller connected" in text and "DualShock 4 (054c:09cc)" in text, text.replace("\n", " | ")[:120])
 
         pad("p.axes[0] = 0.4", 300)
         pad("p.axes[0] = 0", 0)
@@ -152,10 +152,10 @@ def main(argv=None) -> int:
         p6 = settled_pose()
         page.wait_for_timeout(1200)
         check("disconnect mid-flight: camera stops", not moved(p6, pose()))
-        check("disconnect: panel says so", "sem controle" in panel.inner_text())
+        check("disconnect: panel says so", "no controller" in panel.inner_text())
 
         pad("p.axes[1] = 0; p.mapping = ''; p.connected = true", 300)
-        check("non-standard mapping: reported", "sem mapeamento padr" in panel.inner_text())
+        check("non-standard mapping: reported", "without standard mapping" in panel.inner_text())
         pad("p.axes[1] = -1", 800)
         pad("p.axes[1] = 0")
         p7 = settled_pose()

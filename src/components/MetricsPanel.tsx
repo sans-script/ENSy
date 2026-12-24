@@ -4,6 +4,8 @@ import { Tex } from './Tex';
 import { HEAT_STEPS } from './SpaceVisualizer';
 
 interface MetricsPanelProps {
+  /** Shown inside the workbench panel instead of floating over the viewport. */
+  docked?: boolean;
   meta: SemanticMeta | null;
   metricK: number;
   colorLayer: ColorLayer;
@@ -23,7 +25,8 @@ export const fmt = (v: number, signed = false) =>
   signed ? `${v < 0 ? '−' : '+'} ${Math.abs(v).toFixed(3)}` : v.toFixed(3);
 
 // Same frame as the navigation HUD (BottomHUD): ivory card, black rule, 4px radius, hard shadow.
-const CARD = 'absolute bottom-[16px] right-[16px] z-40 bg-white/95 border border-[#111111] rounded-[4px] shadow-[3px_3px_0px_rgba(0,0,0,1)] font-sans text-[#111111]';
+const DOCK = 'relative font-sans text-[#111111]';
+const FLOAT = 'absolute bottom-[16px] right-[16px] z-40 bg-white/95 border border-[#111111] rounded-[4px] shadow-[3px_3px_0px_rgba(0,0,0,1)] font-sans text-[#111111]';
 // The 2D Silhouette is still computed and served (silhouette_projected_2d); the panel reports only
 // the 3D value, which matches the space being viewed. Set to true to show both.
 const SHOW_SILHOUETTE_2D = false;
@@ -49,7 +52,8 @@ const SteppingDots: React.FC = () => {
 };
 
 /** Co-ranking curves for the current (model, algorithm) and the active colour legend. */
-export const MetricsPanel: React.FC<MetricsPanelProps> = ({ meta, metricK, colorLayer, probeEnabled, error, loading }) => {
+export const MetricsPanel: React.FC<MetricsPanelProps> = ({ meta, metricK, colorLayer, probeEnabled, error, loading, docked }) => {
+  const CARD = docked ? DOCK : FLOAT;
   if (loading) {
     return (
       <div className={`${CARD} max-w-[360px] px-4 py-2.5 text-[12px]`}>
@@ -81,19 +85,19 @@ export const MetricsPanel: React.FC<MetricsPanelProps> = ({ meta, metricK, color
   const density = q?.density.find((d) => d.K === kDensity) ?? q?.density[0];
 
   return (
-    <div className={`${CARD} w-[360px] px-4 py-2.5 text-[12px] pointer-events-auto`}>
+    <div data-region="metrics" className={`${CARD} ${docked ? 'w-[400px]' : 'w-[360px]'} px-4 py-2.5 text-[12px] pointer-events-auto`}>
       {meta.dataset_frozen === false && (
         <div className={NOTE}>
-          {meta.model_key?.startsWith('ext-') ? 'Imported dataset' : 'Provisional dataset'} — {meta.dataset_note ?? 'not frozen'}.
+          {meta.model_key?.startsWith('ext-') ? 'Imported dataset' : 'Provisional dataset'}: {meta.dataset_note ?? 'not frozen'}.
         </div>
       )}
       {meta.reduced_sample && (
         <div className={NOTE}>
-          Reduced sample (<Tex tex={`N = ${meta.total_tokens}`} />) — indicators may show greater variability.
+          Reduced sample (<Tex tex={`N = ${meta.total_tokens}`} />): indicators may show greater variability.
         </div>
       )}
 
-      <div className="flex justify-between font-bold uppercase tracking-wide text-[11px] border-b border-[#111111] pb-1 mb-1.5">
+      <div className={`flex justify-between font-bold uppercase border-b border-[#111111] pb-1 mb-1.5 ${docked ? "font-serif text-[12.5px] tracking-[0.5px]" : "text-[11px] tracking-wide"}`}>
         <span>Co-ranking (Lee &amp; Verleysen, 2009)</span>
         <Tex className="normal-case font-normal" tex={`N = ${meta.total_tokens}`} />
       </div>
@@ -122,8 +126,8 @@ export const MetricsPanel: React.FC<MetricsPanelProps> = ({ meta, metricK, color
       </table>
       {(SHOW_SILHOUETTE_2D
         ? [
-            ['Silhouette, reference partition — 3D projection', meta.silhouette_projected],
-            ['Silhouette, reference partition — 2D projection', meta.silhouette_projected_2d],
+            ['Silhouette, reference partition: 3D projection', meta.silhouette_projected],
+            ['Silhouette, reference partition: 2D projection', meta.silhouette_projected_2d],
           ]
         : [['Silhouette, reference partition', meta.silhouette_projected]]
       ).map(([label, value]) => (
@@ -131,7 +135,7 @@ export const MetricsPanel: React.FC<MetricsPanelProps> = ({ meta, metricK, color
           <span title="Complementary measure of class separation in the projected space (Rousseeuw, 1987)">
             {label}
           </span>
-          <span className="font-times-numbers">{typeof value === 'number' ? fmt(value, true) : '—'}</span>
+          <span className="font-times-numbers">{typeof value === 'number' ? fmt(value, true) : 'n/a'}</span>
         </div>
       ))}
       {q && (
@@ -139,7 +143,7 @@ export const MetricsPanel: React.FC<MetricsPanelProps> = ({ meta, metricK, color
           <span title="Davies & Bouldin (1979): within-category scatter over between-centroid distance; lower is better separated">
             Davies–Bouldin, reference partition
           </span>
-          <span className="font-times-numbers">{q.davies_bouldin === null ? '—' : fmt(q.davies_bouldin)}</span>
+          <span className="font-times-numbers">{q.davies_bouldin === null ? 'n/a' : fmt(q.davies_bouldin)}</span>
           <span title="Scale-normalised stress over all pairs (Smelser, Miller & Kobourov, 2024); 0 = scaled isometry, lower is better">
             Stress (scale-normalised)
           </span>
@@ -169,7 +173,7 @@ export const MetricsPanel: React.FC<MetricsPanelProps> = ({ meta, metricK, color
       <div className="mt-2 pt-1.5 border-t border-dashed border-[#cccccc] text-[11px] flex flex-col gap-1">
         {colorLayer === 'heat' ? (
           <>
-            <span className="font-bold">Behaviour map — local contribution to <Tex tex={`B_{NX}\\ (K = ${metricK})`} /></span>
+            <span className="font-bold">Behaviour map: local contribution to <Tex tex={`B_{NX}\\ (K = ${metricK})`} /></span>
             {/* the 7 steps of the map; larger |value| also draws a larger dot */}
             <div className="grid grid-cols-7 gap-px">
               {HEAT_STEPS.map((step) => (

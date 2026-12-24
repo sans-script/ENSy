@@ -15,7 +15,7 @@ const ProbeList: React.FC<{ title: string; color: string; ids: Set<number>; node
   <div className="text-[12px]">
     <span className="font-semibold" style={{ color }}>{title} ({ids.size})</span>
     <div className="font-serif italic text-[12.5px] leading-snug text-[#111111] break-words">
-      {[...ids].map((j) => nodes.find((n) => n.id === j)?.label).join(', ') || '—'}
+      {[...ids].map((j) => nodes.find((n) => n.id === j)?.label).join(', ') || 'n/a'}
     </div>
   </div>
 );
@@ -26,7 +26,7 @@ export const SidebarRight: React.FC<SidebarRightProps> = ({ activeNode, nodes, m
   const containerRef = useRef<HTMLDivElement>(null);
 
   return (
-    <aside className="w-[340px] h-full border-l border-[#111111] bg-[#fcfcfc] flex flex-col p-[18px] overflow-hidden shrink-0 select-none font-sans text-[#111111]">
+    <aside className="w-full h-full bg-[#fcfcfc] flex flex-col p-[18px] overflow-hidden shrink-0 select-none font-sans text-[#111111]">
       {/* the inspector scrolls; the Projector export and the footer stay pinned below it */}
       <div className="flex flex-col flex-1 min-h-0 overflow-y-auto pr-1 -mr-1" ref={containerRef}>
         <span className="block font-serif text-[14px] font-bold uppercase tracking-[0.5px] border-b border-[#111111] pb-[4px] mb-[12px] text-black shrink-0">
@@ -70,7 +70,7 @@ export const SidebarRight: React.FC<SidebarRightProps> = ({ activeNode, nodes, m
               </div>
 
               {localB !== undefined && (
-                <div className="text-[13px] flex justify-between border-b border-dashed border-[#cccccc] pb-2" title="Net contribution of this token to intrusive (+) / extrusive (−) behaviour via mild K-intrusions/extrusions — not 'local distortion'">
+                <div className="text-[13px] flex justify-between border-b border-dashed border-[#cccccc] pb-2" title="Net contribution of this token to intrusive (+) / extrusive (−) behaviour via mild K-intrusions/extrusions: not 'local distortion'">
                   <span className="font-serif text-[#111111]"><Tex tex={`B_{NX,i}\\ (K = ${metricK})`} /></span>
                   <span className="font-times-numbers text-[14px] font-semibold text-black">{fmt(localB, true)}</span>
                 </div>
@@ -127,9 +127,9 @@ export const SidebarRight: React.FC<SidebarRightProps> = ({ activeNode, nodes, m
                   a.click();
                   document.body.removeChild(a);
                 }}
-                className="shrink-0 w-full flex items-center justify-center gap-1.5 bg-white border border-[#111111] hover:bg-[#111111] hover:text-white rounded-sm py-2 px-1 text-center cursor-pointer font-medium transition-all duration-75 text-[10.5px] text-black group uppercase font-bold tracking-wider"
+                className="shrink-0 w-full flex items-center justify-center gap-1.5 bg-white border border-[#111111] hover:bg-[#111111] hover:text-white rounded-sm h-[37px] px-1 optical-center text-center cursor-pointer font-medium transition-all duration-75 text-[10.5px] text-black group uppercase font-bold tracking-wider"
               >
-                Export CSV Dump
+                <span className="cap-box">Export CSV Dump</span>
               </button>
             </div>
           </div>
@@ -141,7 +141,7 @@ export const SidebarRight: React.FC<SidebarRightProps> = ({ activeNode, nodes, m
         href={`/api/export/projector?model=${modelKey}`}
         download
         title="vectors.tsv, metadata.tsv, state.txt (a bookmark with ENSy's exact layout per projection) and projector_config.json"
-        className="shrink-0 mt-[14px] w-full flex items-center justify-center bg-white border border-[#111111] hover:bg-[#111111] hover:text-white rounded-sm py-2 px-1 text-center cursor-pointer transition-all duration-75 text-[10.5px] text-black uppercase font-bold tracking-wider"
+        className="shrink-0 mt-[14px] w-full flex items-center justify-center bg-white border border-[#111111] hover:bg-[#111111] hover:text-white rounded-sm h-[37px] px-1 optical-center text-center cursor-pointer transition-all duration-75 text-[10.5px] text-black uppercase font-bold tracking-wider"
       >
         Export to TF Projector
       </a>

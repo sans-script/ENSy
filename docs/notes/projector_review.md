@@ -23,7 +23,7 @@ behaviour that were not observed in a browser are marked *(from source)*.
 |---|---|---|---|
 | Points | GL point sprites, circle cut in the fragment shader, size ∝ 1/log N, fog for depth | One `THREE.Points` cloud with a disc texture, RGBA vertex colours | Keep; optionally add fog as a depth cue |
 | Labels (default mode) | Only the hovered point, the selection and its neighbours are labelled, on one 2D canvas, black text with a 3 px white stroke | Every token labelled; DOM spans, greedy grid | Keep "label everything" (N = 438) but move to one 2D canvas with a stroke halo |
-| Labels (3D mode) | Every point drawn as camera-facing WebGL text from a glyph atlas; no dots, no collision avoidance | — | Not needed |
+| Labels (3D mode) | Every point drawn as camera-facing WebGL text from a glyph atlas; no dots, no collision avoidance | (none) | Not needed |
 | Neighbour count | `paper-slider`, 5–999, default 100, applied on release | Dropdown K ∈ {5, 10, 15, 20} | Slider K = 1…50; all metrics precomputed (≈ 0.25 s) |
 | Numeric colouring | Two-colour linear ramp `#ffffdd → #1f2d86` over [min, max]; ≤ 50 distinct values are coloured as categories | Linear ramp on a fixed [−1, 1] scale | Stepped diverging palette on a fixed ±0.3 scale |
 | Formats | Vectors TSV or float32 `.bytes`, metadata TSV, `projector_config.json`, bookmark "state" JSON | JSON API | Export all four; import vectors, metadata and state |
@@ -301,7 +301,7 @@ A new endpoint, `GET /api/export/projector?model=…`, returns a zip containing:
   - ENSy's coordinates (from `/api/projection`, so the Projector shows ENSy's
     layout, not its own re-run);
   - `selectedColorOptionName: "category"` and `selectedLabelOption: "word"`;
-  - `label: "ENSy — <model> — <algorithm> (M_T(10)=…, B_NX(10)=…)"`.
+  - `label: "ENSy: <model>, <algorithm> (M_T(10)=…, B_NX(10)=…)"`.
 - **`projector_config.json`:** one embedding entry per model, with
   `bookmarksPath` pointing at the state file. Uploaded to a public URL, this
   gives a shareable Projector link.

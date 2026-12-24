@@ -1,8 +1,7 @@
 # Layouts for the paper's projection figures, computed in the same environment as
-# the canonical run. UMAP reproduces the canonical numbers bit for bit only on
-# processors without AVX-512 (docs/AUDIT.md, section 4), so the job stops early
-# on an AVX-512 runner; re-run it until it lands on one without. The figure
-# script checks every value against results/main_*.json before saving.
+# the canonical run (any x86-64 runner with AVX2 gives the same layouts; see
+# ensy/__init__.py and docs/AUDIT.md, section 4). The figure script checks every
+# value against results/main_*.json before saving.
 # Draw locally from the artifact:
 #   python docs/make_projection_gif.py --figures --layouts <artifact dir>
 name: ENSy Figure layouts
@@ -27,15 +26,9 @@ jobs:
       HF_TOKEN: ${{ secrets.HF_TOKEN }}
       PYTHONIOENCODING: utf-8
       HF_HUB_DISABLE_PROGRESS_BARS: "1"
-      OPENBLAS_CORETYPE: Haswell
     steps:
-      - name: Processor (stop on AVX-512)
-        run: |
-          grep -m1 "model name" /proc/cpuinfo
-          if grep -qw avx512f /proc/cpuinfo; then
-            echo "::error::AVX-512 runner: UMAP would not match the canonical results; re-run the workflow."
-            exit 1
-          fi
+      - name: Processor (recorded)
+        run: grep -m1 "model name" /proc/cpuinfo
 
       - uses: actions/checkout@v4
 
@@ -47,7 +40,7 @@ jobs:
       - name: Install pinned dependencies (CPU-only torch)
         run: |
           python -m pip install --upgrade pip
-          pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu
           pip install -r requirements.txt
 
       - name: Compute and check the layouts

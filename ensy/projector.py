@@ -2,14 +2,14 @@
 
 The Projector (tensorboard/plugins/projector/vz_projector) reads:
 
-* vectors   — TSV, one row per point, tab-separated floats (``parseTensors``);
-* metadata  — TSV; with more than one column the first row is the header
+* vectors: TSV, one row per point, tab-separated floats (``parseTensors``);
+* metadata: TSV; with more than one column the first row is the header
   (``parseMetadata``);
-* bookmarks — the "state" file: a JSON array of ``State`` objects whose
+* bookmarks: the "state" file: a JSON array of ``State`` objects whose
   ``projections[i]`` hold point i's coordinates under keys such as
   ``"umap-0"``; loading a bookmark restores these coordinates without
   recomputing them (``vz-projector.ts``, ``loadState``);
-* ``projector_config.json`` — the files above, by path or URL.
+* ``projector_config.json``: the files above, by path or URL.
 
 ENSy exports its exact layouts as bookmarks, so the Projector shows ENSy's
 projection, and imports vectors, metadata and bookmarks so that ENSy can
