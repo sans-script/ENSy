@@ -6,7 +6,7 @@
 > state are in section 12.
 
 Technical, scientific and documentation audit carried out on 22 December 2026, on the
-`dev` branch. It compares the project with the **approved scope document**
+`dev` branch. It compares the project with the **research proposal** (an unreviewed working draft by the author; see section 13)
 ("Geometric Analysis of Embedding Spaces Through Dimensionality Reduction"),
 with the v2.1.2/v2.1.3 implementation plan (`docs/notes/`) and with the
 code itself.
@@ -349,7 +349,7 @@ version of this table (GPU frame rate, NotebookLM login, screenshots) are done.
 | Physical tests of the DualShock 4 over USB and Bluetooth (GP-1…GP-13) | they require the controller in hand; a simulated controller passes 16/16 | script in `TEST_PLAN.md`, section 6; adjust `GAMEPAD_LOOK_SPEED` and `STICK_DEADZONE` if necessary |
 | Cause of the last-bit PCA difference on Windows | found on 23 December (section 12); results are reproduced on Linux, and the paper states the limit | compare the LAPACK/OpenBLAS paths of the Windows and Linux wheels stage by stage, as was done for AVX-512 (section 4) |
 | 2-D analysis over five seeds; confirmatory test of the proposal's hypothesis | done 24 December (section 13) | -- |
-| Distribution as an installable application | outside the approved scope (the v2.1.2 plan listed "no desktop packaging" as a non-goal) | not planned |
+| Distribution as an installable application | outside the scope of the proposal (the v2.1.2 plan listed "no desktop packaging" as a non-goal) | not planned |
 
 ---
 
@@ -555,10 +555,17 @@ R_NX undefined there). At K = N-2, R_NX = 1 - (N-1)m/(N(N-2)), m = words whose f
 word differs between spaces (new test in `tests/test_coranking.py`). The chance spread
 does not grow near the end (SD 0.002 to 0.003 over 30 random layouts at every K,
 `scripts/r_nx_tail.py`). Near the end R_NX measures agreement of the farthest words,
-not neighbourhoods; no comparison uses K > 108; the paper says so (Section VI-D).
+not neighbourhoods; no comparison is made at a single K above 108, and the area under R_NX (used in C3) gives 10% of its weight to K above N/2; the paper says so (Section VI-D).
 
 **Review round 5.** Three reviewers; all findings adopted after verification,
 recorded in [`review/ROUND5_REFRAMED.md`](review/ROUND5_REFRAMED.md). Related-work
 sources now also include Liu et al. 2018 (TVCG) and Nosek et al. 2018 (PNAS), read on
 the publishers' pages; Cai et al. 2021 and Jo and Choi 2026 were read on OpenReview
 and MDPI, not in NotebookLM.
+
+**Review round 6** (four reviewers, all minor revision): see
+[`review/ROUND6_CONSENSUS.md`](review/ROUND6_CONSENSUS.md). The resampling of both
+samples was rerun to give every cell of C1 and C2 a word-sampling interval (every
+earlier number unchanged); with it, 21 and 18 of the 36 confirmatory cells are
+resolved, and the label of C2 is not robust to the sampling of the words. CI now also
+checks that the paper's tables and prose follow from the committed results.

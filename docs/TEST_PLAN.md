@@ -3,7 +3,7 @@
 This document defines, for each objective, functionality, algorithm and interaction
 mechanism, **how** to verify that it works. It does not record results: what
 has already been run, and with which result, is in the audit report
-([`AUDIT.md`](AUDIT.md), section 7).
+([`AUDIT.md`](AUDIT.md), section 8).
 
 Each test has a type:
 
@@ -25,12 +25,14 @@ Commands assume the repository root and the virtual environment in `.venv/`
 |---|---|---|---|---|
 | AUT-1 | Co-ranking: Q, M_T, M_C, Q_NX, B_NX, B_NX,i, sign, local/global consistency | none | `pytest tests/test_coranking.py -p no:playwright` | all pass |
 | AUT-2 | Scope metrics: Davies-Bouldin, scale-normalised stress, distance correlation, local density | none | `pytest tests/test_quality.py -p no:playwright` | all pass |
-| AUT-3 | Dataset: PTB rules, disambiguation, balancing, hash | `nltk` installed; the `network` tests download tokenizers | `pytest tests/test_dataset.py -p no:playwright` | all pass |
+| AUT-3 | Dataset: PTB and Brown rules, disambiguation, exclusion, balancing, hash | `nltk` installed; the `requires_hub` tests download tokenizers (skipped when huggingface.co cannot be reached) | `pytest tests/test_dataset.py -p no:playwright` | all pass |
 | AUT-4 | Extraction: rows via HTTP Range identical to the full matrix; bf16; L2; PCA; Isomap | access to Hugging Face (`network`) | `pytest tests/test_models.py -p no:playwright` | all pass |
 | AUT-5 | Interoperability with the TF Embedding Projector (formats and round trip) | none | `pytest tests/test_projector.py tests/test_interop_api.py -p no:playwright` | all pass; the round trip reproduces the metrics to 1e-9 |
 | AUT-6 | API contract | server at `http://localhost:3000` | `npm run test:api` | all pass |
 | AUT-7 | Frontend typing | `npm install` | `npm run lint` | zero errors |
-| AUT-8 | Canonical reproducibility | `HF_TOKEN` secret on GitHub | *ENSy Experiment* workflow (Actions, `workflow_dispatch`) | rebuilt dataset hash equal to the versioned one; every committed result file reproduced (`ensy.compare --strict --tol 1e-5`); the 36 saved layouts identical bit for bit |
+| AUT-8 | Canonical reproducibility | `HF_TOKEN` secret on GitHub | *ENSy Experiment* workflow (Actions, `workflow_dispatch`) | both samples rebuilt at the recorded tokenizer revisions with hashes equal to the versioned ones; every committed result file of both samples reproduced (`ensy.compare --strict --tol 1e-5`); the 66 saved layouts identical bit for bit |
+| AUT-9 | Confirmatory claims | AUT-8 artefacts | same workflow, `docs/confirmatory.py` on the committed and on the CI results of both samples | outcomes of C1 to C3 identical |
+| AUT-10 | Paper numbers come from the results | committed results | same workflow: `docs/update_results.py`, then `git diff --exit-code docs/DOCS.tex`; `docs/check_claims.py` | no diff; 0 failed checks |
 
 Typical failures: AUT-3/AUT-4 fail without network or without `HF_TOKEN` (Gemma is
 restricted), and this does not indicate a code error. AUT-8 runs on Linux runners, where the
@@ -41,14 +43,14 @@ Windows does not (see FLX-5).
 
 ## 2. Objectives of the TCC (undergraduate thesis)
 
-The objectives are those of the approved scope document. ENSy is the current name of the
+The objectives are those of the research proposal (an unreviewed working draft by the author). ENSy is the current name of the
 "Semantic Manifold Vector Visualizer".
 
 | ID | Objective | Type | Procedure | Pass criterion |
 |---|---|---|---|---|
 | OBJ-1 | Visual analytics platform for inspection and diagnosis of embeddings | MAN | Open ENSy, switch between the 6 models and the 6 projections, activate the behaviour map and probing | Every combination loads without error; the panel shows metrics; probing paints true, false and missing neighbours |
 | OBJ-2 | Compare PCA, t-SNE, UMAP and Isomap by trustworthiness and continuity | AUT | AUT-1 and AUT-8; `GET /api/compare` | 30 configurations (6 models × 5) with curves over K ∈ {5, 10, 15, 20} |
-| OBJ-3 | Evaluate the preservation of semantic groupings | AUT | AUT-2; result `main_*.json` | Silhouette and Davies-Bouldin present in the original space and in each projection |
+| OBJ-3 | Evaluate the preservation of semantic groupings | AUT | AUT-2; result `main_*.json` | 10-NN purity $h_{10}$ and rank separation $A_{\mathrm{sep}}$ in the original space and in each projection; Silhouette and Davies-Bouldin in each projection |
 | OBJ-4 | Highlight false neighbours and missing neighbours | MAN | Activate *Probing*, aim at a token | Green = N_K ∩ n_K, red = n_K \ N_K, blue = N_K \ n_K; counts equal to the lists in the right panel |
 | OBJ-5 | Metrics of the evaluation framework (scope, 5.3) | AUT | AUT-1, AUT-2 | Each concept has its metric computed: neighbourhood (M_T, M_C), separation (Silhouette, DB), local density, global structure (stress, distance correlation) |
 | OBJ-6 | Isomap with filtering of disconnected components | AUT | `test_isomap_keeps_only_giant_component` | Only the giant component is projected; the removed words are listed |

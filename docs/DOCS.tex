@@ -16,6 +16,7 @@
 \usepackage{tabularx}
 \usepackage{array}
 \usepackage{url}
+\usepackage{placeins}
 % frame: a thin black border around every figure, set apart from the white page
 \usepackage[export]{adjustbox}
 \setlength{\fboxrule}{0.5pt}
@@ -53,40 +54,36 @@ dimensions distorts the neighbourhood structure it is meant to reveal.
 This work asks how PCA, t-SNE, UMAP and Isomap preserve or distort the
 geometry of the static input-embedding matrices of six causal
 Transformer language models (GPT-2, Qwen 2.5 0.5B, Gemma 2B, OLMo 1B,
-SmolLM2 360M and BLOOM 560M: base checkpoints pre-trained from scratch
-by next-token prediction, each with its input matrix tied to the output
-layer, each released by a different organisation). Distortion is
-measured with the rank-based co-ranking framework over all
-neighbourhood sizes and with measures of global structure, local density
-and category separation, against random layouts and across five seeds.
-The evidence is produced by ENSy (Embedding Navigation System), a
-reproducible pipeline with an interactive 3D viewer built for this
-purpose; the instrument is not the object of study. The hypothesis of
-the research proposal (neighbourhood-preserving methods show higher
-trustworthiness and continuity, linear methods preserve global
-properties better, and no technique is universally superior) was tested
-as three claims whose criteria were committed before an independent
-confirmatory sample was built: 432 nouns and verbs from the Brown
-corpus, disjoint from the first, exploratory sample of 432 Penn Treebank
-words. On the confirmatory sample, t-SNE and UMAP keep more neighbours
-than PCA by trustworthiness and continuity in 28 of 36 model and
-configuration cells, every exception being t-SNE (partly supported); PCA
-keeps the order of all distances and the large-scale neighbourhoods
-better than t-SNE and UMAP in 30 of 36 cells, four of the six
-exceptions in GPT-2 (partly supported); and no configuration is best on
-all five measures in any model (supported, although on these data this
-claim could hardly have failed). Exploratory analyses on the first sample show that
-the most faithful configuration changes with the neighbourhood size,
-that t-SNE at perplexity 30 is extrusive at \(K = 10\) in every model,
-seed and variant in three dimensions (an effect that sampling the words
-makes uncertain on that sample but not on the second), that projections
-raise the global separation of the linguistic categories more than their
-local purity, and that Gemma 2B and BLOOM 560M, the two spaces with the
-strongest common direction, keep the fewest neighbours under every
-nonlinear projection on both samples (7 and 16 of 75 differences
-between models pass a conservative rule, nearly all of this kind). The layouts were bit-identical on the Linux machines
-tested (not on Windows). The findings are descriptive and do not
-attribute causes to any property of the models.
+SmolLM2 360M and BLOOM 560M: base checkpoints pre-trained from scratch,
+each with its input matrix tied to the output layer, each from a
+different organisation). Distortion is measured with the rank-based
+co-ranking framework over all neighbourhood sizes and with measures of
+global structure, local density and category separation, against random
+layouts and across five seeds. The evidence is produced by ENSy, a
+reproducible pipeline with a 3D viewer built for this purpose; the
+instrument is not the object of study. The hypothesis of the research
+proposal (neighbourhood-preserving methods show higher trustworthiness
+and continuity, linear methods preserve global properties better, and
+no technique is universally superior), written after an exploratory
+sample of 432 Penn Treebank words had been measured, was tested as three
+claims whose criteria were committed before a held-out sample was built:
+432 nouns and verbs from the Brown corpus, disjoint from the first. On
+the held-out sample, t-SNE and UMAP keep more neighbours than PCA in 28
+of 36 model and configuration cells, every exception being t-SNE; PCA
+keeps the global order better than t-SNE and UMAP in 30 of 36, four of
+the six exceptions in GPT-2 (both partly supported; with the sampling
+of the words, 21 and 18 of the 36 cells are resolved in the claimed
+direction, so the label of the second is not robust); and no
+configuration is best on all five measures in any model (supported, a
+weak test on these data). Exploratory analyses show that the most
+faithful configuration changes with the neighbourhood size, that t-SNE
+at perplexity 30 is extrusive at \(K = 10\) in every model and seed of
+both samples, and that Gemma 2B and BLOOM 560M keep the fewest
+neighbours under every nonlinear configuration on both samples; several
+other exploratory findings do not hold on the held-out sample. The
+layouts were bit-identical on the Linux machines tested (not on
+Windows). The findings are descriptive and do not attribute causes to
+any property of the models.
 \end{abstract}
 \begin{IEEEkeywords}
 word embeddings, dimensionality reduction, co-ranking matrix,
@@ -133,11 +130,12 @@ preserve different aspects of the semantic structure of the embeddings,
 and no technique is universally superior.} This draft was written after
 the first, exploratory sample had been measured (it names \(B_{NX}\)), so
 it is not a prediction made before any data. What makes the test
-confirmatory, in the sense of separating prediction from postdiction
-\cite{r62}, is the order of the next steps: the hypothesis was turned
+confirmatory is the split of the data: postdictions from the first
+sample become predictions for a sample built later
+\cite[Challenge~7]{r62}. The order of the steps is: the hypothesis was turned
 into three claims (C1 to C3) with fixed criteria in a protocol committed
 before an independent confirmatory sample was built
-(Section~\ref{sec:evaluation-protocol}). The other draft shares the last
+(Section~\ref{sec:confirmatory-design}). The other draft shares the last
 part (no technique is universally superior) and states two specific
 predictions instead of the first two parts: (E1) that t-SNE and UMAP
 reveal more consistent semantic groupings than PCA, and (E2) that UMAP
@@ -153,9 +151,11 @@ contributions are:
 \def\labelenumi{\arabic{enumi}.}
 \tightlist
 \item
-  \textbf{A confirmatory test of the proposal's hypothesis}: criteria
-  frozen before an independent sample was built, evaluated by a script
-  and reported as they came out (Section~\ref{sec:results-confirmatory}).
+  \textbf{A held-out test of the proposal's hypothesis}: the hypothesis
+  was formulated after the exploratory sample, and its criteria were
+  frozen before a word-disjoint sample from another corpus was built,
+  evaluated by a script and reported as they came out
+  (Section~\ref{sec:results-confirmatory}).
 \item
   \textbf{Exploratory results} for 6 models × 5 projection
   configurations over all neighbourhood sizes, with random baselines,
@@ -298,7 +298,7 @@ minimising \(\mathrm{KL}(P\,\|\,Q)\) \cite{r8}. Its \emph{perplexity} is
 \textbf{UMAP} builds a fuzzy neighbourhood graph and optimises a
 low-dimensional layout by cross-entropy \cite{r9}; its number of
 neighbours sets ``the local scale at which to approximate the
-manifold''.
+manifold as roughly flat'' \cite[Sec.~4.3]{r9}.
 
 \textbf{Isomap} estimates geodesic distances as shortest paths in a
 \(k\)-nearest-neighbour graph and embeds them with classical MDS
@@ -365,13 +365,22 @@ the framework \cite{r13} attaches the names \(U_N\) and \(U_X\) to the
 opposite triangles while yielding the same value of \(B_{NX}\); the
 definitions above follow the journal version. \(B_{NX}(K)\) is, in the
 authors' words, ``positive for intrusive embeddings and negative for
-extrusive ones'' \cite[p. 1434]{r1}. The sign looks inverted only at
+extrusive ones'' \cite[Eq.~23]{r1}. The sign looks inverted only at
 first sight: a single hard intrusion pushes every subsequent genuine
 neighbour one rank down, producing \((K - r_{ij})\) mild extrusions, so
 the number of mild extrusions measures the severity of the intrusions
 \cite[Fig. 2]{r1}. The same paper defines a second behaviour indicator,
 \(B_{TC}(K) = M_C(K) - M_T(K)\) (Eq. 27), which weights hard events
 instead of counting mild ones; both are reported.
+
+\textbf{Rescaled quality.} \(R_{NX}(K) = \frac{(N-1)\,Q_{NX}(K) - K}{N-1-K}\),
+\(1 \le K \le N-2\) \cite[Eq.~44]{r64}, removes the chance agreement
+\(K/(N-1)\) of a random layout: it is 0 for a random layout and 1 for
+perfect agreement of the \(K\)-ary neighbourhoods at every \(K\). Its area
+on a log scale,
+\(\mathrm{AUC}_{\ln K} = \sum_{K=1}^{N-2} R_{NX}(K)/K \,\big/\, \sum_{K=1}^{N-2} 1/K\)
+\cite{r65}, summarises the curve over all scales and weights small \(K\)
+most.
 
 \textbf{Per-token decomposition.} Since
 \(q_{kl} = \sum_i q_{kl}^{(i)}\), applying the same masks to the counts
@@ -524,7 +533,7 @@ Model & Pre-training data & Tokens & Sequence length & Positions \\
 GPT-2 & WebText, slightly over 8 million documents, 40\,GB of text \cite[Sec.~2.1]{r17} & not reported & 1,024 \cite[Sec.~2.3]{r17} & learned$^a$ \\
 Qwen 2.5 0.5B & web text, code, mathematics and synthetic data \cite[Sec.~3.1]{r15} & 18 T, whole series \cite[Sec.~3.1]{r15} & 4,096, then 32,768 \cite[Sec.~3.3]{r15} & RoPE \cite[Sec.~2]{r15} \\
 Gemma 2B & primarily English web documents, mathematics and code \cite{r16} & 3 T \cite{r16} & 8,192 \cite{r16} & RoPE \cite{r16} \\
-OLMo 1B & Dolma \cite{r55} & 2 T \cite[Table~1]{r55}; 3 T in the checkpoint's model card$^b$ & 2,048 \cite[Sec.~3.1]{r55} & RoPE \cite[Sec.~2.1]{r55} \\
+OLMo 1B & Dolma \cite{r55} & 2 T \cite[Table~1]{r55}; 3 T in the checkpoint's model card$^b$ & 2,048 \cite[Sec.~3.3 of arXiv:2402.00838]{r55} & RoPE \cite[Sec.~2.1]{r55} \\
 SmolLM2 360M & DCLM filtered with the FineWeb-Edu classifier, Stack-Edu, InfiMM-WebMath, FineMath, Cosmopedia \cite[Sec.~6]{r56} & 4 T \cite[Sec.~6]{r56} & not reported for 360M; 8,192 in the checkpoint's configuration$^c$ & RoPE$^c$ \\
 BLOOM 560M & ROOTS, 46 natural and 13 programming languages \cite{r57} & 341 B \cite[Sec.~3.5, Table~3]{r57} & 2,048 \cite[Table~3]{r57} & ALiBi \cite[Sec.~3.2.3]{r57} \\
 \bottomrule
@@ -638,8 +647,8 @@ as obtained, not adjusted to a target. The file
 \texttt{data/dataset.json} records the rules, the model revisions and a
 SHA-256 hash of the items.
 
-\textbf{The confirmatory sample.} A second sample was built, after the
-protocol of Section~\ref{sec:evaluation-protocol} had been committed,
+\textbf{The confirmatory sample.} A second, held-out sample was built, after the
+protocol of Section~\ref{sec:confirmatory-design} had been committed,
 from the tagged Brown corpus \cite{r61} in NLTK, a different corpus of
 about a million words of American English printed in 1961, in fifteen text
 categories, with the same rules and the
@@ -651,20 +660,21 @@ tags (articles, determiners, pronouns, prepositions, conjunctions,
 modals, wh-words) to function words; negated, contracted and
 foreign-word tags outside the partition). The confirmatory nouns
 therefore include nominal pronouns (\emph{nothing}, \emph{something},
-\emph{everything}, \emph{anything}, \emph{anyone}). Every word of the first sample is excluded, so the two
+\emph{everything}, \emph{anything}, \emph{anyone}). Every word of the exploratory sample is excluded, so the two
 samples share no word. Only 44 function words that are single tokens in
 all six tokenizers remain after the exclusion, several of them archaic
 or abbreviated forms, which would cut a balanced sample to \(N = 132\);
 the protocol therefore fixed the confirmatory sample to content words
 before it was built: the 216 most frequent nouns and the 216 most
 frequent verbs, \(N = 432\) (\texttt{data/dataset\_brown.json}). The
-first sample is called \emph{exploratory} below, the second
-\emph{confirmatory}.
+first sample is called the \emph{exploratory sample} below, the second
+the \emph{confirmatory sample}.
 
 \subsection{Projection parameters}\label{sec:projection-parameters}
 
 PCA, t-SNE and Isomap use scikit-learn \cite{r22} and UMAP its reference
-implementation \cite{r9}. All parameters were fixed before collection;
+implementation \cite{r9}, with the parameters of
+Table~\ref{tab:projection-parameters}. All parameters were fixed before collection;
 library defaults are written out in the code (\path|ensy/projection.py|) so
 that results do not depend on the installed version's defaults. The
 projections run with one BLAS and one OpenMP thread and fixed numerical
@@ -694,7 +704,10 @@ Algorithm & Parameters \\
 PCA & 3 components, centred, full SVD; component sign fixed (largest loading
 positive) \\
 PCA-NC (ablation) & as PCA, without centring \\
-t-SNE & perplexity 5 (frozen) \textbf{and} 30 (library default); cosine; seed
+t-SNE & perplexity 5 (frozen) \textbf{and} 30 (library default); cosine
+(scikit-learn squares the cosine distance before the Gaussian kernel;
+with the Euclidean metric of the robustness variant the kernel sees
+\(2(1-\cos)\)); seed
 42; PCA initialisation; learning rate ``auto''; 1000 iterations;
 Barnes--Hut, \(\theta=0.5\) \\
 UMAP & 15 neighbours, min. distance 0.1, spread 1, spectral initialisation,
@@ -719,7 +732,7 @@ For each of the 6 × 5 configurations, \(M_T\), \(M_C\), \(Q_{NX}\),
 \(R_{NX}\), \(B_{NX}\) and \(B_{TC}\) are computed at \(K \in \{5, 10, 15,
 20\}\), and \(Q_{NX}\), \(R_{NX}\) and \(B_{NX}\) for every \(K\) from 1 to
 \(N-2\), summarised by the area under \(R_{NX}\) on a log scale,
-\(\mathrm{AUC}_{\ln K} = \sum_K R_{NX}(K)/K \,/\, \sum_K 1/K\) \cite{r38}.
+\(\mathrm{AUC}_{\ln K}\) (Section~\ref{sec:co-ranking-framework}) \cite{r65}.
 \(K=10\) is the reference value, following the observation that ``a human
 analyst usually looks at a handful (say 10) data points around'' a point
 of interest \cite[p. 894]{r23}. Ranks in the original space use the
@@ -763,8 +776,10 @@ distinguished''. The second interval is needed because the SD of
 estimates from 80\% subsamples understates the error of the
 full-sample value: the delete-\(d\) correction multiplies it by
 \(\sqrt{(N-d)/d} = 2\) here. The intervals use mean \(\pm z\) SD rather
-than a percentile range, which is biased inwards with few replicates
-\cite{r47}. A second resampling with the layouts fixed (200 subsets)
+than a percentile range: with 50 replicates the 0.17\,\% tails of a
+Bonferroni range cannot be read from the replicates, and percentile
+endpoints need far more replicates than a standard error
+\cite[Sec.~3.6]{r47}. A second resampling with the layouts fixed (200 subsets)
 gives the part due to the words alone, under the same rule
 (Appendix~\ref{sec:app-modelcomp-fixed}). The allowance covers the pairs
 of one configuration and one measure, not all configurations and
@@ -783,27 +798,6 @@ frequency from \texttt{wordfreq} \cite{r48}, the primary control, and PTB
 counts), each against its own chance level, and among the words whose
 category covers at least 90\% of their PTB occurrences (a threshold
 chosen for this study; 124 nouns, 123 verbs, 127 function words).
-
-\textbf{Confirmatory protocol.} The hypothesis of the research proposal
-is tested as three claims, with criteria written in
-\texttt{docs/PROTOCOL.md} and committed (24 December 2026) before the
-confirmatory sample was built. The neighbourhood-based configurations
-are t-SNE at perplexity 5 and 30 and UMAP; the linear configuration is
-PCA; Isomap, which the proposal associates with global structure, enters
-only C3. (C1) For \(M_T(10)\) and \(M_C(10)\) separately, the minimum over
-the five seeds of each neighbourhood configuration is above PCA's value.
-(C2) For \(\rho_D\) and \(R_{NX}(\lfloor N/4 \rfloor)\) separately, PCA's
-value is above the maximum over the five seeds of each neighbourhood
-configuration. (C3) No configuration has the highest value on all five
-of \(M_T(10)\), \(M_C(10)\), \(\rho_D\), \(R_{NX}(\lfloor N/4 \rfloor)\)
-and the area under \(R_{NX}\). C1 and C2 have 18 cells per measure (6
-models \(\times\) 3 configurations), C3 one per model; a claim is
-supported if every cell meets its criterion and partly supported if at
-least half do. The confirmatory sample is new
-(Section~\ref{sec:dataset}); the models, extraction and parameters are
-those of the first, exploratory sample, which had already been analysed
-when the protocol was written, so on that sample the same criteria are
-reported as exploratory. \texttt{docs/confirmatory.py} evaluates them.
 
 \textbf{Exploratory analyses.} The proposal planned the Silhouette and
 the Davies--Bouldin index for category separation and the stress for
@@ -828,27 +822,71 @@ kept apart from the main matrix.
 
 \textbf{Reproducibility.} The canonical workflow (GitHub Actions, clean
 checkout, pinned dependencies, CPU-only PyTorch) has one job that
-extracts the embedding rows once and four parallel jobs that run the main
-matrix with the ablation and the test suite (after rebuilding the dataset
+extracts the embedding rows of both samples once and five parallel jobs:
+the main matrix with the ablation and the validation tests (after
+rebuilding the exploratory sample at the recorded tokenizer revisions
 and checking its hash), the sensitivity, the robustness and the
-resampling analyses; a last job fails if any number differs from the
-committed results by more than \(10^{-5}\), or any saved layout (main
-matrix and ablation) differs by a single bit. The projections are pinned to fixed numerical kernels and
-thread counts (Appendix~\ref{sec:app-reproducibility}). The committed
-results were computed with the same commands on an Intel Core
-i9-13900K (Linux, no AVX-512). The workflow run on dev of 23 December
-2026 reproduced all of them on three other processors: the main matrix,
-the ablation and the resampling on an Intel Xeon Platinum 8573C with
-AVX-512, the sensitivity analysis on an Intel Xeon 6973P-C with AVX-512,
-and the robustness analysis on an AMD EPYC 7763. The largest difference
-in any number was \(3.7 \times 10^{-9}\) (main matrix and ablation; its
-source was not traced), and the 36 three-dimensional layouts of the main
-matrix and the ablation, the only ones saved, were identical bit for
-bit. The run of 24 December 2026, after the confirmatory sample was
-added, reproduced every committed number again to \(10^{-5}\) and the 66
-saved layouts (now including the 30 of the confirmatory main matrix) bit
-for bit, on an Intel Xeon Platinum 8573C, an AMD EPYC 9V74 and an Intel
-Xeon 6975P-C, and rebuilt both samples with their hashes.
+resampling analyses, and the confirmatory sample (rebuilt and
+hash-checked, then its main matrix, sensitivity, resampling and
+\texttt{docs/confirmatory.py}). A last job fails if any number differs
+from the committed results by more than \(10^{-5}\), if any of the 66
+saved layouts differs by a single bit, if the claims C1 to C3 differ, or
+if the tables and the prose of this paper no longer follow from the
+committed results (\texttt{docs/update\_results.py},
+\texttt{docs/check\_claims.py}). The projections are pinned to fixed
+numerical kernels and thread counts
+(Appendix~\ref{sec:app-reproducibility}). The committed results were
+computed with the same commands on an Intel Core i9-13900K (Linux, no
+AVX-512). The run of 23 December 2026 reproduced all of them on three
+other processors: the main matrix, the ablation and the resampling on an
+Intel Xeon Platinum 8573C with AVX-512, the sensitivity analysis on an
+Intel Xeon 6973P-C with AVX-512, and the robustness analysis on an AMD
+EPYC 7763. The largest difference in any number was
+\(3.7 \times 10^{-9}\) (main matrix and ablation; its source was not
+traced), and the 36 saved layouts of the main matrix and the ablation
+were identical bit for bit. The run of 24 December 2026, after the
+confirmatory sample was added, reproduced every committed number again
+to \(10^{-5}\): the main matrix on an Intel Xeon Platinum 8573C, the
+sensitivity, robustness and resampling on an AMD EPYC 9V74, and the
+confirmatory sample on an Intel Xeon 6975P-C. The 66 saved layouts were
+identical bit for bit (36 from the 8573C, 30 from the 6975P-C).
+
+\subsection{Confirmatory design}\label{sec:confirmatory-design}
+
+The hypothesis of the research proposal (in the draft written after the
+exploratory sample, Section~\ref{sec:introduction}) is tested as three
+claims, with criteria written in
+\texttt{docs/PROTOCOL.md} and committed (24 December 2026) before the
+confirmatory sample was built. The neighbourhood-based configurations
+are t-SNE at perplexity 5 and 30 and UMAP; the linear configuration is
+PCA; Isomap, which the proposal associates with global structure, enters
+only C3. (C1) For \(M_T(10)\) and \(M_C(10)\) separately, the minimum over
+the five seeds of each neighbourhood configuration is above PCA's value.
+(C2) For \(\rho_D\) and \(R_{NX}(\lfloor N/4 \rfloor)\) separately, PCA's
+value is above the maximum over the five seeds of each neighbourhood
+configuration. (C3) No configuration has the highest value on all five
+of \(M_T(10)\), \(M_C(10)\), \(\rho_D\), \(R_{NX}(\lfloor N/4 \rfloor)\)
+and the area under \(R_{NX}\). C1 and C2 have 18 cells per measure (6
+models \(\times\) 3 configurations), C3 one per model; a claim is
+supported if every cell meets its criterion and partly supported if at
+least half do. The confirmatory sample is new
+(Section~\ref{sec:dataset}); the models, extraction and parameters are
+those of the exploratory sample, which had already been analysed
+when the protocol was written, so on that sample the same criteria are
+reported as exploratory. \texttt{docs/confirmatory.py} evaluates them.
+The design is a held-out test in the sense of Nosek et al.\
+\cite[Challenge~7]{r62} with three departures, stated here: the
+hypothesis, the size \(\lfloor N/4 \rfloor\) and the outcome thresholds
+were set by someone who had seen the exploratory results; the held-out
+sample comes from another corpus and has content words only, not from a
+random split of one population; and the code that builds it was run
+once before the freeze to count the single-token words available (no
+embedding was extracted). The commit record and GitHub's push log give
+the order of the steps (\texttt{docs/PROTOCOL.md}, addendum), not the
+absence of unrecorded runs. The held-out sample replicates the findings
+over words, not over models: both samples use the same six matrices,
+and the cells of a claim share words and models, so they are not
+independent pieces of evidence.
 
 \subsection{Validation of the implementation}\label{sec:validation-implementation}
 
@@ -888,6 +926,12 @@ automated suite:
 \end{itemize}
 
 \section{The ENSy instrument}\label{sec:ensy-instrument}
+
+ENSy (called Semantic Manifold Vector Visualizer in the research
+proposal) is the pipeline and viewer that produced the measurements of
+Section~\ref{sec:results}; Fig.~\ref{fig:workspace} shows its workspace,
+Fig.~\ref{fig:probing} the probing of one token's neighbourhood and
+Fig.~\ref{fig:metrics-panel} the panel of measures of one projection.
 
 \subsection{Related tools}\label{sec:related-tools}
 
@@ -1050,8 +1094,10 @@ test suite. Imported data never enter the results of this paper.
 \begin{figure*}[tp]
 \centering
 \includegraphics[width=\dimexpr\textwidth-2\fboxrule\relax,frame]{screenshots/fig08_metrics_panel.png}
-\caption{Co-ranking panel for GPT-2 with Isomap: \(M_T\), \(M_C\), \(Q_{NX}\) and
-\(B_{NX}\) over \(K\), and the Silhouette of the reference partition.}
+\caption{Measures panel for GPT-2 with Isomap (exploratory sample): the
+co-ranking measures at \(K = 5, 10, 15, 20\), the Silhouette of the
+reference partition, and the global and density measures of
+Section~\ref{sec:scope-measures}.}
 \label{fig:metrics-panel}
 \end{figure*}
 
@@ -1122,11 +1168,21 @@ configuration with the highest value at the canonical seed changes
 between the five measures. C3 is weak on these data: UMAP has the
 highest trustworthiness and continuity and t-SNE at perplexity 30 the
 highest area under \(R_{NX}\) in every model of both samples, so no
-single configuration could lead on all five. Eight of the 72 cells of
-C1 and C2 on the confirmatory sample (four on the exploratory one) are
-decided by less than 0.01, within the intervals of
-Table~\ref{tab:intervals-brown}; the counts are therefore approximate,
-although no outcome label would change with them. C2 compares PCA only
+single configuration could lead on all five.
+
+\textbf{The cells under word sampling.} The criteria compare seed ranges
+with the words fixed. Table~\ref{tab:contrasts-brown} adds the sampling
+of the words: for every cell, the difference between the configuration
+and PCA was recomputed in the 50 re-projected subsamples, and its 95\,\%
+interval decides whether the cell is resolved. On the confirmatory
+sample, 21 of the 36 cells of C1 and 18 of the 36 of C2 are met with an
+interval that excludes zero, and 2 and 2 fail with one; the other cells
+lie within the word-sampling error, most of them in continuity and in
+\(\rho_D\). Read this strictly, C1 is still partly supported and C2 sits
+exactly at the threshold of ``at least half''. The counts of C1 and C2
+are therefore approximate, and the outcome labels are not robust to the
+sampling of the words in C2. On the exploratory sample the resolved
+counts are 32 and 12 of 36 (Table~\ref{tab:contrasts}). C2 compares PCA only
 with t-SNE and UMAP: Isomap, outside C1 and C2 by the protocol, has the
 highest \(R_{NX}(108)\) in five models of the exploratory sample and
 none of the confirmatory one, and the highest \(\rho_D\) in four and
@@ -1155,7 +1211,7 @@ Model & Algorithm & $M_T$ & $M_C$ & $Q_{NX}$ & $R_{NX}$ & $B_{NX}$ & $B_{TC}$ & 
 GPT-2 & PCA & 0.806 & 0.829 & 0.192 & 0.173 & $+0.004$ & $+0.023$ & 0.175 & 0.001 \\
 GPT-2 & t-SNE ($p=5$) & 0.850 & 0.828 & 0.403 & 0.388 & $+0.003$ & $-0.022$ & 0.415 & 0.001 \\
 GPT-2 & t-SNE ($p=30$) & 0.871 & 0.862 & 0.431 & 0.417 & $-0.044$ & $-0.009$ & 0.450 & 0.001 \\
-GPT-2 & UMAP & 0.902 & 0.902 & 0.433 & 0.419 & $-0.009$ & $+0.000$ & 0.329 & 0.001 \\
+GPT-2 & UMAP & 0.902 & 0.902 & 0.433 & 0.419 & $-0.009$ & 0.000 & 0.329 & 0.001 \\
 GPT-2 & Isomap & 0.772 & 0.891 & 0.204 & 0.186 & $+0.020$ & $+0.119$ & 0.193 & 0.000 \\
 Qwen 2.5 0.5B & PCA & 0.758 & 0.791 & 0.155 & 0.135 & $-0.001$ & $+0.033$ & 0.149 & 0.001 \\
 Qwen 2.5 0.5B & t-SNE ($p=5$) & 0.835 & 0.821 & 0.411 & 0.397 & $+0.001$ & $-0.014$ & 0.419 & 0.001 \\
@@ -1184,7 +1240,7 @@ BLOOM 560M & UMAP & 0.846 & 0.877 & 0.371 & 0.356 & $+0.003$ & $+0.031$ & 0.297 
 BLOOM 560M & Isomap & 0.737 & 0.869 & 0.162 & 0.142 & $+0.007$ & $+0.132$ & 0.155 & 0.001 \\
 \bottomrule
 \end{tabular*}
-\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Random layouts (Table~\ref{tab:baselines}): i.i.d.\ points give $M_T \approx 0.51$, $Q_{NX} \approx 0.024$, $R_{NX} \approx 0.000$, AUC $\approx 0.000$ and $B_{NX}$ within $\pm 0.005$ (2 SD); a random linear projection gives $B_{NX}$ from $+0.004$ to $+0.008$. $\sigma_\epsilon$: SD of $B_{NX}(10)$ when the reference vectors receive noise of norm 0.01 and the layout is kept. Source: \texttt{results/main\_cd8ff9c81179.json}, commit \texttt{22150c98} (clean working tree), Python 3.12.3, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, 13th Gen Intel(R) Core(TM) i9-13900K, OpenBLAS kernels Haswell.}}
+\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Random layouts of this sample (same file, key \texttt{baselines}; exploratory values in Table~\ref{tab:baselines}): i.i.d.\ points give $M_T \approx 0.51$, $Q_{NX} \approx 0.024$, $R_{NX} \approx 0.000$, AUC $\approx 0.000$ and $B_{NX}$ within $\pm 0.005$ (2 SD); a random linear projection gives $B_{NX}$ from $+0.004$ to $+0.008$. $\sigma_\epsilon$: SD of $B_{NX}(10)$ when the reference vectors receive noise of norm 0.01 and the layout is kept. Confirmatory sample. Source: \texttt{results/main\_cd8ff9c81179.json}, commit \texttt{22150c98} (clean working tree), Python 3.12.3, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, 13th Gen Intel(R) Core(TM) i9-13900K, OpenBLAS kernels Haswell.}}
 \end{table*}
 % END:main-brown
 
@@ -1197,41 +1253,79 @@ BLOOM 560M & Isomap & 0.737 & 0.869 & 0.162 & 0.142 & $+0.007$ & $+0.132$ & 0.15
 \toprule
 Model & Algorithm & $M_T$ & $Q_{NX}$ & $B_{NX}$ \\
 \midrule
-GPT-2 & PCA & 0.806 [0.783, 0.829] & 0.192 [0.153, 0.231] & $+0.004$ [$-0.025$, $+0.032$] \\
+GPT-2 & PCA & 0.806 [0.782, 0.829] & 0.192 [0.153, 0.231] & $+0.004$ [$-0.025$, $+0.032$] \\
 GPT-2 & t-SNE ($p=5$) & 0.850 [0.818, 0.882] & 0.403 [0.363, 0.442] & $+0.003$ [$-0.027$, $+0.033$] \\
 GPT-2 & t-SNE ($p=30$) & 0.871 [0.846, 0.896] & 0.431 [0.393, 0.468] & $-0.044$ [$-0.079$, $-0.008$] \\
-GPT-2 & UMAP & 0.902 [0.886, 0.918] & 0.433 [0.390, 0.476] & $-0.009$ [$-0.048$, $+0.031$] \\
-GPT-2 & Isomap & 0.772 [0.738, 0.806] & 0.204 [0.169, 0.240] & $+0.020$ [$-0.010$, $+0.051$] \\
+GPT-2 & UMAP & 0.902 [0.886, 0.919] & 0.433 [0.390, 0.476] & $-0.009$ [$-0.048$, $+0.031$] \\
+GPT-2 & Isomap & 0.772 [0.738, 0.807] & 0.204 [0.169, 0.240] & $+0.020$ [$-0.010$, $+0.051$] \\
 Qwen 2.5 0.5B & PCA & 0.758 [0.731, 0.785] & 0.155 [0.125, 0.186] & $-0.001$ [$-0.028$, $+0.025$] \\
-Qwen 2.5 0.5B & t-SNE ($p=5$) & 0.835 [0.810, 0.860] & 0.411 [0.369, 0.453] & $+0.001$ [$-0.030$, $+0.032$] \\
+Qwen 2.5 0.5B & t-SNE ($p=5$) & 0.835 [0.810, 0.860] & 0.411 [0.369, 0.453] & $+0.001$ [$-0.031$, $+0.032$] \\
 Qwen 2.5 0.5B & t-SNE ($p=30$) & 0.840 [0.804, 0.876] & 0.406 [0.353, 0.459] & $-0.037$ [$-0.068$, $-0.005$] \\
-Qwen 2.5 0.5B & UMAP & 0.849 [0.821, 0.876] & 0.429 [0.391, 0.466] & $+0.014$ [$-0.027$, $+0.055$] \\
-Qwen 2.5 0.5B & Isomap & 0.725 [0.690, 0.761] & 0.194 [0.159, 0.229] & $+0.038$ [$+0.010$, $+0.066$] \\
-Gemma 2B & PCA & 0.829 [0.807, 0.852] & 0.176 [0.145, 0.206] & $-0.007$ [$-0.031$, $+0.017$] \\
+Qwen 2.5 0.5B & UMAP & 0.849 [0.821, 0.876] & 0.429 [0.391, 0.467] & $+0.014$ [$-0.028$, $+0.055$] \\
+Qwen 2.5 0.5B & Isomap & 0.725 [0.690, 0.761] & 0.194 [0.158, 0.229] & $+0.038$ [$+0.010$, $+0.066$] \\
+Gemma 2B & PCA & 0.829 [0.807, 0.852] & 0.176 [0.145, 0.207] & $-0.007$ [$-0.031$, $+0.017$] \\
 Gemma 2B & t-SNE ($p=5$) & 0.769 [0.738, 0.800] & 0.302 [0.268, 0.336] & $+0.010$ [$-0.025$, $+0.045$] \\
-Gemma 2B & t-SNE ($p=30$) & 0.789 [0.759, 0.820] & 0.302 [0.262, 0.342] & $-0.034$ [$-0.063$, $-0.006$] \\
+Gemma 2B & t-SNE ($p=30$) & 0.789 [0.759, 0.820] & 0.302 [0.262, 0.342] & $-0.034$ [$-0.063$, $-0.005$] \\
 Gemma 2B & UMAP & 0.847 [0.823, 0.871] & 0.330 [0.297, 0.363] & $+0.010$ [$-0.027$, $+0.047$] \\
-Gemma 2B & Isomap & 0.768 [0.739, 0.796] & 0.145 [0.109, 0.181] & $-0.005$ [$-0.030$, $+0.020$] \\
-OLMo 1B & PCA & 0.846 [0.827, 0.864] & 0.191 [0.161, 0.222] & $-0.016$ [$-0.045$, $+0.012$] \\
-OLMo 1B & t-SNE ($p=5$) & 0.864 [0.835, 0.892] & 0.425 [0.384, 0.467] & $+0.004$ [$-0.026$, $+0.035$] \\
-OLMo 1B & t-SNE ($p=30$) & 0.865 [0.836, 0.894] & 0.411 [0.359, 0.463] & $-0.040$ [$-0.077$, $-0.002$] \\
+Gemma 2B & Isomap & 0.768 [0.739, 0.797] & 0.145 [0.109, 0.181] & $-0.005$ [$-0.030$, $+0.020$] \\
+OLMo 1B & PCA & 0.846 [0.827, 0.865] & 0.191 [0.161, 0.222] & $-0.016$ [$-0.045$, $+0.012$] \\
+OLMo 1B & t-SNE ($p=5$) & 0.864 [0.835, 0.892] & 0.425 [0.384, 0.467] & $+0.004$ [$-0.027$, $+0.035$] \\
+OLMo 1B & t-SNE ($p=30$) & 0.865 [0.836, 0.894] & 0.411 [0.358, 0.463] & $-0.040$ [$-0.077$, $-0.002$] \\
 OLMo 1B & UMAP & 0.910 [0.891, 0.930] & 0.447 [0.401, 0.493] & $-0.028$ [$-0.067$, $+0.012$] \\
-OLMo 1B & Isomap & 0.763 [0.722, 0.805] & 0.211 [0.168, 0.254] & $+0.041$ [$+0.005$, $+0.078$] \\
+OLMo 1B & Isomap & 0.763 [0.722, 0.805] & 0.211 [0.167, 0.254] & $+0.041$ [$+0.005$, $+0.078$] \\
 SmolLM2 360M & PCA & 0.740 [0.711, 0.768] & 0.132 [0.106, 0.158] & $+0.002$ [$-0.022$, $+0.025$] \\
 SmolLM2 360M & t-SNE ($p=5$) & 0.825 [0.788, 0.862] & 0.409 [0.364, 0.455] & $+0.002$ [$-0.021$, $+0.025$] \\
 SmolLM2 360M & t-SNE ($p=30$) & 0.832 [0.805, 0.859] & 0.398 [0.352, 0.444] & $-0.035$ [$-0.066$, $-0.005$] \\
 SmolLM2 360M & UMAP & 0.848 [0.822, 0.874] & 0.428 [0.387, 0.468] & $+0.022$ [$-0.015$, $+0.059$] \\
 SmolLM2 360M & Isomap & 0.718 [0.684, 0.752] & 0.181 [0.147, 0.214] & $+0.030$ [$-0.002$, $+0.061$] \\
 BLOOM 560M & PCA & 0.767 [0.745, 0.789] & 0.171 [0.147, 0.195] & $-0.020$ [$-0.047$, $+0.008$] \\
-BLOOM 560M & t-SNE ($p=5$) & 0.806 [0.774, 0.837] & 0.359 [0.323, 0.394] & $+0.001$ [$-0.026$, $+0.029$] \\
-BLOOM 560M & t-SNE ($p=30$) & 0.812 [0.779, 0.844] & 0.364 [0.319, 0.409] & $-0.035$ [$-0.065$, $-0.005$] \\
-BLOOM 560M & UMAP & 0.846 [0.819, 0.873] & 0.371 [0.334, 0.408] & $+0.003$ [$-0.027$, $+0.033$] \\
-BLOOM 560M & Isomap & 0.737 [0.709, 0.765] & 0.162 [0.136, 0.187] & $+0.007$ [$-0.021$, $+0.034$] \\
+BLOOM 560M & t-SNE ($p=5$) & 0.806 [0.774, 0.837] & 0.359 [0.323, 0.395] & $+0.001$ [$-0.026$, $+0.029$] \\
+BLOOM 560M & t-SNE ($p=30$) & 0.812 [0.779, 0.845] & 0.364 [0.319, 0.409] & $-0.035$ [$-0.065$, $-0.005$] \\
+BLOOM 560M & UMAP & 0.846 [0.819, 0.874] & 0.371 [0.334, 0.408] & $+0.003$ [$-0.027$, $+0.033$] \\
+BLOOM 560M & Isomap & 0.737 [0.709, 0.765] & 0.162 [0.136, 0.187] & $+0.007$ [$-0.021$, $+0.035$] \\
 \bottomrule
 \end{tabular*}
-\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Full-sample value [interval]: value $\pm 1.96$ delete-$d$ jackknife standard errors, from 50 subsamples of 80\,\% of the words, each projected again (stochastic configurations with a new seed), so the interval covers the words and the projection together. The subsample values use the scaled neighbourhood size $K = 8$. Source: \texttt{results/resampling\_cd8ff9c81179.json}, commit \texttt{22150c98} (clean working tree), Python 3.12.3, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, 13th Gen Intel(R) Core(TM) i9-13900K, OpenBLAS kernels Haswell.}}
+\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Full-sample value [interval]: value $\pm 1.96$ delete-$d$ jackknife standard errors, from 50 subsamples of 80\,\% of the words, each projected again (stochastic configurations with a new seed), so the interval covers the words and the projection together. The subsample values use the scaled neighbourhood size $K = 8$. Confirmatory sample. Source: \texttt{results/resampling\_cd8ff9c81179.json}, commit \texttt{501ea4fa} (clean working tree), Python 3.12.3, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, 13th Gen Intel(R) Core(TM) i9-13900K, OpenBLAS kernels Haswell.}}
 \end{table*}
 % END:intervals-brown
+
+% BEGIN:contrasts-brown
+\begin{table*}[tp]
+\centering
+\caption{Word-Sampling Uncertainty of the Cells of C1 and C2 (confirmatory sample)}\label{tab:contrasts-brown}
+\footnotesize
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llll>{\raggedright\arraybackslash}p{0.5\textwidth}@{}}
+\toprule
+Measure & Cells met & Met, resolved & Not met, resolved & Within the word-sampling error \\
+\midrule
+C1, $M_T(10)$ & 16 of 18 & 13 & 2 & Gemma UMAP, OLMo p5, OLMo p30 \\
+C1, $M_C(10)$ & 12 of 18 & 8 & 0 & GPT-2 p5, GPT-2 p30, Qwen p5, Qwen p30, Gemma p5, Gemma p30, OLMo p5, OLMo p30, BLOOM p5, BLOOM p30 \\
+C2, $\rho_D$ & 13 of 18 & 5 & 2 & GPT-2 p5, Qwen p30, Qwen UMAP, Gemma p30, OLMo UMAP, SmolLM2 p5, SmolLM2 p30, SmolLM2 UMAP, BLOOM p5, BLOOM p30, BLOOM UMAP \\
+C2, $R_{NX}(\lfloor N/4 \rfloor)$ & 17 of 18 & 13 & 0 & GPT-2 UMAP, Qwen UMAP, SmolLM2 UMAP, BLOOM p30, BLOOM UMAP \\
+\bottomrule
+\end{tabular*}
+\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Paired difference configuration minus PCA at the canonical seed, full-sample value $\pm 1.96$ delete-$d$ jackknife standard errors over the re-projected subsamples (measures at the scaled $K$ and $\lfloor n/4 floor$ inside a subsample). Resolved: the interval excludes zero on the side of the criterion (met) or on the other side (not met). The criterion itself uses the seed range, so a cell can be met while its interval at the canonical seed includes zero. p5, p30: t-SNE at perplexity 5, 30. Confirmatory sample. Source: \texttt{results/resampling\_cd8ff9c81179.json}, commit \texttt{501ea4fa} (clean working tree), Python 3.12.3, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, 13th Gen Intel(R) Core(TM) i9-13900K, OpenBLAS kernels Haswell.}}
+\end{table*}
+% END:contrasts-brown
+
+% BEGIN:contrasts
+\begin{table*}[tp]
+\centering
+\caption{Word-Sampling Uncertainty of the Cells of C1 and C2 (exploratory sample)}\label{tab:contrasts}
+\footnotesize
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llll>{\raggedright\arraybackslash}p{0.5\textwidth}@{}}
+\toprule
+Measure & Cells met & Met, resolved & Not met, resolved & Within the word-sampling error \\
+\midrule
+C1, $M_T(10)$ & 18 of 18 & 16 & 0 & Gemma p5, Gemma p30 \\
+C1, $M_C(10)$ & 16 of 18 & 16 & 0 & Gemma p5, Gemma p30 \\
+C2, $\rho_D$ & 9 of 18 & 6 & 7 & GPT-2 UMAP, Qwen UMAP, Gemma p30, Gemma UMAP, OLMo p5 \\
+C2, $R_{NX}(\lfloor N/4 \rfloor)$ & 13 of 18 & 6 & 0 & GPT-2 p5, GPT-2 p30, GPT-2 UMAP, Qwen p30, Qwen UMAP, OLMo p30, OLMo UMAP, SmolLM2 p30, SmolLM2 UMAP, BLOOM p5, BLOOM p30, BLOOM UMAP \\
+\bottomrule
+\end{tabular*}
+\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Paired difference configuration minus PCA at the canonical seed, full-sample value $\pm 1.96$ delete-$d$ jackknife standard errors over the re-projected subsamples (measures at the scaled $K$ and $\lfloor n/4 floor$ inside a subsample). Resolved: the interval excludes zero on the side of the criterion (met) or on the other side (not met). The criterion itself uses the seed range, so a cell can be met while its interval at the canonical seed includes zero. p5, p30: t-SNE at perplexity 5, 30. Exploratory sample. Source: \texttt{results/resampling\_37ad3d560734.json}, commit \texttt{501ea4fa} (clean working tree), Python 3.12.3, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, 13th Gen Intel(R) Core(TM) i9-13900K, OpenBLAS kernels Haswell.}}
+\end{table*}
+% END:contrasts
 
 
 \subsection{The original spaces}\label{sec:results-original}
@@ -1258,7 +1352,7 @@ SmolLM2 360M & 960 & $+0.035$ & 0.092 & 2.90 / 67 & 4.79 / 91 & 11\% & 0.804 & 0
 BLOOM 560M & 1024 & $+0.319$ & 0.092 & 2.02 / 66 & 2.12 / 44 & 25\% & 0.818 & 0.641 & $+0.036$ / $+0.019$ & 8.7\% & yes \\
 \bottomrule
 \end{tabular*}
-\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{$\overline{\cos}$: mean pairwise cosine; CV$_D$: coefficient of variation of the pairwise distances (concentration); Hubs: skewness of the 10-occurrence / largest 10-occurrence (RADOVANOVI\'C et al.); $\Delta$10-NN: share of the 10 nearest neighbours that change when the mean vector is removed; $h_{10}$: 10-NN category purity (chance $1/3$); $A_{\mathrm{sep}}$: rank separation of the categories (chance 0.5); $s$: Silhouette; PCA var.: variance of the three leading components; Tied: input matrix shared with the output layer (\texttt{config.json}).}}
+\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{$\overline{\cos}$: mean pairwise cosine; CV$_D$: coefficient of variation of the pairwise distances (concentration); Hubs: skewness of the 10-occurrence / largest 10-occurrence \cite{r35}; $\Delta$10-NN: share of the 10 nearest neighbours that change when the mean vector is removed; $h_{10}$: 10-NN category purity (chance $1/3$); $A_{\mathrm{sep}}$: rank separation of the categories (chance 0.5); $s$: Silhouette; PCA var.: variance of the three leading components; Tied: input matrix shared with the output layer (\texttt{config.json}). Exploratory sample. Source: \texttt{results/main\_37ad3d560734.json}, commit \texttt{301a1774} (clean working tree), Python 3.12.3, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, 13th Gen Intel(R) Core(TM) i9-13900K, OpenBLAS kernels Haswell.}}
 \end{table*}
 % END:highdim
 
@@ -1279,7 +1373,7 @@ SmolLM2 360M & 0.804 & 0.794 & 4.7\% & 0.631 & 0.784 (0.286) & 0.538 & 0.687 (0.
 BLOOM 560M & 0.818 & 0.806 & 4.7\% & 0.558 & 0.769 (0.286) & 0.513 & 0.719 (0.253) \\
 \bottomrule
 \end{tabular*}
-\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{No inflection: words of the same category that share a lemma (WordNet lemmatizer, WordNet via NLTK 3.10.4) removed from the candidate neighbours; 101 word pairs share a lemma. Tercile purity: share of the 10 neighbours in the same frequency tercile (chance about 1/3). $h_{10}$ across terciles: category purity counted only over neighbours from another tercile; in brackets its chance level, below 1/3 because the categories are spread unevenly over the terciles. Zipf: wordfreq 3.1.1 (SPEER), the primary control; PTB: counts in the one-million-word sample (Spearman correlation with Zipf 0.50). Source: \texttt{results/main\_37ad3d560734.json}, commit \texttt{301a1774} (clean working tree), Python 3.12.3, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, 13th Gen Intel(R) Core(TM) i9-13900K, OpenBLAS kernels Haswell.}}
+\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{No inflection: words of the same category that share a lemma (WordNet lemmatizer, WordNet via NLTK 3.10.4) removed from the candidate neighbours; 101 word pairs share a lemma. Tercile purity: share of the 10 neighbours in the same frequency tercile (chance about 1/3). $h_{10}$ across terciles: category purity counted only over neighbours from another tercile; in brackets its chance level, below 1/3 because the categories are spread unevenly over the terciles. Zipf: wordfreq 3.1.1 \cite{r48}, the primary control; PTB: counts in the one-million-word sample (Spearman correlation with Zipf 0.50). Exploratory sample. Source: \texttt{results/main\_37ad3d560734.json}, commit \texttt{301a1774} (clean working tree), Python 3.12.3, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, 13th Gen Intel(R) Core(TM) i9-13900K, OpenBLAS kernels Haswell.}}
 \end{table*}
 % END:lexical
 
@@ -1312,7 +1406,7 @@ against a chance level of 29\% for that count. The structure is also
 present among the 374 words whose category is unambiguous in the
 treebank (Table~\ref{tab:unambiguous}), where \(h_{10}\) is higher
 (0.841 to 0.899). That input embeddings carry part-of-speech information is
-documented: a probe trained on the subword embeddings of GPT and BERT
+documented: a probe trained on the subword embeddings of GPT and BERT-base
 alone, without context, reaches a part-of-speech F1 of 88.2 and 88.4
 \cite[Sec.~4, Table~2]{r43}. The same property appears here as
 neighbourhood structure, in six causal models.
@@ -1360,7 +1454,7 @@ BLOOM 560M & UMAP & 0.874 & 0.919 & 0.428 & 0.415 & $+0.026$ & $+0.044$ & 0.340 
 BLOOM 560M & Isomap & 0.802 & 0.909 & 0.224 & 0.205 & $+0.019$ & $+0.106$ & 0.212 & 0.001 \\
 \bottomrule
 \end{tabular*}
-\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Random layouts (Table~\ref{tab:baselines}): i.i.d.\ points give $M_T \approx 0.50$, $Q_{NX} \approx 0.023$, $R_{NX} \approx 0.000$, AUC $\approx 0.000$ and $B_{NX}$ within $\pm 0.005$ (2 SD); a random linear projection gives $B_{NX}$ from $+0.005$ to $+0.009$. $\sigma_\epsilon$: SD of $B_{NX}(10)$ when the reference vectors receive noise of norm 0.01 and the layout is kept. Source: \texttt{results/main\_37ad3d560734.json}, commit \texttt{301a1774} (clean working tree), Python 3.12.3, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, 13th Gen Intel(R) Core(TM) i9-13900K, OpenBLAS kernels Haswell.}}
+\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Random layouts (Table~\ref{tab:baselines}): i.i.d.\ points give $M_T \approx 0.50$, $Q_{NX} \approx 0.023$, $R_{NX} \approx 0.000$, AUC $\approx 0.000$ and $B_{NX}$ within $\pm 0.005$ (2 SD); a random linear projection gives $B_{NX}$ from $+0.005$ to $+0.009$. $\sigma_\epsilon$: SD of $B_{NX}(10)$ when the reference vectors receive noise of norm 0.01 and the layout is kept. Exploratory sample. Source: \texttt{results/main\_37ad3d560734.json}, commit \texttt{301a1774} (clean working tree), Python 3.12.3, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, 13th Gen Intel(R) Core(TM) i9-13900K, OpenBLAS kernels Haswell.}}
 \end{table*}
 % END:main
 
@@ -1381,21 +1475,21 @@ BLOOM 560M & Isomap & 0.802 & 0.909 & 0.224 & 0.205 & $+0.019$ & $+0.106$ & 0.21
 \toprule
 Model & Layout & $M_T$ & $Q_{NX}$ & $B_{NX}$ & AUC$_{\ln K}$ & $h_{10}$ & $A_{\mathrm{sep}}$ & $s$ & $\mathrm{SNS}$ & $r_D$ \\
 \midrule
-GPT-2 & i.i.d. points & 0.506 & 0.024 & $+0.000$ & 0.001 & 0.329 & 0.500 & $-0.018$ & 0.389 & $+0.004$ \\
+GPT-2 & i.i.d. points & 0.506 & 0.024 & 0.000 & 0.001 & 0.329 & 0.500 & $-0.018$ & 0.389 & $+0.004$ \\
 GPT-2 & random linear & 0.563 & 0.051 & $+0.006$ & 0.038 & 0.388 & 0.527 & $-0.011$ & 0.386 & $+0.138$ \\
-Qwen 2.5 0.5B & i.i.d. points & 0.504 & 0.023 & $+0.000$ & -0.001 & 0.332 & 0.501 & $-0.019$ & 0.390 & $-0.003$ \\
+Qwen 2.5 0.5B & i.i.d. points & 0.504 & 0.023 & 0.000 & $-0.001$ & 0.332 & 0.501 & $-0.019$ & 0.390 & $-0.003$ \\
 Qwen 2.5 0.5B & random linear & 0.546 & 0.047 & $+0.009$ & 0.026 & 0.354 & 0.514 & $-0.017$ & 0.383 & $+0.078$ \\
-Gemma 2B & i.i.d. points & 0.503 & 0.023 & $+0.001$ & -0.000 & 0.328 & 0.500 & $-0.018$ & 0.396 & $-0.007$ \\
+Gemma 2B & i.i.d. points & 0.503 & 0.023 & $+0.001$ & 0.000 & 0.328 & 0.500 & $-0.018$ & 0.396 & $-0.007$ \\
 Gemma 2B & random linear & 0.559 & 0.046 & $+0.005$ & 0.039 & 0.395 & 0.533 & $-0.007$ & 0.387 & $+0.161$ \\
-OLMo 1B & i.i.d. points & 0.504 & 0.023 & $+0.001$ & -0.000 & 0.328 & 0.500 & $-0.018$ & 0.392 & $-0.000$ \\
+OLMo 1B & i.i.d. points & 0.504 & 0.023 & $+0.001$ & 0.000 & 0.328 & 0.500 & $-0.018$ & 0.392 & 0.000 \\
 OLMo 1B & random linear & 0.540 & 0.045 & $+0.009$ & 0.024 & 0.369 & 0.518 & $-0.016$ & 0.387 & $+0.072$ \\
 SmolLM2 360M & i.i.d. points & 0.504 & 0.025 & $+0.001$ & 0.001 & 0.325 & 0.500 & $-0.017$ & 0.392 & $-0.004$ \\
 SmolLM2 360M & random linear & 0.567 & 0.050 & $+0.008$ & 0.038 & 0.371 & 0.523 & $-0.014$ & 0.387 & $+0.128$ \\
-BLOOM 560M & i.i.d. points & 0.503 & 0.023 & $-0.000$ & -0.000 & 0.331 & 0.500 & $-0.018$ & 0.390 & $+0.004$ \\
+BLOOM 560M & i.i.d. points & 0.503 & 0.023 & 0.000 & 0.000 & 0.331 & 0.500 & $-0.018$ & 0.390 & $+0.004$ \\
 BLOOM 560M & random linear & 0.545 & 0.045 & $+0.007$ & 0.030 & 0.369 & 0.519 & $-0.016$ & 0.388 & $+0.107$ \\
 \bottomrule
 \end{tabular*}
-\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Means over 10 seeds. i.i.d.: 432 Gaussian points in $\mathbb{R}^3$, unrelated to the data; random linear: projection of the vectors on a random orthonormal 3-D basis. $K=10$.}}
+\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Means over 10 seeds. i.i.d.: 432 Gaussian points in $\mathbb{R}^3$, unrelated to the data; random linear: projection of the vectors on a random orthonormal 3-D basis. $K=10$. Exploratory sample. Source: \texttt{results/main\_37ad3d560734.json}, commit \texttt{301a1774} (clean working tree), Python 3.12.3, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, 13th Gen Intel(R) Core(TM) i9-13900K, OpenBLAS kernels Haswell.}}
 \end{table*}
 % END:baselines
 
@@ -1470,22 +1564,29 @@ reference vectors moves \(B_{NX}(10)\) by at most 0.0011 (SD, column
 \textbf{Intervals that include the words.} The seed ranges above hold
 the words fixed. Table~\ref{tab:intervals} adds the sampling of the
 words: each interval is the full-sample value \(\pm 1.96\) delete-\(d\)
-jackknife standard errors from the 50 paired re-projections of 80\,\% of
-the words (Section~\ref{sec:evaluation-protocol}). The half-widths are
+jackknife standard errors (factor \(\sqrt{n/(N-n)} = 2.006\), the same as
+in the rule for model differences) from the 50 paired re-projections of
+80\,\% of the words (Section~\ref{sec:evaluation-protocol}). The half-widths are
 0.016 to 0.046 for \(M_T\), 0.027 to 0.049 for \(Q_{NX}\) and 0.022 to
 0.050 for \(B_{NX}\), wider than most differences between
 configurations of one model at \(K = 10\). For \(B_{NX}(10)\) the interval
 includes zero in 28 of the 30 configurations; only t-SNE at perplexity
-30 in GPT-2 and SmolLM2 excludes it. The extrusive sign of perplexity 30,
-robust over seeds and variants, is therefore within the sampling error
-of the words in four of the six models on this sample. On the
-confirmatory sample the interval of t-SNE at perplexity 30 excludes zero
-in all six models, and so does that of Isomap in Qwen and OLMo
-(Table~\ref{tab:intervals-brown}). The subsample values
-use the scaled neighbourhood \(K = 8\), so the intervals are
-approximate; for t-SNE and UMAP the delete-\(d\) factor also scales the
-variation between seeds, so their intervals are, if anything,
-conservative.
+30 in GPT-2 and SmolLM2 excludes it. On the confirmatory sample the
+interval of t-SNE at perplexity 30 excludes zero in all six models
+(\(z = -2.05\) to \(-2.41\)), and so does that of Isomap in Qwen and OLMo
+(Table~\ref{tab:intervals-brown}). These are 30 unadjusted intervals per
+sample: with a Bonferroni allowance over the six models
+(\(z = 2.64\)) no interval of perplexity 30 excludes zero on the
+confirmatory sample, and the two Isomap exclusions, 2 of 30 intervals,
+are about what chance gives. The evidence for the extrusive sign of perplexity 30 is
+therefore its agreement over models, seeds and samples, not any single
+interval. The intervals are approximate in two ways: each subsample is
+evaluated at the scaled \(K = 8\) (the subsample mean lies up to 1.9
+jackknife standard errors from the full-sample value, median 0.5 to
+0.75), and for t-SNE and UMAP each subsample is projected with a new
+seed, so the delete-\(d\) factor also scales the variation between seeds
+and the intervals are conservative; their nominal 95\,\% is not a
+coverage guarantee.
 
 % BEGIN:intervals
 \begin{table*}[tp]
@@ -1503,32 +1604,32 @@ GPT-2 & UMAP & 0.915 [0.895, 0.936] & 0.472 [0.433, 0.512] & $+0.022$ [$-0.017$,
 GPT-2 & Isomap & 0.825 [0.801, 0.849] & 0.269 [0.232, 0.305] & $+0.020$ [$-0.014$, $+0.054$] \\
 Qwen 2.5 0.5B & PCA & 0.831 [0.811, 0.851] & 0.209 [0.180, 0.238] & $-0.009$ [$-0.031$, $+0.013$] \\
 Qwen 2.5 0.5B & t-SNE ($p=5$) & 0.877 [0.854, 0.900] & 0.475 [0.437, 0.513] & $+0.013$ [$-0.023$, $+0.049$] \\
-Qwen 2.5 0.5B & t-SNE ($p=30$) & 0.894 [0.870, 0.917] & 0.480 [0.444, 0.516] & $-0.025$ [$-0.063$, $+0.013$] \\
+Qwen 2.5 0.5B & t-SNE ($p=30$) & 0.894 [0.870, 0.917] & 0.480 [0.444, 0.517] & $-0.025$ [$-0.063$, $+0.013$] \\
 Qwen 2.5 0.5B & UMAP & 0.904 [0.886, 0.923] & 0.495 [0.458, 0.533] & $+0.023$ [$-0.014$, $+0.060$] \\
-Qwen 2.5 0.5B & Isomap & 0.784 [0.738, 0.831] & 0.248 [0.199, 0.298] & $+0.024$ [$-0.009$, $+0.057$] \\
+Qwen 2.5 0.5B & Isomap & 0.784 [0.738, 0.831] & 0.248 [0.199, 0.298] & $+0.024$ [$-0.010$, $+0.057$] \\
 Gemma 2B & PCA & 0.852 [0.834, 0.870] & 0.240 [0.208, 0.271] & $-0.003$ [$-0.028$, $+0.022$] \\
-Gemma 2B & t-SNE ($p=5$) & 0.861 [0.837, 0.885] & 0.398 [0.364, 0.432] & $-0.001$ [$-0.051$, $+0.049$] \\
-Gemma 2B & t-SNE ($p=30$) & 0.859 [0.833, 0.886] & 0.401 [0.355, 0.447] & $-0.029$ [$-0.061$, $+0.003$] \\
-Gemma 2B & UMAP & 0.884 [0.864, 0.904] & 0.404 [0.356, 0.452] & $+0.024$ [$-0.016$, $+0.064$] \\
-Gemma 2B & Isomap & 0.811 [0.778, 0.843] & 0.212 [0.166, 0.259] & $-0.017$ [$-0.053$, $+0.019$] \\
-OLMo 1B & PCA & 0.855 [0.836, 0.874] & 0.233 [0.201, 0.266] & $-0.011$ [$-0.042$, $+0.021$] \\
+Gemma 2B & t-SNE ($p=5$) & 0.861 [0.836, 0.885] & 0.398 [0.364, 0.432] & $-0.001$ [$-0.052$, $+0.049$] \\
+Gemma 2B & t-SNE ($p=30$) & 0.859 [0.832, 0.886] & 0.401 [0.355, 0.448] & $-0.029$ [$-0.061$, $+0.003$] \\
+Gemma 2B & UMAP & 0.884 [0.864, 0.904] & 0.404 [0.355, 0.453] & $+0.024$ [$-0.016$, $+0.064$] \\
+Gemma 2B & Isomap & 0.811 [0.778, 0.843] & 0.212 [0.165, 0.259] & $-0.017$ [$-0.053$, $+0.019$] \\
+OLMo 1B & PCA & 0.855 [0.835, 0.874] & 0.233 [0.200, 0.266] & $-0.011$ [$-0.042$, $+0.021$] \\
 OLMo 1B & t-SNE ($p=5$) & 0.901 [0.883, 0.920] & 0.473 [0.436, 0.510] & $+0.014$ [$-0.020$, $+0.048$] \\
 OLMo 1B & t-SNE ($p=30$) & 0.899 [0.876, 0.922] & 0.470 [0.428, 0.512] & $-0.031$ [$-0.066$, $+0.004$] \\
-OLMo 1B & UMAP & 0.929 [0.908, 0.950] & 0.493 [0.446, 0.540] & $+0.005$ [$-0.034$, $+0.044$] \\
-OLMo 1B & Isomap & 0.846 [0.813, 0.879] & 0.276 [0.230, 0.321] & $+0.013$ [$-0.025$, $+0.050$] \\
+OLMo 1B & UMAP & 0.929 [0.908, 0.950] & 0.493 [0.445, 0.541] & $+0.005$ [$-0.034$, $+0.044$] \\
+OLMo 1B & Isomap & 0.846 [0.813, 0.880] & 0.276 [0.230, 0.321] & $+0.013$ [$-0.025$, $+0.050$] \\
 SmolLM2 360M & PCA & 0.842 [0.822, 0.861] & 0.197 [0.167, 0.226] & $-0.006$ [$-0.033$, $+0.022$] \\
 SmolLM2 360M & t-SNE ($p=5$) & 0.875 [0.849, 0.901] & 0.452 [0.409, 0.496] & $+0.004$ [$-0.035$, $+0.044$] \\
-SmolLM2 360M & t-SNE ($p=30$) & 0.893 [0.872, 0.914] & 0.449 [0.403, 0.495] & $-0.042$ [$-0.072$, $-0.011$] \\
+SmolLM2 360M & t-SNE ($p=30$) & 0.893 [0.872, 0.914] & 0.449 [0.402, 0.495] & $-0.042$ [$-0.072$, $-0.011$] \\
 SmolLM2 360M & UMAP & 0.906 [0.888, 0.924] & 0.460 [0.425, 0.495] & $+0.019$ [$-0.017$, $+0.055$] \\
 SmolLM2 360M & Isomap & 0.829 [0.805, 0.853] & 0.236 [0.200, 0.272] & $+0.029$ [$-0.001$, $+0.059$] \\
 BLOOM 560M & PCA & 0.800 [0.780, 0.820] & 0.191 [0.164, 0.219] & $-0.005$ [$-0.027$, $+0.016$] \\
-BLOOM 560M & t-SNE ($p=5$) & 0.853 [0.826, 0.880] & 0.425 [0.384, 0.465] & $+0.023$ [$-0.008$, $+0.054$] \\
+BLOOM 560M & t-SNE ($p=5$) & 0.853 [0.825, 0.880] & 0.425 [0.384, 0.465] & $+0.023$ [$-0.008$, $+0.054$] \\
 BLOOM 560M & t-SNE ($p=30$) & 0.863 [0.834, 0.891] & 0.425 [0.381, 0.469] & $-0.027$ [$-0.056$, $+0.002$] \\
 BLOOM 560M & UMAP & 0.874 [0.852, 0.896] & 0.428 [0.398, 0.459] & $+0.026$ [$-0.010$, $+0.063$] \\
-BLOOM 560M & Isomap & 0.802 [0.773, 0.831] & 0.224 [0.187, 0.261] & $+0.019$ [$-0.008$, $+0.045$] \\
+BLOOM 560M & Isomap & 0.802 [0.773, 0.832] & 0.224 [0.187, 0.261] & $+0.019$ [$-0.008$, $+0.045$] \\
 \bottomrule
 \end{tabular*}
-\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Full-sample value [interval]: value $\pm 1.96$ delete-$d$ jackknife standard errors, from 50 subsamples of 80\,\% of the words, each projected again (stochastic configurations with a new seed), so the interval covers the words and the projection together. The subsample values use the scaled neighbourhood size $K = 8$. Source: \texttt{results/resampling\_37ad3d560734.json}, commit \texttt{301a1774} (clean working tree), Python 3.12.3, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, 13th Gen Intel(R) Core(TM) i9-13900K, OpenBLAS kernels Haswell.}}
+\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Full-sample value [interval]: value $\pm 1.96$ delete-$d$ jackknife standard errors, from 50 subsamples of 80\,\% of the words, each projected again (stochastic configurations with a new seed), so the interval covers the words and the projection together. The subsample values use the scaled neighbourhood size $K = 8$. Exploratory sample. Source: \texttt{results/resampling\_37ad3d560734.json}, commit \texttt{501ea4fa} (clean working tree), Python 3.12.3, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, 13th Gen Intel(R) Core(TM) i9-13900K, OpenBLAS kernels Haswell.}}
 \end{table*}
 % END:intervals
 
@@ -1576,7 +1677,7 @@ BLOOM 560M & UMAP & 0.818 $\to$ 0.867 & 0.641 $\to$ 0.849 & $+0.338$ & 1.094 \\
 BLOOM 560M & Isomap & 0.818 $\to$ 0.827 & 0.641 $\to$ 0.812 & $+0.287$ & 1.238 \\
 \bottomrule
 \end{tabular*}
-\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{$h_{10}$ (local) and $A_{\mathrm{sep}}$ (global, rank-based) are computed the same way in both spaces and do not depend on the spread of the distances; the Silhouette and $DB$ do, so they are reported for the projections only. Source: \texttt{results/main\_37ad3d560734.json}, commit \texttt{301a1774} (clean working tree), Python 3.12.3, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, 13th Gen Intel(R) Core(TM) i9-13900K, OpenBLAS kernels Haswell.}}
+\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{$h_{10}$ (local) and $A_{\mathrm{sep}}$ (global, rank-based) are computed the same way in both spaces and do not depend on the spread of the distances; the Silhouette and $DB$ do, so they are reported for the projections only. Exploratory sample. Source: \texttt{results/main\_37ad3d560734.json}, commit \texttt{301a1774} (clean working tree), Python 3.12.3, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, 13th Gen Intel(R) Core(TM) i9-13900K, OpenBLAS kernels Haswell.}}
 \end{table*}
 % END:category
 
@@ -1627,7 +1728,7 @@ BLOOM 560M & original ($\mathbb{R}^d$) & 0.818 / 0.851 & 0.641 / 0.657 \\
  & Isomap & 0.827 / 0.874 & 0.812 / 0.836 \\
 \bottomrule
 \end{tabular*}
-\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Unambiguous: the word's category covers at least 90\% of its PTB occurrences (374 of 432 words: 124 nouns, 123 verbs, 127 function words). Ranks are recomputed inside the subset. Chance: $h_{10} \approx 1/3$, $A_{\mathrm{sep}} = 0.5$. Source: \texttt{results/main\_37ad3d560734.json}, commit \texttt{301a1774} (clean working tree), Python 3.12.3, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, 13th Gen Intel(R) Core(TM) i9-13900K, OpenBLAS kernels Haswell.}}
+\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Unambiguous: the word's category covers at least 90\% of its PTB occurrences (374 of 432 words: 124 nouns, 123 verbs, 127 function words). Ranks are recomputed inside the subset. Chance: $h_{10} \approx 1/3$, $A_{\mathrm{sep}} = 0.5$. Exploratory sample. Source: \texttt{results/main\_37ad3d560734.json}, commit \texttt{301a1774} (clean working tree), Python 3.12.3, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, 13th Gen Intel(R) Core(TM) i9-13900K, OpenBLAS kernels Haswell.}}
 \end{table*}
 % END:unambiguous
 
@@ -1652,6 +1753,12 @@ in an earlier version of this work, compares two spaces with very
 different spreads of distances and exaggerates the change (0.029 to 0.056
 in \(\mathbb{R}^d\), up to 0.44 in the projections); it is kept only for
 the projections.
+
+\textbf{Against PCA (exploratory E1).} By the rank separation
+\(A_{\mathrm{sep}}\), the lowest of the five seeds exceeds PCA in all six
+models under UMAP, in five under t-SNE at perplexity 5 (not Gemma) and in
+three at perplexity 30 (Qwen, OLMo, SmolLM2): 14 of 18 cells. By the
+10-NN purity only UMAP exceeds PCA in every model.
 
 \subsection{Global structure and local density}\label{sec:results-scope}
 
@@ -1696,7 +1803,7 @@ BLOOM 560M & UMAP & 0.406 & $+0.378$ & $+0.329$ & $+0.386$ & $+0.407$ \\
 BLOOM 560M & Isomap & 0.380 & $+0.421$ & $+0.387$ & $+0.411$ & $+0.402$ \\
 \bottomrule
 \end{tabular*}
-\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Random layouts reach SNS 0.383 to 0.396 (Table~\ref{tab:baselines}): with concentrated original distances the optimal SNS equals $\sqrt{1-c^2}$, $c$ the cosine between the two distance vectors, so it mostly measures how uniform the projected distances are. $r_D$, $\rho_D$: Pearson and Spearman correlation of all pairwise distances; $\rho_{\mathrm{dens}}$, $r_{\mathrm{dens}}$: Spearman and Pearson correlation of the log local radius (one point ejected far from the cloud dominates the Pearson value). Source: \texttt{results/main\_37ad3d560734.json}, commit \texttt{301a1774} (clean working tree), Python 3.12.3, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, 13th Gen Intel(R) Core(TM) i9-13900K, OpenBLAS kernels Haswell.}}
+\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Random layouts reach SNS 0.383 to 0.396 (Table~\ref{tab:baselines}): with concentrated original distances the optimal SNS equals $\sqrt{1-c^2}$, $c$ the cosine between the two distance vectors, so it mostly measures how uniform the projected distances are. $r_D$, $\rho_D$: Pearson and Spearman correlation of all pairwise distances; $\rho_{\mathrm{dens}}$, $r_{\mathrm{dens}}$: Spearman and Pearson correlation of the log local radius (one point ejected far from the cloud dominates the Pearson value). Exploratory sample. Source: \texttt{results/main\_37ad3d560734.json}, commit \texttt{301a1774} (clean working tree), Python 3.12.3, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, 13th Gen Intel(R) Core(TM) i9-13900K, OpenBLAS kernels Haswell.}}
 \end{table*}
 % END:scope
 
@@ -1724,7 +1831,7 @@ Gemma 2B & t-SNE ($p=5$) & 0.861 / 0.836 & 0.398 / 0.365 & $-0.001$ / $+0.011$ &
 Gemma 2B & t-SNE ($p=30$) & 0.859 / 0.851 & 0.401 / 0.366 & $-0.029$ / $+0.009$ & 0.455 / 0.432 & 0.846 / 0.876 & 0.761 / 0.860 & $+0.177$ / $+0.382$ \\
 Gemma 2B & UMAP & 0.884 / 0.874 & 0.404 / 0.367 & $+0.024$ / $+0.031$ & 0.327 / 0.303 & 0.894 / 0.894 & 0.872 / 0.887 & $+0.438$ / $+0.461$ \\
 Gemma 2B & Isomap & 0.811 / 0.761 & 0.212 / 0.162 & $-0.017$ / $+0.002$ & 0.218 / 0.186 & 0.854 / 0.828 & 0.819 / 0.826 & $+0.306$ / $+0.350$ \\
-OLMo 1B & PCA & 0.855 / 0.774 & 0.233 / 0.170 & $-0.011$ / $-0.000$ & 0.215 / 0.168 & 0.843 / 0.815 & 0.777 / 0.794 & $+0.287$ / $+0.345$ \\
+OLMo 1B & PCA & 0.855 / 0.774 & 0.233 / 0.170 & $-0.011$ / 0.000 & 0.215 / 0.168 & 0.843 / 0.815 & 0.777 / 0.794 & $+0.287$ / $+0.345$ \\
 OLMo 1B & t-SNE ($p=5$) & 0.901 / 0.883 & 0.473 / 0.446 & $+0.014$ / $+0.009$ & 0.484 / 0.470 & 0.858 / 0.844 & 0.803 / 0.825 & $+0.265$ / $+0.330$ \\
 OLMo 1B & t-SNE ($p=30$) & 0.899 / 0.895 & 0.470 / 0.448 & $-0.031$ / $-0.015$ & 0.502 / 0.486 & 0.832 / 0.872 & 0.781 / 0.862 & $+0.206$ / $+0.374$ \\
 OLMo 1B & UMAP & 0.929 / 0.913 & 0.493 / 0.449 & $+0.005$ / $+0.002$ & 0.387 / 0.360 & 0.891 / 0.874 & 0.850 / 0.875 & $+0.391$ / $+0.412$ \\
@@ -1734,14 +1841,14 @@ SmolLM2 360M & t-SNE ($p=5$) & 0.875 / 0.866 & 0.452 / 0.435 & $+0.004$ / $+0.01
 SmolLM2 360M & t-SNE ($p=30$) & 0.893 / 0.874 & 0.449 / 0.422 & $-0.042$ / $-0.022$ & 0.487 / 0.463 & 0.792 / 0.799 & 0.718 / 0.800 & $+0.154$ / $+0.286$ \\
 SmolLM2 360M & UMAP & 0.906 / 0.883 & 0.460 / 0.426 & $+0.019$ / $+0.047$ & 0.372 / 0.337 & 0.844 / 0.833 & 0.830 / 0.825 & $+0.287$ / $+0.311$ \\
 SmolLM2 360M & Isomap & 0.829 / 0.771 & 0.236 / 0.162 & $+0.029$ / $+0.026$ & 0.252 / 0.200 & 0.817 / 0.731 & 0.795 / 0.773 & $+0.254$ / $+0.226$ \\
-BLOOM 560M & PCA & 0.800 / 0.739 & 0.191 / 0.122 & $-0.005$ / $+0.000$ & 0.179 / 0.146 & 0.828 / 0.659 & 0.736 / 0.694 & $+0.211$ / $+0.130$ \\
+BLOOM 560M & PCA & 0.800 / 0.739 & 0.191 / 0.122 & $-0.005$ / 0.000 & 0.179 / 0.146 & 0.828 / 0.659 & 0.736 / 0.694 & $+0.211$ / $+0.130$ \\
 BLOOM 560M & t-SNE ($p=5$) & 0.853 / 0.843 & 0.425 / 0.399 & $+0.023$ / $+0.020$ & 0.449 / 0.435 & 0.813 / 0.826 & 0.778 / 0.798 & $+0.238$ / $+0.293$ \\
 BLOOM 560M & t-SNE ($p=30$) & 0.863 / 0.841 & 0.425 / 0.392 & $-0.027$ / $-0.018$ & 0.466 / 0.430 & 0.834 / 0.832 & 0.770 / 0.806 & $+0.220$ / $+0.310$ \\
 BLOOM 560M & UMAP & 0.874 / 0.853 & 0.428 / 0.384 & $+0.026$ / $+0.042$ & 0.340 / 0.294 & 0.867 / 0.846 & 0.849 / 0.848 & $+0.338$ / $+0.364$ \\
 BLOOM 560M & Isomap & 0.802 / 0.715 & 0.224 / 0.148 & $+0.019$ / $+0.017$ & 0.212 / 0.150 & 0.827 / 0.822 & 0.812 / 0.840 & $+0.287$ / $+0.365$ \\
 \bottomrule
 \end{tabular*}
-\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Each cell: 3-D / 2-D. The 2-D layouts are separate runs with the same parameters and n\_components = 2, not the first two axes of the 3-D layout. Source: \texttt{results/main\_37ad3d560734.json}, commit \texttt{301a1774} (clean working tree), Python 3.12.3, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, 13th Gen Intel(R) Core(TM) i9-13900K, OpenBLAS kernels Haswell.}}
+\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Each cell: 3-D / 2-D. The 2-D layouts are separate runs with the same parameters and n\_components = 2, not the first two axes of the 3-D layout. Exploratory sample. Source: \texttt{results/main\_37ad3d560734.json}, commit \texttt{301a1774} (clean working tree), Python 3.12.3, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, 13th Gen Intel(R) Core(TM) i9-13900K, OpenBLAS kernels Haswell.}}
 \end{table*}
 % END:twod
 
@@ -1812,9 +1919,16 @@ BLOOM 560M & t-SNE ($p=30$) & 0.841 to 0.847 & 0.392 to 0.408 & $-0.018$ to $+0.
 BLOOM 560M & UMAP & 0.851 to 0.855 & 0.382 to 0.391 & $+0.029$ to $+0.043$ & 0.290 to 0.299 & 0.846 to 0.863 \\
 \bottomrule
 \end{tabular*}
-\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Exploratory sample. Range (minimum to maximum) over the seeds of the sensitivity analysis; every 2-D layout is a separate run with n\_components = 2. Source: \texttt{results/sensitivity\_37ad3d560734.json}, commit \texttt{22150c98} (clean working tree), Python 3.12.3, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, 13th Gen Intel(R) Core(TM) i9-13900K, OpenBLAS kernels Haswell.}}
+\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Range (minimum to maximum) over the seeds of the sensitivity analysis; every 2-D layout is a separate run with n\_components = 2. Exploratory sample. Source: \texttt{results/sensitivity\_37ad3d560734.json}, commit \texttt{22150c98} (clean working tree), Python 3.12.3, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, 13th Gen Intel(R) Core(TM) i9-13900K, OpenBLAS kernels Haswell.}}
 \end{table*}
 % END:twod-seeds
+
+\textbf{UMAP against t-SNE at perplexity 30 (exploratory E2).} Over the
+five seeds, UMAP keeps the order of all distances (\(\rho_D\)) better in
+two models, worse in one and equally in three; it keeps more neighbours
+at \(K = 100\) beyond the seed ranges in two models (Qwen, OLMo), the
+ranges overlapping in the other four; its area under \(R_{NX}\) is lower
+in all six.
 
 \subsection{Visual comparison}\label{sec:visual-comparison}
 
@@ -1837,7 +1951,8 @@ one projection to the next is in the repository
 \centering
 \includegraphics[width=\dimexpr\textwidth-2\fboxrule\relax,frame]{figures/projections_gemma_print.png}
 \caption{Gemma 2B under the five projection configurations, orthographic
-view. The values of every configuration are in
+view (exploratory sample; indigo nouns, ochre verbs, magenta function
+words). The values of every configuration are in
 Tables~\ref{tab:main}, \ref{tab:category} and~\ref{tab:scope}; the
 picture alone does not show them (Section~\ref{sec:discussion}).}
 \label{fig:projections-gemma}
@@ -1847,7 +1962,8 @@ picture alone does not show them (Section~\ref{sec:discussion}).}
 \centering
 \includegraphics[width=\dimexpr\textwidth-2\fboxrule\relax,frame]{figures/umap_models_print.png}
 \caption{UMAP, with the same parameters, on the six models (orthographic
-view).}
+view, exploratory sample; indigo nouns, ochre verbs, magenta function
+words).}
 \label{fig:umap-models}
 \end{figure*}
 
@@ -1882,7 +1998,7 @@ BLOOM 560M & t-SNE $p=30$ & 0.860$\pm$0.005 & 0.887$\pm$0.006 & 0.426$\pm$0.006 
 BLOOM 560M & UMAP & 0.878$\pm$0.002 & 0.918$\pm$0.001 & 0.433$\pm$0.004 & $+0.026$$\pm$0.009 & $[+0.010, +0.033]$ & 0.339$\pm$0.002 \\
 \bottomrule
 \end{tabular*}
-\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Mean $\pm$ sample standard deviation over seeds \{0, 1, 2, 3, 42\}. An ordering between two configurations is stated in the text only when the seed ranges do not overlap. Brackets: smallest and largest value over the seeds.}}
+\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Mean $\pm$ sample standard deviation over seeds \{0, 1, 2, 3, 42\}. An ordering between two configurations is stated in the text only when the seed ranges do not overlap. Brackets: smallest and largest value over the seeds. Exploratory sample. Source: \texttt{results/sensitivity\_37ad3d560734.json}, commit \texttt{22150c98} (clean working tree), Python 3.12.3, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, 13th Gen Intel(R) Core(TM) i9-13900K, OpenBLAS kernels Haswell.}}
 \end{table*}
 
 \begin{table*}[tp]
@@ -1913,7 +2029,7 @@ BLOOM 560M & t-SNE $p=30$ & 0.816$\pm$0.018 & 0.747$\pm$0.028 & 2.116$\pm$0.721 
 BLOOM 560M & UMAP & 0.865$\pm$0.002 & 0.851$\pm$0.002 & 1.062$\pm$0.022 & 0.408$\pm$0.005 & $+0.369$$\pm$0.008 & $+0.367$$\pm$0.017 \\
 \bottomrule
 \end{tabular*}
-\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Mean $\pm$ sample standard deviation over seeds \{0, 1, 2, 3, 42\}. An ordering between two configurations is stated in the text only when the seed ranges do not overlap. Source: \texttt{results/sensitivity\_37ad3d560734.json}, commit \texttt{22150c98} (clean working tree), Python 3.12.3, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, 13th Gen Intel(R) Core(TM) i9-13900K, OpenBLAS kernels Haswell.}}
+\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Mean $\pm$ sample standard deviation over seeds \{0, 1, 2, 3, 42\}. An ordering between two configurations is stated in the text only when the seed ranges do not overlap. Exploratory sample. Source: \texttt{results/sensitivity\_37ad3d560734.json}, commit \texttt{22150c98} (clean working tree), Python 3.12.3, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, 13th Gen Intel(R) Core(TM) i9-13900K, OpenBLAS kernels Haswell.}}
 \end{table*}
 % END:sensitivity
 
@@ -1969,7 +2085,7 @@ BLOOM 560M & UMAP & $+0.026$ & $+0.009$ {\tiny $[-0.004, +0.019]$} & $+0.007$ {\
 BLOOM 560M & Isomap & $+0.019$ & $+0.016$ & $+0.025$ & $+0.008$ & -- \\
 \bottomrule
 \end{tabular*}
-\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{t-SNE and UMAP: mean over the seeds \{0, 1, 2, 3, 42\} with the smallest and largest value; Isomap is deterministic. Centred: mean vector of the 432 words removed, then renormalised (cosine is not invariant to translation). Euclidean: Euclidean instead of cosine inside t-SNE, UMAP and Isomap (scikit-learn's t-SNE squares non-Euclidean distances). Exact: t-SNE with the exact gradient instead of Barnes-Hut. }}
+\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{t-SNE and UMAP: mean over the seeds \{0, 1, 2, 3, 42\} with the smallest and largest value; Isomap is deterministic. Centred: mean vector of the 432 words removed, then renormalised (cosine is not invariant to translation). Euclidean: Euclidean instead of cosine inside t-SNE, UMAP and Isomap (scikit-learn's t-SNE squares non-Euclidean distances). Exact: t-SNE with the exact gradient instead of Barnes-Hut. Exploratory sample. Source: \texttt{results/robustness\_37ad3d560734.json}, commit \texttt{301a1774} (clean working tree), Python 3.12.3, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, 13th Gen Intel(R) Core(TM) i9-13900K, OpenBLAS kernels Haswell.}}
 \end{table*}
 
 \begin{table*}[tp]
@@ -2006,7 +2122,7 @@ BLOOM 560M & UMAP & 0.433 & 0.457$\pm$0.005 & 0.491$\pm$0.005 & 0.431$\pm$0.006 
 BLOOM 560M & Isomap & 0.224 & 0.228 & 0.253 & 0.206 & -- \\
 \bottomrule
 \end{tabular*}
-\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Mean $\pm$ sample standard deviation over the same seeds. Source: \texttt{results/robustness\_37ad3d560734.json}, commit \texttt{301a1774} (clean working tree), Python 3.12.3, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, 13th Gen Intel(R) Core(TM) i9-13900K, OpenBLAS kernels Haswell.}}
+\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Mean $\pm$ sample standard deviation over the same seeds. Exploratory sample. Source: \texttt{results/robustness\_37ad3d560734.json}, commit \texttt{301a1774} (clean working tree), Python 3.12.3, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, 13th Gen Intel(R) Core(TM) i9-13900K, OpenBLAS kernels Haswell.}}
 \end{table*}
 % END:robustness
 
@@ -2027,10 +2143,14 @@ SmolLM2 360M & 0.842 / 0.795 & 0.812 / 0.761 & $-0.021$ \\
 BLOOM 560M & 0.800 / 0.809 & 0.760 / 0.770 & $-0.001$ \\
 \bottomrule
 \end{tabular*}
+\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Exploratory sample. Source: \texttt{results/ablation\_37ad3d560734.json}, commit \texttt{301a1774} (clean working tree), Python 3.12.3, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, 13th Gen Intel(R) Core(TM) i9-13900K, OpenBLAS kernels Haswell.}}
 \end{table*}
 % END:ablation
 
-Tables~\ref{tab:robustness} and~\ref{tab:robustness-q} repeat the
+Without centring (PCA-NC, Table~\ref{tab:ablation}), PCA has lower
+trustworthiness and continuity in every model, \(M_T(10)\) lower by
+0.030 to 0.077 and \(M_C(10)\) by 0.015 to 0.044, which is why the main
+matrix centres. Tables~\ref{tab:robustness} and~\ref{tab:robustness-q} repeat the
 stochastic and geodesic configurations under three choices that the main
 matrix fixes, each stochastic one with the same five seeds as the
 sensitivity analysis. The negative \(B_{NX}\) of t-SNE at perplexity 30
@@ -2039,13 +2159,14 @@ Removing the mean vector changes the \emph{reference} more than the
 layouts: judged against centred neighbourhoods, the same Gemma layouts
 gain \(Q_{NX}\) (t-SNE at perplexity 30, canonical seed: 0.401 to 0.436).
 Re-projected from centred vectors, Gemma rises from the lowest
-\(Q_{NX}\) of the six models to the level of the highest under t-SNE at
-perplexity 30 and UMAP (its seed range overlaps OLMo's, and under UMAP
-also GPT-2's) and to the highest value under Isomap, while BLOOM, which
+\(Q_{NX}\) of the six models to second under t-SNE at perplexity 30 (its
+seed range overlaps OLMo's and lies below GPT-2's), to the level of the
+highest under UMAP (overlapping GPT-2 and OLMo) and to the highest value
+under Isomap, while BLOOM, which
 gains almost as much, stays below them and SmolLM2 has the lowest seed
 mean under all four. The centring
-here uses the mean of the 432 words, as in the hubness literature
-\cite{r35,r51}; Mu and Viswanath remove the mean of the whole vocabulary
+here uses the mean of the 432 words, as Suzuki et al.\ do \cite{r51}
+(who then use the inner product, not the cosine); Mu and Viswanath remove the mean of the whole vocabulary
 and leading principal directions \cite[Sec.~2]{r34}, which was not done
 (Section~\ref{sec:limitations}). The exact gradient lowers the final KL
 divergence reported by scikit-learn (0.428 to 1.076, against 0.714 to
@@ -2086,7 +2207,7 @@ OLMo 1B $-$ BLOOM 560M & $+0.041$ {\tiny (50)} & $+0.053$ {\tiny (50)} & $+0.045
 SmolLM2 360M $-$ BLOOM 560M & $+0.006$ {\tiny (38)} & $+0.030$ {\tiny (50)} & $+0.020$ {\tiny (47)} & $+0.023$ {\tiny (50)} & $+0.011$ {\tiny (44)} \\
 \bottomrule
 \end{tabular*}
-\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Mean of the paired difference over 50 repetitions; each takes the same random 80\% of the words for both models, projects them again with seed = repetition index and evaluates at $K = 8$ (the same fraction of the other words as $K = 10$ in the full sample). In brackets: repetitions, of 50, with the sign of the mean. $^\ast$: an ordering stated in the text: the mean $\pm 2.935$ SD and the difference on all 432 words $\pm 2.935$ times its delete-$d$ jackknife SE \cite{r46} both exclude zero, with the same sign (Bonferroni over the 15 pairs of a configuration). Without a mark the two models are not distinguished. Descriptive intervals, not tests. The analysis with the layouts fixed is in Table~\ref{tab:modelcomp-fixed}. Source: \texttt{results/resampling\_37ad3d560734.json}, commit \texttt{301a1774} (clean working tree), Python 3.12.3, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, 13th Gen Intel(R) Core(TM) i9-13900K, OpenBLAS kernels Haswell.}}
+\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Mean of the paired difference over 50 repetitions; each takes the same random 80\% of the words for both models, projects them again with seed = repetition index and evaluates at $K = 8$ (the same fraction of the other words as $K = 10$ in the full sample). In brackets: repetitions, of 50, with the sign of the mean. $^\ast$: an ordering stated in the text: the mean $\pm 2.935$ SD and the difference on all 432 words $\pm 2.935$ times its delete-$d$ jackknife SE \cite{r46} both exclude zero, with the same sign (Bonferroni over the 15 pairs of a configuration). Without a mark the two models are not distinguished. Descriptive intervals, not tests. The analysis with the layouts fixed is in Table~\ref{tab:modelcomp-fixed}. Exploratory sample. Source: \texttt{results/resampling\_37ad3d560734.json}, commit \texttt{501ea4fa} (clean working tree), Python 3.12.3, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, 13th Gen Intel(R) Core(TM) i9-13900K, OpenBLAS kernels Haswell.}}
 \end{table*}
 % END:modelcomp
 
@@ -2173,8 +2294,9 @@ that scale. The full curves \(R_{NX}(K)\) and their area should
 accompany any such ranking.
 
 \textbf{The sign of t-SNE's behaviour follows the perplexity.} With
-perplexity 30, t-SNE is extrusive in three dimensions in every model,
-seed and variant tested: it tears neighbourhoods apart rather than
+perplexity 30, t-SNE is extrusive in three dimensions in every model and
+seed of both samples, and in every preprocessing variant tested (the
+variants were run on the exploratory sample only): it tears neighbourhoods apart rather than
 crowding unrelated words together. With perplexity 5 the indicator is
 small and its sign is not robust: on the exploratory sample in Gemma
 (across seeds, and with the Euclidean metric) and in SmolLM2 (with the
@@ -2184,8 +2306,8 @@ two models of the confirmatory sample. A statement such as
 ``t-SNE tears the embedding space'' is therefore a statement about a
 hyperparameter as much as about the algorithm; both values lie in the
 range recommended by the method's authors, so the defensible report is
-the pair. Low perplexity also ejected one word far from the cloud in four
-models, and each time it was one of the two strongest hubs of the
+the pair. On the exploratory sample, low perplexity also ejected one
+word far from the cloud in four models, and each time it was one of the two strongest hubs of the
 original space: \emph{junk} in Gemma (6.6 times the layout's median
 radius from its centre; in the 10-NN lists of 164 of the 432 words),
 \emph{the} in BLOOM (6.5 times), \emph{in} in GPT-2 (5.6 times) and in
@@ -2195,10 +2317,12 @@ radius away (\texttt{scripts/sign\_and\_outliers.py}). Such a point
 dominates the Pearson density correlation and the stress of its layout,
 which is why the Spearman version is reported first.
 
-\textbf{Projections exaggerate category separation globally, not
+\textbf{Projections raise category separation more globally than
 locally.} The categories are already coherent among nearest neighbours in
-the original spaces; projections separate them further at the global
-scale, most of all UMAP, and the Silhouette exaggerates the change. A
+the original spaces; projections separate them further, much more at the
+global scale (\(A_{\mathrm{sep}}\)) than among nearest neighbours (UMAP
+raises the 10-NN purity in every model of both samples, but by less),
+most of all UMAP, and the Silhouette exaggerates the change. A
 visually clean separation of nouns, verbs and function words in a
 projection is weak evidence about the embedding space; the neighbourhood
 purity computed in both spaces is the appropriate check.
@@ -2211,8 +2335,10 @@ comparisons between models pass the decision rule, all of them placing
 one of these two below another model; on the confirmatory sample 16 pass,
 15 of them of the same kind;
 removing the mean vector raises Gemma to the level of the best projected
-models under t-SNE at perplexity 30 and UMAP. Hubs are a known effect of
-high dimension \cite{r35}, and the 3-D layouts have almost none (largest
+models under UMAP and close to them under t-SNE at perplexity 30
+(exploratory sample). Hubs are a known effect of
+high dimension \cite{r35}, and the 3-D layouts of the exploratory sample
+have almost none (largest
 10-occurrence 17 to 24). Whether the neighbours a projection loses are
 mostly those of hubs was not tested. The association is not a law: GPT-2
 also has a common direction (mean cosine 0.263) and is among the best
@@ -2242,23 +2368,26 @@ its errors are larger in rank on average, which trustworthiness and
 continuity weight. Its second part, that linear methods preserve global
 properties better, holds against t-SNE and UMAP for the neighbourhoods of
 a quarter of the sample in 17 of 18 cells and for the order of all
-distances in 13 of 18; in GPT-2, on both samples, t-SNE at perplexity 30
-and UMAP keep that order as well as PCA or better. It does not hold
+distances in 13 of 18; in GPT-2, on both samples, every neighbourhood
+configuration keeps that order as well as PCA or better. It does not hold
 against Isomap, the other nonlinear method, which keeps the order of all
 distances best in four models of the exploratory sample and three of
 the confirmatory one. Whether a linear projection is the better guide to
 the global arrangement therefore depends on the model, the sample, the
-method compared and the measure of global structure. Its third part,
+method compared and the measure of global structure. With the sampling of the words taken into account, the first
+part rests on 21 of 36 resolved cells and the second on 18 of 36
+(Table~\ref{tab:contrasts-brown}), so the second is at the edge of
+``partly supported''. Its third part,
 that no technique is universally superior, holds in every model on both
 samples, but as a test it is weak: UMAP leads on trustworthiness and
 continuity and t-SNE at perplexity 30 on the area under \(R_{NX}\) in
 every model, so no configuration could lead on all five measures. On the
-exploratory sample, \emph{E1 holds globally, and
-locally only for UMAP}: by the rank separation \(A_{\mathrm{sep}}\), UMAP
-separates the categories more than PCA in all six models beyond its seed
-range, t-SNE at perplexity 5 in five (not Gemma) and at perplexity 30 in
-three (Qwen, OLMo, SmolLM2); by the 10-NN purity only UMAP exceeds PCA in
-every model. E1 compares rank-based separation in the projection, since
+exploratory sample, \emph{E1 holds for UMAP in every model and for t-SNE
+in part}: by the rank separation \(A_{\mathrm{sep}}\), t-SNE exceeds PCA
+beyond its seed range in five models at perplexity 5 (not Gemma) and
+three at perplexity 30 (Qwen, OLMo, SmolLM2), 14 of 18 cells with UMAP
+(Section~\ref{sec:results-category}); by the 10-NN purity only UMAP
+exceeds PCA in every model. E1 compares rank-based separation in the projection, since
 the Silhouette comparison the proposal planned is not comparable between
 spaces; on the confirmatory sample E1 holds for UMAP only
 (Section~\ref{sec:results-replication}). \emph{E2 depends on the
@@ -2267,21 +2396,23 @@ order of all distances (\(\rho_D\)) better than t-SNE at perplexity 30 in
 two models, worse in one and equally in three; it keeps more neighbours
 at \(K = 100\) beyond the seed ranges in two (Qwen, OLMo), the ranges
 overlapping in the other four, and has a lower area under \(R_{NX}\) in
-all six. On the confirmatory sample the first two comparisons turn
-round (Section~\ref{sec:results-replication}). The two implementations
+all six (Section~\ref{sec:results-scope}). On the confirmatory sample
+the \(\rho_D\) comparison turns round (better in one model, worse in
+four), while UMAP's advantage at \(K = 100\) extends to all six models
+(Section~\ref{sec:results-replication}). The two implementations
 also start from different
 initialisations (PCA for t-SNE, spectral for UMAP), which Kobak and
 Linderman show to drive most of the difference in global structure
 \cite{r39}; E2 is therefore answered for the implementations as
 configured, not for the algorithms in general.
 
-\textbf{PCA tends to reverse local density.} The Spearman density
+\textbf{PCA reverses local density in most models.} The Spearman density
 correlation of PCA is negative in all six models of the exploratory
 sample, weakly in Gemma, and in five of the confirmatory one (Gemma
-\(+0.171\)): regions that are dense in the original space tend to be
-sparse in the PCA projection and the reverse. A dense cluster in a PCA
-picture of an embedding space is therefore weak evidence of a dense
-region in the space.
+\(+0.171\)): in these models, regions that are dense in the original
+space tend to be sparse in the PCA projection and the reverse, and a
+dense cluster in a PCA picture is weak evidence of a dense region in the
+space.
 
 \subsection{Future work: complex Hilbert spaces}\label{sec:hilbert}
 
@@ -2309,7 +2440,7 @@ such encodings is left as future work.
 \textbf{Scope decisions.} Contextual hidden states are out of scope
 (Section~\ref{sec:input-embeddings-cosine}). The models are one class,
 tied causal Transformers trained from scratch, base checkpoints, 124M to
-about 2B parameters (Section~\ref{sec:models}); encoders, state-space
+about 2.5B parameters (Section~\ref{sec:models}); encoders, state-space
 models, distilled or instruction-tuned checkpoints and untied input
 matrices are outside it, and nothing here describes them. The viewer was
 not evaluated with users, and this paper makes no claim about its
@@ -2331,7 +2462,7 @@ single tokens in all six tokenizers; its results describe these 432
 frequent English word types, whose categories are majority classes in
 one corpus. The confirmatory sample comes from another corpus but has
 nouns and verbs only, because too few single-token function words remain
-once the first sample is excluded; the confirmatory outcome (C1 and C2
+once the exploratory sample is excluded; the confirmatory outcome (C1 and C2
 partly supported, C3 supported) therefore concerns content words, and
 its application to function words rests on the exploratory sample. Both samples are small, frequent, single-token
 English words; other vocabularies, languages and multi-token words are
@@ -2340,8 +2471,9 @@ Restricting to single-token words favours frequent, short words, and
 frequency is not matched between categories; the frequency control
 (Table~\ref{tab:lexical}) shows that it does not explain the category
 structure, not that it plays no role. \textbf{Centring.} The robustness
-variant removes the mean of the 432 words, the data at hand, as the
-hubness literature does \cite{r35,r51}; this is not the method of Mu and
+variant removes the mean of the 432 words, the data at hand, as Suzuki
+et al.\ do \cite{r51} (who then use the inner product, not the cosine);
+hubs lie close to the data mean \cite[Sec.~4.2]{r35}; this is not the method of Mu and
 Viswanath, who remove the mean of a whole vocabulary and its top principal
 directions \cite[Sec.~2]{r34}, and its effect depends on which words the
 mean is computed from. \textbf{Statistics.} Five seeds and 50 paired
@@ -2349,7 +2481,8 @@ re-projections give descriptive ranges and approximate intervals; no
 significance test is performed, and the confirmatory claims use fixed
 descriptive criteria, not \(p\)-values. Only claims C1 to C3 are
 confirmatory; every other statement is exploratory, including the same
-criteria on the first sample.
+criteria on the exploratory sample. The robustness analysis and the
+PCA-NC ablation were run on the exploratory sample only.
 The rule for model differences combines the projection's variability
 and the sampling error of the words, with a Bonferroni allowance per
 configuration and measure only (it states 7 of 75 comparisons by
@@ -2390,9 +2523,12 @@ run, carry the conclusions.
 
 This work measured how PCA, t-SNE, UMAP and Isomap preserve and distort
 the input-embedding spaces of six tied causal Transformer language models
-from six laboratories. The hypothesis of the research proposal, tested on
-a sample built after its criteria were fixed, was partly supported in
-its first two parts and supported in its third: the neighbourhood-based
+from six organisations. The hypothesis of the research proposal,
+formulated after the exploratory sample and tested on a held-out sample
+built after its criteria were fixed, was partly supported in its first
+two parts (the second at the edge of that label once the sampling of the
+words is included) and supported in its third (a weak test on these
+data: no configuration could lead on all five measures): the neighbourhood-based
 projections keep more local structure than PCA in most cells, PCA keeps
 more large-scale structure than t-SNE and UMAP in most cells (though
 not more than Isomap in several models), with GPT-2 the clearest
@@ -2401,8 +2537,8 @@ analyses show that the visual impressions most often drawn from such
 projections, whether a method crowds or tears the space, whether
 linguistic categories form clusters and which model has the ``cleaner''
 space, depend on the neighbourhood size, the hyperparameters, the number
-of dimensions, the preprocessing and the words sampled at least as much
-as on the embeddings. Projections of embedding spaces should therefore
+of dimensions, the preprocessing and the words sampled, and not only on
+the embeddings. Projections of embedding spaces should therefore
 be reported with their quality curves over \(K\), their hyperparameters,
 a random baseline and their variation over seeds and words, never alone;
 and since the best configuration changes with the scale and the property
@@ -2446,7 +2582,7 @@ OLMo 1B $-$ BLOOM 560M & $+0.042$ & $+0.048$$^\ast$ & $+0.045$$^\ast$ & $+0.065$
 SmolLM2 360M $-$ BLOOM 560M & $+0.005$ & $+0.028$ & $+0.024$ & $+0.031$ & $+0.012$ \\
 \bottomrule
 \end{tabular*}
-\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Difference on all 432 words. 200 random subsets of 80\% of the words with each layout fixed, evaluated at $K = 8$: the variation due to the choice of words alone, without the projection's own variability. $^\ast$: the difference $\pm 2.935$ times its delete-$d$ jackknife SE excludes zero. Not used for statements in the text (see Table~\ref{tab:modelcomp}). Source: \texttt{results/main\_37ad3d560734.json}, commit \texttt{301a1774} (clean working tree), Python 3.12.3, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, 13th Gen Intel(R) Core(TM) i9-13900K, OpenBLAS kernels Haswell.}}
+\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Difference on all 432 words. 200 random subsets of 80\% of the words with each layout fixed, evaluated at $K = 8$: the variation due to the choice of words alone, without the projection's own variability. $^\ast$: the difference $\pm 2.935$ times its delete-$d$ jackknife SE excludes zero. Not used for statements in the text (see Table~\ref{tab:modelcomp}). Exploratory sample. Source: \texttt{results/main\_37ad3d560734.json}, commit \texttt{301a1774} (clean working tree), Python 3.12.3, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, 13th Gen Intel(R) Core(TM) i9-13900K, OpenBLAS kernels Haswell.}}
 \end{table*}
 % END:modelcomp-fixed
 
@@ -2520,7 +2656,11 @@ hash prefix.
   \texttt{docs/DOCS.tex}.
 \end{enumerate}
 
+\FloatBarrier
 \section{Additional views}\label{sec:app-views}
+
+Figs.~\ref{fig:behaviour-k20} to~\ref{fig:top} show the behaviour map at
+\(K = 20\) and the two orthographic camera presets.
 
 \begin{figure*}[tp]
 \centering
@@ -2545,6 +2685,7 @@ PCA projection of Qwen 2.5; grid-plane backgrounds off.}
 \label{fig:top}
 \end{figure*}
 
+\FloatBarrier
 \section{API}\label{sec:app-api}
 
 \begin{table}[tp]
@@ -2574,7 +2715,11 @@ Endpoint & Description \\
 \texttt{olmo}, \texttt{smollm2}, \texttt{bloom}\}; \texttt{algorithm} ∈ \{\texttt{pca}, \texttt{pca\_nc},
 \texttt{tsne}, \texttt{tsne\_p30}, \texttt{umap}, \texttt{isomap}\}.
 
+\FloatBarrier
 \section{Keyboard controls}\label{sec:app-keyboard}
+
+Table~\ref{tab:keyboard-controls} lists the keyboard and mouse controls of
+the viewer.
 
 \begin{table}[tp]
 \centering
@@ -2735,10 +2880,6 @@ Learn. Res.}, vol.~11, pp.~2487--2531, 2010.
 A. C. Telea, ``Toward a quantitative survey of dimension reduction
 techniques,'' \emph{IEEE Trans. Vis. Comput. Graphics}, vol.~27, no.~3,
 pp.~2153--2173, 2021, doi:10.1109/TVCG.2019.2944182.
-\bibitem{r38} J. A. Lee, D. H. Peluffo-Ordóñez, and M. Verleysen, ``Multi-scale
-similarities in stochastic neighbour embedding: Reducing dimensionality
-while preserving both local and global structure,'' \emph{Neurocomputing},
-vol.~169, pp.~246--261, 2015, doi:10.1016/j.neucom.2014.12.095.
 \bibitem{r39} D. Kobak and G. C. Linderman, ``Initialization is critical for
 preserving global data structure in both t-SNE and UMAP,'' \emph{Nat.
 Biotechnol.}, vol.~39, pp.~156--157, 2021, doi:10.1038/s41587-020-00809-z.
@@ -2828,6 +2969,16 @@ vol.~115, no.~11, pp.~2600--2606, 2018, doi:10.1073/pnas.1708274114.
 Y. Livnat, and V. Pascucci, ``Visual exploration of semantic relationships
 in neural word embeddings,'' \emph{IEEE Trans. Vis. Comput. Graphics},
 vol.~24, no.~1, pp.~553--562, 2018, doi:10.1109/TVCG.2017.2745141.
+
+\bibitem{r64} J. A. Lee, E. Renard, G. Bernard, P. Dupont, and M. Verleysen,
+``Type 1 and 2 mixtures of Kullback--Leibler divergences as cost
+functions in dimensionality reduction based on similarity preservation,''
+\emph{Neurocomputing}, vol.~112, pp.~92--108, 2013.
+
+\bibitem{r65} J. A. Lee, D. H. Peluffo-Ordóñez, and M. Verleysen,
+``Multiscale stochastic neighbor embedding: Towards parameter-free
+dimensionality reduction,'' in \emph{Proc. ESANN}, Bruges, Belgium, 2014,
+pp.~177--182.
 
 \end{thebibliography}
 

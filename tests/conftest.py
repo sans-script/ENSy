@@ -32,3 +32,28 @@ def browser_context_args(browser_context_args: dict) -> dict:
         "viewport": {"width": 1920, "height": 1080},
         "locale": "en-US",
     }
+
+
+# ──────────────────────────────────────────────────────────────
+# Tests that need the Hugging Face Hub
+# ──────────────────────────────────────────────────────────────
+
+def _hub_reachable() -> bool:
+    try:
+        import requests
+
+        return requests.head("https://huggingface.co", timeout=5).status_code < 500
+    except Exception:
+        return False
+
+
+def pytest_configure(config):
+    config.addinivalue_line("markers", "requires_hub: needs huggingface.co (skipped when it cannot be reached)")
+
+
+def pytest_collection_modifyitems(config, items):
+    marked = [it for it in items if it.get_closest_marker("requires_hub")]
+    if marked and not _hub_reachable():
+        skip = pytest.mark.skip(reason="huggingface.co cannot be reached (tokenizers and weights are needed)")
+        for it in marked:
+            it.add_marker(skip)

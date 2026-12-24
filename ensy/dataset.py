@@ -1,4 +1,4 @@
-"""Lexical dataset derived from the Penn Treebank (plan Section 5, steps 1-10).
+"""Lexical samples from the Penn Treebank or the Brown corpus (plan Section 5, steps 1-10).
 
 Source: the free PTB sample distributed with NLTK (WSJ section: 199 files,
 3,914 sentences, 100,676 tokens). The full PTB is LDC-licensed; if it becomes
@@ -6,6 +6,9 @@ available, point ``ptb_tagged_words`` at it and rebuild -- everything else is
 unchanged and the dataset hash will reflect the new source.
 
 Run:  python -m ensy.dataset [--models gpt2,qwen,gemma,olmo,smollm2,bloom] [--out data/dataset.json]
+      python -m ensy.dataset --corpus brown --exclude data/dataset.json --content-only \
+             --n-per-category 216 --out data/dataset_brown.json   (confirmatory sample)
+      add --revisions-from <dataset.json> to load the tokenizers at the recorded commits
 """
 from __future__ import annotations
 
@@ -218,7 +221,8 @@ def dataset_hash(items: list[dict], model_keys) -> str:
 
 
 def build(model_keys=tuple(M.MODELS), corpus: str = "ptb", exclude: Path | None = None,
-          content_only: bool = False, n_per_category: int | None = None) -> dict:
+          content_only: bool = False, n_per_category: int | None = None,
+          revisions_from: Path | None = None) -> dict:
     """``corpus="brown"`` with ``exclude`` set to the PTB dataset builds the
     independent confirmatory sample: same rules, a different corpus, and no word
     in common with the excluded dataset (docs/PROTOCOL.md)."""
@@ -229,19 +233,26 @@ def build(model_keys=tuple(M.MODELS), corpus: str = "ptb", exclude: Path | None 
     if exclude is not None:
         excluded_words = {it["word"] for it in load(exclude)["items"]}
         words = {w: m for w, m in words.items() if w not in excluded_words}
-    revisions = {k: M.resolved_revision(k) for k in model_keys}  # tokenizer and record share one commit
+    if revisions_from is not None:  # rebuild at the commits recorded in an earlier build
+        recorded = load(revisions_from)["models"]
+        revisions = {k: recorded[k]["revision"] for k in model_keys}
+    else:
+        revisions = {k: M.resolved_revision(k) for k in model_keys}  # tokenizer and record share one commit
+    unresolved = sorted(k for k, r in revisions.items() if r is None)
     single, dropped = single_token_filter(words, model_keys, revisions)
     categories = ("content_noun", "content_verb") if content_only else CATEGORIES
     items, available = balance(single, categories, n_per_category)
-    complete = set(model_keys) == set(M.MODELS)
+    complete = set(model_keys) == set(M.MODELS) and not unresolved
     return {
         "name": ("ENSy lexical dataset derived from the Penn Treebank" if corpus == "ptb" else
                  "ENSy confirmatory lexical dataset derived from the Brown corpus"),
         "version": "2.1.2",
         "frozen": complete,
         "note": None if complete else
-            f"PROVISIONAL: built without all {len(M.MODELS)} tokenizers; not valid for experiments",
+            (f"PROVISIONAL: revision not resolved for {', '.join(unresolved)}; not valid for experiments" if unresolved
+             else f"PROVISIONAL: built without all {len(M.MODELS)} tokenizers; not valid for experiments"),
         "created_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "build": _git_state(),
         "source": ("nltk.corpus.treebank (PTB WSJ sample)" if corpus == "ptb" else
                    "nltk.corpus.brown (Brown corpus, Francis and Kucera)"),
         **({"excluded_words_from": str(exclude), "excluded_words": len(excluded_words)} if exclude is not None else {}),
@@ -289,6 +300,19 @@ def load(path: Path = DEFAULT_OUT) -> dict:
     return data
 
 
+def _git_state() -> dict:
+    """Commit and working-tree state of the code that built the file."""
+    import subprocess
+
+    try:
+        sha = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True, stderr=subprocess.DEVNULL).strip()
+        dirty = bool(subprocess.check_output(["git", "status", "--porcelain", "--untracked-files=no", "--",
+                                              "ensy"], text=True, stderr=subprocess.DEVNULL).strip())
+    except Exception:
+        sha, dirty = None, None
+    return {"commit_sha": sha, "code_dirty": dirty}
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--models", default=",".join(M.MODELS))
@@ -297,9 +321,11 @@ def main(argv=None):
     ap.add_argument("--exclude", type=Path, default=None, help="dataset whose words are left out")
     ap.add_argument("--content-only", action="store_true", help="nouns and verbs only")
     ap.add_argument("--n-per-category", type=int, default=None)
+    ap.add_argument("--revisions-from", type=Path, default=None,
+                    help="load each tokenizer at the revision recorded in this dataset file")
     args = ap.parse_args(argv)
     keys = tuple(args.models.split(","))
-    ds = build(keys, args.corpus, args.exclude, args.content_only, args.n_per_category)
+    ds = build(keys, args.corpus, args.exclude, args.content_only, args.n_per_category, args.revisions_from)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(ds, indent=1, ensure_ascii=False), encoding="utf-8")
     print(json.dumps(ds["counts"], indent=1))

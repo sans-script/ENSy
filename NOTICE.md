@@ -19,6 +19,9 @@ Attribution 4.0 International (CC BY 4.0), see
 - **The lexical dataset** (`data/dataset.json`) lists words, part-of-speech
   categories and counts derived from the Penn Treebank sample distributed with
   NLTK; the treebank's own terms apply to that source.
+- **The confirmatory sample** (`data/dataset_brown.json`) lists words, categories and
+  counts derived from the Brown corpus distributed with NLTK; the corpus's own terms
+  apply to that source.
 - **Word frequencies** come from the `wordfreq` package at run time; its data
   has its own license (see the package's README).
 - JavaScript and Python dependencies keep their licenses (`package.json`,

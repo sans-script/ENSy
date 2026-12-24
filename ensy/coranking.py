@@ -110,9 +110,10 @@ def metrics_from_q(Q: np.ndarray, K: int) -> dict:
 def full_curves(Q: np.ndarray) -> dict:
     """Q_NX, B_NX and R_NX for every K = 1..N-2 at once, from 2-D cumulative sums
     of Q (the same quantities as ``metrics_from_q``, vectorised), plus the
-    area under R_NX on a log K scale (LEE; PELUFFO-ORDONEZ; VERLEYSEN, 2015):
-    AUC_lnK = sum_K R_NX(K)/K / sum_K 1/K. R_NX = 0 is a random layout, 1 a
-    perfect one, at every K.
+    area under R_NX on a log K scale. R_NX(K) = ((N-1) Q_NX(K) - K) / (N-1-K),
+    1 <= K <= N-2 (LEE; RENARD; BERNARD; DUPONT; VERLEYSEN, 2013, Eq. 44);
+    AUC_lnK = sum_K R_NX(K)/K / sum_K 1/K (LEE; PELUFFO-ORDONEZ; VERLEYSEN,
+    ESANN 2014). R_NX = 0 is a random layout, 1 a perfect one, at every K.
     """
     N = Q.shape[0] + 1
     Ks = np.arange(1, N - 1)

@@ -1,4 +1,4 @@
-"""Experiment runner: 4 models x 5 projection configurations (plan Section 10).
+"""Experiment runner: 6 models x 5 projection configurations (plan Section 10).
 
 Run:  python -m ensy.experiment [--dataset data/dataset.json] [--models gpt2,qwen,gemma,olmo,smollm2,bloom]
                                 [--ablation] [--out results/]

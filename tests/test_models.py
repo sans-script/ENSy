@@ -5,6 +5,7 @@ import pytest
 from ensy import models as M
 from ensy import projection as P
 
+@pytest.mark.requires_hub
 @pytest.mark.network
 @pytest.mark.parametrize("key,expected_dim", [("gpt2", 768), ("qwen", 896), ("olmo", 2048), ("smollm2", 960), ("bloom", 1024)])
 def test_safetensors_matrix_equals_get_input_embeddings(key, expected_dim):
@@ -18,6 +19,7 @@ def test_safetensors_matrix_equals_get_input_embeddings(key, expected_dim):
     np.testing.assert_array_equal(W, ref)
 
 
+@pytest.mark.requires_hub
 @pytest.mark.network
 @pytest.mark.parametrize("key", list(M.MODELS))
 def test_ranged_rows_equal_full_matrix(key):
@@ -78,6 +80,7 @@ def test_pca_matches_centered_svd():
     assert len(info["explained_variance_ratio"]) == 3
 
 
+@pytest.mark.requires_hub
 @pytest.mark.network
 @pytest.mark.parametrize("key", list(M.MODELS))
 def test_input_matrix_is_tied(key):

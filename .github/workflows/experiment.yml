@@ -17,6 +17,10 @@ on:
     paths:
       - "ensy/**"
       - "data/dataset.json"
+      - "data/dataset_brown.json"
+      - "docs/confirmatory.py"
+      - "docs/update_results.py"
+      - "docs/check_claims.py"
       - "requirements.txt"
       - ".github/workflows/experiment.yml"
 
@@ -123,7 +127,7 @@ jobs:
       - name: Rebuild the dataset and check it matches the committed one
         if: matrix.kind == 'main'
         run: |
-          python -m ensy.dataset --out /tmp/dataset.json
+          python -m ensy.dataset --revisions-from data/dataset.json --out /tmp/dataset.json
           python - <<'EOF'
           import json
           a = json.load(open("data/dataset.json", encoding="utf-8"))
@@ -154,7 +158,7 @@ jobs:
       - name: Confirmatory sample (docs/PROTOCOL.md) - rebuild, check its hash, main, sensitivity, resampling
         if: matrix.kind == 'confirmatory'
         run: |
-          python -m ensy.dataset --corpus brown --exclude data/dataset.json --content-only --n-per-category 216 --out /tmp/dataset_brown.json
+          python -m ensy.dataset --corpus brown --exclude data/dataset.json --content-only --n-per-category 216 --revisions-from data/dataset_brown.json --out /tmp/dataset_brown.json
           python - <<'EOF'
           import json
           a = json.load(open("data/dataset_brown.json", encoding="utf-8"))
@@ -247,6 +251,20 @@ jobs:
               bad += bool(diff)
           raise SystemExit(bad)
           EOF
+
+      - name: The paper's numbers come from the committed results (tables, prose, confirmatory claims)
+        run: |
+          set -o pipefail
+          python docs/update_results.py
+          git diff --exit-code -- docs/DOCS.tex
+          python docs/check_claims.py | tail -1 | tee -a "$GITHUB_STEP_SUMMARY"
+          python docs/check_claims.py | grep -q "^0 failed"
+          for h in 37ad3d560734 cd8ff9c81179; do
+            python docs/confirmatory.py --hash $h --results-dir results --json /tmp/committed_$h.json > /dev/null
+            python docs/confirmatory.py --hash $h --results-dir ci-results --json /tmp/ci_$h.json > /dev/null
+            python -c "import json,sys; a=json.load(open('/tmp/committed_$h.json'))['outcomes']; b=json.load(open('/tmp/ci_$h.json'))['outcomes']; print('$h claims', 'identical' if a==b else 'DIFFERENT'); sys.exit(a!=b)" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+          python scripts/r_nx_tail.py | tee -a "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@v4
         with:

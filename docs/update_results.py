@@ -33,9 +33,12 @@ N = 0  # number of words, set from data/dataset.json in main()
 
 
 def num(v: float, signed: bool = False, d: int = 3) -> str:
+    """A number for a table: math minus, and no sign on a value that rounds to zero."""
+    if round(v, d) == 0:
+        return f"{0:.{d}f}"
     if signed:
         return f"${'-' if v < 0 else '+'}{abs(v):.{d}f}$"
-    return f"{v:.{d}f}"
+    return f"${v:.{d}f}$" if v < 0 else f"{v:.{d}f}"
 
 
 def tt(text: str) -> str:
@@ -51,10 +54,15 @@ def at_k(curves, k):
     return next(c for c in curves if c["K"] == k)
 
 
+SAMPLE_NAMES = {"37ad3d560734": "Exploratory sample", "cd8ff9c81179": "Confirmatory sample"}
+
+
 def provenance(r: dict) -> str:
+    """Source line of a table: the sample, the result file, commit and environment."""
     env = r["environment"]
     clean = "clean" if env["working_tree_dirty"] is False else "modified"
-    return (f"Source: {tt('results/' + r['kind'] + '_' + r['dataset_hash'][:12] + '.json')}, commit "
+    sample = SAMPLE_NAMES.get(r["dataset_hash"][:12])
+    return ((f"{sample}. " if sample else "") + f"Source: {tt('results/' + r['kind'] + '_' + r['dataset_hash'][:12] + '.json')}, commit "
             f"{tt((env['commit_sha'] or '?')[:8])} ({clean} working tree), Python {env['python']}, "
             f"scikit-learn {env['scikit_learn']}, umap-learn {env['umap_learn']}, seed {r['seed']}, "
             f"extraction: {r['extraction']}"
@@ -63,9 +71,10 @@ def provenance(r: dict) -> str:
                if env.get("threadpools") else "") + ".")
 
 
-def table(name: str, caption: str, header: list[str], rows: list[list[str]], note: str | None = None) -> str:
+def table(name: str, caption: str, header: list[str], rows: list[list[str]], note: str | None = None,
+          spec: str | None = None) -> str:
     """A full-width booktabs table float, caption above (IEEE), note below the rules."""
-    spec = "l" * len(header)
+    spec = spec or "l" * len(header)
     lines = [r"\begin{table*}[tp]", r"\centering",
              rf"\caption{{{caption}}}\label{{tab:{name}}}",
              # wide tables: smaller type and tighter columns so they fit the text width
@@ -95,7 +104,10 @@ def table_main(r: dict, name: str = "main", title: str | None = None) -> str:
         iid = {k: np.mean([b["iid"][k]["mean"] for b in base.values()]) for k in ("trustworthiness", "Q_NX", "R_NX", "AUC_lnK")}
         bsd = max(b["iid"]["B_NX"]["sd"] for b in base.values())
         lin = [b["random_linear"]["B_NX"]["mean"] for b in base.values()]
-        note = (f"Random layouts (Table~\\ref{{tab:baselines}}): i.i.d.\\ points give $M_T \\approx {iid['trustworthiness']:.2f}$, "
+        where = (r"Random layouts (Table~\ref{tab:baselines})" if name == "main" else
+                 r"Random layouts of this sample (same file, key \texttt{baselines}; exploratory values in "
+                 r"Table~\ref{tab:baselines})")
+        note = (f"{where}: i.i.d.\\ points give $M_T \\approx {iid['trustworthiness']:.2f}$, "
                 f"$Q_{{NX}} \\approx {iid['Q_NX']:.3f}$, $R_{{NX}} \\approx {iid['R_NX']:.3f}$, AUC $\\approx {iid['AUC_lnK']:.3f}$ "
                 f"and $B_{{NX}}$ within $\\pm {2 * bsd:.3f}$ (2 SD); a random linear projection gives $B_{{NX}}$ from "
                 f"${min(lin):+.3f}$ to ${max(lin):+.3f}$. "
@@ -121,7 +133,7 @@ def table_baselines(r: dict) -> str:
                   r"$A_{\mathrm{sep}}$", "$s$", r"$\mathrm{SNS}$", "$r_D$"], rows,
                  "Means over 10 seeds. "
                  f"i.i.d.: {N} Gaussian points in $\\mathbb{{R}}^3$, unrelated to the data; random linear: projection of the "
-                 "vectors on a random orthonormal 3-D basis. $K=10$.")
+                 "vectors on a random orthonormal 3-D basis. $K=10$. " + provenance(r))
 
 
 def table_highdim(r: dict) -> str:
@@ -143,11 +155,11 @@ def table_highdim(r: dict) -> str:
                  ["Model", "$d$", r"$\overline{\cos}$", "CV$_D$", "Hubs", "Hubs, centred", r"$\Delta$10-NN",
                   r"$h_{10}$", r"$A_{\mathrm{sep}}$", "$s$ (cos / eucl.)", "PCA var.", "Tied"], rows,
                  r"$\overline{\cos}$: mean pairwise cosine; CV$_D$: coefficient of variation of the pairwise distances "
-                 r"(concentration); Hubs: skewness of the 10-occurrence / largest 10-occurrence (RADOVANOVI\'C et al.); "
+                 r"(concentration); Hubs: skewness of the 10-occurrence / largest 10-occurrence \cite{r35}; "
                  r"$\Delta$10-NN: share of the 10 nearest neighbours that change when the mean vector is removed; $h_{10}$: "
                  r"10-NN category purity (chance $1/3$); $A_{\mathrm{sep}}$: rank separation of the categories (chance 0.5); "
                  r"$s$: Silhouette; PCA var.: variance of the three leading components; Tied: input matrix shared with "
-                 r"the output layer (\texttt{config.json}).")
+                 r"the output layer (\texttt{config.json}). " + provenance(r))
 
 
 def table_category(r: dict) -> str:
@@ -244,7 +256,8 @@ def table_robustness(rob: dict, main: dict, sens: dict) -> str:
             "invariant to translation). Euclidean: Euclidean instead of cosine inside t-SNE, UMAP and Isomap "
             "(scikit-learn's t-SNE squares non-Euclidean distances). Exact: t-SNE with the exact gradient instead "
             "of Barnes-Hut. ")
-    a = table("robustness", r"Robustness of $B_{NX}(10)$ to Preprocessing and Algorithmic Choices", head, rows_b, note)
+    a = table("robustness", r"Robustness of $B_{NX}(10)$ to Preprocessing and Algorithmic Choices", head, rows_b,
+              note + provenance(rob))
     b = table("robustness-q", r"Robustness of $Q_{NX}(10)$ to Preprocessing and Algorithmic Choices", head, rows_q,
               r"Mean $\pm$ sample standard deviation over the same seeds. " + provenance(rob))
     return a + "\n\n" + b
@@ -320,7 +333,7 @@ def table_lexical(r: dict) -> str:
                  "neighbours in the same frequency tercile (chance about 1/3). $h_{10}$ across terciles: category "
                  "purity counted only over neighbours from another tercile; in brackets its chance level, below "
                  "1/3 because the categories are spread unevenly over the terciles. Zipf: wordfreq "
-                 f"{lex.get('wordfreq', '')} (SPEER), the primary control; PTB: counts in the one-million-word "
+                 f"{lex.get('wordfreq', '')} \\cite{{r48}}, the primary control; PTB: counts in the one-million-word "
                  f"sample (Spearman correlation with Zipf {lex.get('spearman_ptb_zipf', float('nan')):.2f}). "
                  + provenance(r))
 
@@ -508,7 +521,7 @@ def table_sensitivity(s: dict) -> str:
             r"is stated in the text only when the seed ranges do not overlap. ")
     a = table("sensitivity", "Sensitivity of the Co-Ranking Measures to Seed and Perplexity at $K = 10$",
               ["Model", "Configuration", "$M_T$", "$M_C$", "$Q_{NX}$", "$B_{NX}$", "$B_{NX}$ [min, max]",
-               r"AUC$_{\ln K}$"], rows_a, note + "Brackets: smallest and largest value over the seeds.")
+               r"AUC$_{\ln K}$"], rows_a, note + "Brackets: smallest and largest value over the seeds. " + provenance(s))
     b = table("sensitivity-structure", "Sensitivity of the Structure Measures to Seed and Perplexity at $K = 10$",
               ["Model", "Configuration", r"$h_{10}$", r"$A_{\mathrm{sep}}$", "$DB$", r"$\mathrm{SNS}$", "$r_D$",
                r"$\rho_{\mathrm{dens}}$"], rows_b, note + provenance(s))
@@ -523,7 +536,7 @@ def table_ablation(main: dict, abl: dict) -> str:
         rows.append([MODELS[c["model"]], f"{num(a['trustworthiness'])} / {num(a['continuity'])}",
                      f"{num(m['trustworthiness'])} / {num(m['continuity'])}", num(m["B_NX"], True)])
     return table("ablation", "PCA With and Without Centring",
-                 ["Model", "PCA $M_T$ / $M_C$", "PCA-NC $M_T$ / $M_C$", "PCA-NC $B_{NX}$"], rows)
+                 ["Model", "PCA $M_T$ / $M_C$", "PCA-NC $M_T$ / $M_C$", "PCA-NC $B_{NX}$"], rows, provenance(abl))
 
 
 # Tokenizer of each checkpoint (its tokenizer.json / model card).
@@ -608,11 +621,59 @@ def table_confirmatory(ev_x: dict, ev_c: dict | None) -> str:
                  "\\texttt{cd8ff9c81179}).")
 
 
+def _jk_factor(resamp: dict) -> float:
+    """Delete-d jackknife factor sqrt(n / (N - n)), n words per subsample of N:
+    the same factor as ``ensy.experiment.paired_interval``."""
+    n = int(round(resamp["fraction"] * N))
+    return (n / (N - n)) ** 0.5
+
+
+def table_contrasts(resamp: dict, ev: dict, name: str, sample: str) -> str:
+    """Word-sampling uncertainty of the cells of C1 and C2: the paired difference
+    configuration minus PCA over the re-projections (``contrasts_vs_pca``), full-
+    sample difference +- 1.96 jackknife SE; a cell is resolved when the interval
+    excludes zero on the side of the criterion."""
+    fac = _jk_factor(resamp)
+    con = {(c["model"], c["algorithm"]): c for c in resamp["contrasts_vs_pca"]}
+    measures = (("C1_trustworthiness", "trustworthiness", +1, r"C1, $M_T(10)$"),
+                ("C1_continuity", "continuity", +1, r"C1, $M_C(10)$"),
+                ("C2_rho_D", "rho_D", -1, r"C2, $\rho_D$"),
+                ("C2_R_NX_Kg", "R_NX_Kg", -1, r"C2, $R_{NX}(\lfloor N/4 \rfloor)$"))
+    rows = []
+    for key, m, sign, label in measures:
+        met = res_met = res_not = 0
+        within = []
+        for cell in ev["cells"][key]:
+            c = con[(cell["model"], cell["config"])][m]
+            half = 1.96 * fac * c["sd"]
+            lo, hi = c["full"] - half, c["full"] + half
+            resolved_for = (lo > 0) if sign > 0 else (hi < 0)
+            resolved_against = (hi < 0) if sign > 0 else (lo > 0)
+            met += cell["ok"]
+            res_met += cell["ok"] and resolved_for
+            res_not += (not cell["ok"]) and resolved_against
+            if not (resolved_for or resolved_against):
+                within.append(f"{MODELS[cell['model']].split()[0]} {ALGOS[cell['config']].replace('t-SNE ($p=', 'p').replace('$)', '')}")
+        n = len(ev["cells"][key])
+        rows.append([label, f"{met} of {n}", f"{res_met}", f"{res_not}",
+                     ", ".join(within) if within else "none"])
+    return table(name, "Word-Sampling Uncertainty of the Cells of C1 and C2" + (f" ({sample})" if sample else ""),
+                 ["Measure", "Cells met", "Met, resolved", "Not met, resolved", "Within the word-sampling error"],
+                 rows,
+                 r"Paired difference configuration minus PCA at the canonical seed, full-sample value $\pm 1.96$ "
+                 "delete-$d$ jackknife standard errors over the re-projected subsamples (measures at the scaled $K$ and "
+                 r"$\lfloor n/4 \rfloor$ inside a subsample). Resolved: the interval excludes zero on the side of the "
+                 "criterion (met) or on the other side (not met). The criterion itself uses the seed range, so a cell "
+                 "can be met while its interval at the canonical seed includes zero. p5, p30: t-SNE at perplexity 5, 30. "
+                 + provenance(resamp),
+                 spec="llll>{\\raggedright\\arraybackslash}p{0.5\\textwidth}")
+
+
 def table_intervals(resamp: dict, name: str = "intervals", sample: str = "") -> str:
     """95% intervals per configuration from the full-pipeline re-projections:
     full-sample value +- 1.96 delete-d jackknife SE (SD x sqrt(n/(N-n)))."""
     f = resamp["fraction"]
-    factor = (f / (1 - f)) ** 0.5
+    factor = _jk_factor(resamp)
     rows = []
     for c in resamp["per_config"]:
         cells = []
@@ -642,7 +703,7 @@ def table_two_d_seeds(sens: dict) -> str:
                      rng_(t["AUC_lnK"]), rng_(t["knn_purity"])])
     return table("twod-seeds", "Two-Dimensional Layouts over Five Seeds ($K = 10$)",
                  ["Model", "Algorithm", "$M_T$", "$Q_{NX}$", "$B_{NX}$", r"AUC$_{\ln K}$", r"$h_{10}$"], rows,
-                 "Exploratory sample. Range (minimum to maximum) over the seeds of the sensitivity analysis; every 2-D "
+                 "Range (minimum to maximum) over the seeds of the sensitivity analysis; every 2-D "
                  "layout is a separate run with n\\_components = 2. " + provenance(sens))
 
 
@@ -711,8 +772,12 @@ def main():
                                                                 "Sample (Brown, Content Words)")
             rb_path = ROOT / "results" / f"resampling_{hb}.json"
             if rb_path.exists():
-                blocks["intervals-brown"] = table_intervals(json.loads(rb_path.read_text(encoding="utf-8")),
-                                                            "intervals-brown", "confirmatory sample")
+                rb = json.loads(rb_path.read_text(encoding="utf-8"))
+                blocks["intervals-brown"] = table_intervals(rb, "intervals-brown", "confirmatory sample")
+                if "contrasts_vs_pca" in rb:
+                    blocks["contrasts-brown"] = table_contrasts(rb, ev_c, "contrasts-brown", "confirmatory sample")
+    if resamp and "contrasts_vs_pca" in resamp:
+        blocks["contrasts"] = table_contrasts(resamp, ev_x, "contrasts", "exploratory sample")
     blocks["confirmatory"] = table_confirmatory(ev_x, ev_c)
     for name, body in blocks.items():
         if body and f"% BEGIN:{name}\n" in text:

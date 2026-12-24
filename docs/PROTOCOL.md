@@ -133,3 +133,18 @@ above are unchanged.
    t-SNE and UMAP only, not with Isomap; $\lfloor N/4 \rfloor$ was chosen after the
    exploratory curves had been seen; 8 of the 72 confirmatory cells of C1 and C2 are
    decided by less than 0.01.
+5. **Section numbers and labels** (round 6). Both drafts of the proposal number their
+   hypothesis Section 1.4; the heading of Section 3 above refers to the draft held in
+   NotebookLM. The outcome labels of Section 3 were read both per measure and with the
+   measures of a claim pooled. On the confirmatory sample the two readings agree. On the
+   exploratory sample they differ in one place: trustworthiness alone would be
+   "supported" (18 of 18), while C1 pooled is "partly supported" (34 of 36).
+6. **Hand-corrected metadata** (round 6). Two metadata strings of
+   `data/dataset_brown.json` (`rules.disambiguation` and
+   `rules.auxiliaries_as_function_words`; rules, not items) were corrected by hand in
+   commit `033d5b5`, before the code that writes them was fixed (`66bb30f`). Items
+   and hash are unchanged.
+7. **Feasibility count before the freeze** (round 6). The Brown pipeline was run, in
+   `8479f2c` five minutes before this protocol, to count the single-token words
+   available after the exclusion (Section 4); no embedding was extracted and no
+   measure computed on it.
