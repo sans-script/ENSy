@@ -445,7 +445,7 @@ when it is imported after NumPy or numba.
 versions and kernel settings, Isomap is identical, PCA differs by at most
 2.1e-15, and t-SNE and UMAP reach different layouts (Qwen 2.5 at K = 10:
 trustworthiness up to 0.0013 and B_NX up to 0.009 apart; UMAP B_NX +0.014 on
-Windows, +0.023 on Linux). The cause of the PCA difference was not isolated.
+Windows, +0.023 on Linux). Cause found on 24 December (`scripts/pca_stages.py`): every stage up to the centred float64 matrix is bit-identical; the SVD differs. On the same Ryzen 5 5500U, NumPy 2.1.3's Linux wheel (WSL) gives the Linux singular values bit for bit and its Windows wheel does not; both bundle OpenBLAS 0.3.27 (scipy-openblas64) with Haswell kernels and one thread, so the difference is in the two builds of the library.
 The claim of bit-identical layouts was scoped to Linux in `ensy/__init__.py`,
 the README and the paper.
 

@@ -31,7 +31,6 @@ the object of study.
 | Item | Why it is open | How to close it |
 |---|---|---|
 | DualShock 4 over USB and Bluetooth with a physical controller (GP-1 to GP-13) | needs the controller in hand; the simulated controller passes 16/16 | `docs/TEST_PLAN.md`, section 6 |
-| Cause of the last-bit PCA difference on Windows | results are reproduced on Linux and the limit is stated | compare the LAPACK/OpenBLAS paths of the Windows and Linux wheels stage by stage |
 | Review of the reframed paper | done (rounds 5 and 6, `docs/review/ROUND5_REFRAMED.md`, `docs/review/ROUND6_CONSENSUS.md`) | -- |
 
 ## Security notes

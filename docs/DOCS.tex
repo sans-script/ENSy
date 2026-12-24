@@ -2507,8 +2507,14 @@ Windows, with the same versions and pins, Isomap was identical and PCA
 differed only in the last bits (at most \(2.1 \times 10^{-15}\)), but
 t-SNE and UMAP, started from these inputs, reached different layouts
 (for Qwen at \(K = 10\), \(M_T\) differed by up to 0.0013 and
-\(B_{NX}\) by up to 0.009); the cause of the PCA difference was not
-isolated. umap-learn's own documentation conditions exact reproduction on
+\(B_{NX}\) by up to 0.009). The PCA difference starts in the singular
+value decomposition: the input, the mean and the centred matrix are
+identical bit for bit, and the singular values and vectors are not. On
+the same Ryzen processor, NumPy's Linux build under WSL reproduces the
+Linux singular values exactly and its Windows build does not; both bundle
+OpenBLAS 0.3.27 with the Haswell kernels, so the difference lies in the
+two builds of that library, not in the processor
+(\texttt{scripts/pca\_stages.py}). umap-learn's own documentation conditions exact reproduction on
 the same platform and dependency versions \cite{r53}, and this result
 extends to other machines only as far as they were tested. Bit-for-bit
 reproduction is not stability: a change of one unit in the last place of
