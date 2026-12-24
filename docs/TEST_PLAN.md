@@ -144,6 +144,17 @@ as released.
 Gamepad pass criterion: GP-1 to GP-11 pass over USB **and** over
 Bluetooth in Chrome or in Edge. GP-12 and GP-13 are desirable.
 
+**Run of 24 December 2026 (physical controller).** DualShock 4 ("Wireless
+Controller") over Bluetooth, Windows 11 notebook (Ryzen 5 5500U), ENSy started
+with `start.py`, page at `http://localhost:5173`. The author operated the
+controller and reported that it works. This is the author's report: the
+browser-side event log prepared for the run recorded no events (the pane in
+which it ran had no focus while the controller was used and was then closed), so
+no item from GP-1 to GP-13 has an instrumented result, and the individual items
+were not recorded one by one. Not run: USB, and GP-12 (Windows also listed an
+"XBOX Synthetic Gamepad Bus" device, which is the case GP-12 checks). The pass
+criterion above is therefore not yet met.
+
 ---
 
 ## 7. Performance

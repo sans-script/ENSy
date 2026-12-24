@@ -31,7 +31,7 @@ the object of study.
 
 | Item | Why it is open | How to close it |
 |---|---|---|
-| DualShock 4 over USB and Bluetooth with a physical controller (GP-1 to GP-13) | needs the controller in hand; the simulated controller passes 16/16 | `docs/TEST_PLAN.md`, section 6 |
+| DualShock 4 with a physical controller (GP-1 to GP-13) | Bluetooth on Windows 11 reported working by the author on 24 December, without per-item records; USB and GP-12 not run; the simulated controller passes 16/16 | record GP-1 to GP-13 one by one over USB and Bluetooth (`docs/TEST_PLAN.md`, section 6) |
 | Pillow 13.0.0, CVE-2026-137940 | no fixed release yet; ENSy does not use `ImageMath` (AUDIT, Dependencies) | bump Pillow when a fix is released |
 | Review of the reframed paper | done (rounds 5 and 6, `docs/review/ROUND5_REFRAMED.md`, `docs/review/ROUND6_CONSENSUS.md`) | -- |
 
