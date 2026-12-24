@@ -1,13 +1,13 @@
 # ENSy: Embedding Navigation System
 
-**An interactive instrument for measuring how dimensionality reduction distorts the input-embedding geometry of language models**
+**The instrument of the thesis *Geometric Analysis of Embedding Spaces Through Dimensionality Reduction*: it measures how dimensionality reduction preserves or distorts the input-embedding geometry of language models**
 
 Undergraduate thesis (TCC), B.Sc. in Science and Technology, Computer Engineering track, Federal University of Maranhão (UFMA), 2026.
 Author: Alexandre da Silva Santos. Research line: *Representação Geométrica do Conhecimento* (geometric representation of knowledge).
 
 ![ENSy workspace](docs/screenshots/fig01_workspace.png)
 
-The thesis is written as a scientific article: [`docs/DOCS.pdf`](docs/DOCS.pdf) (source [`docs/DOCS.tex`](docs/DOCS.tex)). This README is the technical documentation of the software. ENSy was called *Semantic Manifold Vector Visualizer* in the scope document; it is the same platform.
+The thesis is written as a scientific article, *Geometric Analysis of Embedding Spaces Through Dimensionality Reduction*: [`docs/DOCS.pdf`](docs/DOCS.pdf) (source [`docs/DOCS.tex`](docs/DOCS.tex)). Its object of study is the geometry of the embedding spaces and what projections preserve of it; ENSy is the instrument that produces the evidence. This README is the technical documentation of the software. ENSy was called *Semantic Manifold Vector Visualizer* in the scope document; it is the same platform.
 
 ---
 
@@ -46,12 +46,20 @@ ENSy projects the **static input-embedding matrices** of six language models wit
 
 **Research question** (scope document): how do PCA, t-SNE, UMAP and Isomap reveal or distort the geometric structure of the semantic space of language models?
 
-**Hypothesis** (scope document): no technique is universally superior; neighbourhood-based methods (t-SNE, UMAP) reveal more consistent semantic groupings than linear PCA, and UMAP is expected to balance the preservation of global structure better than t-SNE. The paper reads each part from the measures of Section 8; the measures for the second and third parts were revised after the first results (the paper explains why), and the revision is marked as exploratory.
+**Hypothesis** (research proposal, Section 1.4, translated): neighbourhood-preserving methods are expected to show higher trustworthiness and continuity, while linear methods preserve global properties better; different dimensionality reduction techniques preserve different aspects of the semantic structure of the embeddings, and no technique is universally superior. It is tested as three claims, C1 to C3, whose criteria were frozen in [`docs/PROTOCOL.md`](docs/PROTOCOL.md) before an independent confirmatory sample was built (432 nouns and verbs from the Brown corpus, disjoint from the first sample). Two further questions, whether t-SNE and UMAP separate the categories more than PCA (E1) and whether UMAP keeps the global arrangement better than t-SNE (E2), arose from the first sample and are exploratory; an earlier version wrongly presented them as part of the proposal's hypothesis.
 
-**Main findings** (paper, Sections V and VI):
+**Confirmatory result** ([`docs/confirmatory.py`](docs/confirmatory.py), reported as it came out):
+
+| Claim | Exploratory sample (PTB) | Confirmatory sample (Brown) |
+|---|---|---|
+| C1: t-SNE and UMAP above PCA in trustworthiness and continuity at K = 10 (lowest of five seeds) | 34 of 36 cells, partly supported | 28 of 36, partly supported (all exceptions t-SNE) |
+| C2: PCA above them in the order of all distances (ρ_D) and in R_NX(⌊N/4⌋) (highest of five seeds) | 22 of 36, partly supported | 30 of 36, partly supported (GPT-2 fails ρ_D on both) |
+| C3: no configuration best on all five measures | 6 of 6 models, supported | 6 of 6, supported |
+
+**Exploratory findings** (paper, Sections VI and VII; first sample unless stated):
 
 1. The most faithful technique depends on the neighbourhood size $K$: t-SNE keeps the nearest few neighbours, UMAP neighbourhoods of about 10 to 50 words, Isomap and PCA the large-scale arrangement. A ranking at one $K$ is a statement about that scale.
-2. t-SNE at perplexity 30 is extrusive ($B_{NX}(10) < 0$) in every model, seed and preprocessing variant in 3D (not in every model in 2D); at perplexity 5 its behaviour is small, positive in most cases, and its sign is not robust in Gemma (across seeds) or SmolLM2 (with the exact gradient).
+2. t-SNE at perplexity 30 is extrusive ($B_{NX}(10) < 0$) in every model, seed and preprocessing variant in 3D (in four of six models over the seeds in 2D); once the sampling of the words is included, its 95% interval excludes zero in only two models on the first sample but in all six on the confirmatory one. At perplexity 5 its behaviour is small, positive in most cases, and its sign is not robust in Gemma (across seeds) or SmolLM2 (with the exact gradient).
 3. Nouns, verbs and function words are already coherent among nearest neighbours in the original spaces (80% to 85% of the 10 nearest neighbours share the category, chance 33%), beyond what inflection and frequency explain. Projections increase the global separation; only UMAP raises the local purity in every model, and the Silhouette exaggerates the change.
 4. Gemma 2B and BLOOM 560M, the two spaces with the strongest common direction (mean cosine 0.767 and 0.319), are projected least faithfully under every nonlinear configuration; removing the mean vector lifts Gemma to second but not BLOOM. OLMo 1B, with the second strongest hubs, is among the best projected, so the association is partial and descriptive.
 
@@ -80,16 +88,16 @@ The full traceability matrix (objective → requirement → feature → algorith
 
 - **Static input embeddings only.** The token-to-vector lookup before any attention layer (`get_input_embeddings().weight`; for BLOOM, the table before its embedding LayerNorm). Contextual hidden states would require choosing layer, context and pooling; they are future work.
 - **Six causal Transformers from six labs, compared descriptively.** Every model is pre-trained from scratch by next-token prediction, is a base checkpoint (no instruction tuning, no distillation) and has its input matrix tied to the output layer. The models differ in lab, corpus, tokenizer, size and training recipe at once, so ENSy observes whether distortion patterns hold or vary across families; it does not attribute causes. Encoders, state-space models, untied, distilled and instruction-tuned checkpoints are out of scope.
-- **A frozen lexical sample**, not the full vocabulary: N = 432 English word types (Section 6).
+- **Two frozen lexical samples**, not the full vocabulary: N = 432 English word types from the Penn Treebank (exploratory) and N = 432 nouns and verbs from the Brown corpus, disjoint from the first (confirmatory) (Section 6).
 - **A local laboratory tool**: a browser client and a local FastAPI server on one machine, not a hosted multi-user service.
-- **Theoretical only:** the scope's discussion of quantum (complex Hilbert) representations is a section of the paper, with no implementation.
+- **Future work only:** the scope's discussion of quantum (complex Hilbert) representations is a short future-work subsection of the paper, with no implementation.
 
 ## 4. What ENSy does
 
 | Feature | Description |
 |---|---|
 | Embedding extraction | Reads only the needed rows of each model's input-embedding matrix from the checkpoint's safetensors file (HTTP range requests); bit-identical to the full matrix |
-| Lexical dataset | Penn Treebank sample → 432 single-token word types, balanced across nouns, verbs and function words, frozen with a SHA-256 hash |
+| Lexical samples | Penn Treebank sample → 432 single-token word types balanced across nouns, verbs and function words (exploratory); Brown corpus → 216 nouns and 216 verbs disjoint from it (confirmatory); each frozen with a SHA-256 hash |
 | Projections | PCA, PCA without centring (ablation), t-SNE at perplexity 5 and 30, UMAP, Isomap, all to 3D |
 | Quality measures | Co-ranking curves (trustworthiness, continuity, Q_NX, B_NX, B_TC, LCMC, R_NX) for K = 1…50; Silhouette and Davies-Bouldin; scale-normalised stress and distance correlation; density preservation |
 | 3D viewer | WebGL point cloud, flight camera, camera presets, perspective/parallel/two-point cameras, octant filter, minimap |
@@ -327,7 +335,7 @@ python start.py --backend-only   # backend only; it also serves the built fronte
 
 ## 12. Reproducing the results
 
-The canonical run is the GitHub Actions workflow [`.github/workflows/experiment.yml`](.github/workflows/experiment.yml) (*ENSy Experiment*, run manually or on pushes to `ensy-*` branches): clean checkout, pinned dependencies, CPU-only PyTorch. It runs the validation suite, rebuilds the dataset and checks its hash, runs the main matrix with the PCA-NC ablation, the sensitivity, robustness and resampling analyses in parallel jobs, and fails if any number differs from the committed `results/` by more than 1e-5 or any saved layout by a single bit. The committed results were computed with the same commands on an Intel Core i9-13900K (Linux) and reproduced by the workflow (run 51451412015) on an Intel Xeon Platinum 8573C, an Intel Xeon 6973P-C and an AMD EPYC 7763.
+The canonical run is the GitHub Actions workflow [`.github/workflows/experiment.yml`](.github/workflows/experiment.yml) (*ENSy Experiment*, run manually or on pushes to `ensy-*` branches): clean checkout, pinned dependencies, CPU-only PyTorch. It runs the validation suite, rebuilds both samples and checks their hashes, runs the main matrix with the PCA-NC ablation, the sensitivity, robustness and resampling analyses, and the main, sensitivity and resampling analyses of the confirmatory sample in parallel jobs, evaluates claims C1 to C3, and fails if any number differs from the committed `results/` by more than 1e-5 or any saved layout by a single bit. The committed results were computed with the same commands on an Intel Core i9-13900K (Linux) and reproduced by the workflow (run 51451412015) on an Intel Xeon Platinum 8573C, an Intel Xeon 6973P-C and an AMD EPYC 7763.
 
 ```bash
 python -m ensy.dataset                       # rebuild data/dataset.json; the hash must match
@@ -336,6 +344,9 @@ python -m ensy.experiment --ablation         # PCA-NC → results/ablation_<hash
 python -m ensy.experiment --sensitivity      # seeds {0,1,2,3,42} → results/sensitivity_<hash>.json
 python -m ensy.experiment --robustness       # centred, Euclidean, exact t-SNE → results/robustness_<hash>.json
 python -m ensy.experiment --resampling       # model differences by re-projection → results/resampling_<hash>.json
+python -m ensy.dataset --corpus brown --exclude data/dataset.json --content-only --n-per-category 216 --out data/dataset_brown.json
+python -m ensy.experiment --dataset data/dataset_brown.json                # confirmatory sample (also --sensitivity, --resampling)
+python docs/confirmatory.py --hash cd8ff9c81179   # claims C1 to C3 (docs/PROTOCOL.md)
 python -m ensy.compare A.json B.json --markdown   # compare two runs
 python docs/update_results.py                # regenerate the paper's tables and plots
 python docs/build_pdf.py                     # build docs/DOCS.pdf
@@ -394,8 +405,8 @@ notebooks/              Colab notebook
 ## 15. Known limitations
 
 - Static, context-free embeddings only; no causal attribution across models.
-- 432 frequent English word types: the single-token filter favours short, frequent words, whose embeddings are typically better trained; the 144 function words that are single tokens in all six tokenizers bound the sample.
-- Descriptive statistics: five seeds, 50 paired re-projections of word subsamples and 200 subsamples with the layouts fixed give coarse ranges; no hypothesis tests.
+- 432 frequent English word types per sample: the single-token filter favours short, frequent words, whose embeddings are typically better trained; the 144 function words that are single tokens in all six tokenizers bound the first sample, and the confirmatory sample has nouns and verbs only (44 disjoint single-token function words remained), so the hypothesis is confirmed for content words.
+- Descriptive statistics: five seeds, 50 paired re-projections of word subsamples (also the 95% intervals) and 200 subsamples with the layouts fixed give coarse ranges; no significance tests. Only C1 to C3 are confirmatory, with fixed descriptive criteria.
 - Layouts are bit-identical across the Linux x86-64 machines tested, not across operating systems: on Windows, t-SNE and UMAP reach different layouts (Section 7). One unit in the last place of the input can move a t-SNE layout as much as a change of seed, so seed ranges, not single runs, carry the conclusions.
 - The reference partition is the majority class of each form in the WSJ sample, and frequency is not matched between categories (the paper reports a control).
 - The viewer was not evaluated with users; its frame rate is engineering telemetry on two machines ([`docs/benchmarks/README.md`](docs/benchmarks/README.md)).
