@@ -327,7 +327,7 @@ def main():
           (round(100 * w[Ks > N // 2].sum() / w.sum()), round(100 * w[Ks >= 400].sum() / w.sum())) == (10, 1))
 
     # ── Intervals that include the words (exploratory sample) ──
-    fac = (res["fraction"] / (1 - res["fraction"])) ** 0.5
+    _n = int(round(res["fraction"] * N)); fac = (_n / (N - _n)) ** 0.5  # as update_results._jk_factor
     half = {k: [1.96 * fac * c[k]["sd"] for c in res["per_config"]] for k in ("trustworthiness", "Q_NX", "B_NX")}
     check_range("interval half-width M_T", half["trustworthiness"], "0.016", "0.046")
     check_range("interval half-width Q_NX", half["Q_NX"], "0.027", "0.049")
@@ -449,6 +449,50 @@ def main():
           and sum(rho_s(m, "umap", "max") < rho_s(m, "tsne_p30", "min") for m in MODELS) == 4)
     check("confirmatory: Isomap B_NX intervals of Qwen and OLMo exclude zero",
           ("qwen", "isomap") in exb and ("olmo", "isomap") in exb and len(exb) == 8, str(exb))
+
+    # ── Round 6 ──
+    def resolved(rr, ev):
+        con = {(c["model"], c["algorithm"]): c for c in rr["contrasts_vs_pca"]}
+        out = {}
+        for key, m, sign in (("C1_trustworthiness", "trustworthiness", 1), ("C1_continuity", "continuity", 1),
+                             ("C2_rho_D", "rho_D", -1), ("C2_R_NX_Kg", "R_NX_Kg", -1)):
+            ok = bad = 0
+            for cell in ev["cells"][key]:
+                c = con[(cell["model"], cell["config"])][m]
+                lo, hi = c["full"] - 1.96 * fac * c["sd"], c["full"] + 1.96 * fac * c["sd"]
+                fo = lo > 0 if sign > 0 else hi < 0
+                ag = hi < 0 if sign > 0 else lo > 0
+                ok += cell["ok"] and fo; bad += (not cell["ok"]) and ag
+            out[key] = (ok, bad)
+        return out
+    rc, rx = resolved(rb, evc_full), resolved(res, CF.evaluate(h, args.results_dir))
+    check("word sampling: confirmatory C1 21 resolved (2 against), C2 18 (2 against); exploratory 32 and 12",
+          (sum(v[0] for k, v in rc.items() if k.startswith("C1")), sum(v[1] for k, v in rc.items() if k.startswith("C1")),
+           sum(v[0] for k, v in rc.items() if k.startswith("C2")), sum(v[1] for k, v in rc.items() if k.startswith("C2")),
+           sum(v[0] for k, v in rx.items() if k.startswith("C1")), sum(v[0] for k, v in rx.items() if k.startswith("C2")))
+          == (21, 2, 18, 2, 32, 12), str((rc, rx)))
+    zb = [c["B_NX"]["full"] / (fac * c["B_NX"]["sd"]) for c in rb["per_config"] if c["algorithm"] == "tsne_p30"]
+    check("confirmatory p30 z from -2.05 to -2.41, none beyond 2.64",
+          f"{max(zb):.2f}" == "-2.05" and f"{min(zb):.2f}" == "-2.41" and all(abs(z) < 2.64 for z in zb))
+    import numpy as _np
+    sh = [abs(c[m]["mean"] - c[m]["full"]) / (fac * c[m]["sd"]) for rr in (res, rb) for c in rr["per_config"]
+          for m in ("trustworthiness", "Q_NX")]
+    meds = [float(_np.median([abs(c[m]["mean"] - c[m]["full"]) / (fac * c[m]["sd"]) for c in rr["per_config"]]))
+            for rr in (res, rb) for m in ("trustworthiness", "Q_NX")]
+    check("subsample shift up to 1.9 SE, medians 0.5 to 0.75",
+          f"{max(sh):.1f}" == "1.9" and f"{min(meds):.2f}" == "0.50" and f"{max(meds):.2f}" == "0.75", str(meds))
+    abl = json.loads((args.results_dir / f"ablation_{h}.json").read_text(encoding="utf-8"))
+    dT = [k10(c["model"], "pca", "trustworthiness") - next(p for p in c["curves"] if p["K"] == 10)["trustworthiness"] for c in abl["configs"]]
+    dC = [k10(c["model"], "pca", "continuity") - next(p for p in c["curves"] if p["K"] == 10)["continuity"] for c in abl["configs"]]
+    check_range("PCA-NC M_T lower by", dT, "0.030", "0.077")
+    check_range("PCA-NC M_C lower by", dC, "0.015", "0.044")
+
+    rob = json.loads((args.results_dir / f"robustness_{h}.json").read_text(encoding="utf-8"))
+    cq = {c["model"]: c["K10"]["Q_NX"] for c in rob["configs"] if c["variant"] == "centred" and c["algorithm"] == "tsne_p30"}
+    top = max(cq, key=lambda m: cq[m]["mean"])
+    check("centred p30: Gemma second, below GPT-2's range, overlapping OLMo",
+          top == "gpt2" and cq["gemma"]["max"] < cq["gpt2"]["min"] and cq["gemma"]["min"] <= cq["olmo"]["max"]
+          and sorted(cq, key=lambda m: -cq[m]["mean"])[1] == "gemma")
 
     print(f"\n{failures} failed check(s)")
     raise SystemExit(1 if failures else 0)

@@ -1,6 +1,6 @@
 # State of the project (24 December 2026)
 
-Branch `dev`. The thesis is *Geometric Analysis of Embedding Spaces Through
+Branch `dev`, merged into `production` (`6c680d3`) after CI run 51589326751 passed. The thesis is *Geometric Analysis of Embedding Spaces Through
 Dimensionality Reduction*; ENSy is the instrument that produces its evidence, not
 the object of study.
 
@@ -14,7 +14,7 @@ the object of study.
   after `docs/PROTOCOL.md` was committed.
 - **Hypothesis.** The proposal's hypothesis, tested as C1 to C3
   (`docs/PROTOCOL.md`, `docs/confirmatory.py`). Brown: C1 28/36 and C2 30/36 partly
-  supported, C3 supported. E1/E2 are exploratory. Details: `docs/AUDIT.md`, section 13.
+  supported, C3 supported (weak); with word sampling 21 and 18 of 36 cells resolved, so C2 sits at its threshold. E1/E2 are exploratory. Details: `docs/AUDIT.md`, section 13.
 - **Results.** Main matrix, ablation, sensitivity (now with 2-D over five seeds),
   robustness and resampling on PTB; main, sensitivity and resampling on Brown.
   Computed on the workstation (i9-13900K, Linux). CI reproduces all of them,
@@ -22,7 +22,7 @@ the object of study.
 - **Paper** (`docs/DOCS.tex`, `docs/DOCS.pdf`). Reframed: abstract, contributions,
   related-work section and table, two-sample dataset table, confirmatory results,
   95% intervals with word sampling, 2-D seed ranges, 3-D justification, Hilbert as
-  future work. `docs/check_claims.py`: 0 failures. Sources checked in NotebookLM.
+  future work. `docs/check_claims.py`: 0 failures. Sources checked in NotebookLM or on the publishers' pages (AUDIT section 13).
 - **Interface, frame rate, dependencies, licences.** Unchanged since 23 December
   (see `docs/AUDIT.md`, section 12).
 
@@ -32,7 +32,7 @@ the object of study.
 |---|---|---|
 | DualShock 4 over USB and Bluetooth with a physical controller (GP-1 to GP-13) | needs the controller in hand; the simulated controller passes 16/16 | `docs/TEST_PLAN.md`, section 6 |
 | Cause of the last-bit PCA difference on Windows | results are reproduced on Linux and the limit is stated | compare the LAPACK/OpenBLAS paths of the Windows and Linux wheels stage by stage |
-| Review of the reframed paper | done (round 5, `docs/review/ROUND5_REFRAMED.md`) | -- |
+| Review of the reframed paper | done (rounds 5 and 6, `docs/review/ROUND5_REFRAMED.md`, `docs/review/ROUND6_CONSENSUS.md`) | -- |
 
 ## Security notes
 

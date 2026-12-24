@@ -51,6 +51,7 @@ def test_hash_is_order_sensitive_and_stable():
     assert h != D.dataset_hash(items[::-1], ["qwen", "gpt2"])
 
 
+@pytest.mark.requires_hub
 @pytest.mark.network
 @pytest.mark.parametrize("key", list(M.MODELS))
 def test_single_token_criterion(key):
@@ -60,6 +61,7 @@ def test_single_token_criterion(key):
     assert M.single_token_id(tok, key, "zzqx") is None
 
 
+@pytest.mark.requires_hub
 @pytest.mark.network
 def test_qwen_uses_word_initial_form():
     tok = M.load_tokenizer("qwen")
