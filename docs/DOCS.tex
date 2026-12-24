@@ -72,9 +72,10 @@ words. On the confirmatory sample, t-SNE and UMAP keep more neighbours
 than PCA by trustworthiness and continuity in 28 of 36 model and
 configuration cells, every exception being t-SNE (partly supported); PCA
 keeps the order of all distances and the large-scale neighbourhoods
-better in 30 of 36 cells, half of the exceptions in GPT-2 (partly
-supported); and no configuration is best on all five measures in any
-model (supported). Exploratory analyses on the first sample show that
+better than t-SNE and UMAP in 30 of 36 cells, four of the six
+exceptions in GPT-2 (partly supported); and no configuration is best on
+all five measures in any model (supported, although on these data this
+claim could hardly have failed). Exploratory analyses on the first sample show that
 the most faithful configuration changes with the neighbourhood size,
 that t-SNE at perplexity 30 is extrusive at \(K = 10\) in every model,
 seed and variant in three dimensions (an effect that sampling the words
@@ -82,8 +83,8 @@ makes uncertain on that sample but not on the second), that projections
 raise the global separation of the linguistic categories more than their
 local purity, and that Gemma 2B and BLOOM 560M, the two spaces with the
 strongest common direction, keep the fewest neighbours under every
-nonlinear projection, although few differences between models pass a
-conservative rule. The layouts were bit-identical on the Linux machines
+nonlinear projection on both samples (7 and 16 of 75 differences
+between models pass a conservative rule, nearly all of this kind). The layouts were bit-identical on the Linux machines
 tested (not on Windows). The findings are descriptive and do not
 attribute causes to any property of the models.
 \end{abstract}
@@ -122,21 +123,26 @@ The guiding question is: \emph{how do PCA, t-SNE, UMAP and Isomap
 preserve or distort the geometric structure of the input-embedding
 spaces of language models?} It is studied on one controlled class of
 models, tied causal Transformers, so that the rows compared have the same
-role in every model (Section~\ref{sec:models}). The hypothesis was
-stated in the research proposal before any measurement (translated
-here): \emph{neighbourhood-preserving methods are expected to show higher
+role in every model (Section~\ref{sec:models}). The research proposal
+exists in two unreviewed working drafts, written by the author, with
+different hypotheses. The one tested here (translated) reads:
+\emph{neighbourhood-preserving methods are expected to show higher
 trustworthiness and continuity, while linear methods preserve global
 properties better; different dimensionality reduction techniques
 preserve different aspects of the semantic structure of the embeddings,
-and no technique is universally superior.} It is tested as three claims
-(C1 to C3) whose criteria were fixed in a protocol committed before an
-independent confirmatory sample was built
-(Section~\ref{sec:evaluation-protocol}). Two further questions arose
-while analysing the first sample and are reported as exploratory: (E1)
-whether t-SNE and UMAP separate the linguistic categories more than PCA,
-and (E2) whether UMAP preserves the global arrangement better than
-t-SNE. An earlier version of this paper presented E1 and E2, wrongly, as
-part of the proposal's hypothesis. In this
+and no technique is universally superior.} This draft was written after
+the first, exploratory sample had been measured (it names \(B_{NX}\)), so
+it is not a prediction made before any data. What makes the test
+confirmatory is the order of the next steps: the hypothesis was turned
+into three claims (C1 to C3) with fixed criteria in a protocol committed
+before an independent confirmatory sample was built
+(Section~\ref{sec:evaluation-protocol}). The other draft shares the last
+part (no technique is universally superior) and states two specific
+predictions instead of the first two parts: (E1) that t-SNE and UMAP
+reveal more consistent semantic groupings than PCA, and (E2) that UMAP
+balances the preservation of the global structure better than t-SNE.
+The protocol did not fix criteria for E1 and E2, so they are reported as
+exploratory on both samples. In this
 paper, the ``knowledge'' studied is distributional lexical knowledge: how
 the geometry of a model's token embeddings arranges words relative to
 each other, observed through nearest-neighbour relations. The
@@ -227,7 +233,7 @@ Jo \& Choi 2026 \cite{r60} & synthetic behavioural embeddings & UMAP & \(M_T\) (
 
 \subsection{Input embeddings and cosine geometry}\label{sec:input-embeddings-cosine}
 
-ENSy studies exclusively the static input-embedding matrix of each
+This study concerns only the static input-embedding matrix of each
 model: the lookup table applied before any contextual layer. Unlike
 contextual hidden states, it requires no choice of layer, context or
 pooling, choices that would change what is being measured. In all six
@@ -606,7 +612,7 @@ Corpus tokens & 100,676 & 1,161,192 \\
 Lexical types (lower-cased, alphabetic, no proper nouns) & 7,295 & 33,189 \\
 Excluded artefacts (clitic stems, name-internal forms) & 7 & 3 \\
 Excluded: category tie / majority outside the partition & 78 / 1,418 & 282 / 7,661 \\
-Excluded: words of the exploratory sample & -- & 432 \\
+Words of the exploratory sample, left out wherever they occur & -- & 432 \\
 Remaining after the exclusions & 5,792 & 24,823 \\
 Dropped as multi-token (first failing tokenizer) & \shortstack[l]{GPT-2 876, Qwen 117, Gemma 4\\OLMo 247, SmolLM2 62, BLOOM 593} & \shortstack[l]{GPT-2 13,347, Qwen 698, Gemma 20\\OLMo 1,289, SmolLM2 278, BLOOM 2,187} \\
 Single-token in all 6 tokenizers, per category & 2,305 / 1,444 / 144 (n / v / f) & 4,747 / 2,213 (n / v) \\
@@ -1077,7 +1083,7 @@ C2: $R_{NX}(\lfloor N/4 \rfloor)$, PCA above the neighbourhood configuration & 1
 C3: no configuration best on all five measures (models) & 6 of 6, supported & 6 of 6, supported \\
 \bottomrule
 \end{tabular*}
-\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Cells meeting the criterion out of all cells (6 models $\times$ 3 neighbourhood configurations: t-SNE at perplexity 5 and 30, UMAP); C3 counts models. Above PCA: the minimum over five seeds exceeds PCA's value; PCA above: PCA's value exceeds the maximum over five seeds. Supported: every cell; partly supported: at least half. Criteria fixed in \texttt{docs/PROTOCOL.md} before the confirmatory sample was built; the exploratory sample had been analysed before. Evaluated by \texttt{docs/confirmatory.py}.}}
+\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Cells meeting the criterion out of all cells (6 models $\times$ 3 neighbourhood configurations: t-SNE at perplexity 5 and 30, UMAP); C3 counts models. Above PCA: the minimum over five seeds exceeds PCA's value; PCA above: PCA's value exceeds the maximum over five seeds. Supported: every cell; partly supported: at least half. Criteria fixed in \texttt{docs/PROTOCOL.md} before the confirmatory sample was built; the exploratory sample had been analysed before. C3 uses the canonical seed. Evaluated by \texttt{docs/confirmatory.py} from \texttt{results/main\_<hash>.json} and \texttt{results/sensitivity\_<hash>.json} of both samples (hashes \texttt{37ad3d560734}, \texttt{cd8ff9c81179}).}}
 \end{table*}
 % END:confirmatory
 
@@ -1095,16 +1101,30 @@ every seed of the neighbourhood configuration in 13 of 18 cells (not
 GPT-2 under any of the three, nor t-SNE at perplexity 30 in SmolLM2 and
 BLOOM), and its \(R_{NX}(\lfloor N/4 \rfloor) = R_{NX}(108)\) in 17 of 18
 (not UMAP in GPT-2). \textbf{C3 is supported}: in every model the
-configuration with the highest value changes between the five measures.
+configuration with the highest value at the canonical seed changes
+between the five measures. C3 is weak on these data: UMAP has the
+highest trustworthiness and continuity and t-SNE at perplexity 30 the
+highest area under \(R_{NX}\) in every model of both samples, so no
+single configuration could lead on all five. Eight of the 72 cells of
+C1 and C2 on the confirmatory sample (four on the exploratory one) are
+decided by less than 0.01, within the intervals of
+Table~\ref{tab:intervals-brown}; the counts are therefore approximate,
+although no outcome label would change with them. C2 compares PCA only
+with t-SNE and UMAP: Isomap, outside C1 and C2 by the protocol, has the
+highest \(R_{NX}(108)\) in five models of the exploratory sample and
+none of the confirmatory one, and the highest \(\rho_D\) in four and
+three; the size \(\lfloor N/4 \rfloor\) was chosen after the curves of
+the exploratory sample had been seen.
 On the exploratory sample the counts are 34 of 36 cells for C1, 22 of 36
 for C2 (\(\rho_D\) fails in GPT-2, OLMo and BLOOM under all three
-configurations) and all six models for C3. The two samples agree in
-direction; they differ most in where PCA keeps the order of all distances
-better, and in GPT-2 it does not on either sample.
+configurations) and all six models for C3. Both samples give the same
+outcome labels; they differ most in where PCA keeps the order of all
+distances better than t-SNE and UMAP, which it does not in GPT-2 on
+either sample.
 Table~\ref{tab:main-brown} gives the measures at \(K = 10\) on the
 confirmatory sample and Table~\ref{tab:intervals-brown} their intervals.
-The confirmatory sample has no function words, so it confirms the claims
-for nouns and verbs.
+The confirmatory sample has no function words, so its outcome applies to
+nouns and verbs.
 
 % BEGIN:main-brown
 \begin{table*}[tp]
@@ -1192,12 +1212,17 @@ BLOOM 560M & UMAP & 0.846 [0.819, 0.873] & 0.371 [0.334, 0.408] & $+0.003$ [$-0.
 BLOOM 560M & Isomap & 0.737 [0.709, 0.765] & 0.162 [0.136, 0.187] & $+0.007$ [$-0.021$, $+0.034$] \\
 \bottomrule
 \end{tabular*}
-\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Full-sample value [interval]: value $\pm 1.96$ delete-$d$ jackknife standard errors, from 50 subsamples of 80\,\% of the words, each projected again (stochastic configurations with a new seed), so the interval covers the words and the projection together. The subsample values use the scaled neighbourhood size $K = 8$.}}
+\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Full-sample value [interval]: value $\pm 1.96$ delete-$d$ jackknife standard errors, from 50 subsamples of 80\,\% of the words, each projected again (stochastic configurations with a new seed), so the interval covers the words and the projection together. The subsample values use the scaled neighbourhood size $K = 8$. Source: \texttt{results/resampling\_cd8ff9c81179.json}, commit \texttt{22150c98} (clean working tree), Python 3.12.3, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, 13th Gen Intel(R) Core(TM) i9-13900K, OpenBLAS kernels Haswell.}}
 \end{table*}
 % END:intervals-brown
 
 
 \subsection{The original spaces}\label{sec:results-original}
+
+Sections~\ref{sec:results-original} to~\ref{sec:results-models}, their
+tables and Fig.~\ref{fig:curves-rnx-bnx} use the exploratory sample.
+Section~\ref{sec:results-replication} repeats their main findings on the
+confirmatory sample and marks those that do not hold there.
 
 % BEGIN:highdim
 \begin{table*}[tp]
@@ -1272,8 +1297,8 @@ treebank (Table~\ref{tab:unambiguous}), where \(h_{10}\) is higher
 (0.841 to 0.899). That input embeddings carry part-of-speech information is
 documented: a probe trained on the subword embeddings of GPT and BERT
 alone, without context, reaches a part-of-speech F1 of 88.2 and 88.4
-\cite[Sec.~4, Table~2]{r43}. ENSy observes the same property as
-neighbourhood structure, here in six causal models.
+\cite[Sec.~4, Table~2]{r43}. The same property appears here as
+neighbourhood structure, in six causal models.
 
 \subsection{Neighbourhood preservation across scales}\label{sec:neighbourhood-preservation}
 
@@ -1326,7 +1351,7 @@ BLOOM 560M & Isomap & 0.802 & 0.909 & 0.224 & 0.205 & $+0.019$ & $+0.106$ & 0.21
 \begin{figure*}[tp]
 \centering
 \includegraphics[width=\dimexpr\textwidth-2\fboxrule\relax,frame]{figures/curves_rnx_bnx.png}
-\caption{Quality $R_{NX}(K)$ (top) and behaviour $B_{NX}(K)$ (bottom) for $K = 1$ to $N-2$, on a log scale. Bands: range over five seeds for t-SNE and UMAP. Grey band: $\pm 2$ SD of $B_{NX}(10)$ for i.i.d. random layouts. Dotted line: $K = 10$. Positive $B_{NX}$: intrusive; negative: extrusive.}\label{fig:curves-rnx-bnx}
+\caption{Exploratory sample. Quality $R_{NX}(K)$ (rows 1 and 3) and behaviour $B_{NX}(K)$ (rows 2 and 4) for $K = 1$ to $N-2$, on a log scale, three models per pair of rows. Bands: range over five seeds for t-SNE and UMAP, in the colour of the line (black for t-SNE at perplexity 30, so its band looks grey). Horizontal grey band centred on $B_{NX} = 0$: $\pm 2$ SD of $B_{NX}(10)$ for i.i.d. random layouts. Dotted line: $K = 10$. Positive $B_{NX}$: intrusive; negative: extrusive. The fall of every $R_{NX}$ curve near $K = N-2$ is discussed in Section~\ref{sec:neighbourhood-preservation}.}\label{fig:curves-rnx-bnx}
 \end{figure*}
 % END:curves
 
@@ -1401,8 +1426,10 @@ PCA rises briefly near the end in Qwen (0.385 at \(K = 416\)) and SmolLM2
 extremes of its leading axes; this was not examined further. The
 convergence of the configurations at the end of the range is therefore not
 evidence that they produce similar layouts. No comparison in this paper
-uses \(K\) above \(\lfloor N/4 \rfloor = 108\), and the sizes above \(N/2\)
-carry 10\,\% of the weight of AUC\(_{\ln K}\) (1\,\% from \(K = 400\)).
+is made at a single \(K\) above \(\lfloor N/4 \rfloor = 108\); the area
+AUC\(_{\ln K}\), used in C3, E2 and the 2-D statements, covers every
+\(K\), but the sizes above \(N/2\) carry 10\,\% of its weight (1\,\% from
+\(K = 400\)).
 
 The sign of t-SNE's behaviour indicator follows its perplexity. At
 perplexity 30, \(B_{NX}(10)\) is negative in all six models
@@ -1436,7 +1463,8 @@ includes zero in 28 of the 30 configurations; only t-SNE at perplexity
 robust over seeds and variants, is therefore within the sampling error
 of the words in four of the six models on this sample. On the
 confirmatory sample the interval of t-SNE at perplexity 30 excludes zero
-in all six models (Table~\ref{tab:intervals-brown}). The subsample values
+in all six models, and so does that of Isomap in Qwen and OLMo
+(Table~\ref{tab:intervals-brown}). The subsample values
 use the scaled neighbourhood \(K = 8\), so the intervals are
 approximate.
 
@@ -1481,7 +1509,7 @@ BLOOM 560M & UMAP & 0.874 [0.852, 0.896] & 0.428 [0.398, 0.459] & $+0.026$ [$-0.
 BLOOM 560M & Isomap & 0.802 [0.773, 0.831] & 0.224 [0.187, 0.261] & $+0.019$ [$-0.008$, $+0.045$] \\
 \bottomrule
 \end{tabular*}
-\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Full-sample value [interval]: value $\pm 1.96$ delete-$d$ jackknife standard errors, from 50 subsamples of 80\,\% of the words, each projected again (stochastic configurations with a new seed), so the interval covers the words and the projection together. The subsample values use the scaled neighbourhood size $K = 8$.}}
+\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Full-sample value [interval]: value $\pm 1.96$ delete-$d$ jackknife standard errors, from 50 subsamples of 80\,\% of the words, each projected again (stochastic configurations with a new seed), so the interval covers the words and the projection together. The subsample values use the scaled neighbourhood size $K = 8$. Source: \texttt{results/resampling\_37ad3d560734.json}, commit \texttt{301a1774} (clean working tree), Python 3.12.3, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, 13th Gen Intel(R) Core(TM) i9-13900K, OpenBLAS kernels Haswell.}}
 \end{table*}
 % END:intervals
 
@@ -1765,7 +1793,7 @@ BLOOM 560M & t-SNE ($p=30$) & 0.841 to 0.847 & 0.392 to 0.408 & $-0.018$ to $+0.
 BLOOM 560M & UMAP & 0.851 to 0.855 & 0.382 to 0.391 & $+0.029$ to $+0.043$ & 0.290 to 0.299 & 0.846 to 0.863 \\
 \bottomrule
 \end{tabular*}
-\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Range (minimum to maximum) over the seeds of the sensitivity analysis; every 2-D layout is a separate run with n\_components = 2.}}
+\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Exploratory sample. Range (minimum to maximum) over the seeds of the sensitivity analysis; every 2-D layout is a separate run with n\_components = 2. Source: \texttt{results/sensitivity\_37ad3d560734.json}, commit \texttt{22150c98} (clean working tree), Python 3.12.3, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, 13th Gen Intel(R) Core(TM) i9-13900K, OpenBLAS kernels Haswell.}}
 \end{table*}
 % END:twod-seeds
 
@@ -2039,7 +2067,7 @@ OLMo 1B $-$ BLOOM 560M & $+0.041$ {\tiny (50)} & $+0.053$ {\tiny (50)} & $+0.045
 SmolLM2 360M $-$ BLOOM 560M & $+0.006$ {\tiny (38)} & $+0.030$ {\tiny (50)} & $+0.020$ {\tiny (47)} & $+0.023$ {\tiny (50)} & $+0.011$ {\tiny (44)} \\
 \bottomrule
 \end{tabular*}
-\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Mean of the paired difference over 50 repetitions; each takes the same random 80\% of the words for both models, projects them again with seed = repetition index and evaluates at $K = 8$ (the same fraction of the other words as $K = 10$ in the full sample). In brackets: repetitions, of 50, with the sign of the mean. $^\ast$: an ordering stated in the text: the mean $\pm 2.935$ SD and the difference on all 432 words $\pm 2.935$ times its delete-$d$ jackknife SE (McINTOSH) both exclude zero, with the same sign (Bonferroni over the 15 pairs of a configuration). Without a mark the two models are not distinguished. Descriptive intervals, not tests. The analysis with the layouts fixed is in Table~\ref{tab:modelcomp-fixed}. Source: \texttt{results/resampling\_37ad3d560734.json}, commit \texttt{301a1774} (clean working tree), Python 3.12.3, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, 13th Gen Intel(R) Core(TM) i9-13900K, OpenBLAS kernels Haswell.}}
+\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Mean of the paired difference over 50 repetitions; each takes the same random 80\% of the words for both models, projects them again with seed = repetition index and evaluates at $K = 8$ (the same fraction of the other words as $K = 10$ in the full sample). In brackets: repetitions, of 50, with the sign of the mean. $^\ast$: an ordering stated in the text: the mean $\pm 2.935$ SD and the difference on all 432 words $\pm 2.935$ times its delete-$d$ jackknife SE \cite{r46} both exclude zero, with the same sign (Bonferroni over the 15 pairs of a configuration). Without a mark the two models are not distinguished. Descriptive intervals, not tests. The analysis with the layouts fixed is in Table~\ref{tab:modelcomp-fixed}. Source: \texttt{results/resampling\_37ad3d560734.json}, commit \texttt{301a1774} (clean working tree), Python 3.12.3, scikit-learn 1.6.1, umap-learn 0.5.7, seed 42, extraction: HTTP Range rows, 13th Gen Intel(R) Core(TM) i9-13900K, OpenBLAS kernels Haswell.}}
 \end{table*}
 % END:modelcomp
 
@@ -2069,12 +2097,58 @@ much (seed means 0.426 to 0.480 at perplexity 30, 0.433 to 0.491 under
 UMAP) but stays below those models. These are descriptions of six spaces; no
 cause is tested.
 
+\subsection{The exploratory findings on the confirmatory sample}\label{sec:results-replication}
+
+The main matrix, the five seeds in three and two dimensions and the
+resampling were also run on the confirmatory sample. Read against them,
+with the same decision rules, the exploratory findings fall into three
+groups (\texttt{docs/check\_claims.py} checks each statement).
+
+\textbf{Holding on both samples.} t-SNE keeps the first neighbours best
+and UMAP leads from about \(K = 10\); UMAP has the highest trustworthiness
+and continuity at \(K = 10\) and t-SNE at perplexity 30 the largest area
+under \(R_{NX}\) in every model. t-SNE at perplexity 30 is extrusive at
+\(K = 10\) in every model and seed in three dimensions. UMAP raises the
+10-NN purity above the original space in every model, and its rank
+separation exceeds PCA's beyond its seed range in every model (E1 for
+UMAP; on this sample E1 concerns nouns and verbs only). Gemma and BLOOM keep the fewest neighbours under every nonlinear
+configuration (point estimates); between models, the rule states 16 of
+75 differences by \(Q_{NX}\) (exploratory: 7) and 23 by \(M_T\)
+(exploratory: 9), and 15 of the 16 place Gemma or BLOOM below another
+model, the remaining one placing OLMo above SmolLM2 under PCA.
+
+\textbf{Holding in part.} The largest-scale neighbourhoods
+(\(R_{NX}(100)\)) are kept best by PCA in five models and by UMAP in
+GPT-2, not by Isomap or PCA in all six, and UMAP's lead ends between
+\(K = 53\) and 109. In two dimensions, t-SNE at perplexity 30 is
+extrusive over the seeds in five models (four on the exploratory
+sample), the 2-D range of \(Q_{NX}(10)\) lies below the 3-D range in 16
+of 18 stochastic configurations (18), and the rank separation of
+perplexity 30 rises in two dimensions in four models (six). t-SNE
+separates the categories more than PCA beyond its seed range only in
+Qwen and SmolLM2 at perplexity 5 and in no model at perplexity 30, so E1
+holds for UMAP alone. E2 changes with the measure again, but differently:
+UMAP keeps more neighbours at \(K = 100\) than t-SNE at perplexity 30 in
+all six models beyond the seed ranges (two on the exploratory sample),
+while it keeps the order of all distances better in one model and worse
+in four.
+
+\textbf{Not holding.} The sign of t-SNE at perplexity 5 in three
+dimensions is robust in Gemma here and not in GPT-2 and SmolLM2, whose
+seed ranges include zero; in two dimensions it is extrusive in GPT-2 and
+OLMo over all seeds, so ``intrusive at perplexity 5'' is not a stable
+property. \(B_{TC}\) at perplexity 30 ranges from \(-0.025\) to
+\(+0.013\), negative in four models. PCA's Spearman density correlation
+is negative in five models and positive in Gemma (\(+0.171\)).
+
 \section{Discussion}\label{sec:discussion}
 
 \textbf{Which projection is ``most faithful'' depends on the scale.}
-t-SNE preserves the first few neighbours, UMAP the neighbourhoods of
-about 10 to 50 words, and Isomap or PCA the arrangement at \(K = 100\),
-in all six models, with UMAP's lead ending between \(K = 51\) and 87. A ranking of techniques at a single \(K\), including
+t-SNE preserves the first few neighbours and UMAP the neighbourhoods
+from about 10 words, on both samples; at \(K = 100\) Isomap or PCA leads
+in every model of the exploratory sample and PCA in five of the
+confirmatory one (UMAP in GPT-2), and UMAP's lead ends between \(K = 51\)
+and 109 depending on the model and the sample. A ranking of techniques at a single \(K\), including
 the conventional \(K = 10\) used here, is therefore a statement about
 that scale. The full curves \(R_{NX}(K)\) and their area should
 accompany any such ranking.
@@ -2083,9 +2157,11 @@ accompany any such ranking.
 perplexity 30, t-SNE is extrusive in three dimensions in every model,
 seed and variant tested: it tears neighbourhoods apart rather than
 crowding unrelated words together. With perplexity 5 the indicator is
-small, positive in most cases, and its sign is not robust in Gemma
-(across seeds, and with the Euclidean metric) or in SmolLM2 (with the
-exact gradient and with centred vectors). A statement such as
+small and its sign is not robust: on the exploratory sample in Gemma
+(across seeds, and with the Euclidean metric) and in SmolLM2 (with the
+exact gradient and with centred vectors), on the confirmatory one in
+GPT-2 and SmolLM2 across seeds, and in two dimensions it is extrusive in
+two models of the confirmatory sample. A statement such as
 ``t-SNE tears the embedding space'' is therefore a statement about a
 hyperparameter as much as about the algorithm; both values lie in the
 range recommended by the method's authors, so the defensible report is
@@ -2111,8 +2187,10 @@ purity computed in both spaces is the appropriate check.
 \textbf{Differences between models follow the geometry of the original
 space, partly.} Gemma and BLOOM, the two spaces with the strongest common
 direction, keep the fewest neighbours under every nonlinear
-configuration, although only seven comparisons between models pass the
-decision rule, all of them placing one of these two below another model;
+configuration on both samples. On the exploratory sample only seven
+comparisons between models pass the decision rule, all of them placing
+one of these two below another model; on the confirmatory sample 16 pass,
+15 of them of the same kind;
 removing the mean vector raises Gemma to the level of the best projected
 models under t-SNE at perplexity 30 and UMAP. Hubs are a known effect of
 high dimension \cite{r35}, and the 3-D layouts have almost none (largest
@@ -2127,8 +2205,9 @@ once (Section~\ref{sec:models}).
 \textbf{Two behaviour indicators, two views.} \(B_{NX}\) counts mild
 events only; \(B_{TC}\) weights hard events by their rank error. They
 can disagree: with perplexity 30, \(B_{NX}\) is clearly negative for
-t-SNE in all six models, while \(B_{TC}\) stays close to zero or
-slightly positive (\(-0.002\) to \(+0.029\)). Reporting both avoids
+t-SNE in all six models of both samples, while \(B_{TC}\) stays close to
+zero, with either sign (\(-0.002\) to \(+0.029\) on the exploratory
+sample, \(-0.025\) to \(+0.013\) on the confirmatory one). Reporting both avoids
 over-reading either.
 
 \textbf{The hypothesis, part by part.} The hypothesis of the proposal was
@@ -2136,43 +2215,54 @@ tested on a sample built after its criteria were fixed
 (Section~\ref{sec:results-confirmatory}). Its first part, that
 neighbourhood-preserving methods have higher trustworthiness and
 continuity, holds without exception for UMAP and with exceptions for
-t-SNE, mostly in continuity. In those cells t-SNE still
-keeps more of the ten nearest neighbours than PCA (\(Q_{NX}(10)\) is
-higher in every model and configuration of both samples), so its errors
-are fewer but larger in rank, which trustworthiness and continuity
-weight. Its second part, that linear methods preserve global properties
-better, holds for the neighbourhoods of a quarter of the sample in 17 of
-18 cells and for the order of all distances in 13 of 18; in GPT-2,
-on both samples, t-SNE at perplexity 30 and UMAP keep that order as well
-as PCA or better. Whether a linear projection is the better guide to the
-global arrangement therefore depends on the model and on the measure of
-global structure. Its third part, that no technique is universally
-superior, holds in every model on both samples. As a test, C3 is weak by
-construction: it would be refuted only by a configuration best on five
-measures that include both trustworthiness and continuity, between which
-projections trade \cite{r23}. On the exploratory sample, \emph{E1 holds globally, and
+t-SNE, mostly in continuity. In those cells t-SNE still keeps more of
+the ten nearest neighbours than PCA (\(Q_{NX}(10)\) is higher at every
+seed, in every model and configuration of both samples). Since the hard
+intrusions number \(NK(1 - Q_{NX}(K))\), t-SNE makes fewer of them, so
+its errors are larger in rank on average, which trustworthiness and
+continuity weight. Its second part, that linear methods preserve global
+properties better, holds against t-SNE and UMAP for the neighbourhoods of
+a quarter of the sample in 17 of 18 cells and for the order of all
+distances in 13 of 18; in GPT-2, on both samples, t-SNE at perplexity 30
+and UMAP keep that order as well as PCA or better. It does not hold
+against Isomap, the other nonlinear method, which keeps the order of all
+distances best in four models of the exploratory sample and three of
+the confirmatory one. Whether a linear projection is the better guide to
+the global arrangement therefore depends on the model, the sample, the
+method compared and the measure of global structure. Its third part,
+that no technique is universally superior, holds in every model on both
+samples, but as a test it is weak: UMAP leads on trustworthiness and
+continuity and t-SNE at perplexity 30 on the area under \(R_{NX}\) in
+every model, so no configuration could lead on all five measures. On the
+exploratory sample, \emph{E1 holds globally, and
 locally only for UMAP}: by the rank separation \(A_{\mathrm{sep}}\), UMAP
 separates the categories more than PCA in all six models beyond its seed
 range, t-SNE at perplexity 5 in five (not Gemma) and at perplexity 30 in
 three (Qwen, OLMo, SmolLM2); by the 10-NN purity only UMAP exceeds PCA in
 every model. E1 compares rank-based separation in the projection, since
 the Silhouette comparison the proposal planned is not comparable between
-spaces. \emph{E2 depends on the measure}: UMAP keeps the
+spaces; on the confirmatory sample E1 holds for UMAP only
+(Section~\ref{sec:results-replication}). \emph{E2 depends on the
+measure}: UMAP keeps the
 order of all distances (\(\rho_D\)) better than t-SNE at perplexity 30 in
 two models, worse in one and equally in three; it keeps more neighbours
 at \(K = 100\) beyond the seed ranges in two (Qwen, OLMo), the ranges
 overlapping in the other four, and has a lower area under \(R_{NX}\) in
-all six. The two implementations also start from different
+all six. On the confirmatory sample the first two comparisons turn
+round (Section~\ref{sec:results-replication}). The two implementations
+also start from different
 initialisations (PCA for t-SNE, spectral for UMAP), which Kobak and
 Linderman show to drive most of the difference in global structure
 \cite{r39}; E2 is therefore answered for the implementations as
 configured, not for the algorithms in general.
 
-\textbf{PCA reverses local density.} The Spearman density correlation of
-PCA is negative in all six models, weakly in Gemma: regions that are
-dense in the original space tend to be sparse in the PCA projection and
-the reverse. A dense cluster in a PCA picture of an embedding space is
-therefore not evidence of a dense region in the space.
+\textbf{PCA tends to reverse local density.} The Spearman density
+correlation of PCA is negative in all six models of the exploratory
+sample, weakly in Gemma, and in five of the confirmatory one (Gemma
+\(+0.171\)): regions that are dense in the original space tend to be
+sparse in the PCA projection and the reverse. A dense cluster in a PCA
+picture of an embedding space is therefore weak evidence of a dense
+region in the space.
 
 \subsection{Future work: complex Hilbert spaces}\label{sec:hilbert}
 
@@ -2222,9 +2312,9 @@ single tokens in all six tokenizers; its results describe these 432
 frequent English word types, whose categories are majority classes in
 one corpus. The confirmatory sample comes from another corpus but has
 nouns and verbs only, because too few single-token function words remain
-once the first sample is excluded; the hypothesis is therefore confirmed
-for content words, and its application to function words rests on the
-exploratory sample. Both samples are small, frequent, single-token
+once the first sample is excluded; the confirmatory outcome (C1 and C2
+partly supported, C3 supported) therefore concerns content words, and
+its application to function words rests on the exploratory sample. Both samples are small, frequent, single-token
 English words; other vocabularies, languages and multi-token words are
 outside the evidence.
 Restricting to single-token words favours frequent, short words, and
@@ -2244,7 +2334,8 @@ criteria on the first sample.
 The rule for model differences combines the projection's variability
 and the sampling error of the words, with a Bonferroni allowance per
 configuration and measure only (it states 7 of 75 comparisons by
-\(Q_{NX}\), 9 by \(M_T\), none by \(B_{NX}\)); a difference it does not
+\(Q_{NX}\), 9 by \(M_T\) and none by \(B_{NX}\) on the exploratory
+sample; 16, 23 and none on the confirmatory one); a difference it does not
 state is not shown to be absent. The two-dimensional analysis has five
 seeds for the stochastic configurations and one run of each
 deterministic one.
@@ -2283,7 +2374,8 @@ from six laboratories. The hypothesis of the research proposal, tested on
 a sample built after its criteria were fixed, was partly supported in
 its first two parts and supported in its third: the neighbourhood-based
 projections keep more local structure than PCA in most cells, PCA keeps
-more large-scale structure in most cells, with GPT-2 the clearest
+more large-scale structure than t-SNE and UMAP in most cells (though
+not more than Isomap in several models), with GPT-2 the clearest
 exception, and no technique is best on every measure. The exploratory
 analyses show that the visual impressions most often drawn from such
 projections, whether a method crowds or tears the space, whether

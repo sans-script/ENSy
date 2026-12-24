@@ -375,7 +375,7 @@ def table_model_comparison(r: dict, resamp: dict | None) -> str:
                  f"repetition index and evaluates at $K = {resamp['K_subsample']}$ (the same fraction of the other "
                  f"words as $K = 10$ in the full sample). In brackets: repetitions, of {n}, with the sign of the mean. "
                  "$^\\ast$: an ordering stated in the text: the mean $\\pm 2.935$ SD and the difference on all "
-                 f"{N} words $\\pm 2.935$ times its delete-$d$ jackknife SE (McINTOSH) both exclude zero, with the "
+                 f"{N} words $\\pm 2.935$ times its delete-$d$ jackknife SE \\cite{{r46}} both exclude zero, with the "
                  "same sign (Bonferroni over the 15 pairs of a configuration). Without a mark the two models are not "
                  "distinguished. Descriptive intervals, not tests. "
                  "The analysis with the layouts fixed is in Table~\\ref{tab:modelcomp-fixed}. " + provenance(resamp))
@@ -569,7 +569,7 @@ def table_dataset(ds: dict, dsb: dict | None = None) -> str:
     stages = ["Corpus tokens", "Lexical types (lower-cased, alphabetic, no proper nouns)",
               "Excluded artefacts (clitic stems, name-internal forms)",
               "Excluded: category tie / majority outside the partition",
-              "Excluded: words of the exploratory sample", "Remaining after the exclusions",
+              "Words of the exploratory sample, left out wherever they occur", "Remaining after the exclusions",
               "Dropped as multi-token (first failing tokenizer)",
               f"Single-token in all {len(ds['models'])} tokenizers, per category",
               r"\textbf{Balanced sample $N$}"]
@@ -602,7 +602,10 @@ def table_confirmatory(ev_x: dict, ev_c: dict | None) -> str:
                  "t-SNE at perplexity 5 and 30, UMAP); C3 counts models. Above PCA: the minimum over five seeds exceeds "
                  "PCA's value; PCA above: PCA's value exceeds the maximum over five seeds. Supported: every cell; partly "
                  "supported: at least half. Criteria fixed in \\texttt{docs/PROTOCOL.md} before the confirmatory sample "
-                 "was built; the exploratory sample had been analysed before. Evaluated by \\texttt{docs/confirmatory.py}.")
+                 "was built; the exploratory sample had been analysed before. C3 uses the canonical seed. Evaluated by "
+                 "\\texttt{docs/confirmatory.py} from \\texttt{results/main\\_<hash>.json} and "
+                 "\\texttt{results/sensitivity\\_<hash>.json} of both samples (hashes \\texttt{37ad3d560734}, "
+                 "\\texttt{cd8ff9c81179}).")
 
 
 def table_intervals(resamp: dict, name: str = "intervals", sample: str = "") -> str:
@@ -623,7 +626,8 @@ def table_intervals(resamp: dict, name: str = "intervals", sample: str = "") -> 
                  f"Full-sample value [interval]: value $\\pm 1.96$ delete-$d$ jackknife standard errors, from "
                  f"{resamp['reps']} subsamples of {int(round(100 * f))}\\,\\% of the words, each projected again "
                  f"(stochastic configurations with a new seed), so the interval covers the words and the projection "
-                 f"together. The subsample values use the scaled neighbourhood size $K = {resamp['K_subsample']}$.")
+                 f"together. The subsample values use the scaled neighbourhood size $K = {resamp['K_subsample']}$. "
+                 + provenance(resamp))
 
 
 def table_two_d_seeds(sens: dict) -> str:
@@ -638,8 +642,8 @@ def table_two_d_seeds(sens: dict) -> str:
                      rng_(t["AUC_lnK"]), rng_(t["knn_purity"])])
     return table("twod-seeds", "Two-Dimensional Layouts over Five Seeds ($K = 10$)",
                  ["Model", "Algorithm", "$M_T$", "$Q_{NX}$", "$B_{NX}$", r"AUC$_{\ln K}$", r"$h_{10}$"], rows,
-                 "Range (minimum to maximum) over the seeds of the sensitivity analysis; every 2-D layout is a separate "
-                 "run with n\\_components = 2.")
+                 "Exploratory sample. Range (minimum to maximum) over the seeds of the sensitivity analysis; every 2-D "
+                 "layout is a separate run with n\\_components = 2. " + provenance(sens))
 
 
 def replace_region(text: str, name: str, body: str) -> str:
@@ -677,10 +681,13 @@ def main():
         "modelcomp": table_model_comparison(main_r, resamp),
         "modelcomp-fixed": table_model_comparison_fixed(main_r),
         "curves": figure_curves(main_r, sens, "curves_rnx_bnx",
-                                r"Quality $R_{NX}(K)$ (top) and behaviour $B_{NX}(K)$ (bottom) for $K = 1$ to $N-2$, on a "
-                                r"log scale. Bands: range over five seeds for t-SNE and UMAP. Grey band: $\pm 2$ SD of "
-                                r"$B_{NX}(10)$ for i.i.d. random layouts. Dotted line: $K = 10$. Positive $B_{NX}$: "
-                                r"intrusive; negative: extrusive."),
+                                r"Exploratory sample. Quality $R_{NX}(K)$ (rows 1 and 3) and behaviour $B_{NX}(K)$ (rows 2 "
+                                r"and 4) for $K = 1$ to $N-2$, on a log scale, three models per pair of rows. Bands: "
+                                r"range over five seeds for t-SNE and UMAP, in the colour of the line (black for "
+                                r"t-SNE at perplexity 30, so its band looks grey). Horizontal grey band centred on "
+                                r"$B_{NX} = 0$: $\pm 2$ SD of $B_{NX}(10)$ for i.i.d. random layouts. Dotted line: "
+                                r"$K = 10$. Positive $B_{NX}$: intrusive; negative: extrusive. The fall of every "
+                                r"$R_{NX}$ curve near $K = N-2$ is discussed in Section~\ref{sec:neighbourhood-preservation}."),
         "sensitivity": table_sensitivity(sens),
         "ablation": table_ablation(main_r, abl),
     }.items():

@@ -23,7 +23,7 @@ reason stated.
 | Area | Situation before | What changed |
 |---|---|---|
 | Scope objectives | 3 of the 4 metrics of the evaluation framework (scope, 5.3) **did not exist**: Davies-Bouldin, local density, global structure (stress / distance correlation). Without them, part H3 of the hypothesis was not testable | Implemented in `ensy/quality.py`, with tests, in the API, in the panel, in the results and in the paper |
-| Scope hypothesis | Absent from the paper | Stated (H1–H3), with the criterion for each part fixed in the protocol, and discussed against the data |
+| Scope hypothesis | Absent from the paper | Stated (H1–H3) in December; superseded on 24 December by claims C1 to C3 (`docs/PROTOCOL.md`, `docs/confirmatory.py`) and E1/E2, see section 13 |
 | Theoretical discussion (scope, 6.1) | Absent from the paper | Theoretical section on real and complex Hilbert spaces, with the 5 scope sources verified |
 | Viewer slowness | `App` re-rendered the entire React tree every frame; labels redrawn as text every frame; shaders recompiled while flying | 3 fixes; ~6× more frames and 5–9× less layout on the same machine (section 6) |
 | Gamepad (DualShock 4) | An idle controller locked the keyboard; no handling of non-standard mapping; a single controller read without a criterion | Module `src/gamepad.ts`; 16/16 checks with a simulated controller; physical USB/BT tests pending |
@@ -51,7 +51,7 @@ semantic spaces of language models.
 | R1d Global structure (scope: "Stress / distance correlation", Isomap, PCA) | SNS and ρ_D per projection | Scale-normalised stress (Smelser, Miller & Kobourov, 2024); Spearman of the distances (ZADU) | `quality.scale_normalised_stress`, `quality.global_structure` | **NEW** | AUT-2 (`test_optimal_alpha_*`, `test_isometry_is_perfect`) |
 | R2 Isomap: filter disconnected components | Only the giant component is projected; removed words listed | Tenenbaum et al. (2000), note 19 | `projection.project` (`isomap` branch) | OK; interface message **FIXED** (it said scikit-learn "linked" components) | `test_isomap_keeps_only_giant_component` |
 | R3 Reproducible protocol | Dataset with hash, pinned revisions, explicit parameters, seeds, CI | n/a | `ensy/dataset.py`, `projection.PARAMS`, `.github/workflows/experiment.yml` | **FIXED** (pinning of the runner and of the transitive dependencies) | AUT-8; section 4 |
-| Hypothesis H1–H3 | n/a | Criteria fixed in the paper's protocol | `docs/DOCS.tex`, `docs/check_claims.py` | **NEW** | `check_claims.py` |
+| Hypothesis H1–H3 (superseded) | n/a | Replaced by the proposal's hypothesis as C1 to C3 (section 13) | `docs/PROTOCOL.md`, `docs/confirmatory.py`, `docs/DOCS.tex` | **NEW** | `confirmatory.py`, `check_claims.py`, CI |
 | Gamepad control (interaction requirement of the project) | Flight and presentation mode | Gamepad API, W3C standard layout | `src/gamepad.ts`, `SpaceVisualizer`, `PresentationRemote` | **FIXED**; physical **PENDING** | `docs/check_gamepad.py`; TEST_PLAN GP-1…GP-13 |
 
 Scope items explicitly outside the experiment, and declared as such in the
@@ -485,8 +485,12 @@ instead of 34).
 ## 13. Confirmatory round and reframing (24 December 2026)
 
 **Why.** A check of the TCC proposal in NotebookLM ("Escopo_Pesquisa_TCC", Sec. 1.4)
-showed that the paper attributed two hypotheses to the proposal that it does not
-state (category separation by t-SNE/UMAP; UMAP better than t-SNE globally). The
+found a hypothesis different from the paper's H2/H3 (category separation by
+t-SNE/UMAP; UMAP better than t-SNE globally). Correction (round 5, reviewer A): the
+proposal exists in two unreviewed drafts by the author; the PDF draft does state
+those two predictions, so they were not "wrongly" attributed. Both drafts are now
+quoted in the paper and in the addendum of `docs/PROTOCOL.md`; the author decided
+(24 December) that neither is official and to keep the frozen design. The
 proposal's hypothesis is: neighbourhood-preserving methods have higher
 trustworthiness and continuity, linear methods preserve global properties better,
 and no technique is universally superior. The author chose a confirmatory design

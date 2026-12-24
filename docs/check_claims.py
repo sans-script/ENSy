@@ -380,6 +380,76 @@ def main():
     check("confirmatory: p=30 B_NX interval excludes zero in all six",
           all((m, "tsne_p30") in exb for m in MODELS), str(exb))
 
+    # ── Round 5: confirmatory-sample replication and caveats ──
+    import importlib.util as _iu
+    _sp = _iu.spec_from_file_location("ur", ROOT / "docs" / "update_results.py")
+    UR = _iu.module_from_spec(_sp); _sp.loader.exec_module(UR)
+    ALG5 = ("pca", "tsne", "tsne_p30", "umap", "isomap")
+    Rb = lambda m, a, K: cb[(m, a)]["curves_full"]["R_NX"][K - 1]
+    c2x = [r for k in ("C2_rho_D", "C2_R_NX_Kg") for r in evc_full["cells"][k] if not r["ok"]]
+    check("abstract: four of the six C2 exceptions in GPT-2", len(c2x) == 6 and sum(r["model"] == "gpt2" for r in c2x) == 4)
+    best = lambda C, key: [max(ALG5, key=lambda a: key(C, m, a)) for m in MODELS]
+    rq = lambda C, m, a: C[(m, a)]["quality"]["distance_spearman"]
+    r108 = lambda C, m, a: C[(m, a)]["curves_full"]["R_NX"][107]
+    check("Isomap best R_NX(108): 5 exploratory, 0 confirmatory",
+          best(cfg, r108).count("isomap") == 5 and best(cb, r108).count("isomap") == 0)
+    check("Isomap best rho_D: 4 exploratory, 3 confirmatory",
+          best(cfg, rq).count("isomap") == 4 and best(cb, rq).count("isomap") == 3)
+    r100b = best(cb, lambda C, m, a: C[(m, a)]["curves_full"]["R_NX"][99])
+    check("confirmatory R_NX(100): PCA in five, UMAP in GPT-2", r100b == ["umap"] + ["pca"] * 5, str(r100b))
+    def lead_end(C, m):
+        R5 = {a: C[(m, a)]["curves_full"]["R_NX"] for a in ALG5}
+        return max(K for K in range(1, N - 1) if max(ALG5, key=lambda a: R5[a][K - 1]) == "umap")
+    check("UMAP lead ends 51 to 87 (exploratory), 53 to 109 (confirmatory)",
+          (min(lead_end(cfg, m) for m in MODELS), max(lead_end(cfg, m) for m in MODELS)) == (51, 87)
+          and (min(lead_end(cb, m) for m in MODELS), max(lead_end(cb, m) for m in MODELS)) == (53, 109))
+    def margins(ev):
+        return sum(abs(r.get("seed_min", r.get("seed_max")) - r["pca"]) < 0.01 for rows in ev["cells"].values() for r in rows)
+    check("cells decided by < 0.01: 8 confirmatory, 4 exploratory",
+          margins(evc_full) == 8 and margins(CF.evaluate(h, args.results_dir)) == 4)
+    top = lambda C, key: {max(ALG5, key=lambda a: key(C, m, a)) for m in MODELS}
+    kq = lambda C, m, a, k: next(p for p in C[(m, a)]["curves"] if p["K"] == 10)[k]
+    check("UMAP top T and C, t-SNE p30 top AUC in every model of both samples",
+          all(top(C, lambda C, m, a: kq(C, m, a, "trustworthiness")) == {"umap"}
+              and top(C, lambda C, m, a: kq(C, m, a, "continuity")) == {"umap"}
+              and top(C, lambda C, m, a: C[(m, a)]["curves_full"]["AUC_lnK"]) == {"tsne_p30"} for C in (cfg, cb)))
+    stated = lambda rr, met: [(p["a"], p["b"], p["algorithm"], p[met]["full"] > 0) for p in rr["pairs"] if UR._ordered(p, met)]
+    sq = stated(rb, "Q_NX")
+    gb = [x for x in sq if (x[1] in ("gemma", "bloom") and x[3]) or (x[0] in ("gemma", "bloom") and not x[3])]
+    check("confirmatory model rule: 16 by Q_NX (15 Gemma/BLOOM below, OLMo>SmolLM2 PCA), 23 by M_T, 0 by B_NX",
+          len(sq) == 16 and len(gb) == 15 and [x for x in sq if x not in gb] == [("olmo", "smollm2", "pca", True)]
+          and len(stated(rb, "trustworthiness")) == 23 and len(stated(rb, "B_NX")) == 0)
+    qlow = all(set(sorted(MODELS, key=lambda m: kq(cb, m, a, "Q_NX"))[:2]) == {"gemma", "bloom"} for a in NONLINEAR)
+    check("confirmatory: Gemma and BLOOM lowest Q_NX under every nonlinear configuration", qlow)
+    sb10 = lambda m, a: next(p for p in SB[(m, a)]["curves"] if p["K"] == 10)
+    T2b = lambda m, a, key, k: SB[(m, a)]["two_d"][key][k]
+    check("confirmatory: p30 extrusive in 3-D at every seed", all(sb10(m, "tsne_p30")["B_NX"]["max"] < 0 for m in MODELS))
+    check("confirmatory: UMAP purity above original in every model",
+          all(cb[(m, "umap")]["quality"]["knn_purity"] > mb["original_space"][m]["as_used"]["knn_purity"] for m in MODELS))
+    check("confirmatory: UMAP A_sep above PCA beyond seeds in all six; t-SNE p5 only Qwen, SmolLM2; p30 none",
+          [m for m in MODELS if SB[(m, "umap")]["quality"]["separation_auc"]["min"] > cb[(m, "pca")]["quality"]["separation_auc"]] == list(MODELS)
+          and [m for m in MODELS if SB[(m, "tsne")]["quality"]["separation_auc"]["min"] > cb[(m, "pca")]["quality"]["separation_auc"]] == ["qwen", "smollm2"]
+          and [m for m in MODELS if SB[(m, "tsne_p30")]["quality"]["separation_auc"]["min"] > cb[(m, "pca")]["quality"]["separation_auc"]] == [])
+    check("confirmatory 2-D: p30 extrusive in five, Q below 3-D in 16 of 18, A_sep rises in four",
+          sum(T2b(m, "tsne_p30", "B_NX", "max") < 0 for m in MODELS) == 5
+          and sum(T2b(m, a, "Q_NX", "max") < sb10(m, a)["Q_NX"]["min"] for m in MODELS for a in ("tsne", "tsne_p30", "umap")) == 16
+          and sum(T2b(m, "tsne_p30", "separation_auc", "min") > SB[(m, "tsne_p30")]["quality"]["separation_auc"]["max"] for m in MODELS) == 4)
+    check("confirmatory: p5 3-D seed range includes zero in GPT-2 and SmolLM2 only; 2-D extrusive in GPT-2 and OLMo",
+          [m for m in MODELS if sb10(m, "tsne")["B_NX"]["min"] <= 0 <= sb10(m, "tsne")["B_NX"]["max"]] == ["gpt2", "smollm2"]
+          and [m for m in MODELS if T2b(m, "tsne", "B_NX", "max") < 0] == ["gpt2", "olmo"])
+    check_range("confirmatory B_TC at p30", [next(p for p in cb[(m, "tsne_p30")]["curves"] if p["K"] == 10)["B_TC"] for m in MODELS], "-0.025", "0.013")
+    dens_b = {m: next(d for d in cb[(m, "pca")]["quality"]["density"] if d["K"] == 10)["density_spearman"] for m in MODELS}
+    check("confirmatory PCA density negative in five, Gemma +0.171",
+          f"{dens_b['gemma']:+.3f}" == "+0.171" and all(v < 0 for m, v in dens_b.items() if m != "gemma"))
+    Rsb = lambda m, a, K, k: SB[(m, a)]["curves_full"]["R_NX"][k][K - 1]
+    rho_s = lambda m, a, k: SB[(m, a)]["quality"]["distance_spearman"][k]
+    check("confirmatory E2: UMAP R_NX(100) above p30 in all six; rho_D better in one, worse in four",
+          all(Rsb(m, "umap", 100, "min") > Rsb(m, "tsne_p30", 100, "max") for m in MODELS)
+          and sum(rho_s(m, "umap", "min") > rho_s(m, "tsne_p30", "max") for m in MODELS) == 1
+          and sum(rho_s(m, "umap", "max") < rho_s(m, "tsne_p30", "min") for m in MODELS) == 4)
+    check("confirmatory: Isomap B_NX intervals of Qwen and OLMo exclude zero",
+          ("qwen", "isomap") in exb and ("olmo", "isomap") in exb and len(exb) == 8, str(exb))
+
     print(f"\n{failures} failed check(s)")
     raise SystemExit(1 if failures else 0)
 

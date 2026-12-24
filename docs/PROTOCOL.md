@@ -100,3 +100,36 @@ was written.
 `docs/confirmatory.py` evaluates C1 to C3 from the result files of a dataset hash
 and writes the table used in the paper; it is committed with this protocol and
 not changed in its criteria afterwards.
+
+---
+
+## Addendum (24 December 2026, after the review of round 5; criteria unchanged)
+
+This addendum records facts found after the protocol was frozen. Sections 1 to 8
+above are unchanged.
+
+1. **Two drafts of the proposal.** The TCC proposal exists in two working drafts by
+   the author, neither reviewed or approved by anyone (the author confirmed this on
+   24 December 2026). The draft quoted in Section 3 (held in the project's NotebookLM
+   notebook) names $B_{NX}(K)$, so it was written after the exploratory sample had
+   been measured. The other draft (the PDF "Escopo_Pesquisa_TCC_...", Section 1.4)
+   states: no technique is universally superior; t-SNE and UMAP reveal more
+   consistent semantic groupings than PCA; UMAP balances the preservation of the
+   global topological structure better than t-SNE. Its last two statements are E1
+   and E2. The statement in Section 6 that E1 and E2 were "formerly H2/H3" and the
+   paper's earlier sentence that they had been "wrongly" attributed to the proposal
+   are withdrawn: they are part of the other draft. The test remains confirmatory in
+   the sense that matters here: its criteria were committed before the confirmatory
+   sample existed.
+2. **External timestamps.** GitHub's activity log records the push of `22150c9`
+   (this protocol and `docs/confirmatory.py`) at 2026-12-24T09:49:32Z. The
+   confirmatory dataset's `created_utc` is 2026-12-24T09:49:58Z (workstation clock),
+   and its results were pushed in `033d5b5` at 10:41:43Z.
+3. **E1 on the confirmatory sample** is evaluated between nouns and verbs only, as an
+   exploratory replication.
+4. **Known weaknesses of the criteria**, reported in the paper: C3 cannot fail on these
+   data (UMAP leads on trustworthiness and continuity and t-SNE at perplexity 30 on
+   the area under $R_{NX}$ in every model of both samples); C2 compares PCA with
+   t-SNE and UMAP only, not with Isomap; $\lfloor N/4 \rfloor$ was chosen after the
+   exploratory curves had been seen; 8 of the 72 confirmatory cells of C1 and C2 are
+   decided by less than 0.01.
