@@ -1,0 +1,6165 @@
+{
+ "name": "ENSy confirmatory lexical dataset derived from the Brown corpus",
+ "version": "2.1.2",
+ "frozen": true,
+ "note": null,
+ "created_utc": "2026-12-24T09:49:58+00:00",
+ "source": "nltk.corpus.brown (Brown corpus, Francis and Kucera)",
+ "excluded_words_from": "data/dataset.json",
+ "excluded_words": 432,
+ "models": {
+  "gpt2": {
+   "hf_id": "openai-community/gpt2",
+   "revision": "607a30d783dfa663caf39e06633721c8d4cfcd7e",
+   "surface_form": "' '+word"
+  },
+  "qwen": {
+   "hf_id": "Qwen/Qwen2.5-0.5B",
+   "revision": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+   "surface_form": "' '+word"
+  },
+  "gemma": {
+   "hf_id": "google/gemma-2b",
+   "revision": "9cf48e52b224239de00d483ec8eb84fb8d0f3a3a",
+   "surface_form": "' '+word"
+  },
+  "olmo": {
+   "hf_id": "allenai/OLMo-1B-hf",
+   "revision": "aee7752d9c08ee4775e9b0091426d8410e8f6a89",
+   "surface_form": "' '+word"
+  },
+  "smollm2": {
+   "hf_id": "HuggingFaceTB/SmolLM2-360M",
+   "revision": "f8027fd0eaeea54caa13c31d31b9fdc459c38b49",
+   "surface_form": "' '+word"
+  },
+  "bloom": {
+   "hf_id": "bigscience/bloom-560m",
+   "revision": "ac2ae5fab2ce3f9f40dc79b5ca9f637430d24971",
+   "surface_form": "' '+word"
+  }
+ },
+ "rules": {
+  "normalisation": "lower-case, alphabetic only, proper nouns (NNP/NNPS) excluded",
+  "artefacts": "clitic stems (always before n't) excluded; function-word forms that are name-internal (NNP count >= other count, or >50% of occurrences between two NNP tokens) excluded",
+  "tag_map": {
+   "NN": "content_noun",
+   "NNS": "content_noun",
+   "PN": "content_noun",
+   "VB": "content_verb",
+   "VBD": "content_verb",
+   "VBG": "content_verb",
+   "VBN": "content_verb",
+   "VBZ": "content_verb",
+   "AT": "function_word",
+   "ABN": "function_word",
+   "ABX": "function_word",
+   "DT": "function_word",
+   "DTI": "function_word",
+   "DTS": "function_word",
+   "DTX": "function_word",
+   "IN": "function_word",
+   "CS": "function_word",
+   "CC": "function_word",
+   "TO": "function_word",
+   "MD": "function_word",
+   "PPS": "function_word",
+   "PPSS": "function_word",
+   "PPO": "function_word",
+   "PPL": "function_word",
+   "PPLS": "function_word",
+   "PP$": "function_word",
+   "PP$$": "function_word",
+   "WDT": "function_word",
+   "WPS": "function_word",
+   "WPO": "function_word",
+   "WP$": "function_word",
+   "WRB": "function_word",
+   "WQL": "function_word",
+   "EX": "function_word",
+   "RP": "function_word"
+  },
+  "auxiliaries_as_function_words": "Brown tags beginning with BE, HV or DO",
+  "disambiguation": "majority category over all Brown occurrences; ties and out-of-partition majorities excluded",
+  "single_token": "exactly one id, add_special_tokens=False, not unk/special, decodes back to the word, in every model",
+  "balancing": "216 per category, most frequent forms kept",
+  "categories": "content words only (nouns and verbs); see docs/PROTOCOL.md"
+ },
+ "counts": {
+  "corpus_tokens": 1161192,
+  "lexical_types": 33189,
+  "excluded_artefacts": {
+   "via": "name_internal",
+   "howe": "name_internal",
+   "dey": "name_internal"
+  },
+  "after_disambiguation": 24823,
+  "excluded_tie": 282,
+  "excluded_outside_partition": 7661,
+  "dropped_multi_token": {
+   "gpt2": 13347,
+   "qwen": 698,
+   "gemma": 20,
+   "olmo": 1289,
+   "smollm2": 278,
+   "bloom": 2187
+  },
+  "single_token_per_category": {
+   "content_noun": 4747,
+   "content_verb": 2213
+  },
+  "N": 432
+ },
+ "N": 432,
+ "dataset_hash": "cd8ff9c8117915e5b2872cbb454fcf1501e8a49e667bde67fc117b65554da56d",
+ "items": [
+  {
+   "word": "act",
+   "category": "content_noun",
+   "frequency": 283,
+   "category_share": 0.7385159010600707,
+   "token_ids": {
+    "gpt2": 719,
+    "qwen": 1160,
+    "gemma": 2027,
+    "olmo": 769,
+    "smollm2": 705,
+    "bloom": 1769
+   }
+  },
+  {
+   "word": "addition",
+   "category": "content_noun",
+   "frequency": 142,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 3090,
+    "qwen": 5256,
+    "gemma": 5081,
+    "olmo": 1635,
+    "smollm2": 1706,
+    "bloom": 18464
+   }
+  },
+  {
+   "word": "af",
+   "category": "content_noun",
+   "frequency": 996,
+   "category_share": 0.998995983935743,
+   "token_ids": {
+    "gpt2": 6580,
+    "qwen": 7977,
+    "gemma": 1223,
+    "olmo": 6706,
+    "smollm2": 6136,
+    "bloom": 2313
+   }
+  },
+  {
+   "word": "age",
+   "category": "content_noun",
+   "frequency": 227,
+   "category_share": 0.986784140969163,
+   "token_ids": {
+    "gpt2": 2479,
+    "qwen": 4231,
+    "gemma": 3911,
+    "olmo": 2363,
+    "smollm2": 1850,
+    "bloom": 19403
+   }
+  },
+  {
+   "word": "aid",
+   "category": "content_noun",
+   "frequency": 134,
+   "category_share": 0.835820895522388,
+   "token_ids": {
+    "gpt2": 6133,
+    "qwen": 12296,
+    "gemma": 10395,
+    "olmo": 8596,
+    "smollm2": 5146,
+    "bloom": 33157
+   }
+  },
+  {
+   "word": "air",
+   "category": "content_noun",
+   "frequency": 257,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 1633,
+    "qwen": 3720,
+    "gemma": 2681,
+    "olmo": 2329,
+    "smollm2": 1512,
+    "bloom": 6738
+   }
+  },
+  {
+   "word": "amount",
+   "category": "content_noun",
+   "frequency": 172,
+   "category_share": 0.8255813953488372,
+   "token_ids": {
+    "gpt2": 2033,
+    "qwen": 3311,
+    "gemma": 3619,
+    "olmo": 2408,
+    "smollm2": 1902,
+    "bloom": 15966
+   }
+  },
+  {
+   "word": "answer",
+   "category": "content_noun",
+   "frequency": 152,
+   "category_share": 0.7171052631578947,
+   "token_ids": {
+    "gpt2": 3280,
+    "qwen": 4226,
+    "gemma": 3448,
+    "olmo": 3662,
+    "smollm2": 2988,
+    "bloom": 12300
+   }
+  },
+  {
+   "word": "anyone",
+   "category": "content_noun",
+   "frequency": 140,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 2687,
+    "qwen": 5489,
+    "gemma": 5596,
+    "olmo": 3780,
+    "smollm2": 4325,
+    "bloom": 23588
+   }
+  },
+  {
+   "word": "anything",
+   "category": "content_noun",
+   "frequency": 280,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 1997,
+    "qwen": 4113,
+    "gemma": 4341,
+    "olmo": 2712,
+    "smollm2": 3534,
+    "bloom": 16916
+   }
+  },
+  {
+   "word": "area",
+   "category": "content_noun",
+   "frequency": 324,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 1989,
+    "qwen": 3082,
+    "gemma": 2713,
+    "olmo": 2170,
+    "smollm2": 1557,
+    "bloom": 10583
+   }
+  },
+  {
+   "word": "areas",
+   "category": "content_noun",
+   "frequency": 236,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 3006,
+    "qwen": 5671,
+    "gemma": 4516,
+    "olmo": 3672,
+    "smollm2": 1721,
+    "bloom": 19028
+   }
+  },
+  {
+   "word": "army",
+   "category": "content_noun",
+   "frequency": 132,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 5428,
+    "qwen": 13390,
+    "gemma": 12211,
+    "olmo": 8544,
+    "smollm2": 6237,
+    "bloom": 55203
+   }
+  },
+  {
+   "word": "art",
+   "category": "content_noun",
+   "frequency": 201,
+   "category_share": 0.9701492537313433,
+   "token_ids": {
+    "gpt2": 1242,
+    "qwen": 1947,
+    "gemma": 3096,
+    "olmo": 1445,
+    "smollm2": 984,
+    "bloom": 3981
+   }
+  },
+  {
+   "word": "association",
+   "category": "content_noun",
+   "frequency": 132,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 8112,
+    "qwen": 15010,
+    "gemma": 14329,
+    "olmo": 5864,
+    "smollm2": 7816,
+    "bloom": 41824
+   }
+  },
+  {
+   "word": "attention",
+   "category": "content_noun",
+   "frequency": 179,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 3241,
+    "qwen": 6529,
+    "gemma": 6137,
+    "olmo": 4116,
+    "smollm2": 2674,
+    "bloom": 16749
+   }
+  },
+  {
+   "word": "basis",
+   "category": "content_noun",
+   "frequency": 184,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 4308,
+    "qwen": 8037,
+    "gemma": 6774,
+    "olmo": 3720,
+    "smollm2": 4030,
+    "bloom": 22908
+   }
+  },
+  {
+   "word": "beginning",
+   "category": "content_noun",
+   "frequency": 164,
+   "category_share": 0.5060975609756098,
+   "token_ids": {
+    "gpt2": 3726,
+    "qwen": 7167,
+    "gemma": 7489,
+    "olmo": 5068,
+    "smollm2": 3616,
+    "bloom": 31479
+   }
+  },
+  {
+   "word": "body",
+   "category": "content_noun",
+   "frequency": 276,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 1767,
+    "qwen": 2487,
+    "gemma": 2971,
+    "olmo": 2133,
+    "smollm2": 1248,
+    "bloom": 12364
+   }
+  },
+  {
+   "word": "book",
+   "category": "content_noun",
+   "frequency": 193,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 1492,
+    "qwen": 2311,
+    "gemma": 2870,
+    "olmo": 1984,
+    "smollm2": 1863,
+    "bloom": 12484
+   }
+  },
+  {
+   "word": "boy",
+   "category": "content_noun",
+   "frequency": 242,
+   "category_share": 0.9917355371900827,
+   "token_ids": {
+    "gpt2": 2933,
+    "qwen": 8171,
+    "gemma": 5780,
+    "olmo": 5006,
+    "smollm2": 7706,
+    "bloom": 21380
+   }
+  },
+  {
+   "word": "boys",
+   "category": "content_noun",
+   "frequency": 143,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 6510,
+    "qwen": 13007,
+    "gemma": 10194,
+    "olmo": 8290,
+    "smollm2": 8005,
+    "bloom": 60424
+   }
+  },
+  {
+   "word": "building",
+   "category": "content_noun",
+   "frequency": 160,
+   "category_share": 0.6625,
+   "token_ids": {
+    "gpt2": 2615,
+    "qwen": 4752,
+    "gemma": 4547,
+    "olmo": 3652,
+    "smollm2": 2194,
+    "bloom": 21302
+   }
+  },
+  {
+   "word": "car",
+   "category": "content_noun",
+   "frequency": 274,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 1097,
+    "qwen": 1803,
+    "gemma": 1226,
+    "olmo": 1113,
+    "smollm2": 1076,
+    "bloom": 2307
+   }
+  },
+  {
+   "word": "care",
+   "category": "content_noun",
+   "frequency": 162,
+   "category_share": 0.5370370370370371,
+   "token_ids": {
+    "gpt2": 1337,
+    "qwen": 2453,
+    "gemma": 2212,
+    "olmo": 1557,
+    "smollm2": 1176,
+    "bloom": 12963
+   }
+  },
+  {
+   "word": "cases",
+   "category": "content_noun",
+   "frequency": 148,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 2663,
+    "qwen": 5048,
+    "gemma": 4381,
+    "olmo": 2219,
+    "smollm2": 2199,
+    "bloom": 13163
+   }
+  },
+  {
+   "word": "cent",
+   "category": "content_noun",
+   "frequency": 155,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 1247,
+    "qwen": 2889,
+    "gemma": 2565,
+    "olmo": 1399,
+    "smollm2": 996,
+    "bloom": 2538
+   }
+  },
+  {
+   "word": "center",
+   "category": "content_noun",
+   "frequency": 224,
+   "category_share": 0.9464285714285714,
+   "token_ids": {
+    "gpt2": 3641,
+    "qwen": 4126,
+    "gemma": 5086,
+    "olmo": 4055,
+    "smollm2": 3712,
+    "bloom": 13753
+   }
+  },
+  {
+   "word": "century",
+   "category": "content_noun",
+   "frequency": 207,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 4289,
+    "qwen": 9294,
+    "gemma": 7861,
+    "olmo": 5331,
+    "smollm2": 2070,
+    "bloom": 32807
+   }
+  },
+  {
+   "word": "change",
+   "category": "content_noun",
+   "frequency": 240,
+   "category_share": 0.6791666666666667,
+   "token_ids": {
+    "gpt2": 1487,
+    "qwen": 2297,
+    "gemma": 2669,
+    "olmo": 1818,
+    "smollm2": 1363,
+    "bloom": 7458
+   }
+  },
+  {
+   "word": "child",
+   "category": "content_noun",
+   "frequency": 210,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 1200,
+    "qwen": 1682,
+    "gemma": 2047,
+    "olmo": 1429,
+    "smollm2": 811,
+    "bloom": 7277
+   }
+  },
+  {
+   "word": "children",
+   "category": "content_noun",
+   "frequency": 355,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 1751,
+    "qwen": 2841,
+    "gemma": 3069,
+    "olmo": 2151,
+    "smollm2": 1122,
+    "bloom": 12498
+   }
+  },
+  {
+   "word": "church",
+   "category": "content_noun",
+   "frequency": 346,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 4928,
+    "qwen": 8817,
+    "gemma": 8068,
+    "olmo": 6105,
+    "smollm2": 4538,
+    "bloom": 46273
+   }
+  },
+  {
+   "word": "city",
+   "category": "content_noun",
+   "frequency": 393,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 1748,
+    "qwen": 3283,
+    "gemma": 3413,
+    "olmo": 2846,
+    "smollm2": 2240,
+    "bloom": 13014
+   }
+  },
+  {
+   "word": "class",
+   "category": "content_noun",
+   "frequency": 207,
+   "category_share": 0.9951690821256038,
+   "token_ids": {
+    "gpt2": 1398,
+    "qwen": 536,
+    "gemma": 1062,
+    "olmo": 966,
+    "smollm2": 1128,
+    "bloom": 2591
+   }
+  },
+  {
+   "word": "club",
+   "category": "content_noun",
+   "frequency": 145,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 3430,
+    "qwen": 6335,
+    "gemma": 5893,
+    "olmo": 5453,
+    "smollm2": 8323,
+    "bloom": 13742
+   }
+  },
+  {
+   "word": "college",
+   "category": "content_noun",
+   "frequency": 267,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 4152,
+    "qwen": 7770,
+    "gemma": 9222,
+    "olmo": 6831,
+    "smollm2": 4708,
+    "bloom": 54681
+   }
+  },
+  {
+   "word": "color",
+   "category": "content_noun",
+   "frequency": 140,
+   "category_share": 0.9642857142857143,
+   "token_ids": {
+    "gpt2": 3124,
+    "qwen": 1894,
+    "gemma": 2881,
+    "olmo": 3295,
+    "smollm2": 2380,
+    "bloom": 9671
+   }
+  },
+  {
+   "word": "committee",
+   "category": "content_noun",
+   "frequency": 168,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 5583,
+    "qwen": 12801,
+    "gemma": 11677,
+    "olmo": 9353,
+    "smollm2": 8572,
+    "bloom": 60667
+   }
+  },
+  {
+   "word": "community",
+   "category": "content_noun",
+   "frequency": 231,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 2055,
+    "qwen": 3942,
+    "gemma": 4159,
+    "olmo": 3114,
+    "smollm2": 1773,
+    "bloom": 21200
+   }
+  },
+  {
+   "word": "conditions",
+   "category": "content_noun",
+   "frequency": 180,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 3403,
+    "qwen": 4682,
+    "gemma": 4202,
+    "olmo": 2515,
+    "smollm2": 1920,
+    "bloom": 11764
+   }
+  },
+  {
+   "word": "control",
+   "category": "content_noun",
+   "frequency": 223,
+   "category_share": 0.874439461883408,
+   "token_ids": {
+    "gpt2": 1630,
+    "qwen": 2524,
+    "gemma": 2582,
+    "olmo": 1453,
+    "smollm2": 1533,
+    "bloom": 5048
+   }
+  },
+  {
+   "word": "cost",
+   "category": "content_noun",
+   "frequency": 229,
+   "category_share": 0.8078602620087336,
+   "token_ids": {
+    "gpt2": 1575,
+    "qwen": 2783,
+    "gemma": 2458,
+    "olmo": 2105,
+    "smollm2": 1708,
+    "bloom": 6786
+   }
+  },
+  {
+   "word": "countries",
+   "category": "content_noun",
+   "frequency": 151,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 2678,
+    "qwen": 5837,
+    "gemma": 5605,
+    "olmo": 4343,
+    "smollm2": 2075,
+    "bloom": 13368
+   }
+  },
+  {
+   "word": "county",
+   "category": "content_noun",
+   "frequency": 155,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 7968,
+    "qwen": 13867,
+    "gemma": 10348,
+    "olmo": 9635,
+    "smollm2": 8347,
+    "bloom": 90991
+   }
+  },
+  {
+   "word": "course",
+   "category": "content_noun",
+   "frequency": 465,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 1781,
+    "qwen": 3308,
+    "gemma": 3205,
+    "olmo": 2282,
+    "smollm2": 1740,
+    "bloom": 11983
+   }
+  },
+  {
+   "word": "data",
+   "category": "content_noun",
+   "frequency": 173,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 1366,
+    "qwen": 821,
+    "gemma": 1423,
+    "olmo": 941,
+    "smollm2": 940,
+    "bloom": 3030
+   }
+  },
+  {
+   "word": "day",
+   "category": "content_noun",
+   "frequency": 675,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 1110,
+    "qwen": 1899,
+    "gemma": 1744,
+    "olmo": 1388,
+    "smollm2": 1194,
+    "bloom": 9085
+   }
+  },
+  {
+   "word": "deal",
+   "category": "content_noun",
+   "frequency": 143,
+   "category_share": 0.6853146853146853,
+   "token_ids": {
+    "gpt2": 1730,
+    "qwen": 3484,
+    "gemma": 4180,
+    "olmo": 2968,
+    "smollm2": 3795,
+    "bloom": 17691
+   }
+  },
+  {
+   "word": "death",
+   "category": "content_noun",
+   "frequency": 277,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 1918,
+    "qwen": 4545,
+    "gemma": 4168,
+    "olmo": 2471,
+    "smollm2": 2112,
+    "bloom": 14905
+   }
+  },
+  {
+   "word": "defense",
+   "category": "content_noun",
+   "frequency": 167,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 3761,
+    "qwen": 9055,
+    "gemma": 13066,
+    "olmo": 5684,
+    "smollm2": 7991,
+    "bloom": 115023
+   }
+  },
+  {
+   "word": "development",
+   "category": "content_noun",
+   "frequency": 334,
+   "category_share": 0.9970059880239521,
+   "token_ids": {
+    "gpt2": 2478,
+    "qwen": 4401,
+    "gemma": 3505,
+    "olmo": 2440,
+    "smollm2": 1421,
+    "bloom": 11468
+   }
+  },
+  {
+   "word": "difference",
+   "category": "content_noun",
+   "frequency": 148,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 3580,
+    "qwen": 6672,
+    "gemma": 5830,
+    "olmo": 3064,
+    "smollm2": 3193,
+    "bloom": 19168
+   }
+  },
+  {
+   "word": "direction",
+   "category": "content_noun",
+   "frequency": 134,
+   "category_share": 0.9925373134328358,
+   "token_ids": {
+    "gpt2": 4571,
+    "qwen": 5106,
+    "gemma": 6581,
+    "olmo": 3884,
+    "smollm2": 4376,
+    "bloom": 14810
+   }
+  },
+  {
+   "word": "district",
+   "category": "content_noun",
+   "frequency": 135,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 4783,
+    "qwen": 9290,
+    "gemma": 9220,
+    "olmo": 3286,
+    "smollm2": 6973,
+    "bloom": 34630
+   }
+  },
+  {
+   "word": "door",
+   "category": "content_noun",
+   "frequency": 312,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 3420,
+    "qwen": 6006,
+    "gemma": 4444,
+    "olmo": 3369,
+    "smollm2": 6644,
+    "bloom": 34834
+   }
+  },
+  {
+   "word": "earth",
+   "category": "content_noun",
+   "frequency": 150,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 4534,
+    "qwen": 9393,
+    "gemma": 6683,
+    "olmo": 6149,
+    "smollm2": 3103,
+    "bloom": 30229
+   }
+  },
+  {
+   "word": "education",
+   "category": "content_noun",
+   "frequency": 214,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 3707,
+    "qwen": 6731,
+    "gemma": 5404,
+    "olmo": 4730,
+    "smollm2": 1888,
+    "bloom": 23273
+   }
+  },
+  {
+   "word": "effect",
+   "category": "content_noun",
+   "frequency": 213,
+   "category_share": 0.9248826291079812,
+   "token_ids": {
+    "gpt2": 1245,
+    "qwen": 2456,
+    "gemma": 4232,
+    "olmo": 1055,
+    "smollm2": 977,
+    "bloom": 6416
+   }
+  },
+  {
+   "word": "effort",
+   "category": "content_noun",
+   "frequency": 145,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 3626,
+    "qwen": 5041,
+    "gemma": 8395,
+    "olmo": 3434,
+    "smollm2": 3867,
+    "bloom": 37292
+   }
+  },
+  {
+   "word": "equipment",
+   "category": "content_noun",
+   "frequency": 167,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 5112,
+    "qwen": 7096,
+    "gemma": 6682,
+    "olmo": 6500,
+    "smollm2": 3813,
+    "bloom": 48452
+   }
+  },
+  {
+   "word": "evening",
+   "category": "content_noun",
+   "frequency": 133,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 6180,
+    "qwen": 11458,
+    "gemma": 9478,
+    "olmo": 7237,
+    "smollm2": 9053,
+    "bloom": 65095
+   }
+  },
+  {
+   "word": "everything",
+   "category": "content_noun",
+   "frequency": 185,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 2279,
+    "qwen": 4297,
+    "gemma": 4553,
+    "olmo": 3253,
+    "smollm2": 3117,
+    "bloom": 19427
+   }
+  },
+  {
+   "word": "evidence",
+   "category": "content_noun",
+   "frequency": 204,
+   "category_share": 0.9950980392156863,
+   "token_ids": {
+    "gpt2": 2370,
+    "qwen": 5904,
+    "gemma": 5820,
+    "olmo": 1941,
+    "smollm2": 2364,
+    "bloom": 27602
+   }
+  },
+  {
+   "word": "experience",
+   "category": "content_noun",
+   "frequency": 276,
+   "category_share": 0.9347826086956522,
+   "token_ids": {
+    "gpt2": 1998,
+    "qwen": 3139,
+    "gemma": 3281,
+    "olmo": 2793,
+    "smollm2": 1786,
+    "bloom": 24575
+   }
+  },
+  {
+   "word": "eyes",
+   "category": "content_noun",
+   "frequency": 401,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 2951,
+    "qwen": 6414,
+    "gemma": 4628,
+    "olmo": 2927,
+    "smollm2": 3497,
+    "bloom": 31394
+   }
+  },
+  {
+   "word": "fact",
+   "category": "content_noun",
+   "frequency": 447,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 1109,
+    "qwen": 2097,
+    "gemma": 2252,
+    "olmo": 958,
+    "smollm2": 1027,
+    "bloom": 5919
+   }
+  },
+  {
+   "word": "family",
+   "category": "content_noun",
+   "frequency": 331,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 1641,
+    "qwen": 2997,
+    "gemma": 2730,
+    "olmo": 2021,
+    "smollm2": 1564,
+    "bloom": 15803
+   }
+  },
+  {
+   "word": "father",
+   "category": "content_noun",
+   "frequency": 183,
+   "category_share": 0.994535519125683,
+   "token_ids": {
+    "gpt2": 2988,
+    "qwen": 6981,
+    "gemma": 5842,
+    "olmo": 3392,
+    "smollm2": 4083,
+    "bloom": 27782
+   }
+  },
+  {
+   "word": "feeling",
+   "category": "content_noun",
+   "frequency": 172,
+   "category_share": 0.7616279069767442,
+   "token_ids": {
+    "gpt2": 4203,
+    "qwen": 8266,
+    "gemma": 7965,
+    "olmo": 5471,
+    "smollm2": 4330,
+    "bloom": 54397
+   }
+  },
+  {
+   "word": "feet",
+   "category": "content_noun",
+   "frequency": 283,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 3625,
+    "qwen": 7541,
+    "gemma": 5368,
+    "olmo": 4669,
+    "smollm2": 3282,
+    "bloom": 36830
+   }
+  },
+  {
+   "word": "field",
+   "category": "content_noun",
+   "frequency": 266,
+   "category_share": 0.9924812030075187,
+   "token_ids": {
+    "gpt2": 2214,
+    "qwen": 2070,
+    "gemma": 2725,
+    "olmo": 1673,
+    "smollm2": 1955,
+    "bloom": 6608
+   }
+  },
+  {
+   "word": "figure",
+   "category": "content_noun",
+   "frequency": 209,
+   "category_share": 0.9043062200956937,
+   "token_ids": {
+    "gpt2": 3785,
+    "qwen": 7071,
+    "gemma": 5774,
+    "olmo": 4677,
+    "smollm2": 4110,
+    "bloom": 17027
+   }
+  },
+  {
+   "word": "fire",
+   "category": "content_noun",
+   "frequency": 187,
+   "category_share": 0.9411764705882353,
+   "token_ids": {
+    "gpt2": 2046,
+    "qwen": 3940,
+    "gemma": 3967,
+    "olmo": 3289,
+    "smollm2": 2892,
+    "bloom": 15804
+   }
+  },
+  {
+   "word": "floor",
+   "category": "content_noun",
+   "frequency": 158,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 4314,
+    "qwen": 6422,
+    "gemma": 6784,
+    "olmo": 5254,
+    "smollm2": 6289,
+    "bloom": 43383
+   }
+  },
+  {
+   "word": "food",
+   "category": "content_noun",
+   "frequency": 147,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 2057,
+    "qwen": 3607,
+    "gemma": 2960,
+    "olmo": 2739,
+    "smollm2": 1114,
+    "bloom": 17304
+   }
+  },
+  {
+   "word": "force",
+   "category": "content_noun",
+   "frequency": 230,
+   "category_share": 0.8826086956521739,
+   "token_ids": {
+    "gpt2": 2700,
+    "qwen": 5344,
+    "gemma": 5097,
+    "olmo": 3490,
+    "smollm2": 3075,
+    "bloom": 11865
+   }
+  },
+  {
+   "word": "forces",
+   "category": "content_noun",
+   "frequency": 175,
+   "category_share": 0.9542857142857143,
+   "token_ids": {
+    "gpt2": 3386,
+    "qwen": 8437,
+    "gemma": 9364,
+    "olmo": 5621,
+    "smollm2": 3654,
+    "bloom": 16951
+   }
+  },
+  {
+   "word": "form",
+   "category": "content_noun",
+   "frequency": 370,
+   "category_share": 0.8621621621621621,
+   "token_ids": {
+    "gpt2": 1296,
+    "qwen": 1352,
+    "gemma": 1736,
+    "olmo": 830,
+    "smollm2": 910,
+    "bloom": 2070
+   }
+  },
+  {
+   "word": "friends",
+   "category": "content_noun",
+   "frequency": 162,
+   "category_share": 0.9938271604938271,
+   "token_ids": {
+    "gpt2": 2460,
+    "qwen": 4780,
+    "gemma": 4078,
+    "olmo": 3858,
+    "smollm2": 2428,
+    "bloom": 35421
+   }
+  },
+  {
+   "word": "front",
+   "category": "content_noun",
+   "frequency": 221,
+   "category_share": 0.6561085972850679,
+   "token_ids": {
+    "gpt2": 2166,
+    "qwen": 4065,
+    "gemma": 4059,
+    "olmo": 2914,
+    "smollm2": 3433,
+    "bloom": 11571
+   }
+  },
+  {
+   "word": "future",
+   "category": "content_noun",
+   "frequency": 227,
+   "category_share": 0.6079295154185022,
+   "token_ids": {
+    "gpt2": 2003,
+    "qwen": 3853,
+    "gemma": 3936,
+    "olmo": 2852,
+    "smollm2": 1774,
+    "bloom": 14119
+   }
+  },
+  {
+   "word": "girl",
+   "category": "content_noun",
+   "frequency": 220,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 2576,
+    "qwen": 3743,
+    "gemma": 4602,
+    "olmo": 3226,
+    "smollm2": 8180,
+    "bloom": 27566
+   }
+  },
+  {
+   "word": "girls",
+   "category": "content_noun",
+   "frequency": 142,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 4813,
+    "qwen": 7571,
+    "gemma": 8216,
+    "olmo": 6838,
+    "smollm2": 5901,
+    "bloom": 44181
+   }
+  },
+  {
+   "word": "ground",
+   "category": "content_noun",
+   "frequency": 186,
+   "category_share": 0.9086021505376344,
+   "token_ids": {
+    "gpt2": 2323,
+    "qwen": 4910,
+    "gemma": 4216,
+    "olmo": 3216,
+    "smollm2": 2118,
+    "bloom": 21422
+   }
+  },
+  {
+   "word": "hair",
+   "category": "content_noun",
+   "frequency": 148,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 4190,
+    "qwen": 6869,
+    "gemma": 5054,
+    "olmo": 4707,
+    "smollm2": 4416,
+    "bloom": 48075
+   }
+  },
+  {
+   "word": "hall",
+   "category": "content_noun",
+   "frequency": 146,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 6899,
+    "qwen": 13994,
+    "gemma": 11240,
+    "olmo": 7423,
+    "smollm2": 9516,
+    "bloom": 27627
+   }
+  },
+  {
+   "word": "hand",
+   "category": "content_noun",
+   "frequency": 429,
+   "category_share": 0.9813519813519813,
+   "token_ids": {
+    "gpt2": 1021,
+    "qwen": 1424,
+    "gemma": 1634,
+    "olmo": 1133,
+    "smollm2": 1369,
+    "bloom": 4314
+   }
+  },
+  {
+   "word": "hands",
+   "category": "content_noun",
+   "frequency": 289,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 2832,
+    "qwen": 6078,
+    "gemma": 4961,
+    "olmo": 3564,
+    "smollm2": 3288,
+    "bloom": 32657
+   }
+  },
+  {
+   "word": "head",
+   "category": "content_noun",
+   "frequency": 424,
+   "category_share": 0.9599056603773585,
+   "token_ids": {
+    "gpt2": 1182,
+    "qwen": 1968,
+    "gemma": 2206,
+    "olmo": 1481,
+    "smollm2": 1680,
+    "bloom": 10082
+   }
+  },
+  {
+   "word": "heart",
+   "category": "content_noun",
+   "frequency": 173,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 2612,
+    "qwen": 4746,
+    "gemma": 3760,
+    "olmo": 2798,
+    "smollm2": 1911,
+    "bloom": 23724
+   }
+  },
+  {
+   "word": "history",
+   "category": "content_noun",
+   "frequency": 286,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 2106,
+    "qwen": 3840,
+    "gemma": 4281,
+    "olmo": 2892,
+    "smollm2": 1463,
+    "bloom": 21419
+   }
+  },
+  {
+   "word": "hope",
+   "category": "content_noun",
+   "frequency": 173,
+   "category_share": 0.6069364161849711,
+   "token_ids": {
+    "gpt2": 2911,
+    "qwen": 3900,
+    "gemma": 4077,
+    "olmo": 3524,
+    "smollm2": 3826,
+    "bloom": 14326
+   }
+  },
+  {
+   "word": "hour",
+   "category": "content_noun",
+   "frequency": 145,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 1711,
+    "qwen": 6460,
+    "gemma": 6370,
+    "olmo": 4964,
+    "smollm2": 5353,
+    "bloom": 28095
+   }
+  },
+  {
+   "word": "hours",
+   "category": "content_noun",
+   "frequency": 174,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 2250,
+    "qwen": 4115,
+    "gemma": 3763,
+    "olmo": 3038,
+    "smollm2": 2737,
+    "bloom": 20742
+   }
+  },
+  {
+   "word": "house",
+   "category": "content_noun",
+   "frequency": 588,
+   "category_share": 0.9846938775510204,
+   "token_ids": {
+    "gpt2": 2156,
+    "qwen": 3753,
+    "gemma": 3036,
+    "olmo": 2419,
+    "smollm2": 2291,
+    "bloom": 18779
+   }
+  },
+  {
+   "word": "idea",
+   "category": "content_noun",
+   "frequency": 195,
+   "category_share": 0.9948717948717949,
+   "token_ids": {
+    "gpt2": 2126,
+    "qwen": 4522,
+    "gemma": 4268,
+    "olmo": 2934,
+    "smollm2": 2359,
+    "bloom": 10865
+   }
+  },
+  {
+   "word": "ideas",
+   "category": "content_noun",
+   "frequency": 143,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 4213,
+    "qwen": 6708,
+    "gemma": 5793,
+    "olmo": 5697,
+    "smollm2": 2821,
+    "bloom": 23151
+   }
+  },
+  {
+   "word": "island",
+   "category": "content_noun",
+   "frequency": 167,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 7022,
+    "qwen": 12922,
+    "gemma": 10534,
+    "olmo": 8930,
+    "smollm2": 5432,
+    "bloom": 36280
+   }
+  },
+  {
+   "word": "job",
+   "category": "content_noun",
+   "frequency": 236,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 1693,
+    "qwen": 2618,
+    "gemma": 3356,
+    "olmo": 2628,
+    "smollm2": 2288,
+    "bloom": 15270
+   }
+  },
+  {
+   "word": "kind",
+   "category": "content_noun",
+   "frequency": 313,
+   "category_share": 0.9456869009584664,
+   "token_ids": {
+    "gpt2": 1611,
+    "qwen": 3093,
+    "gemma": 2858,
+    "olmo": 2238,
+    "smollm2": 1942,
+    "bloom": 11596
+   }
+  },
+  {
+   "word": "knowledge",
+   "category": "content_noun",
+   "frequency": 145,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 3725,
+    "qwen": 6540,
+    "gemma": 5567,
+    "olmo": 3640,
+    "smollm2": 1967,
+    "bloom": 25206
+   }
+  },
+  {
+   "word": "labor",
+   "category": "content_noun",
+   "frequency": 149,
+   "category_share": 0.9731543624161074,
+   "token_ids": {
+    "gpt2": 4827,
+    "qwen": 9327,
+    "gemma": 6379,
+    "olmo": 5299,
+    "smollm2": 3496,
+    "bloom": 12378
+   }
+  },
+  {
+   "word": "land",
+   "category": "content_noun",
+   "frequency": 216,
+   "category_share": 0.9583333333333334,
+   "token_ids": {
+    "gpt2": 1956,
+    "qwen": 4268,
+    "gemma": 2840,
+    "olmo": 2659,
+    "smollm2": 1666,
+    "bloom": 11970
+   }
+  },
+  {
+   "word": "letter",
+   "category": "content_noun",
+   "frequency": 145,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 3850,
+    "qwen": 6524,
+    "gemma": 6139,
+    "olmo": 4857,
+    "smollm2": 4386,
+    "bloom": 29978
+   }
+  },
+  {
+   "word": "level",
+   "category": "content_noun",
+   "frequency": 213,
+   "category_share": 0.92018779342723,
+   "token_ids": {
+    "gpt2": 1241,
+    "qwen": 2188,
+    "gemma": 2403,
+    "olmo": 1268,
+    "smollm2": 1106,
+    "bloom": 6626
+   }
+  },
+  {
+   "word": "life",
+   "category": "content_noun",
+   "frequency": 715,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 1204,
+    "qwen": 2272,
+    "gemma": 1913,
+    "olmo": 1495,
+    "smollm2": 1029,
+    "bloom": 10440
+   }
+  },
+  {
+   "word": "light",
+   "category": "content_noun",
+   "frequency": 333,
+   "category_share": 0.7807807807807807,
+   "token_ids": {
+    "gpt2": 1657,
+    "qwen": 3100,
+    "gemma": 2611,
+    "olmo": 1708,
+    "smollm2": 1420,
+    "bloom": 12490
+   }
+  },
+  {
+   "word": "line",
+   "category": "content_noun",
+   "frequency": 298,
+   "category_share": 0.9865771812080537,
+   "token_ids": {
+    "gpt2": 1627,
+    "qwen": 1555,
+    "gemma": 2017,
+    "olmo": 1386,
+    "smollm2": 1761,
+    "bloom": 5008
+   }
+  },
+  {
+   "word": "lines",
+   "category": "content_noun",
+   "frequency": 198,
+   "category_share": 0.9949494949494949,
+   "token_ids": {
+    "gpt2": 3951,
+    "qwen": 5128,
+    "gemma": 5453,
+    "olmo": 3104,
+    "smollm2": 3204,
+    "bloom": 15309
+   }
+  },
+  {
+   "word": "list",
+   "category": "content_noun",
+   "frequency": 133,
+   "category_share": 0.9473684210526315,
+   "token_ids": {
+    "gpt2": 1351,
+    "qwen": 1140,
+    "gemma": 1889,
+    "olmo": 1618,
+    "smollm2": 1398,
+    "bloom": 4737
+   }
+  },
+  {
+   "word": "literature",
+   "category": "content_noun",
+   "frequency": 133,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 9285,
+    "qwen": 17206,
+    "gemma": 12339,
+    "olmo": 6239,
+    "smollm2": 3657,
+    "bloom": 53626
+   }
+  },
+  {
+   "word": "love",
+   "category": "content_noun",
+   "frequency": 231,
+   "category_share": 0.7532467532467533,
+   "token_ids": {
+    "gpt2": 1842,
+    "qwen": 2948,
+    "gemma": 2182,
+    "olmo": 2389,
+    "smollm2": 2606,
+    "bloom": 19134
+   }
+  },
+  {
+   "word": "man",
+   "category": "content_noun",
+   "frequency": 1207,
+   "category_share": 0.9966859983429992,
+   "token_ids": {
+    "gpt2": 582,
+    "qwen": 883,
+    "gemma": 916,
+    "olmo": 637,
+    "smollm2": 555,
+    "bloom": 1517
+   }
+  },
+  {
+   "word": "material",
+   "category": "content_noun",
+   "frequency": 174,
+   "category_share": 0.9770114942528736,
+   "token_ids": {
+    "gpt2": 2587,
+    "qwen": 3684,
+    "gemma": 2893,
+    "olmo": 2144,
+    "smollm2": 1376,
+    "bloom": 8165
+   }
+  },
+  {
+   "word": "matter",
+   "category": "content_noun",
+   "frequency": 308,
+   "category_share": 0.9188311688311688,
+   "token_ids": {
+    "gpt2": 2300,
+    "qwen": 4925,
+    "gemma": 4391,
+    "olmo": 2647,
+    "smollm2": 2631,
+    "bloom": 18335
+   }
+  },
+  {
+   "word": "means",
+   "category": "content_noun",
+   "frequency": 296,
+   "category_share": 0.6452702702702703,
+   "token_ids": {
+    "gpt2": 1724,
+    "qwen": 3363,
+    "gemma": 3454,
+    "olmo": 2097,
+    "smollm2": 1530,
+    "bloom": 10925
+   }
+  },
+  {
+   "word": "meeting",
+   "category": "content_noun",
+   "frequency": 159,
+   "category_share": 0.7861635220125787,
+   "token_ids": {
+    "gpt2": 3249,
+    "qwen": 6438,
+    "gemma": 5961,
+    "olmo": 4804,
+    "smollm2": 4751,
+    "bloom": 21781
+   }
+  },
+  {
+   "word": "member",
+   "category": "content_noun",
+   "frequency": 137,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 2888,
+    "qwen": 4462,
+    "gemma": 4757,
+    "olmo": 3558,
+    "smollm2": 4028,
+    "bloom": 7515
+   }
+  },
+  {
+   "word": "men",
+   "category": "content_noun",
+   "frequency": 763,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 1450,
+    "qwen": 2953,
+    "gemma": 1359,
+    "olmo": 1821,
+    "smollm2": 1800,
+    "bloom": 854
+   }
+  },
+  {
+   "word": "method",
+   "category": "content_noun",
+   "frequency": 142,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 2446,
+    "qwen": 1714,
+    "gemma": 2370,
+    "olmo": 1332,
+    "smollm2": 1341,
+    "bloom": 5004
+   }
+  },
+  {
+   "word": "methods",
+   "category": "content_noun",
+   "frequency": 142,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 5050,
+    "qwen": 5413,
+    "gemma": 5358,
+    "olmo": 3082,
+    "smollm2": 2337,
+    "bloom": 15891
+   }
+  },
+  {
+   "word": "miles",
+   "category": "content_noun",
+   "frequency": 169,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 4608,
+    "qwen": 8756,
+    "gemma": 7112,
+    "olmo": 6574,
+    "smollm2": 4158,
+    "bloom": 24475
+   }
+  },
+  {
+   "word": "mind",
+   "category": "content_noun",
+   "frequency": 325,
+   "category_share": 0.8830769230769231,
+   "token_ids": {
+    "gpt2": 2000,
+    "qwen": 3971,
+    "gemma": 3403,
+    "olmo": 2564,
+    "smollm2": 1945,
+    "bloom": 19142
+   }
+  },
+  {
+   "word": "minutes",
+   "category": "content_noun",
+   "frequency": 196,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 2431,
+    "qwen": 4420,
+    "gemma": 4363,
+    "olmo": 2909,
+    "smollm2": 3487,
+    "bloom": 17405
+   }
+  },
+  {
+   "word": "moment",
+   "category": "content_noun",
+   "frequency": 246,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 2589,
+    "qwen": 4445,
+    "gemma": 4318,
+    "olmo": 2774,
+    "smollm2": 3847,
+    "bloom": 4345
+   }
+  },
+  {
+   "word": "morning",
+   "category": "content_noun",
+   "frequency": 211,
+   "category_share": 0.995260663507109,
+   "token_ids": {
+    "gpt2": 3329,
+    "qwen": 6556,
+    "gemma": 5764,
+    "olmo": 4131,
+    "smollm2": 5738,
+    "bloom": 36838
+   }
+  },
+  {
+   "word": "mother",
+   "category": "content_noun",
+   "frequency": 216,
+   "category_share": 0.9953703703703703,
+   "token_ids": {
+    "gpt2": 2802,
+    "qwen": 6554,
+    "gemma": 5290,
+    "olmo": 3101,
+    "smollm2": 3379,
+    "bloom": 27432
+   }
+  },
+  {
+   "word": "music",
+   "category": "content_noun",
+   "frequency": 216,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 2647,
+    "qwen": 4627,
+    "gemma": 4296,
+    "olmo": 3440,
+    "smollm2": 2477,
+    "bloom": 23444
+   }
+  },
+  {
+   "word": "name",
+   "category": "content_noun",
+   "frequency": 294,
+   "category_share": 0.9285714285714286,
+   "token_ids": {
+    "gpt2": 1438,
+    "qwen": 829,
+    "gemma": 1503,
+    "olmo": 1416,
+    "smollm2": 1462,
+    "bloom": 4040
+   }
+  },
+  {
+   "word": "nations",
+   "category": "content_noun",
+   "frequency": 175,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 7027,
+    "qwen": 16675,
+    "gemma": 16364,
+    "olmo": 12390,
+    "smollm2": 5355,
+    "bloom": 47060
+   }
+  },
+  {
+   "word": "nature",
+   "category": "content_noun",
+   "frequency": 191,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 3450,
+    "qwen": 6993,
+    "gemma": 4460,
+    "olmo": 3753,
+    "smollm2": 2177,
+    "bloom": 9670
+   }
+  },
+  {
+   "word": "needs",
+   "category": "content_noun",
+   "frequency": 152,
+   "category_share": 0.6118421052631579,
+   "token_ids": {
+    "gpt2": 2476,
+    "qwen": 3880,
+    "gemma": 4026,
+    "olmo": 3198,
+    "smollm2": 1923,
+    "bloom": 15412
+   }
+  },
+  {
+   "word": "night",
+   "category": "content_noun",
+   "frequency": 411,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 1755,
+    "qwen": 3729,
+    "gemma": 3354,
+    "olmo": 2360,
+    "smollm2": 3163,
+    "bloom": 19783
+   }
+  },
+  {
+   "word": "nothing",
+   "category": "content_noun",
+   "frequency": 411,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 2147,
+    "qwen": 4302,
+    "gemma": 4285,
+    "olmo": 2717,
+    "smollm2": 3878,
+    "bloom": 16915
+   }
+  },
+  {
+   "word": "office",
+   "category": "content_noun",
+   "frequency": 255,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 2607,
+    "qwen": 5163,
+    "gemma": 4844,
+    "olmo": 3906,
+    "smollm2": 4608,
+    "bloom": 27409
+   }
+  },
+  {
+   "word": "order",
+   "category": "content_noun",
+   "frequency": 376,
+   "category_share": 0.9547872340425532,
+   "token_ids": {
+    "gpt2": 1502,
+    "qwen": 1973,
+    "gemma": 2184,
+    "olmo": 1340,
+    "smollm2": 1686,
+    "bloom": 7092
+   }
+  },
+  {
+   "word": "others",
+   "category": "content_noun",
+   "frequency": 323,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 1854,
+    "qwen": 3800,
+    "gemma": 3588,
+    "olmo": 2571,
+    "smollm2": 1449,
+    "bloom": 17958
+   }
+  },
+  {
+   "word": "party",
+   "category": "content_noun",
+   "frequency": 216,
+   "category_share": 0.9953703703703703,
+   "token_ids": {
+    "gpt2": 2151,
+    "qwen": 4614,
+    "gemma": 4591,
+    "olmo": 3128,
+    "smollm2": 4732,
+    "bloom": 20845
+   }
+  },
+  {
+   "word": "peace",
+   "category": "content_noun",
+   "frequency": 198,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 4167,
+    "qwen": 8919,
+    "gemma": 7124,
+    "olmo": 6330,
+    "smollm2": 4033,
+    "bloom": 27307
+   }
+  },
+  {
+   "word": "person",
+   "category": "content_noun",
+   "frequency": 174,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 1048,
+    "qwen": 1697,
+    "gemma": 1552,
+    "olmo": 1436,
+    "smollm2": 1055,
+    "bloom": 2298
+   }
+  },
+  {
+   "word": "picture",
+   "category": "content_noun",
+   "frequency": 162,
+   "category_share": 0.9876543209876543,
+   "token_ids": {
+    "gpt2": 4286,
+    "qwen": 6802,
+    "gemma": 5642,
+    "olmo": 5406,
+    "smollm2": 4177,
+    "bloom": 33777
+   }
+  },
+  {
+   "word": "place",
+   "category": "content_noun",
+   "frequency": 569,
+   "category_share": 0.8611599297012302,
+   "token_ids": {
+    "gpt2": 1295,
+    "qwen": 1992,
+    "gemma": 2040,
+    "olmo": 1659,
+    "smollm2": 1379,
+    "bloom": 6507
+   }
+  },
+  {
+   "word": "police",
+   "category": "content_noun",
+   "frequency": 155,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 1644,
+    "qwen": 4282,
+    "gemma": 5877,
+    "olmo": 3513,
+    "smollm2": 5997,
+    "bloom": 12330
+   }
+  },
+  {
+   "word": "policy",
+   "category": "content_noun",
+   "frequency": 222,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 2450,
+    "qwen": 4842,
+    "gemma": 5075,
+    "olmo": 3646,
+    "smollm2": 2983,
+    "bloom": 18881
+   }
+  },
+  {
+   "word": "population",
+   "category": "content_noun",
+   "frequency": 136,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 3265,
+    "qwen": 7042,
+    "gemma": 6280,
+    "olmo": 3072,
+    "smollm2": 2155,
+    "bloom": 14236
+   }
+  },
+  {
+   "word": "position",
+   "category": "content_noun",
+   "frequency": 241,
+   "category_share": 0.983402489626556,
+   "token_ids": {
+    "gpt2": 2292,
+    "qwen": 2309,
+    "gemma": 3668,
+    "olmo": 1899,
+    "smollm2": 2548,
+    "bloom": 8748
+   }
+  },
+  {
+   "word": "pressure",
+   "category": "content_noun",
+   "frequency": 185,
+   "category_share": 0.9945945945945946,
+   "token_ids": {
+    "gpt2": 3833,
+    "qwen": 7262,
+    "gemma": 5601,
+    "olmo": 3473,
+    "smollm2": 2456,
+    "bloom": 22754
+   }
+  },
+  {
+   "word": "process",
+   "category": "content_noun",
+   "frequency": 196,
+   "category_share": 0.9948979591836735,
+   "token_ids": {
+    "gpt2": 1429,
+    "qwen": 1882,
+    "gemma": 2185,
+    "olmo": 1232,
+    "smollm2": 980,
+    "bloom": 4451
+   }
+  },
+  {
+   "word": "production",
+   "category": "content_noun",
+   "frequency": 148,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 3227,
+    "qwen": 5670,
+    "gemma": 4584,
+    "olmo": 3275,
+    "smollm2": 2262,
+    "bloom": 15532
+   }
+  },
+  {
+   "word": "property",
+   "category": "content_noun",
+   "frequency": 156,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 3119,
+    "qwen": 3343,
+    "gemma": 4227,
+    "olmo": 2867,
+    "smollm2": 3501,
+    "bloom": 13995
+   }
+  },
+  {
+   "word": "purpose",
+   "category": "content_noun",
+   "frequency": 149,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 4007,
+    "qwen": 7428,
+    "gemma": 6187,
+    "olmo": 4096,
+    "smollm2": 3446,
+    "bloom": 27343
+   }
+  },
+  {
+   "word": "question",
+   "category": "content_noun",
+   "frequency": 257,
+   "category_share": 0.933852140077821,
+   "token_ids": {
+    "gpt2": 1808,
+    "qwen": 3405,
+    "gemma": 2872,
+    "olmo": 1953,
+    "smollm2": 1962,
+    "bloom": 5893
+   }
+  },
+  {
+   "word": "questions",
+   "category": "content_noun",
+   "frequency": 140,
+   "category_share": 0.9857142857142858,
+   "token_ids": {
+    "gpt2": 2683,
+    "qwen": 4755,
+    "gemma": 3920,
+    "olmo": 3533,
+    "smollm2": 2029,
+    "bloom": 11732
+   }
+  },
+  {
+   "word": "range",
+   "category": "content_noun",
+   "frequency": 157,
+   "category_share": 0.9235668789808917,
+   "token_ids": {
+    "gpt2": 2837,
+    "qwen": 2088,
+    "gemma": 3001,
+    "olmo": 2491,
+    "smollm2": 1845,
+    "bloom": 13335
+   }
+  },
+  {
+   "word": "reason",
+   "category": "content_noun",
+   "frequency": 241,
+   "category_share": 0.9875518672199171,
+   "token_ids": {
+    "gpt2": 1738,
+    "qwen": 2874,
+    "gemma": 3519,
+    "olmo": 1921,
+    "smollm2": 2166,
+    "bloom": 13729
+   }
+  },
+  {
+   "word": "rest",
+   "category": "content_noun",
+   "frequency": 163,
+   "category_share": 0.8466257668711656,
+   "token_ids": {
+    "gpt2": 1334,
+    "qwen": 2732,
+    "gemma": 2066,
+    "olmo": 1551,
+    "smollm2": 1532,
+    "bloom": 3097
+   }
+  },
+  {
+   "word": "results",
+   "category": "content_noun",
+   "frequency": 149,
+   "category_share": 0.8859060402684564,
+   "token_ids": {
+    "gpt2": 2482,
+    "qwen": 3059,
+    "gemma": 3190,
+    "olmo": 1543,
+    "smollm2": 1844,
+    "bloom": 9649
+   }
+  },
+  {
+   "word": "river",
+   "category": "content_noun",
+   "frequency": 165,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 7850,
+    "qwen": 14796,
+    "gemma": 8540,
+    "olmo": 8281,
+    "smollm2": 4626,
+    "bloom": 34763
+   }
+  },
+  {
+   "word": "road",
+   "category": "content_noun",
+   "frequency": 197,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 2975,
+    "qwen": 5636,
+    "gemma": 4376,
+    "olmo": 3971,
+    "smollm2": 3398,
+    "bloom": 17183
+   }
+  },
+  {
+   "word": "room",
+   "category": "content_noun",
+   "frequency": 384,
+   "category_share": 0.9973958333333334,
+   "token_ids": {
+    "gpt2": 2119,
+    "qwen": 3054,
+    "gemma": 2965,
+    "olmo": 2316,
+    "smollm2": 3589,
+    "bloom": 22630
+   }
+  },
+  {
+   "word": "school",
+   "category": "content_noun",
+   "frequency": 493,
+   "category_share": 0.9918864097363083,
+   "token_ids": {
+    "gpt2": 1524,
+    "qwen": 2906,
+    "gemma": 2493,
+    "olmo": 2143,
+    "smollm2": 1125,
+    "bloom": 17068
+   }
+  },
+  {
+   "word": "schools",
+   "category": "content_noun",
+   "frequency": 195,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 4266,
+    "qwen": 8682,
+    "gemma": 7594,
+    "olmo": 6629,
+    "smollm2": 2764,
+    "bloom": 38726
+   }
+  },
+  {
+   "word": "secretary",
+   "category": "content_noun",
+   "frequency": 191,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 7705,
+    "qwen": 19067,
+    "gemma": 23793,
+    "olmo": 14385,
+    "smollm2": 18353,
+    "bloom": 125588
+   }
+  },
+  {
+   "word": "section",
+   "category": "content_noun",
+   "frequency": 189,
+   "category_share": 0.9947089947089947,
+   "token_ids": {
+    "gpt2": 2665,
+    "qwen": 3772,
+    "gemma": 4337,
+    "olmo": 2593,
+    "smollm2": 3246,
+    "bloom": 13773
+   }
+  },
+  {
+   "word": "sense",
+   "category": "content_noun",
+   "frequency": 311,
+   "category_share": 0.9678456591639871,
+   "token_ids": {
+    "gpt2": 2565,
+    "qwen": 5530,
+    "gemma": 5229,
+    "olmo": 3282,
+    "smollm2": 2588,
+    "bloom": 9482
+   }
+  },
+  {
+   "word": "side",
+   "category": "content_noun",
+   "frequency": 381,
+   "category_share": 0.984251968503937,
+   "token_ids": {
+    "gpt2": 1735,
+    "qwen": 3108,
+    "gemma": 2857,
+    "olmo": 1930,
+    "smollm2": 2103,
+    "bloom": 11919
+   }
+  },
+  {
+   "word": "situation",
+   "category": "content_noun",
+   "frequency": 196,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 3074,
+    "qwen": 6534,
+    "gemma": 5841,
+    "olmo": 4112,
+    "smollm2": 3223,
+    "bloom": 11118
+   }
+  },
+  {
+   "word": "size",
+   "category": "content_noun",
+   "frequency": 138,
+   "category_share": 0.9855072463768116,
+   "token_ids": {
+    "gpt2": 2546,
+    "qwen": 1379,
+    "gemma": 2395,
+    "olmo": 1979,
+    "smollm2": 2203,
+    "bloom": 7869
+   }
+  },
+  {
+   "word": "society",
+   "category": "content_noun",
+   "frequency": 237,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 3592,
+    "qwen": 8232,
+    "gemma": 8059,
+    "olmo": 5948,
+    "smollm2": 2374,
+    "bloom": 30049
+   }
+  },
+  {
+   "word": "something",
+   "category": "content_noun",
+   "frequency": 450,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 1223,
+    "qwen": 2494,
+    "gemma": 2775,
+    "olmo": 1633,
+    "smollm2": 1488,
+    "bloom": 7747
+   }
+  },
+  {
+   "word": "son",
+   "category": "content_noun",
+   "frequency": 165,
+   "category_share": 0.9878787878787879,
+   "token_ids": {
+    "gpt2": 3367,
+    "qwen": 4438,
+    "gemma": 2032,
+    "olmo": 3347,
+    "smollm2": 4132,
+    "bloom": 2158
+   }
+  },
+  {
+   "word": "sort",
+   "category": "content_noun",
+   "frequency": 164,
+   "category_share": 0.9573170731707317,
+   "token_ids": {
+    "gpt2": 3297,
+    "qwen": 3378,
+    "gemma": 6728,
+    "olmo": 3686,
+    "smollm2": 4440,
+    "bloom": 5322
+   }
+  },
+  {
+   "word": "sound",
+   "category": "content_noun",
+   "frequency": 204,
+   "category_share": 0.6274509803921569,
+   "token_ids": {
+    "gpt2": 2128,
+    "qwen": 5112,
+    "gemma": 4835,
+    "olmo": 3590,
+    "smollm2": 2139,
+    "bloom": 20453
+   }
+  },
+  {
+   "word": "space",
+   "category": "content_noun",
+   "frequency": 184,
+   "category_share": 0.9945652173913043,
+   "token_ids": {
+    "gpt2": 2272,
+    "qwen": 3550,
+    "gemma": 3641,
+    "olmo": 2317,
+    "smollm2": 1898,
+    "bloom": 12978
+   }
+  },
+  {
+   "word": "spirit",
+   "category": "content_noun",
+   "frequency": 182,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 4437,
+    "qwen": 8913,
+    "gemma": 6914,
+    "olmo": 5968,
+    "smollm2": 3330,
+    "bloom": 36828
+   }
+  },
+  {
+   "word": "square",
+   "category": "content_noun",
+   "frequency": 143,
+   "category_share": 0.7482517482517482,
+   "token_ids": {
+    "gpt2": 6616,
+    "qwen": 9334,
+    "gemma": 7800,
+    "olmo": 6278,
+    "smollm2": 5222,
+    "bloom": 31708
+   }
+  },
+  {
+   "word": "stage",
+   "category": "content_noun",
+   "frequency": 175,
+   "category_share": 0.9885714285714285,
+   "token_ids": {
+    "gpt2": 3800,
+    "qwen": 6430,
+    "gemma": 6325,
+    "olmo": 3924,
+    "smollm2": 3632,
+    "bloom": 25979
+   }
+  },
+  {
+   "word": "statement",
+   "category": "content_noun",
+   "frequency": 141,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 2643,
+    "qwen": 5114,
+    "gemma": 6218,
+    "olmo": 3908,
+    "smollm2": 4814,
+    "bloom": 19713
+   }
+  },
+  {
+   "word": "states",
+   "category": "content_noun",
+   "frequency": 603,
+   "category_share": 0.9718076285240465,
+   "token_ids": {
+    "gpt2": 2585,
+    "qwen": 5302,
+    "gemma": 6246,
+    "olmo": 3054,
+    "smollm2": 2496,
+    "bloom": 23750
+   }
+  },
+  {
+   "word": "story",
+   "category": "content_noun",
+   "frequency": 152,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 1621,
+    "qwen": 3364,
+    "gemma": 3904,
+    "olmo": 2926,
+    "smollm2": 1977,
+    "bloom": 26143
+   }
+  },
+  {
+   "word": "street",
+   "category": "content_noun",
+   "frequency": 244,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 4675,
+    "qwen": 8592,
+    "gemma": 7432,
+    "olmo": 6406,
+    "smollm2": 7280,
+    "bloom": 40634
+   }
+  },
+  {
+   "word": "strength",
+   "category": "content_noun",
+   "frequency": 137,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 4202,
+    "qwen": 8170,
+    "gemma": 7268,
+    "olmo": 4757,
+    "smollm2": 4299,
+    "bloom": 23560
+   }
+  },
+  {
+   "word": "study",
+   "category": "content_noun",
+   "frequency": 246,
+   "category_share": 0.8252032520325203,
+   "token_ids": {
+    "gpt2": 2050,
+    "qwen": 3920,
+    "gemma": 3320,
+    "olmo": 1263,
+    "smollm2": 1108,
+    "bloom": 12589
+   }
+  },
+  {
+   "word": "subject",
+   "category": "content_noun",
+   "frequency": 161,
+   "category_share": 0.7515527950310559,
+   "token_ids": {
+    "gpt2": 2426,
+    "qwen": 3832,
+    "gemma": 5091,
+    "olmo": 2256,
+    "smollm2": 2138,
+    "bloom": 14827
+   }
+  },
+  {
+   "word": "summer",
+   "category": "content_noun",
+   "frequency": 134,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 3931,
+    "qwen": 7324,
+    "gemma": 6186,
+    "olmo": 5768,
+    "smollm2": 4018,
+    "bloom": 46693
+   }
+  },
+  {
+   "word": "support",
+   "category": "content_noun",
+   "frequency": 180,
+   "category_share": 0.7,
+   "token_ids": {
+    "gpt2": 1104,
+    "qwen": 1824,
+    "gemma": 2676,
+    "olmo": 1329,
+    "smollm2": 1199,
+    "bloom": 7170
+   }
+  },
+  {
+   "word": "surface",
+   "category": "content_noun",
+   "frequency": 200,
+   "category_share": 0.965,
+   "token_ids": {
+    "gpt2": 4417,
+    "qwen": 7329,
+    "gemma": 4955,
+    "olmo": 2553,
+    "smollm2": 2376,
+    "bloom": 13682
+   }
+  },
+  {
+   "word": "system",
+   "category": "content_noun",
+   "frequency": 416,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 1080,
+    "qwen": 1849,
+    "gemma": 1812,
+    "olmo": 985,
+    "smollm2": 817,
+    "bloom": 5431
+   }
+  },
+  {
+   "word": "table",
+   "category": "content_noun",
+   "frequency": 198,
+   "category_share": 0.9949494949494949,
+   "token_ids": {
+    "gpt2": 3084,
+    "qwen": 1965,
+    "gemma": 3037,
+    "olmo": 2829,
+    "smollm2": 3252,
+    "bloom": 6607
+   }
+  },
+  {
+   "word": "tax",
+   "category": "content_noun",
+   "frequency": 201,
+   "category_share": 0.9751243781094527,
+   "token_ids": {
+    "gpt2": 1687,
+    "qwen": 3742,
+    "gemma": 4093,
+    "olmo": 2891,
+    "smollm2": 3024,
+    "bloom": 15851
+   }
+  },
+  {
+   "word": "temperature",
+   "category": "content_noun",
+   "frequency": 135,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 5951,
+    "qwen": 9315,
+    "gemma": 5809,
+    "olmo": 3276,
+    "smollm2": 2779,
+    "bloom": 21689
+   }
+  },
+  {
+   "word": "thing",
+   "category": "content_noun",
+   "frequency": 333,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 1517,
+    "qwen": 3166,
+    "gemma": 3166,
+    "olmo": 2181,
+    "smollm2": 2775,
+    "bloom": 11736
+   }
+  },
+  {
+   "word": "things",
+   "category": "content_noun",
+   "frequency": 368,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 1243,
+    "qwen": 2513,
+    "gemma": 2652,
+    "olmo": 1841,
+    "smollm2": 1495,
+    "bloom": 11217
+   }
+  },
+  {
+   "word": "times",
+   "category": "content_noun",
+   "frequency": 300,
+   "category_share": 0.9866666666666667,
+   "token_ids": {
+    "gpt2": 1661,
+    "qwen": 3039,
+    "gemma": 3023,
+    "olmo": 2069,
+    "smollm2": 1711,
+    "bloom": 11866
+   }
+  },
+  {
+   "word": "top",
+   "category": "content_noun",
+   "frequency": 204,
+   "category_share": 0.6323529411764706,
+   "token_ids": {
+    "gpt2": 1353,
+    "qwen": 1909,
+    "gemma": 2267,
+    "olmo": 1755,
+    "smollm2": 1466,
+    "bloom": 7921
+   }
+  },
+  {
+   "word": "total",
+   "category": "content_noun",
+   "frequency": 211,
+   "category_share": 0.6208530805687204,
+   "token_ids": {
+    "gpt2": 2472,
+    "qwen": 2790,
+    "gemma": 3051,
+    "olmo": 2264,
+    "smollm2": 2719,
+    "bloom": 5041
+   }
+  },
+  {
+   "word": "town",
+   "category": "content_noun",
+   "frequency": 212,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 3240,
+    "qwen": 6290,
+    "gemma": 6133,
+    "olmo": 3874,
+    "smollm2": 3102,
+    "bloom": 18903
+   }
+  },
+  {
+   "word": "training",
+   "category": "content_noun",
+   "frequency": 156,
+   "category_share": 0.5833333333333334,
+   "token_ids": {
+    "gpt2": 3047,
+    "qwen": 4862,
+    "gemma": 4770,
+    "olmo": 3733,
+    "smollm2": 2534,
+    "bloom": 24078
+   }
+  },
+  {
+   "word": "trial",
+   "category": "content_noun",
+   "frequency": 134,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 4473,
+    "qwen": 9091,
+    "gemma": 7856,
+    "olmo": 2332,
+    "smollm2": 5992,
+    "bloom": 34141
+   }
+  },
+  {
+   "word": "trouble",
+   "category": "content_noun",
+   "frequency": 134,
+   "category_share": 0.9701492537313433,
+   "token_ids": {
+    "gpt2": 5876,
+    "qwen": 12264,
+    "gemma": 10779,
+    "olmo": 7596,
+    "smollm2": 7241,
+    "bloom": 36896
+   }
+  },
+  {
+   "word": "type",
+   "category": "content_noun",
+   "frequency": 200,
+   "category_share": 0.99,
+   "token_ids": {
+    "gpt2": 2099,
+    "qwen": 943,
+    "gemma": 1916,
+    "olmo": 1511,
+    "smollm2": 1502,
+    "bloom": 4105
+   }
+  },
+  {
+   "word": "union",
+   "category": "content_noun",
+   "frequency": 182,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 6441,
+    "qwen": 11300,
+    "gemma": 12890,
+    "olmo": 8083,
+    "smollm2": 8964,
+    "bloom": 38312
+   }
+  },
+  {
+   "word": "university",
+   "category": "content_noun",
+   "frequency": 214,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 6403,
+    "qwen": 12103,
+    "gemma": 13435,
+    "olmo": 9835,
+    "smollm2": 5006,
+    "bloom": 62796
+   }
+  },
+  {
+   "word": "values",
+   "category": "content_noun",
+   "frequency": 186,
+   "category_share": 0.9838709677419355,
+   "token_ids": {
+    "gpt2": 3815,
+    "qwen": 2750,
+    "gemma": 4035,
+    "olmo": 2193,
+    "smollm2": 2396,
+    "bloom": 8360
+   }
+  },
+  {
+   "word": "view",
+   "category": "content_noun",
+   "frequency": 186,
+   "category_share": 0.9032258064516129,
+   "token_ids": {
+    "gpt2": 1570,
+    "qwen": 1651,
+    "gemma": 2116,
+    "olmo": 1859,
+    "smollm2": 1737,
+    "bloom": 7173
+   }
+  },
+  {
+   "word": "voice",
+   "category": "content_noun",
+   "frequency": 226,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 3809,
+    "qwen": 7743,
+    "gemma": 7061,
+    "olmo": 4318,
+    "smollm2": 5274,
+    "bloom": 40420
+   }
+  },
+  {
+   "word": "wall",
+   "category": "content_noun",
+   "frequency": 156,
+   "category_share": 0.9871794871794872,
+   "token_ids": {
+    "gpt2": 3355,
+    "qwen": 7002,
+    "gemma": 3587,
+    "olmo": 3402,
+    "smollm2": 4923,
+    "bloom": 29826
+   }
+  },
+  {
+   "word": "war",
+   "category": "content_noun",
+   "frequency": 464,
+   "category_share": 0.9978448275862069,
+   "token_ids": {
+    "gpt2": 1175,
+    "qwen": 4116,
+    "gemma": 2036,
+    "olmo": 2137,
+    "smollm2": 1913,
+    "bloom": 11327
+   }
+  },
+  {
+   "word": "water",
+   "category": "content_noun",
+   "frequency": 445,
+   "category_share": 0.9977528089887641,
+   "token_ids": {
+    "gpt2": 1660,
+    "qwen": 3015,
+    "gemma": 2003,
+    "olmo": 1824,
+    "smollm2": 913,
+    "bloom": 9322
+   }
+  },
+  {
+   "word": "weeks",
+   "category": "content_noun",
+   "frequency": 140,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 2745,
+    "qwen": 5555,
+    "gemma": 5976,
+    "olmo": 3618,
+    "smollm2": 3737,
+    "bloom": 40851
+   }
+  },
+  {
+   "word": "wife",
+   "category": "content_noun",
+   "frequency": 228,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 3656,
+    "qwen": 7403,
+    "gemma": 6152,
+    "olmo": 4475,
+    "smollm2": 6221,
+    "bloom": 32531
+   }
+  },
+  {
+   "word": "woman",
+   "category": "content_noun",
+   "frequency": 224,
+   "category_share": 0.9955357142857143,
+   "token_ids": {
+    "gpt2": 2415,
+    "qwen": 5220,
+    "gemma": 4323,
+    "olmo": 3416,
+    "smollm2": 4166,
+    "bloom": 22790
+   }
+  },
+  {
+   "word": "women",
+   "category": "content_noun",
+   "frequency": 195,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 1466,
+    "qwen": 3198,
+    "gemma": 3576,
+    "olmo": 2255,
+    "smollm2": 1554,
+    "bloom": 14216
+   }
+  },
+  {
+   "word": "word",
+   "category": "content_noun",
+   "frequency": 274,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 1573,
+    "qwen": 3409,
+    "gemma": 2204,
+    "olmo": 3159,
+    "smollm2": 2229,
+    "bloom": 14679
+   }
+  },
+  {
+   "word": "words",
+   "category": "content_noun",
+   "frequency": 274,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 2456,
+    "qwen": 4244,
+    "gemma": 3907,
+    "olmo": 3000,
+    "smollm2": 1924,
+    "bloom": 17848
+   }
+  },
+  {
+   "word": "accept",
+   "category": "content_verb",
+   "frequency": 72,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 2453,
+    "qwen": 4193,
+    "gemma": 6502,
+    "olmo": 2997,
+    "smollm2": 2630,
+    "bloom": 14390
+   }
+  },
+  {
+   "word": "accepted",
+   "category": "content_verb",
+   "frequency": 96,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 6292,
+    "qwen": 11666,
+    "gemma": 10814,
+    "olmo": 7607,
+    "smollm2": 5985,
+    "bloom": 52734
+   }
+  },
+  {
+   "word": "add",
+   "category": "content_verb",
+   "frequency": 88,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 751,
+    "qwen": 912,
+    "gemma": 1843,
+    "olmo": 823,
+    "smollm2": 803,
+    "bloom": 3519
+   }
+  },
+  {
+   "word": "allow",
+   "category": "content_verb",
+   "frequency": 72,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 1249,
+    "qwen": 2138,
+    "gemma": 2765,
+    "olmo": 1581,
+    "smollm2": 1167,
+    "bloom": 10916
+   }
+  },
+  {
+   "word": "allowed",
+   "category": "content_verb",
+   "frequency": 86,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 3142,
+    "qwen": 5420,
+    "gemma": 6977,
+    "olmo": 4136,
+    "smollm2": 3917,
+    "bloom": 25739
+   }
+  },
+  {
+   "word": "answered",
+   "category": "content_verb",
+   "frequency": 67,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 9373,
+    "qwen": 18577,
+    "gemma": 14703,
+    "olmo": 9577,
+    "smollm2": 11739,
+    "bloom": 81595
+   }
+  },
+  {
+   "word": "appear",
+   "category": "content_verb",
+   "frequency": 117,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 1656,
+    "qwen": 4994,
+    "gemma": 4824,
+    "olmo": 3176,
+    "smollm2": 1972,
+    "bloom": 19859
+   }
+  },
+  {
+   "word": "appeared",
+   "category": "content_verb",
+   "frequency": 135,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 4120,
+    "qwen": 9723,
+    "gemma": 9223,
+    "olmo": 5420,
+    "smollm2": 6254,
+    "bloom": 49644
+   }
+  },
+  {
+   "word": "appears",
+   "category": "content_verb",
+   "frequency": 84,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 3568,
+    "qwen": 7952,
+    "gemma": 8149,
+    "olmo": 4620,
+    "smollm2": 4541,
+    "bloom": 27660
+   }
+  },
+  {
+   "word": "applied",
+   "category": "content_verb",
+   "frequency": 106,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 5625,
+    "qwen": 9251,
+    "gemma": 7936,
+    "olmo": 3732,
+    "smollm2": 4035,
+    "bloom": 25392
+   }
+  },
+  {
+   "word": "ask",
+   "category": "content_verb",
+   "frequency": 128,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 1265,
+    "qwen": 2548,
+    "gemma": 5291,
+    "olmo": 1642,
+    "smollm2": 1998,
+    "bloom": 9283
+   }
+  },
+  {
+   "word": "asking",
+   "category": "content_verb",
+   "frequency": 67,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 4737,
+    "qwen": 10161,
+    "gemma": 11275,
+    "olmo": 7004,
+    "smollm2": 5617,
+    "bloom": 45654
+   }
+  },
+  {
+   "word": "assumed",
+   "category": "content_verb",
+   "frequency": 72,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 9672,
+    "qwen": 19110,
+    "gemma": 15815,
+    "olmo": 8025,
+    "smollm2": 9830,
+    "bloom": 62082
+   }
+  },
+  {
+   "word": "beat",
+   "category": "content_verb",
+   "frequency": 68,
+   "category_share": 0.5588235294117647,
+   "token_ids": {
+    "gpt2": 4405,
+    "qwen": 9382,
+    "gemma": 10270,
+    "olmo": 7171,
+    "smollm2": 9713,
+    "bloom": 45642
+   }
+  },
+  {
+   "word": "becomes",
+   "category": "content_verb",
+   "frequency": 104,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 4329,
+    "qwen": 9044,
+    "gemma": 8485,
+    "olmo": 4916,
+    "smollm2": 3207,
+    "bloom": 29426
+   }
+  },
+  {
+   "word": "begin",
+   "category": "content_verb",
+   "frequency": 84,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 2221,
+    "qwen": 3161,
+    "gemma": 3293,
+    "olmo": 3135,
+    "smollm2": 1956,
+    "bloom": 15576
+   }
+  },
+  {
+   "word": "believed",
+   "category": "content_verb",
+   "frequency": 77,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 4762,
+    "qwen": 11585,
+    "gemma": 13277,
+    "olmo": 6566,
+    "smollm2": 4484,
+    "bloom": 60835
+   }
+  },
+  {
+   "word": "born",
+   "category": "content_verb",
+   "frequency": 113,
+   "category_share": 0.9911504424778761,
+   "token_ids": {
+    "gpt2": 4642,
+    "qwen": 9223,
+    "gemma": 7565,
+    "olmo": 5686,
+    "smollm2": 3988,
+    "bloom": 34181
+   }
+  },
+  {
+   "word": "break",
+   "category": "content_verb",
+   "frequency": 88,
+   "category_share": 0.7386363636363636,
+   "token_ids": {
+    "gpt2": 2270,
+    "qwen": 1438,
+    "gemma": 3376,
+    "olmo": 2740,
+    "smollm2": 2373,
+    "bloom": 8336
+   }
+  },
+  {
+   "word": "bring",
+   "category": "content_verb",
+   "frequency": 158,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 2222,
+    "qwen": 4446,
+    "gemma": 4347,
+    "olmo": 3324,
+    "smollm2": 2635,
+    "bloom": 22362
+   }
+  },
+  {
+   "word": "broke",
+   "category": "content_verb",
+   "frequency": 72,
+   "category_share": 0.9305555555555556,
+   "token_ids": {
+    "gpt2": 6265,
+    "qwen": 14422,
+    "gemma": 15203,
+    "olmo": 9377,
+    "smollm2": 10764,
+    "bloom": 86918
+   }
+  },
+  {
+   "word": "brought",
+   "category": "content_verb",
+   "frequency": 253,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 3181,
+    "qwen": 7117,
+    "gemma": 6293,
+    "olmo": 3982,
+    "smollm2": 3621,
+    "bloom": 21437
+   }
+  },
+  {
+   "word": "build",
+   "category": "content_verb",
+   "frequency": 86,
+   "category_share": 0.9767441860465116,
+   "token_ids": {
+    "gpt2": 1382,
+    "qwen": 1936,
+    "gemma": 2500,
+    "olmo": 1973,
+    "smollm2": 1235,
+    "bloom": 9271
+   }
+  },
+  {
+   "word": "call",
+   "category": "content_verb",
+   "frequency": 188,
+   "category_share": 0.7127659574468085,
+   "token_ids": {
+    "gpt2": 869,
+    "qwen": 1618,
+    "gemma": 2409,
+    "olmo": 1067,
+    "smollm2": 946,
+    "bloom": 5065
+   }
+  },
+  {
+   "word": "calls",
+   "category": "content_verb",
+   "frequency": 70,
+   "category_share": 0.6714285714285714,
+   "token_ids": {
+    "gpt2": 3848,
+    "qwen": 6738,
+    "gemma": 9712,
+    "olmo": 5841,
+    "smollm2": 6100,
+    "bloom": 22859
+   }
+  },
+  {
+   "word": "carried",
+   "category": "content_verb",
+   "frequency": 125,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 5281,
+    "qwen": 11691,
+    "gemma": 8405,
+    "olmo": 4824,
+    "smollm2": 4891,
+    "bloom": 35277
+   }
+  },
+  {
+   "word": "carry",
+   "category": "content_verb",
+   "frequency": 88,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 3283,
+    "qwen": 6777,
+    "gemma": 6383,
+    "olmo": 4459,
+    "smollm2": 3631,
+    "bloom": 43708
+   }
+  },
+  {
+   "word": "carrying",
+   "category": "content_verb",
+   "frequency": 71,
+   "category_share": 0.971830985915493,
+   "token_ids": {
+    "gpt2": 6872,
+    "qwen": 15331,
+    "gemma": 14817,
+    "olmo": 8785,
+    "smollm2": 7980,
+    "bloom": 65543
+   }
+  },
+  {
+   "word": "caught",
+   "category": "content_verb",
+   "frequency": 98,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 4978,
+    "qwen": 10568,
+    "gemma": 12606,
+    "olmo": 7270,
+    "smollm2": 8041,
+    "bloom": 54284
+   }
+  },
+  {
+   "word": "check",
+   "category": "content_verb",
+   "frequency": 88,
+   "category_share": 0.5795454545454546,
+   "token_ids": {
+    "gpt2": 2198,
+    "qwen": 1779,
+    "gemma": 2701,
+    "olmo": 2451,
+    "smollm2": 2545,
+    "bloom": 7010
+   }
+  },
+  {
+   "word": "chosen",
+   "category": "content_verb",
+   "frequency": 71,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 7147,
+    "qwen": 11882,
+    "gemma": 12228,
+    "olmo": 6777,
+    "smollm2": 5958,
+    "bloom": 50067
+   }
+  },
+  {
+   "word": "comes",
+   "category": "content_verb",
+   "frequency": 137,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 2058,
+    "qwen": 4041,
+    "gemma": 4549,
+    "olmo": 3249,
+    "smollm2": 2216,
+    "bloom": 21608
+   }
+  },
+  {
+   "word": "concerned",
+   "category": "content_verb",
+   "frequency": 135,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 5213,
+    "qwen": 11658,
+    "gemma": 10695,
+    "olmo": 7514,
+    "smollm2": 6193,
+    "bloom": 36269
+   }
+  },
+  {
+   "word": "consider",
+   "category": "content_verb",
+   "frequency": 127,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 2074,
+    "qwen": 2908,
+    "gemma": 2369,
+    "olmo": 1908,
+    "smollm2": 1771,
+    "bloom": 4930
+   }
+  },
+  {
+   "word": "considered",
+   "category": "content_verb",
+   "frequency": 151,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 3177,
+    "qwen": 6509,
+    "gemma": 5604,
+    "olmo": 2783,
+    "smollm2": 2500,
+    "bloom": 20934
+   }
+  },
+  {
+   "word": "cover",
+   "category": "content_verb",
+   "frequency": 88,
+   "category_share": 0.6022727272727273,
+   "token_ids": {
+    "gpt2": 3002,
+    "qwen": 3421,
+    "gemma": 3098,
+    "olmo": 3835,
+    "smollm2": 3114,
+    "bloom": 16947
+   }
+  },
+  {
+   "word": "covered",
+   "category": "content_verb",
+   "frequency": 104,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 5017,
+    "qwen": 9761,
+    "gemma": 8758,
+    "olmo": 6107,
+    "smollm2": 4993,
+    "bloom": 44234
+   }
+  },
+  {
+   "word": "created",
+   "category": "content_verb",
+   "frequency": 81,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 2727,
+    "qwen": 3465,
+    "gemma": 5483,
+    "olmo": 3562,
+    "smollm2": 2312,
+    "bloom": 14264
+   }
+  },
+  {
+   "word": "described",
+   "category": "content_verb",
+   "frequency": 120,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 3417,
+    "qwen": 7481,
+    "gemma": 6547,
+    "olmo": 2529,
+    "smollm2": 3873,
+    "bloom": 20798
+   }
+  },
+  {
+   "word": "determine",
+   "category": "content_verb",
+   "frequency": 107,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 5004,
+    "qwen": 8253,
+    "gemma": 8363,
+    "olmo": 3653,
+    "smollm2": 3346,
+    "bloom": 28392
+   }
+  },
+  {
+   "word": "determined",
+   "category": "content_verb",
+   "frequency": 119,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 5295,
+    "qwen": 10838,
+    "gemma": 8245,
+    "olmo": 3413,
+    "smollm2": 5250,
+    "bloom": 33558
+   }
+  },
+  {
+   "word": "develop",
+   "category": "content_verb",
+   "frequency": 89,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 1205,
+    "qwen": 2225,
+    "gemma": 2115,
+    "olmo": 1287,
+    "smollm2": 799,
+    "bloom": 6364
+   }
+  },
+  {
+   "word": "developed",
+   "category": "content_verb",
+   "frequency": 170,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 4166,
+    "qwen": 7881,
+    "gemma": 6990,
+    "olmo": 3715,
+    "smollm2": 2452,
+    "bloom": 24740
+   }
+  },
+  {
+   "word": "die",
+   "category": "content_verb",
+   "frequency": 73,
+   "category_share": 0.7808219178082192,
+   "token_ids": {
+    "gpt2": 4656,
+    "qwen": 2746,
+    "gemma": 1303,
+    "olmo": 3150,
+    "smollm2": 5437,
+    "bloom": 6765
+   }
+  },
+  {
+   "word": "died",
+   "category": "content_verb",
+   "frequency": 86,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 3724,
+    "qwen": 8469,
+    "gemma": 7404,
+    "olmo": 4962,
+    "smollm2": 4242,
+    "bloom": 36813
+   }
+  },
+  {
+   "word": "directed",
+   "category": "content_verb",
+   "frequency": 68,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 7924,
+    "qwen": 15540,
+    "gemma": 13858,
+    "olmo": 6828,
+    "smollm2": 9067,
+    "bloom": 61961
+   }
+  },
+  {
+   "word": "discovered",
+   "category": "content_verb",
+   "frequency": 73,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 5071,
+    "qwen": 11105,
+    "gemma": 13437,
+    "olmo": 6888,
+    "smollm2": 3658,
+    "bloom": 54419
+   }
+  },
+  {
+   "word": "doing",
+   "category": "content_verb",
+   "frequency": 163,
+   "category_share": 0.9754601226993865,
+   "token_ids": {
+    "gpt2": 1804,
+    "qwen": 3730,
+    "gemma": 3900,
+    "olmo": 2509,
+    "smollm2": 2567,
+    "bloom": 12491
+   }
+  },
+  {
+   "word": "done",
+   "category": "content_verb",
+   "frequency": 319,
+   "category_share": 0.987460815047022,
+   "token_ids": {
+    "gpt2": 1760,
+    "qwen": 2814,
+    "gemma": 3015,
+    "olmo": 2218,
+    "smollm2": 2294,
+    "bloom": 11541
+   }
+  },
+  {
+   "word": "drawn",
+   "category": "content_verb",
+   "frequency": 70,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 7428,
+    "qwen": 14764,
+    "gemma": 11288,
+    "olmo": 8392,
+    "smollm2": 7141,
+    "bloom": 51282
+   }
+  },
+  {
+   "word": "enter",
+   "category": "content_verb",
+   "frequency": 78,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 3802,
+    "qwen": 3725,
+    "gemma": 3343,
+    "olmo": 4901,
+    "smollm2": 4137,
+    "bloom": 14749
+   }
+  },
+  {
+   "word": "entered",
+   "category": "content_verb",
+   "frequency": 98,
+   "category_share": 0.9897959183673469,
+   "token_ids": {
+    "gpt2": 5982,
+    "qwen": 10636,
+    "gemma": 10783,
+    "olmo": 5966,
+    "smollm2": 7999,
+    "bloom": 49580
+   }
+  },
+  {
+   "word": "established",
+   "category": "content_verb",
+   "frequency": 108,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 4920,
+    "qwen": 9555,
+    "gemma": 8061,
+    "olmo": 4232,
+    "smollm2": 3251,
+    "bloom": 30659
+   }
+  },
+  {
+   "word": "expect",
+   "category": "content_verb",
+   "frequency": 108,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 1607,
+    "qwen": 1720,
+    "gemma": 5246,
+    "olmo": 1902,
+    "smollm2": 1959,
+    "bloom": 8981
+   }
+  },
+  {
+   "word": "explained",
+   "category": "content_verb",
+   "frequency": 80,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 4893,
+    "qwen": 11247,
+    "gemma": 11601,
+    "olmo": 5544,
+    "smollm2": 5192,
+    "bloom": 54545
+   }
+  },
+  {
+   "word": "expressed",
+   "category": "content_verb",
+   "frequency": 75,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 6241,
+    "qwen": 13302,
+    "gemma": 10862,
+    "olmo": 4469,
+    "smollm2": 6803,
+    "bloom": 36563
+   }
+  },
+  {
+   "word": "feed",
+   "category": "content_verb",
+   "frequency": 122,
+   "category_share": 0.5081967213114754,
+   "token_ids": {
+    "gpt2": 3745,
+    "qwen": 5395,
+    "gemma": 5513,
+    "olmo": 3997,
+    "smollm2": 2645,
+    "bloom": 27373
+   }
+  },
+  {
+   "word": "feel",
+   "category": "content_verb",
+   "frequency": 216,
+   "category_share": 0.9305555555555556,
+   "token_ids": {
+    "gpt2": 1254,
+    "qwen": 2666,
+    "gemma": 2375,
+    "olmo": 1928,
+    "smollm2": 1407,
+    "bloom": 16184
+   }
+  },
+  {
+   "word": "felt",
+   "category": "content_verb",
+   "frequency": 357,
+   "category_share": 0.9971988795518207,
+   "token_ids": {
+    "gpt2": 2936,
+    "qwen": 6476,
+    "gemma": 6220,
+    "olmo": 3543,
+    "smollm2": 4592,
+    "bloom": 47697
+   }
+  },
+  {
+   "word": "fighting",
+   "category": "content_verb",
+   "frequency": 72,
+   "category_share": 0.8611111111111112,
+   "token_ids": {
+    "gpt2": 4330,
+    "qwen": 10805,
+    "gemma": 14098,
+    "olmo": 8615,
+    "smollm2": 6755,
+    "bloom": 71135
+   }
+  },
+  {
+   "word": "filled",
+   "category": "content_verb",
+   "frequency": 99,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 5901,
+    "qwen": 10199,
+    "gemma": 10545,
+    "olmo": 6898,
+    "smollm2": 4412,
+    "bloom": 49638
+   }
+  },
+  {
+   "word": "finished",
+   "category": "content_verb",
+   "frequency": 87,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 5201,
+    "qwen": 8060,
+    "gemma": 9351,
+    "olmo": 6699,
+    "smollm2": 7721,
+    "bloom": 45756
+   }
+  },
+  {
+   "word": "fit",
+   "category": "content_verb",
+   "frequency": 75,
+   "category_share": 0.68,
+   "token_ids": {
+    "gpt2": 4197,
+    "qwen": 4946,
+    "gemma": 3806,
+    "olmo": 4944,
+    "smollm2": 3230,
+    "bloom": 11149
+   }
+  },
+  {
+   "word": "fixed",
+   "category": "content_verb",
+   "frequency": 87,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 5969,
+    "qwen": 8356,
+    "gemma": 8115,
+    "olmo": 4229,
+    "smollm2": 6450,
+    "bloom": 24006
+   }
+  },
+  {
+   "word": "follow",
+   "category": "content_verb",
+   "frequency": 97,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 1061,
+    "qwen": 1795,
+    "gemma": 1611,
+    "olmo": 956,
+    "smollm2": 1066,
+    "bloom": 5324
+   }
+  },
+  {
+   "word": "follows",
+   "category": "content_verb",
+   "frequency": 77,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 5679,
+    "qwen": 11017,
+    "gemma": 6397,
+    "olmo": 3637,
+    "smollm2": 5558,
+    "bloom": 22556
+   }
+  },
+  {
+   "word": "forced",
+   "category": "content_verb",
+   "frequency": 81,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 4137,
+    "qwen": 9575,
+    "gemma": 12817,
+    "olmo": 6726,
+    "smollm2": 5657,
+    "bloom": 50367
+   }
+  },
+  {
+   "word": "formed",
+   "category": "content_verb",
+   "frequency": 76,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 7042,
+    "qwen": 14122,
+    "gemma": 10311,
+    "olmo": 4447,
+    "smollm2": 4331,
+    "bloom": 29939
+   }
+  },
+  {
+   "word": "gave",
+   "category": "content_verb",
+   "frequency": 285,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 2921,
+    "qwen": 6551,
+    "gemma": 5645,
+    "olmo": 3534,
+    "smollm2": 4502,
+    "bloom": 29408
+   }
+  },
+  {
+   "word": "getting",
+   "category": "content_verb",
+   "frequency": 164,
+   "category_share": 0.9878048780487805,
+   "token_ids": {
+    "gpt2": 1972,
+    "qwen": 3709,
+    "gemma": 4225,
+    "olmo": 2970,
+    "smollm2": 2967,
+    "bloom": 15980
+   }
+  },
+  {
+   "word": "giving",
+   "category": "content_verb",
+   "frequency": 96,
+   "category_share": 0.9791666666666666,
+   "token_ids": {
+    "gpt2": 3501,
+    "qwen": 7086,
+    "gemma": 7385,
+    "olmo": 4933,
+    "smollm2": 4145,
+    "bloom": 34079
+   }
+  },
+  {
+   "word": "gone",
+   "category": "content_verb",
+   "frequency": 195,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 3750,
+    "qwen": 8048,
+    "gemma": 7751,
+    "olmo": 4783,
+    "smollm2": 7270,
+    "bloom": 39928
+   }
+  },
+  {
+   "word": "happened",
+   "category": "content_verb",
+   "frequency": 149,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 3022,
+    "qwen": 6932,
+    "gemma": 7522,
+    "olmo": 4592,
+    "smollm2": 5024,
+    "bloom": 36643
+   }
+  },
+  {
+   "word": "hear",
+   "category": "content_verb",
+   "frequency": 153,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 3285,
+    "qwen": 6723,
+    "gemma": 4675,
+    "olmo": 4089,
+    "smollm2": 4875,
+    "bloom": 33284
+   }
+  },
+  {
+   "word": "heard",
+   "category": "content_verb",
+   "frequency": 240,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 2982,
+    "qwen": 6617,
+    "gemma": 5884,
+    "olmo": 3735,
+    "smollm2": 3984,
+    "bloom": 33151
+   }
+  },
+  {
+   "word": "hit",
+   "category": "content_verb",
+   "frequency": 114,
+   "category_share": 0.8947368421052632,
+   "token_ids": {
+    "gpt2": 2277,
+    "qwen": 4201,
+    "gemma": 4887,
+    "olmo": 4352,
+    "smollm2": 5380,
+    "bloom": 15777
+   }
+  },
+  {
+   "word": "hold",
+   "category": "content_verb",
+   "frequency": 169,
+   "category_share": 0.8520710059171598,
+   "token_ids": {
+    "gpt2": 1745,
+    "qwen": 3331,
+    "gemma": 3385,
+    "olmo": 2186,
+    "smollm2": 2205,
+    "bloom": 14523
+   }
+  },
+  {
+   "word": "indicate",
+   "category": "content_verb",
+   "frequency": 80,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 7603,
+    "qwen": 13216,
+    "gemma": 12181,
+    "olmo": 5224,
+    "smollm2": 5521,
+    "bloom": 41776
+   }
+  },
+  {
+   "word": "interested",
+   "category": "content_verb",
+   "frequency": 105,
+   "category_share": 0.9619047619047619,
+   "token_ids": {
+    "gpt2": 4609,
+    "qwen": 8014,
+    "gemma": 8202,
+    "olmo": 6110,
+    "smollm2": 4854,
+    "bloom": 42829
+   }
+  },
+  {
+   "word": "kept",
+   "category": "content_verb",
+   "frequency": 186,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 4030,
+    "qwen": 8604,
+    "gemma": 8001,
+    "olmo": 4934,
+    "smollm2": 5454,
+    "bloom": 42726
+   }
+  },
+  {
+   "word": "killed",
+   "category": "content_verb",
+   "frequency": 75,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 2923,
+    "qwen": 7425,
+    "gemma": 9849,
+    "olmo": 5339,
+    "smollm2": 5375,
+    "bloom": 22816
+   }
+  },
+  {
+   "word": "knew",
+   "category": "content_verb",
+   "frequency": 395,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 2993,
+    "qwen": 6876,
+    "gemma": 6608,
+    "olmo": 3260,
+    "smollm2": 5341,
+    "bloom": 40425
+   }
+  },
+  {
+   "word": "knows",
+   "category": "content_verb",
+   "frequency": 99,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 4206,
+    "qwen": 8788,
+    "gemma": 9242,
+    "olmo": 6057,
+    "smollm2": 5443,
+    "bloom": 45406
+   }
+  },
+  {
+   "word": "laid",
+   "category": "content_verb",
+   "frequency": 77,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 8104,
+    "qwen": 17113,
+    "gemma": 13525,
+    "olmo": 10090,
+    "smollm2": 8259,
+    "bloom": 62339
+   }
+  },
+  {
+   "word": "lay",
+   "category": "content_verb",
+   "frequency": 138,
+   "category_share": 0.9347826086956522,
+   "token_ids": {
+    "gpt2": 3830,
+    "qwen": 10962,
+    "gemma": 5568,
+    "olmo": 2242,
+    "smollm2": 2060,
+    "bloom": 8661
+   }
+  },
+  {
+   "word": "learn",
+   "category": "content_verb",
+   "frequency": 84,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 2193,
+    "qwen": 3960,
+    "gemma": 3918,
+    "olmo": 3037,
+    "smollm2": 835,
+    "bloom": 20296
+   }
+  },
+  {
+   "word": "learned",
+   "category": "content_verb",
+   "frequency": 116,
+   "category_share": 0.9655172413793104,
+   "token_ids": {
+    "gpt2": 4499,
+    "qwen": 9498,
+    "gemma": 9710,
+    "olmo": 6311,
+    "smollm2": 3485,
+    "bloom": 50291
+   }
+  },
+  {
+   "word": "leave",
+   "category": "content_verb",
+   "frequency": 205,
+   "category_share": 0.9512195121951219,
+   "token_ids": {
+    "gpt2": 2666,
+    "qwen": 5274,
+    "gemma": 5077,
+    "olmo": 3553,
+    "smollm2": 3934,
+    "bloom": 23045
+   }
+  },
+  {
+   "word": "leaving",
+   "category": "content_verb",
+   "frequency": 88,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 4305,
+    "qwen": 9380,
+    "gemma": 10317,
+    "olmo": 6108,
+    "smollm2": 5170,
+    "bloom": 49188
+   }
+  },
+  {
+   "word": "left",
+   "category": "content_verb",
+   "frequency": 480,
+   "category_share": 0.7041666666666667,
+   "token_ids": {
+    "gpt2": 1364,
+    "qwen": 2115,
+    "gemma": 2731,
+    "olmo": 1669,
+    "smollm2": 2049,
+    "bloom": 9507
+   }
+  },
+  {
+   "word": "let",
+   "category": "content_verb",
+   "frequency": 384,
+   "category_share": 0.9817708333333334,
+   "token_ids": {
+    "gpt2": 1309,
+    "qwen": 1077,
+    "gemma": 2142,
+    "olmo": 1339,
+    "smollm2": 1303,
+    "bloom": 5336
+   }
+  },
+  {
+   "word": "limited",
+   "category": "content_verb",
+   "frequency": 106,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 3614,
+    "qwen": 7199,
+    "gemma": 6929,
+    "olmo": 3710,
+    "smollm2": 3435,
+    "bloom": 30346
+   }
+  },
+  {
+   "word": "live",
+   "category": "content_verb",
+   "frequency": 177,
+   "category_share": 0.8870056497175142,
+   "token_ids": {
+    "gpt2": 2107,
+    "qwen": 3887,
+    "gemma": 3685,
+    "olmo": 3153,
+    "smollm2": 2330,
+    "bloom": 20152
+   }
+  },
+  {
+   "word": "lived",
+   "category": "content_verb",
+   "frequency": 115,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 5615,
+    "qwen": 12163,
+    "gemma": 11012,
+    "olmo": 6940,
+    "smollm2": 4161,
+    "bloom": 65532
+   }
+  },
+  {
+   "word": "living",
+   "category": "content_verb",
+   "frequency": 194,
+   "category_share": 0.8762886597938144,
+   "token_ids": {
+    "gpt2": 2877,
+    "qwen": 5382,
+    "gemma": 5027,
+    "olmo": 3811,
+    "smollm2": 2242,
+    "bloom": 29381
+   }
+  },
+  {
+   "word": "looked",
+   "category": "content_verb",
+   "frequency": 367,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 3114,
+    "qwen": 6966,
+    "gemma": 6281,
+    "olmo": 3261,
+    "smollm2": 5328,
+    "bloom": 37468
+   }
+  },
+  {
+   "word": "looking",
+   "category": "content_verb",
+   "frequency": 173,
+   "category_share": 0.9653179190751445,
+   "token_ids": {
+    "gpt2": 2045,
+    "qwen": 3330,
+    "gemma": 3648,
+    "olmo": 2819,
+    "smollm2": 3012,
+    "bloom": 17301
+   }
+  },
+  {
+   "word": "looks",
+   "category": "content_verb",
+   "frequency": 78,
+   "category_share": 0.8846153846153846,
+   "token_ids": {
+    "gpt2": 3073,
+    "qwen": 5868,
+    "gemma": 4713,
+    "olmo": 4453,
+    "smollm2": 5117,
+    "bloom": 19193
+   }
+  },
+  {
+   "word": "makes",
+   "category": "content_verb",
+   "frequency": 172,
+   "category_share": 0.9767441860465116,
+   "token_ids": {
+    "gpt2": 1838,
+    "qwen": 3643,
+    "gemma": 3833,
+    "olmo": 2789,
+    "smollm2": 2022,
+    "bloom": 16909
+   }
+  },
+  {
+   "word": "marked",
+   "category": "content_verb",
+   "frequency": 85,
+   "category_share": 0.9882352941176471,
+   "token_ids": {
+    "gpt2": 7498,
+    "qwen": 12864,
+    "gemma": 10705,
+    "olmo": 7101,
+    "smollm2": 6319,
+    "bloom": 48040
+   }
+  },
+  {
+   "word": "married",
+   "category": "content_verb",
+   "frequency": 105,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 6405,
+    "qwen": 12224,
+    "gemma": 10376,
+    "olmo": 7028,
+    "smollm2": 7553,
+    "bloom": 59419
+   }
+  },
+  {
+   "word": "mean",
+   "category": "content_verb",
+   "frequency": 199,
+   "category_share": 0.7939698492462312,
+   "token_ids": {
+    "gpt2": 1612,
+    "qwen": 3076,
+    "gemma": 2714,
+    "olmo": 1599,
+    "smollm2": 1441,
+    "bloom": 10118
+   }
+  },
+  {
+   "word": "meant",
+   "category": "content_verb",
+   "frequency": 100,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 4001,
+    "qwen": 8791,
+    "gemma": 10557,
+    "olmo": 5486,
+    "smollm2": 4972,
+    "bloom": 46692
+   }
+  },
+  {
+   "word": "meet",
+   "category": "content_verb",
+   "frequency": 149,
+   "category_share": 0.9530201342281879,
+   "token_ids": {
+    "gpt2": 1826,
+    "qwen": 3367,
+    "gemma": 4664,
+    "olmo": 2525,
+    "smollm2": 2220,
+    "bloom": 11890
+   }
+  },
+  {
+   "word": "mentioned",
+   "category": "content_verb",
+   "frequency": 79,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 4750,
+    "qwen": 9733,
+    "gemma": 8248,
+    "olmo": 5393,
+    "smollm2": 4415,
+    "bloom": 28950
+   }
+  },
+  {
+   "word": "met",
+   "category": "content_verb",
+   "frequency": 129,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 1138,
+    "qwen": 2270,
+    "gemma": 2211,
+    "olmo": 1313,
+    "smollm2": 1278,
+    "bloom": 3298
+   }
+  },
+  {
+   "word": "moved",
+   "category": "content_verb",
+   "frequency": 181,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 3888,
+    "qwen": 7726,
+    "gemma": 8509,
+    "olmo": 4395,
+    "smollm2": 4935,
+    "bloom": 38033
+   }
+  },
+  {
+   "word": "moving",
+   "category": "content_verb",
+   "frequency": 114,
+   "category_share": 0.9122807017543859,
+   "token_ids": {
+    "gpt2": 3867,
+    "qwen": 7218,
+    "gemma": 8096,
+    "olmo": 4886,
+    "smollm2": 4138,
+    "bloom": 34071
+   }
+  },
+  {
+   "word": "observed",
+   "category": "content_verb",
+   "frequency": 74,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 6515,
+    "qwen": 13166,
+    "gemma": 8674,
+    "olmo": 2540,
+    "smollm2": 4537,
+    "bloom": 24568
+   }
+  },
+  {
+   "word": "obtained",
+   "category": "content_verb",
+   "frequency": 115,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 6492,
+    "qwen": 12180,
+    "gemma": 7034,
+    "olmo": 2797,
+    "smollm2": 6238,
+    "bloom": 23003
+   }
+  },
+  {
+   "word": "opened",
+   "category": "content_verb",
+   "frequency": 131,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 4721,
+    "qwen": 8930,
+    "gemma": 9338,
+    "olmo": 5485,
+    "smollm2": 6572,
+    "bloom": 42318
+   }
+  },
+  {
+   "word": "opening",
+   "category": "content_verb",
+   "frequency": 83,
+   "category_share": 0.6746987951807228,
+   "token_ids": {
+    "gpt2": 4756,
+    "qwen": 8568,
+    "gemma": 8816,
+    "olmo": 5909,
+    "smollm2": 6021,
+    "bloom": 38026
+   }
+  },
+  {
+   "word": "pass",
+   "category": "content_verb",
+   "frequency": 89,
+   "category_share": 0.7415730337078652,
+   "token_ids": {
+    "gpt2": 1208,
+    "qwen": 1494,
+    "gemma": 2307,
+    "olmo": 1509,
+    "smollm2": 1301,
+    "bloom": 2397
+   }
+  },
+  {
+   "word": "passed",
+   "category": "content_verb",
+   "frequency": 157,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 3804,
+    "qwen": 5823,
+    "gemma": 7206,
+    "olmo": 4817,
+    "smollm2": 4180,
+    "bloom": 24935
+   }
+  },
+  {
+   "word": "permit",
+   "category": "content_verb",
+   "frequency": 77,
+   "category_share": 0.8571428571428571,
+   "token_ids": {
+    "gpt2": 8749,
+    "qwen": 11549,
+    "gemma": 9966,
+    "olmo": 9659,
+    "smollm2": 10277,
+    "bloom": 12068
+   }
+  },
+  {
+   "word": "picked",
+   "category": "content_verb",
+   "frequency": 78,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 6497,
+    "qwen": 12771,
+    "gemma": 15532,
+    "olmo": 5055,
+    "smollm2": 11973,
+    "bloom": 97278
+   }
+  },
+  {
+   "word": "placed",
+   "category": "content_verb",
+   "frequency": 126,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 4624,
+    "qwen": 9099,
+    "gemma": 7765,
+    "olmo": 4845,
+    "smollm2": 4294,
+    "bloom": 31029
+   }
+  },
+  {
+   "word": "planning",
+   "category": "content_verb",
+   "frequency": 129,
+   "category_share": 0.6511627906976745,
+   "token_ids": {
+    "gpt2": 5410,
+    "qwen": 9115,
+    "gemma": 7945,
+    "olmo": 7219,
+    "smollm2": 3946,
+    "bloom": 43307
+   }
+  },
+  {
+   "word": "play",
+   "category": "content_verb",
+   "frequency": 200,
+   "category_share": 0.55,
+   "token_ids": {
+    "gpt2": 711,
+    "qwen": 1486,
+    "gemma": 1554,
+    "olmo": 1132,
+    "smollm2": 1238,
+    "bloom": 7229
+   }
+  },
+  {
+   "word": "played",
+   "category": "content_verb",
+   "frequency": 104,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 2826,
+    "qwen": 6342,
+    "gemma": 6991,
+    "olmo": 4546,
+    "smollm2": 4944,
+    "bloom": 43947
+   }
+  },
+  {
+   "word": "playing",
+   "category": "content_verb",
+   "frequency": 101,
+   "category_share": 0.8316831683168316,
+   "token_ids": {
+    "gpt2": 2712,
+    "qwen": 5619,
+    "gemma": 6155,
+    "olmo": 4882,
+    "smollm2": 4464,
+    "bloom": 42309
+   }
+  },
+  {
+   "word": "pointed",
+   "category": "content_verb",
+   "frequency": 74,
+   "category_share": 0.972972972972973,
+   "token_ids": {
+    "gpt2": 6235,
+    "qwen": 14283,
+    "gemma": 14900,
+    "olmo": 8042,
+    "smollm2": 9073,
+    "bloom": 59736
+   }
+  },
+  {
+   "word": "prepared",
+   "category": "content_verb",
+   "frequency": 102,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 5597,
+    "qwen": 10030,
+    "gemma": 8598,
+    "olmo": 5480,
+    "smollm2": 4894,
+    "bloom": 36757
+   }
+  },
+  {
+   "word": "presented",
+   "category": "content_verb",
+   "frequency": 82,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 5545,
+    "qwen": 10449,
+    "gemma": 7659,
+    "olmo": 3559,
+    "smollm2": 4529,
+    "bloom": 33296
+   }
+  },
+  {
+   "word": "prevent",
+   "category": "content_verb",
+   "frequency": 83,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 2948,
+    "qwen": 5358,
+    "gemma": 7704,
+    "olmo": 3657,
+    "smollm2": 1746,
+    "bloom": 15513
+   }
+  },
+  {
+   "word": "produce",
+   "category": "content_verb",
+   "frequency": 82,
+   "category_share": 0.8902439024390244,
+   "token_ids": {
+    "gpt2": 4439,
+    "qwen": 8193,
+    "gemma": 7872,
+    "olmo": 4711,
+    "smollm2": 2690,
+    "bloom": 23936
+   }
+  },
+  {
+   "word": "produced",
+   "category": "content_verb",
+   "frequency": 90,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 4635,
+    "qwen": 8947,
+    "gemma": 7784,
+    "olmo": 4197,
+    "smollm2": 3281,
+    "bloom": 29631
+   }
+  },
+  {
+   "word": "proved",
+   "category": "content_verb",
+   "frequency": 71,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 8302,
+    "qwen": 18651,
+    "gemma": 14621,
+    "olmo": 8058,
+    "smollm2": 8271,
+    "bloom": 65898
+   }
+  },
+  {
+   "word": "provided",
+   "category": "content_verb",
+   "frequency": 132,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 2810,
+    "qwen": 3897,
+    "gemma": 4646,
+    "olmo": 2530,
+    "smollm2": 2711,
+    "bloom": 15984
+   }
+  },
+  {
+   "word": "provides",
+   "category": "content_verb",
+   "frequency": 81,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 3769,
+    "qwen": 5707,
+    "gemma": 6572,
+    "olmo": 3400,
+    "smollm2": 2433,
+    "bloom": 26146
+   }
+  },
+  {
+   "word": "published",
+   "category": "content_verb",
+   "frequency": 89,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 3199,
+    "qwen": 4652,
+    "gemma": 7018,
+    "olmo": 3863,
+    "smollm2": 2587,
+    "bloom": 17773
+   }
+  },
+  {
+   "word": "pulled",
+   "category": "content_verb",
+   "frequency": 73,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 5954,
+    "qwen": 13238,
+    "gemma": 16487,
+    "olmo": 7320,
+    "smollm2": 13258,
+    "bloom": 102239
+   }
+  },
+  {
+   "word": "ran",
+   "category": "content_verb",
+   "frequency": 134,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 4966,
+    "qwen": 10613,
+    "gemma": 8876,
+    "olmo": 6337,
+    "smollm2": 7674,
+    "bloom": 30767
+   }
+  },
+  {
+   "word": "reach",
+   "category": "content_verb",
+   "frequency": 105,
+   "category_share": 0.8666666666666667,
+   "token_ids": {
+    "gpt2": 3151,
+    "qwen": 5545,
+    "gemma": 6378,
+    "olmo": 3986,
+    "smollm2": 3470,
+    "bloom": 23159
+   }
+  },
+  {
+   "word": "read",
+   "category": "content_verb",
+   "frequency": 172,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 1100,
+    "qwen": 1349,
+    "gemma": 1682,
+    "olmo": 1239,
+    "smollm2": 1012,
+    "bloom": 6223
+   }
+  },
+  {
+   "word": "reading",
+   "category": "content_verb",
+   "frequency": 140,
+   "category_share": 0.6142857142857143,
+   "token_ids": {
+    "gpt2": 3555,
+    "qwen": 5290,
+    "gemma": 5438,
+    "olmo": 4361,
+    "smollm2": 2539,
+    "bloom": 26669
+   }
+  },
+  {
+   "word": "realize",
+   "category": "content_verb",
+   "frequency": 69,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 6537,
+    "qwen": 13083,
+    "gemma": 15329,
+    "olmo": 8968,
+    "smollm2": 7319,
+    "bloom": 69173
+   }
+  },
+  {
+   "word": "realized",
+   "category": "content_verb",
+   "frequency": 69,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 6939,
+    "qwen": 15043,
+    "gemma": 16729,
+    "olmo": 8156,
+    "smollm2": 6638,
+    "bloom": 83767
+   }
+  },
+  {
+   "word": "recognized",
+   "category": "content_verb",
+   "frequency": 80,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 8018,
+    "qwen": 14975,
+    "gemma": 14712,
+    "olmo": 7478,
+    "smollm2": 5954,
+    "bloom": 59334
+   }
+  },
+  {
+   "word": "reduced",
+   "category": "content_verb",
+   "frequency": 79,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 5322,
+    "qwen": 11046,
+    "gemma": 9673,
+    "olmo": 3777,
+    "smollm2": 3954,
+    "bloom": 33245
+   }
+  },
+  {
+   "word": "related",
+   "category": "content_verb",
+   "frequency": 102,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 3519,
+    "qwen": 5435,
+    "gemma": 5678,
+    "olmo": 2905,
+    "smollm2": 2484,
+    "bloom": 17251
+   }
+  },
+  {
+   "word": "remain",
+   "category": "content_verb",
+   "frequency": 93,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 3520,
+    "qwen": 7146,
+    "gemma": 5822,
+    "olmo": 3464,
+    "smollm2": 2612,
+    "bloom": 17398
+   }
+  },
+  {
+   "word": "remained",
+   "category": "content_verb",
+   "frequency": 106,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 6150,
+    "qwen": 14616,
+    "gemma": 13484,
+    "olmo": 6376,
+    "smollm2": 5502,
+    "bloom": 60914
+   }
+  },
+  {
+   "word": "remember",
+   "category": "content_verb",
+   "frequency": 138,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 3505,
+    "qwen": 6099,
+    "gemma": 5434,
+    "olmo": 4456,
+    "smollm2": 2915,
+    "bloom": 28446
+   }
+  },
+  {
+   "word": "remembered",
+   "category": "content_verb",
+   "frequency": 83,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 12086,
+    "qwen": 26471,
+    "gemma": 22040,
+    "olmo": 12659,
+    "smollm2": 13380,
+    "bloom": 130731
+   }
+  },
+  {
+   "word": "removed",
+   "category": "content_verb",
+   "frequency": 75,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 4615,
+    "qwen": 6963,
+    "gemma": 8701,
+    "olmo": 5176,
+    "smollm2": 5178,
+    "bloom": 30028
+   }
+  },
+  {
+   "word": "require",
+   "category": "content_verb",
+   "frequency": 86,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 2421,
+    "qwen": 1373,
+    "gemma": 2817,
+    "olmo": 2430,
+    "smollm2": 1984,
+    "bloom": 12865
+   }
+  },
+  {
+   "word": "required",
+   "category": "content_verb",
+   "frequency": 182,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 2672,
+    "qwen": 2567,
+    "gemma": 3690,
+    "olmo": 2424,
+    "smollm2": 2309,
+    "bloom": 13869
+   }
+  },
+  {
+   "word": "returned",
+   "category": "content_verb",
+   "frequency": 115,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 4504,
+    "qwen": 5927,
+    "gemma": 8496,
+    "olmo": 4895,
+    "smollm2": 5598,
+    "bloom": 25224
+   }
+  },
+  {
+   "word": "running",
+   "category": "content_verb",
+   "frequency": 123,
+   "category_share": 0.975609756097561,
+   "token_ids": {
+    "gpt2": 2491,
+    "qwen": 4303,
+    "gemma": 5327,
+    "olmo": 3515,
+    "smollm2": 4108,
+    "bloom": 16118
+   }
+  },
+  {
+   "word": "sat",
+   "category": "content_verb",
+   "frequency": 150,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 3332,
+    "qwen": 7578,
+    "gemma": 3173,
+    "olmo": 2206,
+    "smollm2": 2643,
+    "bloom": 13770
+   }
+  },
+  {
+   "word": "saw",
+   "category": "content_verb",
+   "frequency": 352,
+   "category_share": 0.9857954545454546,
+   "token_ids": {
+    "gpt2": 2497,
+    "qwen": 5485,
+    "gemma": 4818,
+    "olmo": 3047,
+    "smollm2": 3680,
+    "bloom": 25338
+   }
+  },
+  {
+   "word": "seeing",
+   "category": "content_verb",
+   "frequency": 86,
+   "category_share": 0.9883720930232558,
+   "token_ids": {
+    "gpt2": 4379,
+    "qwen": 9120,
+    "gemma": 9601,
+    "olmo": 6523,
+    "smollm2": 6268,
+    "bloom": 51568
+   }
+  },
+  {
+   "word": "seem",
+   "category": "content_verb",
+   "frequency": 229,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 1283,
+    "qwen": 2803,
+    "gemma": 3307,
+    "olmo": 1646,
+    "smollm2": 2395,
+    "bloom": 18425
+   }
+  },
+  {
+   "word": "seemed",
+   "category": "content_verb",
+   "frequency": 333,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 3947,
+    "qwen": 9324,
+    "gemma": 9238,
+    "olmo": 4455,
+    "smollm2": 6745,
+    "bloom": 56912
+   }
+  },
+  {
+   "word": "seems",
+   "category": "content_verb",
+   "frequency": 259,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 2331,
+    "qwen": 4977,
+    "gemma": 4930,
+    "olmo": 3133,
+    "smollm2": 3419,
+    "bloom": 15726
+   }
+  },
+  {
+   "word": "seen",
+   "category": "content_verb",
+   "frequency": 279,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 1775,
+    "qwen": 3884,
+    "gemma": 3624,
+    "olmo": 2326,
+    "smollm2": 2269,
+    "bloom": 15397
+   }
+  },
+  {
+   "word": "selected",
+   "category": "content_verb",
+   "frequency": 74,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 6163,
+    "qwen": 4091,
+    "gemma": 6410,
+    "olmo": 4236,
+    "smollm2": 5534,
+    "bloom": 18669
+   }
+  },
+  {
+   "word": "send",
+   "category": "content_verb",
+   "frequency": 74,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 3758,
+    "qwen": 3624,
+    "gemma": 5527,
+    "olmo": 5007,
+    "smollm2": 5091,
+    "bloom": 6440
+   }
+  },
+  {
+   "word": "sent",
+   "category": "content_verb",
+   "frequency": 145,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 1908,
+    "qwen": 3208,
+    "gemma": 3841,
+    "olmo": 2197,
+    "smollm2": 2362,
+    "bloom": 3447
+   }
+  },
+  {
+   "word": "serve",
+   "category": "content_verb",
+   "frequency": 107,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 4691,
+    "qwen": 8683,
+    "gemma": 8106,
+    "olmo": 5752,
+    "smollm2": 3809,
+    "bloom": 14248
+   }
+  },
+  {
+   "word": "served",
+   "category": "content_verb",
+   "frequency": 119,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 4983,
+    "qwen": 10223,
+    "gemma": 9180,
+    "olmo": 5608,
+    "smollm2": 5019,
+    "bloom": 48495
+   }
+  },
+  {
+   "word": "settled",
+   "category": "content_verb",
+   "frequency": 69,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 10282,
+    "qwen": 22378,
+    "gemma": 20515,
+    "olmo": 11371,
+    "smollm2": 9700,
+    "bloom": 119817
+   }
+  },
+  {
+   "word": "show",
+   "category": "content_verb",
+   "frequency": 288,
+   "category_share": 0.7013888888888888,
+   "token_ids": {
+    "gpt2": 905,
+    "qwen": 1473,
+    "gemma": 1500,
+    "olmo": 921,
+    "smollm2": 1138,
+    "bloom": 6460
+   }
+  },
+  {
+   "word": "shown",
+   "category": "content_verb",
+   "frequency": 166,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 3402,
+    "qwen": 6839,
+    "gemma": 4699,
+    "olmo": 2011,
+    "smollm2": 3057,
+    "bloom": 14998
+   }
+  },
+  {
+   "word": "shows",
+   "category": "content_verb",
+   "frequency": 94,
+   "category_share": 0.776595744680851,
+   "token_ids": {
+    "gpt2": 2523,
+    "qwen": 4933,
+    "gemma": 4918,
+    "olmo": 2722,
+    "smollm2": 2744,
+    "bloom": 17082
+   }
+  },
+  {
+   "word": "sitting",
+   "category": "content_verb",
+   "frequency": 96,
+   "category_share": 0.9583333333333334,
+   "token_ids": {
+    "gpt2": 5586,
+    "qwen": 11699,
+    "gemma": 10191,
+    "olmo": 7063,
+    "smollm2": 8001,
+    "bloom": 68165
+   }
+  },
+  {
+   "word": "speak",
+   "category": "content_verb",
+   "frequency": 110,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 2740,
+    "qwen": 6468,
+    "gemma": 7289,
+    "olmo": 3984,
+    "smollm2": 3287,
+    "bloom": 32741
+   }
+  },
+  {
+   "word": "spent",
+   "category": "content_verb",
+   "frequency": 104,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 3377,
+    "qwen": 7391,
+    "gemma": 9040,
+    "olmo": 5262,
+    "smollm2": 4957,
+    "bloom": 55217
+   }
+  },
+  {
+   "word": "spoke",
+   "category": "content_verb",
+   "frequency": 87,
+   "category_share": 0.9885057471264368,
+   "token_ids": {
+    "gpt2": 5158,
+    "qwen": 12290,
+    "gemma": 13704,
+    "olmo": 7560,
+    "smollm2": 9772,
+    "bloom": 89175
+   }
+  },
+  {
+   "word": "spread",
+   "category": "content_verb",
+   "frequency": 83,
+   "category_share": 0.7951807228915663,
+   "token_ids": {
+    "gpt2": 4104,
+    "qwen": 8865,
+    "gemma": 8151,
+    "olmo": 5195,
+    "smollm2": 2824,
+    "bloom": 36306
+   }
+  },
+  {
+   "word": "stand",
+   "category": "content_verb",
+   "frequency": 148,
+   "category_share": 0.7364864864864865,
+   "token_ids": {
+    "gpt2": 1302,
+    "qwen": 2498,
+    "gemma": 2249,
+    "olmo": 1462,
+    "smollm2": 1481,
+    "bloom": 8947
+   }
+  },
+  {
+   "word": "standing",
+   "category": "content_verb",
+   "frequency": 101,
+   "category_share": 0.9504950495049505,
+   "token_ids": {
+    "gpt2": 5055,
+    "qwen": 11259,
+    "gemma": 9980,
+    "olmo": 6306,
+    "smollm2": 6479,
+    "bloom": 60929
+   }
+  },
+  {
+   "word": "stands",
+   "category": "content_verb",
+   "frequency": 68,
+   "category_share": 0.7205882352941176,
+   "token_ids": {
+    "gpt2": 6296,
+    "qwen": 13352,
+    "gemma": 12353,
+    "olmo": 9572,
+    "smollm2": 6443,
+    "bloom": 63854
+   }
+  },
+  {
+   "word": "start",
+   "category": "content_verb",
+   "frequency": 154,
+   "category_share": 0.6688311688311688,
+   "token_ids": {
+    "gpt2": 923,
+    "qwen": 1191,
+    "gemma": 2238,
+    "olmo": 1265,
+    "smollm2": 1120,
+    "bloom": 5616
+   }
+  },
+  {
+   "word": "started",
+   "category": "content_verb",
+   "frequency": 194,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 2067,
+    "qwen": 3855,
+    "gemma": 4604,
+    "olmo": 3053,
+    "smollm2": 2841,
+    "bloom": 22726
+   }
+  },
+  {
+   "word": "starting",
+   "category": "content_verb",
+   "frequency": 68,
+   "category_share": 0.9852941176470589,
+   "token_ids": {
+    "gpt2": 3599,
+    "qwen": 5916,
+    "gemma": 8035,
+    "olmo": 4983,
+    "smollm2": 4335,
+    "bloom": 29670
+   }
+  },
+  {
+   "word": "stated",
+   "category": "content_verb",
+   "frequency": 85,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 5081,
+    "qwen": 10982,
+    "gemma": 8912,
+    "olmo": 4767,
+    "smollm2": 6549,
+    "bloom": 39972
+   }
+  },
+  {
+   "word": "stay",
+   "category": "content_verb",
+   "frequency": 113,
+   "category_share": 0.8761061946902655,
+   "token_ids": {
+    "gpt2": 2652,
+    "qwen": 4717,
+    "gemma": 4692,
+    "olmo": 3297,
+    "smollm2": 2951,
+    "bloom": 27865
+   }
+  },
+  {
+   "word": "stayed",
+   "category": "content_verb",
+   "frequency": 75,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 9658,
+    "qwen": 19613,
+    "gemma": 21352,
+    "olmo": 11791,
+    "smollm2": 14692,
+    "bloom": 153130
+   }
+  },
+  {
+   "word": "stood",
+   "category": "content_verb",
+   "frequency": 212,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 6204,
+    "qwen": 14638,
+    "gemma": 12671,
+    "olmo": 6225,
+    "smollm2": 9318,
+    "bloom": 81775
+   }
+  },
+  {
+   "word": "stop",
+   "category": "content_verb",
+   "frequency": 120,
+   "category_share": 0.7833333333333333,
+   "token_ids": {
+    "gpt2": 2245,
+    "qwen": 2936,
+    "gemma": 4673,
+    "olmo": 3523,
+    "smollm2": 2853,
+    "bloom": 14005
+   }
+  },
+  {
+   "word": "stopped",
+   "category": "content_verb",
+   "frequency": 129,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 5025,
+    "qwen": 10497,
+    "gemma": 11892,
+    "olmo": 6331,
+    "smollm2": 8976,
+    "bloom": 59963
+   }
+  },
+  {
+   "word": "studied",
+   "category": "content_verb",
+   "frequency": 79,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 9713,
+    "qwen": 19476,
+    "gemma": 14325,
+    "olmo": 5421,
+    "smollm2": 6030,
+    "bloom": 53052
+   }
+  },
+  {
+   "word": "suggested",
+   "category": "content_verb",
+   "frequency": 105,
+   "category_share": 0.9904761904761905,
+   "token_ids": {
+    "gpt2": 5220,
+    "qwen": 11827,
+    "gemma": 11480,
+    "olmo": 5125,
+    "smollm2": 5613,
+    "bloom": 40340
+   }
+  },
+  {
+   "word": "suppose",
+   "category": "content_verb",
+   "frequency": 97,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 11691,
+    "qwen": 22477,
+    "gemma": 17402,
+    "olmo": 9428,
+    "smollm2": 15699,
+    "bloom": 40091
+   }
+  },
+  {
+   "word": "takes",
+   "category": "content_verb",
+   "frequency": 86,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 2753,
+    "qwen": 4990,
+    "gemma": 5548,
+    "olmo": 3936,
+    "smollm2": 2933,
+    "bloom": 18456
+   }
+  },
+  {
+   "word": "taking",
+   "category": "content_verb",
+   "frequency": 175,
+   "category_share": 0.9714285714285714,
+   "token_ids": {
+    "gpt2": 2263,
+    "qwen": 4633,
+    "gemma": 4998,
+    "olmo": 3192,
+    "smollm2": 2498,
+    "bloom": 20956
+   }
+  },
+  {
+   "word": "talk",
+   "category": "content_verb",
+   "frequency": 154,
+   "category_share": 0.7402597402597403,
+   "token_ids": {
+    "gpt2": 1561,
+    "qwen": 3061,
+    "gemma": 5063,
+    "olmo": 2312,
+    "smollm2": 3015,
+    "bloom": 11978
+   }
+  },
+  {
+   "word": "talking",
+   "category": "content_verb",
+   "frequency": 100,
+   "category_share": 0.99,
+   "token_ids": {
+    "gpt2": 3375,
+    "qwen": 7404,
+    "gemma": 8161,
+    "olmo": 5015,
+    "smollm2": 5348,
+    "bloom": 35903
+   }
+  },
+  {
+   "word": "tell",
+   "category": "content_verb",
+   "frequency": 268,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 1560,
+    "qwen": 3291,
+    "gemma": 3337,
+    "olmo": 2028,
+    "smollm2": 2505,
+    "bloom": 13485
+   }
+  },
+  {
+   "word": "thinking",
+   "category": "content_verb",
+   "frequency": 145,
+   "category_share": 0.7241379310344828,
+   "token_ids": {
+    "gpt2": 3612,
+    "qwen": 7274,
+    "gemma": 7166,
+    "olmo": 4680,
+    "smollm2": 3039,
+    "bloom": 33352
+   }
+  },
+  {
+   "word": "thought",
+   "category": "content_verb",
+   "frequency": 517,
+   "category_share": 0.8007736943907157,
+   "token_ids": {
+    "gpt2": 1807,
+    "qwen": 3381,
+    "gemma": 3421,
+    "olmo": 1869,
+    "smollm2": 2275,
+    "bloom": 15776
+   }
+  },
+  {
+   "word": "treated",
+   "category": "content_verb",
+   "frequency": 75,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 5716,
+    "qwen": 11758,
+    "gemma": 11017,
+    "olmo": 4127,
+    "smollm2": 4838,
+    "bloom": 42566
+   }
+  },
+  {
+   "word": "tried",
+   "category": "content_verb",
+   "frequency": 170,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 3088,
+    "qwen": 6679,
+    "gemma": 6423,
+    "olmo": 3597,
+    "smollm2": 5655,
+    "bloom": 13716
+   }
+  },
+  {
+   "word": "try",
+   "category": "content_verb",
+   "frequency": 140,
+   "category_share": 0.9785714285714285,
+   "token_ids": {
+    "gpt2": 1949,
+    "qwen": 1430,
+    "gemma": 3418,
+    "olmo": 1611,
+    "smollm2": 1576,
+    "bloom": 8265
+   }
+  },
+  {
+   "word": "turn",
+   "category": "content_verb",
+   "frequency": 233,
+   "category_share": 0.6223175965665236,
+   "token_ids": {
+    "gpt2": 1210,
+    "qwen": 2484,
+    "gemma": 2894,
+    "olmo": 1614,
+    "smollm2": 1607,
+    "bloom": 9643
+   }
+  },
+  {
+   "word": "turned",
+   "category": "content_verb",
+   "frequency": 320,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 2900,
+    "qwen": 6519,
+    "gemma": 6787,
+    "olmo": 3531,
+    "smollm2": 4642,
+    "bloom": 38796
+   }
+  },
+  {
+   "word": "turning",
+   "category": "content_verb",
+   "frequency": 75,
+   "category_share": 0.9333333333333333,
+   "token_ids": {
+    "gpt2": 6225,
+    "qwen": 13054,
+    "gemma": 14030,
+    "olmo": 8577,
+    "smollm2": 6939,
+    "bloom": 73144
+   }
+  },
+  {
+   "word": "understand",
+   "category": "content_verb",
+   "frequency": 137,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 1833,
+    "qwen": 3535,
+    "gemma": 3508,
+    "olmo": 2096,
+    "smollm2": 1044,
+    "bloom": 15756
+   }
+  },
+  {
+   "word": "united",
+   "category": "content_verb",
+   "frequency": 482,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 16503,
+    "qwen": 28192,
+    "gemma": 23125,
+    "olmo": 25536,
+    "smollm2": 12787,
+    "bloom": 89619
+   }
+  },
+  {
+   "word": "wait",
+   "category": "content_verb",
+   "frequency": 89,
+   "category_share": 0.9213483146067416,
+   "token_ids": {
+    "gpt2": 4043,
+    "qwen": 3783,
+    "gemma": 4307,
+    "olmo": 3343,
+    "smollm2": 5847,
+    "bloom": 18688
+   }
+  },
+  {
+   "word": "waited",
+   "category": "content_verb",
+   "frequency": 70,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 13488,
+    "qwen": 29215,
+    "gemma": 29198,
+    "olmo": 13308,
+    "smollm2": 25693,
+    "bloom": 188365
+   }
+  },
+  {
+   "word": "waiting",
+   "category": "content_verb",
+   "frequency": 110,
+   "category_share": 0.9727272727272728,
+   "token_ids": {
+    "gpt2": 4953,
+    "qwen": 8580,
+    "gemma": 9316,
+    "olmo": 6179,
+    "smollm2": 7003,
+    "bloom": 46823
+   }
+  },
+  {
+   "word": "walk",
+   "category": "content_verb",
+   "frequency": 100,
+   "category_share": 0.66,
+   "token_ids": {
+    "gpt2": 2513,
+    "qwen": 4227,
+    "gemma": 5376,
+    "olmo": 2940,
+    "smollm2": 4549,
+    "bloom": 29497
+   }
+  },
+  {
+   "word": "walked",
+   "category": "content_verb",
+   "frequency": 159,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 6807,
+    "qwen": 14858,
+    "gemma": 14954,
+    "olmo": 7428,
+    "smollm2": 13197,
+    "bloom": 123085
+   }
+  },
+  {
+   "word": "watch",
+   "category": "content_verb",
+   "frequency": 81,
+   "category_share": 0.654320987654321,
+   "token_ids": {
+    "gpt2": 2342,
+    "qwen": 3736,
+    "gemma": 4234,
+    "olmo": 3698,
+    "smollm2": 4126,
+    "bloom": 24985
+   }
+  },
+  {
+   "word": "watched",
+   "category": "content_verb",
+   "frequency": 81,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 7342,
+    "qwen": 15384,
+    "gemma": 16788,
+    "olmo": 9047,
+    "smollm2": 12635,
+    "bloom": 135986
+   }
+  },
+  {
+   "word": "watching",
+   "category": "content_verb",
+   "frequency": 76,
+   "category_share": 0.9736842105263158,
+   "token_ids": {
+    "gpt2": 4964,
+    "qwen": 10099,
+    "gemma": 11041,
+    "olmo": 7487,
+    "smollm2": 7956,
+    "bloom": 82469
+   }
+  },
+  {
+   "word": "wish",
+   "category": "content_verb",
+   "frequency": 110,
+   "category_share": 0.7909090909090909,
+   "token_ids": {
+    "gpt2": 4601,
+    "qwen": 6426,
+    "gemma": 6199,
+    "olmo": 5730,
+    "smollm2": 6796,
+    "bloom": 26338
+   }
+  },
+  {
+   "word": "won",
+   "category": "content_verb",
+   "frequency": 68,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 1839,
+    "qwen": 2765,
+    "gemma": 2792,
+    "olmo": 1912,
+    "smollm2": 3763,
+    "bloom": 15974
+   }
+  },
+  {
+   "word": "worked",
+   "category": "content_verb",
+   "frequency": 128,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 3111,
+    "qwen": 6439,
+    "gemma": 6800,
+    "olmo": 4307,
+    "smollm2": 4147,
+    "bloom": 31045
+   }
+  },
+  {
+   "word": "write",
+   "category": "content_verb",
+   "frequency": 106,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 3551,
+    "qwen": 3270,
+    "gemma": 5598,
+    "olmo": 3630,
+    "smollm2": 2965,
+    "bloom": 11602
+   }
+  },
+  {
+   "word": "writing",
+   "category": "content_verb",
+   "frequency": 117,
+   "category_share": 0.6581196581196581,
+   "token_ids": {
+    "gpt2": 3597,
+    "qwen": 4378,
+    "gemma": 6706,
+    "olmo": 4028,
+    "smollm2": 2385,
+    "bloom": 21624
+   }
+  },
+  {
+   "word": "written",
+   "category": "content_verb",
+   "frequency": 154,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 3194,
+    "qwen": 5326,
+    "gemma": 5952,
+    "olmo": 3542,
+    "smollm2": 2855,
+    "bloom": 21215
+   }
+  },
+  {
+   "word": "wrote",
+   "category": "content_verb",
+   "frequency": 181,
+   "category_share": 1.0,
+   "token_ids": {
+    "gpt2": 2630,
+    "qwen": 6139,
+    "gemma": 6559,
+    "olmo": 4159,
+    "smollm2": 4150,
+    "bloom": 39898
+   }
+  }
+ ]
+}
