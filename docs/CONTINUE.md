@@ -16,7 +16,8 @@ the object of study.
   (`docs/PROTOCOL.md`, `docs/confirmatory.py`). Brown: C1 28/36 and C2 30/36 partly
   supported, C3 supported (weak); with word sampling 21 and 18 of 36 cells resolved, so C2 sits at its threshold. E1/E2 are exploratory. Details: `docs/AUDIT.md`, section 13.
 - **Results.** Main matrix, ablation, sensitivity (now with 2-D over five seeds),
-  robustness and resampling on PTB; main, sensitivity and resampling on Brown.
+  robustness and resampling on both samples (on Brown, ablation and robustness
+  were added after the confirmatory analysis and are exploratory).
   Computed on the workstation (i9-13900K, Linux). CI reproduces all of them,
   including the confirmatory sample (`.github/workflows/experiment.yml`).
 - **Paper** (`docs/DOCS.tex`, `docs/DOCS.pdf`). Reframed: abstract, contributions,
@@ -31,6 +32,7 @@ the object of study.
 | Item | Why it is open | How to close it |
 |---|---|---|
 | DualShock 4 over USB and Bluetooth with a physical controller (GP-1 to GP-13) | needs the controller in hand; the simulated controller passes 16/16 | `docs/TEST_PLAN.md`, section 6 |
+| Pillow 13.0.0, CVE-2026-137940 | no fixed release yet; ENSy does not use `ImageMath` (AUDIT, Dependencies) | bump Pillow when a fix is released |
 | Review of the reframed paper | done (rounds 5 and 6, `docs/review/ROUND5_REFRAMED.md`, `docs/review/ROUND6_CONSENSUS.md`) | -- |
 
 ## Security notes

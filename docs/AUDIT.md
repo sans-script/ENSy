@@ -472,7 +472,15 @@ without. Workstation (WSL): 21 to 32 FPS at N = 432 in a slow session
 **Dependencies.** Security bump (Pillow, nltk, transformers, huggingface_hub,
 tokenizers, torch, pytest family, requests explicit, accelerate removed, vite,
 npm audit fix) validated by CI with identical numbers. The Dependabot alerts
-of `production` close when `dev` is merged.
+of `production` close when `dev` is merged. On 24 December 2026 `pip-audit` on
+`requirements-ci.lock` found advisories in starlette 0.45.3 (through fastapi
+0.115.8) and setuptools 78.1.0; fastapi went to 0.168.4 (starlette 1.11.2) and
+setuptools to 84.2.1, and the API tests pass. One advisory stays open: Pillow
+13.0.0, CVE-2026-137940 (GHSA-rr9w-vmjp-9cg9, an integer overflow in
+`ImageMath` division on crafted mode-I images), for which no fixed release
+exists yet. ENSy does not call `ImageMath` and opens no image supplied by a user;
+Pillow is used only by matplotlib to write the figures. `npm audit` reports no
+vulnerabilities.
 
 **Review.** A new round of three independent reviewers on this version, and what
 was changed in answer, is recorded in
