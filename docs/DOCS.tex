@@ -821,7 +821,11 @@ and the robustness analysis on an AMD EPYC 7763. The largest difference
 in any number was \(3.7 \times 10^{-9}\) (main matrix and ablation; its
 source was not traced), and the 36 three-dimensional layouts of the main
 matrix and the ablation, the only ones saved, were identical bit for
-bit.
+bit. The run of 24 December 2026, after the confirmatory sample was
+added, reproduced every committed number again to \(10^{-5}\) and the 66
+saved layouts (now including the 30 of the confirmatory main matrix) bit
+for bit, on an Intel Xeon Platinum 8573C, an AMD EPYC 9V74 and an Intel
+Xeon 6975P-C, and rebuilt both samples with their hashes.
 
 \subsection{Validation of the implementation}\label{sec:validation-implementation}
 
@@ -1374,6 +1378,31 @@ in GPT-2). Isomap has low trustworthiness and high continuity, which
 \(B_{TC}\) reports as clearly intrusive (\(+0.083\) to \(+0.129\)).
 Since the configurations also differ in initialisation, these are
 comparisons of configurations, not of algorithms in general \cite{r39}.
+
+\textbf{The end of the curves.} Every curve in
+Fig.~\ref{fig:curves-rnx-bnx} falls towards zero as \(K\) approaches
+\(N - 2 = 430\), the largest size computed; at \(K = N - 1\) every other word
+is a neighbour, \(Q_{NX} = 1\) by construction and \(R_{NX}\) is undefined,
+so that size is excluded. The fall is computed, not a convention or a
+numerical artefact. \(R_{NX}\) removes the chance agreement \(K/(N-1)\) and
+divides by what remains, so near the end of the range it measures whether
+the few words left \emph{outside} each neighbourhood, a word's farthest
+words, are the same in both spaces; at \(K = N - 2\) exactly,
+\(R_{NX} = 1 - (N-1)m/(N(N-2))\), with \(m\) the number of words whose
+single farthest word differs between the spaces (tested in
+\texttt{tests/test\_coranking.py}). Over 30 random 3-D layouts of a random
+sample of the same size, \(R_{NX}\) has mean zero and SD 0.002 to 0.003 at
+every \(K\), the last included, so the small denominator does not inflate
+the chance spread (\texttt{scripts/r\_nx\_tail.py}). What changes is the
+property measured: at large \(K\) the measure concerns the agreement of the
+most distant pairs, decided by a few words per point, not neighbourhoods.
+PCA rises briefly near the end in Qwen (0.385 at \(K = 416\)) and SmolLM2
+(0.670 at \(K = 415\)), which is consistent with a linear map keeping the
+extremes of its leading axes; this was not examined further. The
+convergence of the configurations at the end of the range is therefore not
+evidence that they produce similar layouts. No comparison in this paper
+uses \(K\) above \(\lfloor N/4 \rfloor = 108\), and the sizes above \(N/2\)
+carry 10\,\% of the weight of AUC\(_{\ln K}\) (1\,\% from \(K = 400\)).
 
 The sign of t-SNE's behaviour indicator follows its perplexity. At
 perplexity 30, \(B_{NX}(10)\) is negative in all six models

@@ -538,3 +538,17 @@ Kaski 2006, Lee and Verleysen 2009, Espadoto et al. 2021, Kobak and Linderman 20
 Smilkov et al. 2016, Cai et al. 2021, Ning et al. 2025 (arXiv:2511.21594), Jo and
 Choi 2026 (Appl. Sci. 16(7) 3307). Brown corpus cited by its manual (Francis and
 Kucera 1964/1979).
+
+**CI.** Run 51568897140 (dev, `08b4ce4`): both samples rebuilt with identical
+hashes; every committed number reproduced to 1e-5; 66 layouts identical bit for bit
+(main and ablation of PTB, main of Brown); C1 28/36, C2 30/36, C3 6/6 recomputed in the
+job. Processors: Intel Xeon Platinum 8573C (main), AMD EPYC 9V74 (sensitivity,
+robustness, resampling), Intel Xeon 6975P-C (confirmatory).
+
+**End of the R_NX curves.** Asked by the author whether the fall of every curve
+near K = N-2 is an artefact: it is computed. K runs to N-2 = 430 (K = N-1 excluded,
+R_NX undefined there). At K = N-2, R_NX = 1 - (N-1)m/(N(N-2)), m = words whose farthest
+word differs between spaces (new test in `tests/test_coranking.py`). The chance spread
+does not grow near the end (SD 0.002 to 0.003 over 30 random layouts at every K,
+`scripts/r_nx_tail.py`). Near the end R_NX measures agreement of the farthest words,
+not neighbourhoods; no comparison uses K > 108; the paper says so (Section VI-D).

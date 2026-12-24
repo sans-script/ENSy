@@ -313,6 +313,19 @@ def main():
     check("E2: UMAP R_NX(100) > p=30 beyond seed ranges in Qwen and OLMo only", r100 == ["qwen", "olmo"], str(r100))
     check("E2: UMAP AUC < p=30 in all six", all(auc(m, "umap") < auc(m, "tsne_p30") for m in MODELS))
 
+    # ── The end of the R_NX curves ──
+    import numpy as np
+    pk = {}
+    for m in ("qwen", "smollm2"):
+        r = np.array(cfg[(m, "pca")]["curves_full"]["R_NX"]); K = np.array(cfg[(m, "pca")]["curves_full"]["K"])
+        sel = K >= 400
+        pk[m] = (f"{r[sel].max():.3f}", int(K[sel][r[sel].argmax()]))
+    check("PCA near the end: Qwen 0.385 at 416, SmolLM2 0.670 at 415",
+          pk == {"qwen": ("0.385", 416), "smollm2": ("0.670", 415)}, str(pk))
+    Ks = np.arange(1, N - 1); w = 1 / Ks
+    check("AUC weight above N/2 10%, from K=400 1%",
+          (round(100 * w[Ks > N // 2].sum() / w.sum()), round(100 * w[Ks >= 400].sum() / w.sum())) == (10, 1))
+
     # ── Intervals that include the words (exploratory sample) ──
     fac = (res["fraction"] / (1 - res["fraction"])) ** 0.5
     half = {k: [1.96 * fac * c[k]["sd"] for c in res["per_config"]] for k in ("trustworthiness", "Q_NX", "B_NX")}
