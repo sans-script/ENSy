@@ -56,11 +56,13 @@ jobs:
         run: |
           python - <<'EOF'
           from ensy import dataset as D, models as M
-          ds = D.load()
           cache = M.EmbeddingCache()
-          for k in ds["models"]:
-              X = cache.get(k, ds, normalise=False)
-              print(k, X.shape, X.dtype)
+          # exploratory sample and confirmatory sample (docs/PROTOCOL.md)
+          for path in ("data/dataset.json", "data/dataset_brown.json"):
+              ds = D.load(path)
+              for k in ds["models"]:
+                  X = cache.get(k, ds, normalise=False)
+                  print(path, k, X.shape, X.dtype)
           EOF
           ls -la .cache/embeddings
       - uses: actions/upload-artifact@v4
@@ -76,7 +78,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        kind: [main, sensitivity, robustness, resampling]
+        kind: [main, sensitivity, robustness, resampling, confirmatory]
     defaults:
       run:
         shell: bash  # bash -eo pipefail: a failing command inside a pipe fails the step
@@ -149,6 +151,23 @@ jobs:
         if: matrix.kind == 'resampling'
         run: python -m ensy.experiment --resampling --out ci-results
 
+      - name: Confirmatory sample (docs/PROTOCOL.md) - rebuild, check its hash, main, sensitivity, resampling
+        if: matrix.kind == 'confirmatory'
+        run: |
+          python -m ensy.dataset --corpus brown --exclude data/dataset.json --content-only --n-per-category 216 --out /tmp/dataset_brown.json
+          python - <<'EOF'
+          import json
+          a = json.load(open("data/dataset_brown.json", encoding="utf-8"))
+          b = json.load(open("/tmp/dataset_brown.json", encoding="utf-8"))
+          same = a["dataset_hash"] == b["dataset_hash"]
+          print("committed", a["dataset_hash"][:12], "rebuilt", b["dataset_hash"][:12], "identical" if same else "DIFFERENT")
+          raise SystemExit(0 if same else 1)
+          EOF
+          python -m ensy.experiment --dataset data/dataset_brown.json --out ci-results
+          python -m ensy.experiment --dataset data/dataset_brown.json --sensitivity --out ci-results
+          python -m ensy.experiment --dataset data/dataset_brown.json --resampling --out ci-results
+          python docs/confirmatory.py --hash "$(python -c "import json; print(json.load(open('data/dataset_brown.json'))['dataset_hash'][:12])")" --results-dir ci-results | tee -a "$GITHUB_STEP_SUMMARY"
+
       - uses: actions/upload-artifact@v4
         with:
           name: part-${{ matrix.kind }}
@@ -195,6 +214,13 @@ jobs:
             if [ ! -f "$f" ]; then echo "MISSING CI result $f" | tee -a "$GITHUB_STEP_SUMMARY"; status=1; continue; fi
             python -m ensy.compare "$ref" "$f" --markdown --strict --tol 1e-5 | tee -a "$GITHUB_STEP_SUMMARY" || status=1
           done
+          # confirmatory sample (docs/PROTOCOL.md)
+          hb=$(python -c "import json; print(json.load(open('data/dataset_brown.json'))['dataset_hash'][:12])")
+          for kind in main sensitivity resampling; do
+            ref="results/${kind}_${hb}.json"; f="ci-results/${kind}_${hb}.json"
+            if [ ! -f "$ref" ] || [ ! -f "$f" ]; then echo "MISSING $ref or $f" | tee -a "$GITHUB_STEP_SUMMARY"; status=1; continue; fi
+            python -m ensy.compare "$ref" "$f" --markdown --strict --tol 1e-5 | tee -a "$GITHUB_STEP_SUMMARY" || status=1
+          done
           exit $status
 
       - name: Layouts bit-identical to the committed ones
@@ -204,7 +230,9 @@ jobs:
           h = lambda a: hashlib.sha256(np.ascontiguousarray(a).tobytes()).hexdigest()
           import json
           hsh = json.load(open("data/dataset.json"))["dataset_hash"][:12]
-          expected = {f"main_layouts_{hsh}.npz": 30, f"ablation_layouts_{hsh}.npz": 6}  # layouts (Y arrays)
+          hb = json.load(open("data/dataset_brown.json"))["dataset_hash"][:12]
+          expected = {f"main_layouts_{hsh}.npz": 30, f"ablation_layouts_{hsh}.npz": 6,
+                      f"main_layouts_{hb}.npz": 30}  # layouts (Y arrays)
           bad = 0
           for name, n_layouts in expected.items():
               ref, new = os.path.join("results", name), os.path.join("ci-results", name)
