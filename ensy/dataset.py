@@ -188,16 +188,22 @@ def single_token_filter(words: dict[str, dict], model_keys, revisions: dict | No
     return kept, dropped
 
 
-def balance(words: dict[str, dict]) -> tuple[list[dict], dict]:
-    """Step 9: equal count per category = size of the smallest category; within a
-    category the most frequent forms are kept (ties broken alphabetically)."""
-    by_cat = {c: [] for c in CATEGORIES}
+def balance(words: dict[str, dict], categories=CATEGORIES, n_per_category: int | None = None) -> tuple[list[dict], dict]:
+    """Step 9: equal count per category = size of the smallest category (or a
+    fixed ``n_per_category``); within a category the most frequent forms are kept
+    (ties broken alphabetically)."""
+    by_cat = {c: [] for c in categories}
     for w, meta in words.items():
-        by_cat[meta["category"]].append((w, meta))
+        if meta["category"] in by_cat:
+            by_cat[meta["category"]].append((w, meta))
     available = {c: len(v) for c, v in by_cat.items()}
     n = min(available.values())
+    if n_per_category is not None:
+        if n_per_category > n:
+            raise ValueError(f"only {n} forms in the smallest category, {n_per_category} requested")
+        n = n_per_category
     items = []
-    for c in CATEGORIES:
+    for c in categories:
         ranked = sorted(by_cat[c], key=lambda wm: (-wm[1]["frequency"], wm[0]))[:n]
         items.extend({"word": w, **meta} for w, meta in ranked)
     items.sort(key=lambda it: (CATEGORIES.index(it["category"]), it["word"]))
@@ -211,7 +217,8 @@ def dataset_hash(items: list[dict], model_keys) -> str:
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 
-def build(model_keys=tuple(M.MODELS), corpus: str = "ptb", exclude: Path | None = None) -> dict:
+def build(model_keys=tuple(M.MODELS), corpus: str = "ptb", exclude: Path | None = None,
+          content_only: bool = False, n_per_category: int | None = None) -> dict:
     """``corpus="brown"`` with ``exclude`` set to the PTB dataset builds the
     independent confirmatory sample: same rules, a different corpus, and no word
     in common with the excluded dataset (docs/PROTOCOL.md)."""
@@ -224,7 +231,8 @@ def build(model_keys=tuple(M.MODELS), corpus: str = "ptb", exclude: Path | None 
         words = {w: m for w, m in words.items() if w not in excluded_words}
     revisions = {k: M.resolved_revision(k) for k in model_keys}  # tokenizer and record share one commit
     single, dropped = single_token_filter(words, model_keys, revisions)
-    items, available = balance(single)
+    categories = ("content_noun", "content_verb") if content_only else CATEGORIES
+    items, available = balance(single, categories, n_per_category)
     complete = set(model_keys) == set(M.MODELS)
     return {
         "name": ("ENSy lexical dataset derived from the Penn Treebank" if corpus == "ptb" else
@@ -251,7 +259,9 @@ def build(model_keys=tuple(M.MODELS), corpus: str = "ptb", exclude: Path | None 
                               "out-of-partition majorities excluded",
             "single_token": "exactly one id, add_special_tokens=False, not unk/special, "
                             "decodes back to the word, in every model",
-            "balancing": "n per category = min category size; most frequent forms kept",
+            "balancing": ("n per category = min category size; most frequent forms kept" if n_per_category is None
+                          else f"{n_per_category} per category, most frequent forms kept"),
+            **({"categories": "content words only (nouns and verbs); see docs/PROTOCOL.md"} if content_only else {}),
         },
         "counts": {
             ("ptb_tokens" if corpus == "ptb" else "corpus_tokens"): len(tagged),
@@ -284,9 +294,11 @@ def main(argv=None):
     ap.add_argument("--out", type=Path, default=DEFAULT_OUT)
     ap.add_argument("--corpus", choices=("ptb", "brown"), default="ptb")
     ap.add_argument("--exclude", type=Path, default=None, help="dataset whose words are left out")
+    ap.add_argument("--content-only", action="store_true", help="nouns and verbs only")
+    ap.add_argument("--n-per-category", type=int, default=None)
     args = ap.parse_args(argv)
     keys = tuple(args.models.split(","))
-    ds = build(keys, args.corpus, args.exclude)
+    ds = build(keys, args.corpus, args.exclude, args.content_only, args.n_per_category)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(ds, indent=1, ensure_ascii=False), encoding="utf-8")
     print(json.dumps(ds["counts"], indent=1))
