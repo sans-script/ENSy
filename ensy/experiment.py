@@ -567,10 +567,14 @@ def run_resampling(ds: dict, model_keys, cache: M.EmbeddingCache | None = None) 
     variability. Here each repetition draws a random 80% of the words (the same
     subset for every model), projects that subset again with seed = repetition
     index (stochastic algorithms), and evaluates M_T, Q_NX and B_NX at the
-    scaled neighbourhood size ``k_sub``. A paired difference uses the same
+    scaled neighbourhood size ``k_sub``, and the measures of the confirmatory
+    claims (docs/PROTOCOL.md): M_C at ``k_sub``, the distance-order
+    correlation rho_D and R_NX at floor(n/4). A paired difference uses the same
     subset; repetitions in which Isomap removed points in either model are
-    skipped and counted. The point estimate is the full-sample difference
-    (main matrix); see ``paired_interval`` for the intervals."""
+    skipped and counted. Two kinds of pairs: two models under one algorithm
+    (``pairs``), and one configuration against PCA in one model
+    (``contrasts_vs_pca``, the cells of claims C1 and C2). The point estimate
+    is the full-sample difference (main matrix); see ``paired_interval``."""
     cache = cache or M.EmbeddingCache()
     labels = np.array([CATEGORY_INDEX[it["category"]] for it in ds["items"]])
     N = len(ds["items"])
@@ -578,30 +582,38 @@ def run_resampling(ds: dict, model_keys, cache: M.EmbeddingCache | None = None) 
     Ks = k_sub(n, N)
     rng = np.random.default_rng(SEED_RESAMPLING)
     subsets = [np.sort(rng.choice(N, n, replace=False)) for _ in range(RESAMPLING_REPS)]
-    metrics = ("trustworthiness", "Q_NX", "B_NX")
+    metrics = ("trustworthiness", "Q_NX", "B_NX", "continuity", "rho_D", "R_NX_Kg")
+    kg_full, kg_sub = N // 4, n // 4
     vals, full = {}, {}
     for mk in model_keys:
         X = cache.get(mk, ds)
         for alg in P.MAIN_ALGORITHMS:
             Yf, df = P.project(X, alg)
             kept = np.asarray(df.get("kept", np.arange(N)))
-            cf = coranking.evaluate(X[kept], Yf, (K_MAIN,), high_metric="cosine")["curves"][0]
-            full[(mk, alg)] = np.array([cf[m] for m in metrics])
+            evf = coranking.evaluate(X[kept], Yf, (K_MAIN,), high_metric="cosine")
+            cf = evf["curves"][0]
+            rho_f = QM.evaluate(X[kept], Yf, labels[kept], (K_MAIN,))["distance_spearman"]
+            full[(mk, alg)] = np.array([cf["trustworthiness"], cf["Q_NX"], cf["B_NX"], cf["continuity"],
+                                        rho_f, evf["full"]["R_NX"][kg_full - 1]])
             rows = []
             for r, idx in enumerate(subsets):
                 ov = {"random_state": r} if alg in STOCHASTIC else None
                 res = run_config(X[idx], labels[idx], alg, Ks=(Ks,), overrides=ov, two_d=False)
                 c = res["curves"][0]
-                rows.append([c[m] for m in metrics] + [res["N_evaluated"]])
+                rows.append([c["trustworthiness"], c["Q_NX"], c["B_NX"], c["continuity"],
+                             res["quality"]["distance_spearman"], res["curves_full"]["R_NX"][kg_sub - 1],
+                             res["N_evaluated"]])
             vals[(mk, alg)] = np.array(rows)
             v = vals[(mk, alg)]
             print(f"  {mk:10s} {alg:9s} Q={v[:, 1].mean():.3f} +- {v[:, 1].std(ddof=1):.3f}  B={v[:, 2].mean():+.3f}",
                   flush=True)
+    nm = len(metrics)
     out = {"fraction": SUBSAMPLE_FRACTION, "reps": RESAMPLING_REPS, "K": K_MAIN, "K_subsample": Ks,
-           "seed_subsets": SEED_RESAMPLING, "per_config": [], "pairs": []}
+           "K_global": kg_full, "K_global_subsample": kg_sub,
+           "seed_subsets": SEED_RESAMPLING, "per_config": [], "pairs": [], "contrasts_vs_pca": []}
     for (mk, alg), v in vals.items():
         out["per_config"].append({"model": mk, "algorithm": alg,
-                                  "N_evaluated_min": int(v[:, 3].min()),
+                                  "N_evaluated_min": int(v[:, nm].min()),
                                   **{m: {"full": float(full[(mk, alg)][i]), "mean": float(v[:, i].mean()),
                                          "sd": float(v[:, i].std(ddof=1)),
                                          "values": [round(float(x), 6) for x in v[:, i]]}
@@ -610,11 +622,22 @@ def run_resampling(ds: dict, model_keys, cache: M.EmbeddingCache | None = None) 
         for i, a in enumerate(model_keys):
             for b in model_keys[i + 1:]:
                 va, vb = vals[(a, alg)], vals[(b, alg)]
-                ok = (va[:, 3] == n) & (vb[:, 3] == n)  # Isomap kept every word in both models
-                d = va[ok, :3] - vb[ok, :3]
+                ok = (va[:, nm] == n) & (vb[:, nm] == n)  # Isomap kept every word in both models
+                d = va[ok, :nm] - vb[ok, :nm]
                 f = full[(a, alg)] - full[(b, alg)]
                 out["pairs"].append({"algorithm": alg, "a": a, "b": b, "skipped": int((~ok).sum()),
                                      **{m: paired_interval(d[:, k], f[k], n, N) for k, m in enumerate(metrics)}})
+    for mk in model_keys:
+        for alg in P.MAIN_ALGORITHMS:
+            if alg == "pca":
+                continue
+            va, vp = vals[(mk, alg)], vals[(mk, "pca")]
+            ok = (va[:, nm] == n) & (vp[:, nm] == n)
+            d = va[ok, :nm] - vp[ok, :nm]
+            f = full[(mk, alg)] - full[(mk, "pca")]
+            out["contrasts_vs_pca"].append({"model": mk, "algorithm": alg, "skipped": int((~ok).sum()),
+                                            **{m: paired_interval(d[:, k], f[k], n, N)
+                                               for k, m in enumerate(metrics)}})
     return out
 
 
