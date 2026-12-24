@@ -1,5 +1,5 @@
 # ─── Backend & ML Runtime ────────────────────────────────────
-fastapi==0.115.8
+fastapi==0.168.4  # 0.115.8 pulled starlette 0.45.3 (PYSEC-2026-1941, -1942, -2280, -2281)
 uvicorn==0.34.0
 torch==2.16.0
 transformers==5.27.1
