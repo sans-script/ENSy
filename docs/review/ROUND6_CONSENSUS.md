@@ -60,5 +60,8 @@ and the README say so (tables `contrasts-brown`, `contrasts`).
 | B6-6 Tenney BERT-base | **Adopted** |
 | B6-7 UMAP quotation | **Adopted** (Sec. 4.3, full phrase) |
 
-Still unverified (stated in the reviewer B report): the ICLR venue of r34 and the
-section numbers of the ACL version of r55.
+After the round (24 December): the ICLR 2018 venue of r34 was confirmed (ICLR 2018
+virtual page, poster 298, and the "Published as a conference paper at ICLR 2018" header of
+the arXiv v2 PDF, which lists Mu and Viswanath as authors; the arXiv listing adds Suma
+Bhat). The ACL version of r55 was read: the 2,048-token instances are in its Sec. 3.3,
+RoPE, the tokenizer and Table 1 in Sec. 2.1, as cited.

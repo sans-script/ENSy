@@ -533,7 +533,7 @@ Model & Pre-training data & Tokens & Sequence length & Positions \\
 GPT-2 & WebText, slightly over 8 million documents, 40\,GB of text \cite[Sec.~2.1]{r17} & not reported & 1,024 \cite[Sec.~2.3]{r17} & learned$^a$ \\
 Qwen 2.5 0.5B & web text, code, mathematics and synthetic data \cite[Sec.~3.1]{r15} & 18 T, whole series \cite[Sec.~3.1]{r15} & 4,096, then 32,768 \cite[Sec.~3.3]{r15} & RoPE \cite[Sec.~2]{r15} \\
 Gemma 2B & primarily English web documents, mathematics and code \cite{r16} & 3 T \cite{r16} & 8,192 \cite{r16} & RoPE \cite{r16} \\
-OLMo 1B & Dolma \cite{r55} & 2 T \cite[Table~1]{r55}; 3 T in the checkpoint's model card$^b$ & 2,048 \cite[Sec.~3.3 of arXiv:2402.00838]{r55} & RoPE \cite[Sec.~2.1]{r55} \\
+OLMo 1B & Dolma \cite{r55} & 2 T \cite[Table~1]{r55}; 3 T in the checkpoint's model card$^b$ & 2,048 \cite[Sec.~3.3]{r55} & RoPE \cite[Sec.~2.1]{r55} \\
 SmolLM2 360M & DCLM filtered with the FineWeb-Edu classifier, Stack-Edu, InfiMM-WebMath, FineMath, Cosmopedia \cite[Sec.~6]{r56} & 4 T \cite[Sec.~6]{r56} & not reported for 360M; 8,192 in the checkpoint's configuration$^c$ & RoPE$^c$ \\
 BLOOM 560M & ROOTS, 46 natural and 13 programming languages \cite{r57} & 341 B \cite[Sec.~3.5, Table~3]{r57} & 2,048 \cite[Table~3]{r57} & ALiBi \cite[Sec.~3.2.3]{r57} \\
 \bottomrule
@@ -828,8 +828,9 @@ rebuilding the exploratory sample at the recorded tokenizer revisions
 and checking its hash), the sensitivity, the robustness and the
 resampling analyses, and the confirmatory sample (rebuilt and
 hash-checked, then its main matrix, sensitivity, resampling and
-\texttt{docs/confirmatory.py}). A last job fails if any number differs
-from the committed results by more than \(10^{-5}\), if any of the 66
+\texttt{docs/confirmatory.py}; its ablation and robustness run in the
+jobs of the exploratory ones). A last job fails if any number differs
+from the committed results by more than \(10^{-5}\), if any of the 72
 saved layouts differs by a single bit, if the claims C1 to C3 differ, or
 if the tables and the prose of this paper no longer follow from the
 committed results (\texttt{docs/update\_results.py},
@@ -849,7 +850,12 @@ confirmatory sample was added, reproduced every committed number again
 to \(10^{-5}\): the main matrix on an Intel Xeon Platinum 8573C, the
 sensitivity, robustness and resampling on an AMD EPYC 9V74, and the
 confirmatory sample on an Intel Xeon 6975P-C. The 66 saved layouts were
-identical bit for bit (36 from the 8573C, 30 from the 6975P-C).
+identical bit for bit (36 from the 8573C, 30 from the 6975P-C). A third
+run on the same day, after the ablation and robustness of the
+confirmatory sample were added and the dependencies were hash-locked,
+reproduced every committed number of both samples (largest difference
+\(7.5 \times 10^{-9}\)) and all 72 saved layouts bit for bit (42 on an
+Intel Xeon 6975P-C, 30 on an AMD EPYC 9V74).
 
 \subsection{Confirmatory design}\label{sec:confirmatory-design}
 
@@ -2149,7 +2155,8 @@ BLOOM 560M & 0.800 / 0.809 & 0.760 / 0.770 & $-0.001$ \\
 
 Without centring (PCA-NC, Table~\ref{tab:ablation}), PCA has lower
 trustworthiness and continuity in every model, \(M_T(10)\) lower by
-0.030 to 0.077 and \(M_C(10)\) by 0.015 to 0.044, which is why the main
+0.030 to 0.077 and \(M_C(10)\) by 0.015 to 0.044 (on the confirmatory
+sample by 0.008 to 0.037 and 0.013 to 0.044), which is why the main
 matrix centres. Tables~\ref{tab:robustness} and~\ref{tab:robustness-q} repeat the
 stochastic and geodesic configurations under three choices that the main
 matrix fixes, each stochastic one with the same five seeds as the
@@ -2295,8 +2302,8 @@ accompany any such ranking.
 
 \textbf{The sign of t-SNE's behaviour follows the perplexity.} With
 perplexity 30, t-SNE is extrusive in three dimensions in every model and
-seed of both samples, and in every preprocessing variant tested (the
-variants were run on the exploratory sample only): it tears neighbourhoods apart rather than
+seed of both samples, and in every preprocessing variant tested on both
+samples (largest \(B_{NX}(10)\) over variants and seeds \(-0.015\) on each): it tears neighbourhoods apart rather than
 crowding unrelated words together. With perplexity 5 the indicator is
 small and its sign is not robust: on the exploratory sample in Gemma
 (across seeds, and with the Euclidean metric) and in SmolLM2 (with the
@@ -2482,7 +2489,9 @@ significance test is performed, and the confirmatory claims use fixed
 descriptive criteria, not \(p\)-values. Only claims C1 to C3 are
 confirmatory; every other statement is exploratory, including the same
 criteria on the exploratory sample. The robustness analysis and the
-PCA-NC ablation were run on the exploratory sample only.
+PCA-NC ablation were added to the confirmatory sample after the
+confirmatory analysis had been run, so on that sample they are
+exploratory too.
 The rule for model differences combines the projection's variability
 and the sampling error of the words, with a Bonferroni allowance per
 configuration and measure only (it states 7 of 75 comparisons by
@@ -2507,8 +2516,14 @@ Windows, with the same versions and pins, Isomap was identical and PCA
 differed only in the last bits (at most \(2.1 \times 10^{-15}\)), but
 t-SNE and UMAP, started from these inputs, reached different layouts
 (for Qwen at \(K = 10\), \(M_T\) differed by up to 0.0013 and
-\(B_{NX}\) by up to 0.009); the cause of the PCA difference was not
-isolated. umap-learn's own documentation conditions exact reproduction on
+\(B_{NX}\) by up to 0.009). The PCA difference starts in the singular
+value decomposition: the input, the mean and the centred matrix are
+identical bit for bit, and the singular values and vectors are not. On
+the same Ryzen processor, NumPy's Linux build under WSL reproduces the
+Linux singular values exactly and its Windows build does not; both bundle
+OpenBLAS 0.3.27 with the Haswell kernels, so the difference lies in the
+two builds of that library, not in the processor
+(\texttt{scripts/pca\_stages.py}). umap-learn's own documentation conditions exact reproduction on
 the same platform and dependency versions \cite{r53}, and this result
 extends to other machines only as far as they were tested. Bit-for-bit
 reproduction is not stability: a change of one unit in the last place of

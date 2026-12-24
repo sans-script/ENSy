@@ -30,7 +30,7 @@ Commands assume the repository root and the virtual environment in `.venv/`
 | AUT-5 | Interoperability with the TF Embedding Projector (formats and round trip) | none | `pytest tests/test_projector.py tests/test_interop_api.py -p no:playwright` | all pass; the round trip reproduces the metrics to 1e-9 |
 | AUT-6 | API contract | server at `http://localhost:3000` | `npm run test:api` | all pass |
 | AUT-7 | Frontend typing | `npm install` | `npm run lint` | zero errors |
-| AUT-8 | Canonical reproducibility | `HF_TOKEN` secret on GitHub | *ENSy Experiment* workflow (Actions, `workflow_dispatch`) | both samples rebuilt at the recorded tokenizer revisions with hashes equal to the versioned ones; every committed result file of both samples reproduced (`ensy.compare --strict --tol 1e-5`); the 66 saved layouts identical bit for bit |
+| AUT-8 | Canonical reproducibility | `HF_TOKEN` secret on GitHub | *ENSy Experiment* workflow (Actions, `workflow_dispatch`) | both samples rebuilt at the recorded tokenizer revisions with hashes equal to the versioned ones; every committed result file of both samples reproduced (`ensy.compare --strict --tol 1e-5`); the 72 saved layouts (main matrix and ablation of both samples) identical bit for bit |
 | AUT-9 | Confirmatory claims | AUT-8 artefacts | same workflow, `docs/confirmatory.py` on the committed and on the CI results of both samples | outcomes of C1 to C3 identical |
 | AUT-10 | Paper numbers come from the results | committed results | same workflow: `docs/update_results.py`, then `git diff --exit-code docs/DOCS.tex`; `docs/check_claims.py` | no diff; 0 failed checks |
 
@@ -143,6 +143,17 @@ as released.
 
 Gamepad pass criterion: GP-1 to GP-11 pass over USB **and** over
 Bluetooth in Chrome or in Edge. GP-12 and GP-13 are desirable.
+
+**Run of 24 December 2026 (physical controller).** DualShock 4 ("Wireless
+Controller") over Bluetooth, Windows 11 notebook (Ryzen 5 5500U), ENSy started
+with `start.py`, page at `http://localhost:5173`. The author operated the
+controller and reported that it works. This is the author's report: the
+browser-side event log prepared for the run recorded no events (the pane in
+which it ran had no focus while the controller was used and was then closed), so
+no item from GP-1 to GP-13 has an instrumented result, and the individual items
+were not recorded one by one. Not run: USB, and GP-12 (Windows also listed an
+"XBOX Synthetic Gamepad Bus" device, which is the case GP-12 checks). The pass
+criterion above is therefore not yet met.
 
 ---
 

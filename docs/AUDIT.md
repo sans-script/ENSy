@@ -445,7 +445,7 @@ when it is imported after NumPy or numba.
 versions and kernel settings, Isomap is identical, PCA differs by at most
 2.1e-15, and t-SNE and UMAP reach different layouts (Qwen 2.5 at K = 10:
 trustworthiness up to 0.0013 and B_NX up to 0.009 apart; UMAP B_NX +0.014 on
-Windows, +0.023 on Linux). The cause of the PCA difference was not isolated.
+Windows, +0.023 on Linux). Cause found on 24 December (`scripts/pca_stages.py`): every stage up to the centred float64 matrix is bit-identical; the SVD differs. On the same Ryzen 5 5500U, NumPy 2.1.3's Linux wheel (WSL) gives the Linux singular values bit for bit and its Windows wheel does not; both bundle OpenBLAS 0.3.27 (scipy-openblas64) with Haswell kernels and one thread, so the difference is in the two builds of the library.
 The claim of bit-identical layouts was scoped to Linux in `ensy/__init__.py`,
 the README and the paper.
 
@@ -472,7 +472,15 @@ without. Workstation (WSL): 21 to 32 FPS at N = 432 in a slow session
 **Dependencies.** Security bump (Pillow, nltk, transformers, huggingface_hub,
 tokenizers, torch, pytest family, requests explicit, accelerate removed, vite,
 npm audit fix) validated by CI with identical numbers. The Dependabot alerts
-of `production` close when `dev` is merged.
+of `production` close when `dev` is merged. On 24 December 2026 `pip-audit` on
+`requirements-ci.lock` found advisories in starlette 0.45.3 (through fastapi
+0.115.8) and setuptools 78.1.0; fastapi went to 0.168.4 (starlette 1.11.2) and
+setuptools to 84.2.1, and the API tests pass. One advisory stays open: Pillow
+13.0.0, CVE-2026-137940 (GHSA-rr9w-vmjp-9cg9, an integer overflow in
+`ImageMath` division on crafted mode-I images), for which no fixed release
+exists yet. ENSy does not call `ImageMath` and opens no image supplied by a user;
+Pillow is used only by matplotlib to write the figures. `npm audit` reports no
+vulnerabilities.
 
 **Review.** A new round of three independent reviewers on this version, and what
 was changed in answer, is recorded in
@@ -547,7 +555,12 @@ Kucera 1964/1979).
 hashes; every committed number reproduced to 1e-5; 66 layouts identical bit for bit
 (main and ablation of PTB, main of Brown); C1 28/36, C2 30/36, C3 6/6 recomputed in the
 job. Processors: Intel Xeon Platinum 8573C (main), AMD EPYC 9V74 (sensitivity,
-robustness, resampling), Intel Xeon 6975P-C (confirmatory).
+robustness, resampling), Intel Xeon 6975P-C (confirmatory). Run 51647308066 (dev, `b1a50fe`), after
+the robustness and ablation of Brown were added, the actions pinned by SHA and the
+dependencies hash-locked (`requirements-ci.lock`): every committed number of both
+samples reproduced (largest difference 7.45e-9), 72 layouts identical bit for bit
+(42 from an Intel Xeon 6975P-C, 30 from an AMD EPYC 9V74), claims identical,
+`check_claims.py` 0 failures.
 
 **End of the R_NX curves.** Asked by the author whether the fall of every curve
 near K = N-2 is an artefact: it is computed. K runs to N-2 = 430 (K = N-1 excluded,

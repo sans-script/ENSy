@@ -75,8 +75,13 @@ def spawn(name: str, cmd: list[str]) -> subprocess.Popen:
     proc = subprocess.Popen(cmd, **kwargs)
 
     def pump():
+        # A console or a redirected file may not be UTF-8 (cp1252 on Windows):
+        # a character it cannot encode must not stop the thread, or the child's
+        # output pipe fills up and the child blocks.
         for line in proc.stdout:
-            print(f"[{name}] {line}", end="", flush=True)
+            text = f"[{name}] {line}"
+            enc = getattr(sys.stdout, "encoding", None) or "utf-8"
+            print(text.encode(enc, errors="replace").decode(enc), end="", flush=True)
 
     threading.Thread(target=pump, daemon=True).start()
     return proc
