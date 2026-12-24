@@ -556,3 +556,9 @@ word differs between spaces (new test in `tests/test_coranking.py`). The chance 
 does not grow near the end (SD 0.002 to 0.003 over 30 random layouts at every K,
 `scripts/r_nx_tail.py`). Near the end R_NX measures agreement of the farthest words,
 not neighbourhoods; no comparison uses K > 108; the paper says so (Section VI-D).
+
+**Review round 5.** Three reviewers; all findings adopted after verification,
+recorded in [`review/ROUND5_REFRAMED.md`](review/ROUND5_REFRAMED.md). Related-work
+sources now also include Liu et al. 2018 (TVCG) and Nosek et al. 2018 (PNAS), read on
+the publishers' pages; Cai et al. 2021 and Jo and Choi 2026 were read on OpenReview
+and MDPI, not in NotebookLM.

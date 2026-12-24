@@ -133,7 +133,8 @@ preserve different aspects of the semantic structure of the embeddings,
 and no technique is universally superior.} This draft was written after
 the first, exploratory sample had been measured (it names \(B_{NX}\)), so
 it is not a prediction made before any data. What makes the test
-confirmatory is the order of the next steps: the hypothesis was turned
+confirmatory, in the sense of separating prediction from postdiction
+\cite{r62}, is the order of the next steps: the hypothesis was turned
 into three claims (C1 to C3) with fixed criteria in a protocol committed
 before an independent confirmatory sample was built
 (Section~\ref{sec:evaluation-protocol}). The other draft shares the last
@@ -185,19 +186,27 @@ Table~\ref{tab:related} places this study among the evaluations of
 dimensionality reduction and the visual analyses of language-model
 embeddings it builds on. Benchmarks of projection quality measure
 neighbourhood preservation carefully but on general data: Venna and
-Kaski compare eleven methods on synthetic and gene-expression data with
-trustworthiness and continuity over \(K = 5\) to 50 \cite{r23}; Lee and
+Kaski compare their local MDS with nine methods and a random baseline
+on synthetic and gene-expression data, with trustworthiness and
+continuity for \(K\) up to 50 \cite{r23}; Lee and
 Verleysen define the co-ranking framework and apply it over all \(K\) to
 a hollow sphere and to face images \cite{r1}; Espadoto et al.\ evaluate
 44 techniques on 18 data sets with five measures at \(K = 7\) \cite{r37};
-and Kobak and Linderman show, on single-cell data, that the
+and Kobak and Linderman show, on single-cell transcriptomic and
+cytometry data, that the
 initialisation drives much of the global structure that t-SNE and UMAP
 keep \cite{r39}. None of these includes language-model embeddings.
 Conversely, studies of embedding geometry in language models describe
 anisotropy, clusters and manifolds \cite{r4,r5} or show the geometry of
 hidden states in projections \cite{r59} without measuring how faithful
 the projections are, and visual tools display embeddings in 2-D or 3-D
-\cite{r40,r60} with no measure or with one measure at one \(K\).
+\cite{r40,r60} with no measure or with one or two measures at one \(K\).
+The closest earlier work, Liu et al.\ \cite{r63}, colours a t-SNE layout
+of word2vec and GloVe vectors by how well each word keeps its
+neighbours, a rank-based measure at one neighbourhood size, and shows
+that PCA and t-SNE can mislead about word analogies; it studies static
+word embeddings rather than language-model input matrices, with one
+projection measured at one scale.
 Libraries such as ZADU \cite{r26} and the survey of Nonato and Aupetit
 \cite{r3} provide the measures and link them to analysis tasks but report
 no study of these spaces. What this work adds is the combination: the
@@ -206,7 +215,7 @@ embeddings, measured over all neighbourhood sizes and across seeds,
 models, preprocessing and output dimension, with a hypothesis tested on
 an independent sample.
 
-% related-work table (sources: NotebookLM notebook d811b20c, see docs/AUDIT.md)
+% related-work table (sources: NotebookLM notebook d811b20c and publishers' pages, see docs/AUDIT.md)
 \begin{table*}[tp]
 \centering
 \caption{Related Work: What Is Projected and How Faithfulness Is Measured}\label{tab:related}
@@ -215,18 +224,19 @@ an independent sample.
 \toprule
 Work & Data & Projections & Faithfulness measures & Dim. \\
 \midrule
-Venna \& Kaski 2006 \cite{r23} & synthetic, gene expression & local MDS, PCA, LLE, Laplacian eigenmap, Isomap, CCA, CDA, SOM, SNE (two variants), random projections & \(M_T\), \(M_C\), \(K = 5\) to 50 & 2 \\
-Lee \& Verleysen 2009 \cite{r1} & hollow sphere, face images & Sammon mapping, CCA, CDA & co-ranking, \(K = 1\) to \(N-1\) & 2 \\
+Venna \& Kaski 2006 \cite{r23} & synthetic, gene expression & local MDS, PCA, LLE, Laplacian eigenmap, Isomap, CCA, CDA, SOM, SNE (two variants), random projections & \(M_T\), \(M_C\), \(K \le 50\) & 2 \\
+Lee \& Verleysen 2009 \cite{r1} & hollow sphere, face images & Sammon NLM, CCA (sphere); PCA, Isomap, NLM, geodesic NLM, CCA, CDA, SOM, LLE, Laplacian eigenmap, Isotop (faces) & co-ranking, \(K = 1\) to \(N-1\) & 2 \\
 Espadoto et al.\ 2021 \cite{r37} & 18 real data sets & 44 techniques & five, incl.\ \(M_T\), \(M_C\) (\(K = 7\)) & 2 \\
-Kobak \& Linderman 2021 \cite{r39} & single-cell transcriptomes & t-SNE, UMAP & correlation of distances & 2 \\
+Kobak \& Linderman 2021 \cite{r39} & single-cell transcriptomic and cytometry data & t-SNE, UMAP & correlation of distances; reproducibility across subsamples & 2 \\
+Liu et al.\ 2018 \cite{r63} & word2vec, GloVe (static word embeddings) & t-SNE, PCA, analogy projections & per-point rank-based neighbourhood preservation & 2 \\
 Smilkov et al.\ 2016 \cite{r40} & any embeddings the user loads & PCA, t-SNE, custom linear & none & 2, 3 \\
 Cai et al.\ 2021 \cite{r5} & contextual embeddings & PCA & none & 2, 3 \\
 Ning et al.\ 2025 \cite{r59} & hidden states, GPT-2 and LLaMA & PCA, UMAP & none & 2 \\
-Jo \& Choi 2026 \cite{r60} & synthetic behavioural embeddings & UMAP & \(M_T\) (\(K = 15\)) & 3 \\
+Jo \& Choi 2026 \cite{r60} & synthetic behavioural embeddings & UMAP (surrogate layout) & \(M_T\) (\(K = 15\)), 10-NN overlap & 3 \\
 \textbf{This work} & input embeddings, 6 language models & PCA, t-SNE (two perplexities), UMAP, Isomap & co-ranking over all \(K\); global structure; density; separation & 3, 2 \\
 \bottomrule
 \end{tabular*}
-\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Read from each paper (copies in the NotebookLM notebook of the study); ``none'': the paper shows projections without a faithfulness measure. Ethayarajh \cite{r4} studies the same kind of geometry without projections and is not listed.}}
+\par\vspace{3pt}\parbox{\textwidth}{\scriptsize \emph{Read from each paper (NotebookLM notebook of the study; Cai et al., Liu et al.\ and Jo and Choi from the publishers' and authors' pages); ``none'': the paper shows projections without a faithfulness measure. Ethayarajh \cite{r4} studies the same kind of geometry without projections and is not listed.}}
 \end{table*}
 
 \section{Background}\label{sec:background}
@@ -633,10 +643,15 @@ protocol of Section~\ref{sec:evaluation-protocol} had been committed,
 from the tagged Brown corpus \cite{r61} in NLTK, a different corpus of
 about a million words of American English printed in 1961, in fifteen text
 categories, with the same rules and the
-Brown tags mapped to the same partition (\texttt{NN}, \texttt{NNS} to
-nouns; \texttt{VB*} to verbs; the forms of \emph{be}, \emph{have} and
-\emph{do}, tagged \texttt{BE*}, \texttt{HV*} and \texttt{DO*}, to
-function words). Every word of the first sample is excluded, so the two
+Brown tags mapped to the same partition (\texttt{NN}, \texttt{NNS} and
+the nominal pronouns \texttt{PN}, such as \emph{nothing}, to nouns;
+\texttt{VB*} to verbs; the forms of \emph{be}, \emph{have} and \emph{do},
+tagged \texttt{BE*}, \texttt{HV*} and \texttt{DO*}, and the closed-class
+tags (articles, determiners, pronouns, prepositions, conjunctions,
+modals, wh-words) to function words; negated, contracted and
+foreign-word tags outside the partition). The confirmatory nouns
+therefore include nominal pronouns (\emph{nothing}, \emph{something},
+\emph{everything}, \emph{anything}, \emph{anyone}). Every word of the first sample is excluded, so the two
 samples share no word. Only 44 function words that are single tokens in
 all six tokenizers remain after the exclusion, several of them archaic
 or abbreviated forms, which would cut a balanced sample to \(N = 132\);
@@ -739,9 +754,11 @@ The ordering is stated only if two intervals exclude zero with the same
 sign: the mean of the paired differences \(\pm 2.935\) SD, which carries
 the projection's own variability, and the full-sample difference
 \(\pm 2.935\) times its delete-\(d\) jackknife standard error
-\cite{r46}, which carries the sampling error of the words; 2.935 is a
+\cite{r46} (estimated from the 50 random subsets, not from all of
+them), which carries the sampling error of the words; 2.935 is a
 Bonferroni allowance for the 15 pairs of one configuration
-\cite[Sec.~3.2]{r45}. Otherwise the two models are ``not
+\cite[Sec.~3.2.2]{r45}, applied to all pairs rather than to comparisons
+with a control, which is more conservative. Otherwise the two models are ``not
 distinguished''. The second interval is needed because the SD of
 estimates from 80\% subsamples understates the error of the
 full-sample value: the delete-\(d\) correction multiplies it by
@@ -1466,7 +1483,9 @@ confirmatory sample the interval of t-SNE at perplexity 30 excludes zero
 in all six models, and so does that of Isomap in Qwen and OLMo
 (Table~\ref{tab:intervals-brown}). The subsample values
 use the scaled neighbourhood \(K = 8\), so the intervals are
-approximate.
+approximate; for t-SNE and UMAP the delete-\(d\) factor also scales the
+variation between seeds, so their intervals are, if anything,
+conservative.
 
 % BEGIN:intervals
 \begin{table*}[tp]
@@ -2349,7 +2368,8 @@ pinned in \texttt{requirements.txt}: an Intel Core i9-13900K without
 AVX-512 and an Intel Xeon Platinum 8573C with it for the six-model set
 (the other analyses also matched to \(10^{-5}\) on an Intel Xeon 6973P-C
 and an AMD EPYC 7763), and the i9-13900K and an Intel Xeon 6973P-C for
-an earlier model set (\texttt{docs/AUDIT.md}, Section~4). Windows is not covered: on a Ryzen 5 5500U under
+an earlier model set (\texttt{docs/AUDIT.md}, Section~4); the confirmatory
+sample's main layouts matched bit for bit on an Intel Xeon 6975P-C. Windows is not covered: on a Ryzen 5 5500U under
 Windows, with the same versions and pins, Isomap was identical and PCA
 differed only in the last bits (at most \(2.1 \times 10^{-15}\)), but
 t-SNE and UMAP, started from these inputs, reached different layouts
@@ -2799,6 +2819,15 @@ no.~7, art.~3307, 2026, doi:10.3390/app16073307.
 Accompany a Standard Corpus of Present-Day Edited American English, for
 Use with Digital Computers}. Providence, RI, USA: Dept. of Linguistics,
 Brown Univ., 1964; revised 1971; revised and amplified 1979.
+
+\bibitem{r62} B. A. Nosek, C. R. Ebersole, A. C. DeHaven, and D. T. Mellor,
+``The preregistration revolution,'' \emph{Proc. Natl. Acad. Sci. USA},
+vol.~115, no.~11, pp.~2600--2606, 2018, doi:10.1073/pnas.1708274114.
+
+\bibitem{r63} S. Liu, P.-T. Bremer, J. J. Thiagarajan, V. Srikumar, B. Wang,
+Y. Livnat, and V. Pascucci, ``Visual exploration of semantic relationships
+in neural word embeddings,'' \emph{IEEE Trans. Vis. Comput. Graphics},
+vol.~24, no.~1, pp.~553--562, 2018, doi:10.1109/TVCG.2017.2745141.
 
 \end{thebibliography}
 
