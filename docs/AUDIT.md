@@ -555,7 +555,12 @@ Kucera 1964/1979).
 hashes; every committed number reproduced to 1e-5; 66 layouts identical bit for bit
 (main and ablation of PTB, main of Brown); C1 28/36, C2 30/36, C3 6/6 recomputed in the
 job. Processors: Intel Xeon Platinum 8573C (main), AMD EPYC 9V74 (sensitivity,
-robustness, resampling), Intel Xeon 6975P-C (confirmatory).
+robustness, resampling), Intel Xeon 6975P-C (confirmatory). Run 51647308066 (dev, `b1a50fe`), after
+the robustness and ablation of Brown were added, the actions pinned by SHA and the
+dependencies hash-locked (`requirements-ci.lock`): every committed number of both
+samples reproduced (largest difference 7.45e-9), 72 layouts identical bit for bit
+(42 from an Intel Xeon 6975P-C, 30 from an AMD EPYC 9V74), claims identical,
+`check_claims.py` 0 failures.
 
 **End of the R_NX curves.** Asked by the author whether the fall of every curve
 near K = N-2 is an artefact: it is computed. K runs to N-2 = 430 (K = N-1 excluded,
