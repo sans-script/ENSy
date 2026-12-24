@@ -350,7 +350,7 @@ python -m ensy.experiment --robustness --out repro       # centred, Euclidean, e
 python -m ensy.experiment --resampling --out repro       # re-projection of word subsamples
 python -m ensy.dataset --corpus brown --exclude data/dataset.json --content-only --n-per-category 216 \
        --revisions-from data/dataset_brown.json --out /tmp/dataset_brown.json           # hash must equal data/dataset_brown.json's
-python -m ensy.experiment --dataset data/dataset_brown.json --out repro                  # confirmatory sample (also --sensitivity, --resampling)
+python -m ensy.experiment --dataset data/dataset_brown.json --out repro                  # confirmatory sample (also --ablation, --sensitivity, --robustness, --resampling)
 python docs/confirmatory.py --hash cd8ff9c81179 --results-dir repro                      # claims C1 to C3 (docs/PROTOCOL.md)
 python -m ensy.compare results/main_37ad3d560734.json repro/main_37ad3d560734.json --strict --tol 1e-5   # likewise for every file
 python docs/update_results.py                # regenerate the paper's tables and plots from results/

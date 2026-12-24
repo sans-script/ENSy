@@ -494,6 +494,20 @@ def main():
           top == "gpt2" and cq["gemma"]["max"] < cq["gpt2"]["min"] and cq["gemma"]["min"] <= cq["olmo"]["max"]
           and sorted(cq, key=lambda m: -cq[m]["mean"])[1] == "gemma")
 
+    # Confirmatory sample: robustness and PCA-NC ablation (exploratory analyses on that sample)
+    mb = json.loads((args.results_dir / f"main_{hb}.json").read_text(encoding="utf-8"))
+    cfb = {(c["model"], c["algorithm"]): c for c in mb["configs"]}
+    k10b = lambda m, a, key: next(p for p in cfb[(m, a)]["curves"] if p["K"] == 10)[key]
+    ablb = json.loads((args.results_dir / f"ablation_{hb}.json").read_text(encoding="utf-8"))
+    dTb = [k10b(c["model"], "pca", "trustworthiness") - next(p for p in c["curves"] if p["K"] == 10)["trustworthiness"] for c in ablb["configs"]]
+    dCb = [k10b(c["model"], "pca", "continuity") - next(p for p in c["curves"] if p["K"] == 10)["continuity"] for c in ablb["configs"]]
+    check_range("Brown PCA-NC M_T lower by", dTb, "0.008", "0.037")
+    check_range("Brown PCA-NC M_C lower by", dCb, "0.013", "0.044")
+    robs = [rob, json.loads((args.results_dir / f"robustness_{hb}.json").read_text(encoding="utf-8"))]
+    p30max = [max(c["K10"]["B_NX"]["max"] for c in r["configs"] if c["algorithm"] == "tsne_p30") for r in robs]
+    check("p30 extrusive in every variant and seed of both samples, largest B_NX(10) -0.015",
+          all(f"{v:.3f}" == "-0.015" for v in p30max), str(p30max))
+
     print(f"\n{failures} failed check(s)")
     raise SystemExit(1 if failures else 0)
 

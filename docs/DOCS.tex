@@ -828,8 +828,9 @@ rebuilding the exploratory sample at the recorded tokenizer revisions
 and checking its hash), the sensitivity, the robustness and the
 resampling analyses, and the confirmatory sample (rebuilt and
 hash-checked, then its main matrix, sensitivity, resampling and
-\texttt{docs/confirmatory.py}). A last job fails if any number differs
-from the committed results by more than \(10^{-5}\), if any of the 66
+\texttt{docs/confirmatory.py}; its ablation and robustness run in the
+jobs of the exploratory ones). A last job fails if any number differs
+from the committed results by more than \(10^{-5}\), if any of the 72
 saved layouts differs by a single bit, if the claims C1 to C3 differ, or
 if the tables and the prose of this paper no longer follow from the
 committed results (\texttt{docs/update\_results.py},
@@ -2149,7 +2150,8 @@ BLOOM 560M & 0.800 / 0.809 & 0.760 / 0.770 & $-0.001$ \\
 
 Without centring (PCA-NC, Table~\ref{tab:ablation}), PCA has lower
 trustworthiness and continuity in every model, \(M_T(10)\) lower by
-0.030 to 0.077 and \(M_C(10)\) by 0.015 to 0.044, which is why the main
+0.030 to 0.077 and \(M_C(10)\) by 0.015 to 0.044 (on the confirmatory
+sample by 0.008 to 0.037 and 0.013 to 0.044), which is why the main
 matrix centres. Tables~\ref{tab:robustness} and~\ref{tab:robustness-q} repeat the
 stochastic and geodesic configurations under three choices that the main
 matrix fixes, each stochastic one with the same five seeds as the
@@ -2295,8 +2297,8 @@ accompany any such ranking.
 
 \textbf{The sign of t-SNE's behaviour follows the perplexity.} With
 perplexity 30, t-SNE is extrusive in three dimensions in every model and
-seed of both samples, and in every preprocessing variant tested (the
-variants were run on the exploratory sample only): it tears neighbourhoods apart rather than
+seed of both samples, and in every preprocessing variant tested on both
+samples (largest \(B_{NX}(10)\) over variants and seeds \(-0.015\) on each): it tears neighbourhoods apart rather than
 crowding unrelated words together. With perplexity 5 the indicator is
 small and its sign is not robust: on the exploratory sample in Gemma
 (across seeds, and with the Euclidean metric) and in SmolLM2 (with the
@@ -2482,7 +2484,9 @@ significance test is performed, and the confirmatory claims use fixed
 descriptive criteria, not \(p\)-values. Only claims C1 to C3 are
 confirmatory; every other statement is exploratory, including the same
 criteria on the exploratory sample. The robustness analysis and the
-PCA-NC ablation were run on the exploratory sample only.
+PCA-NC ablation were added to the confirmatory sample after the
+confirmatory analysis had been run, so on that sample they are
+exploratory too.
 The rule for model differences combines the projection's variability
 and the sampling error of the words, with a Bonferroni allowance per
 configuration and measure only (it states 7 of 75 comparisons by

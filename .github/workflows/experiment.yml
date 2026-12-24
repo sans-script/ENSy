@@ -143,6 +143,7 @@ jobs:
         run: |
           python -m ensy.experiment --out ci-results
           python -m ensy.experiment --ablation --out ci-results
+          python -m ensy.experiment --dataset data/dataset_brown.json --ablation --out ci-results
 
       - name: Sensitivity to seed and perplexity
         if: matrix.kind == 'sensitivity'
@@ -150,7 +151,9 @@ jobs:
 
       - name: Robustness to preprocessing (centred, Euclidean, exact t-SNE; five seeds)
         if: matrix.kind == 'robustness'
-        run: python -m ensy.experiment --robustness --out ci-results
+        run: |
+          python -m ensy.experiment --robustness --out ci-results
+          python -m ensy.experiment --dataset data/dataset_brown.json --robustness --out ci-results
 
       - name: Model differences with re-projection inside word subsamples
         if: matrix.kind == 'resampling'
@@ -221,7 +224,7 @@ jobs:
           done
           # confirmatory sample (docs/PROTOCOL.md)
           hb=$(python -c "import json; print(json.load(open('data/dataset_brown.json'))['dataset_hash'][:12])")
-          for kind in main sensitivity resampling; do
+          for kind in main ablation sensitivity robustness resampling; do
             ref="results/${kind}_${hb}.json"; f="ci-results/${kind}_${hb}.json"
             if [ ! -f "$ref" ] || [ ! -f "$f" ]; then echo "MISSING $ref or $f" | tee -a "$GITHUB_STEP_SUMMARY"; status=1; continue; fi
             python -m ensy.compare "$ref" "$f" --markdown --strict --tol 1e-5 | tee -a "$GITHUB_STEP_SUMMARY" || status=1
@@ -237,7 +240,7 @@ jobs:
           hsh = json.load(open("data/dataset.json"))["dataset_hash"][:12]
           hb = json.load(open("data/dataset_brown.json"))["dataset_hash"][:12]
           expected = {f"main_layouts_{hsh}.npz": 30, f"ablation_layouts_{hsh}.npz": 6,
-                      f"main_layouts_{hb}.npz": 30}  # layouts (Y arrays)
+                      f"main_layouts_{hb}.npz": 30, f"ablation_layouts_{hb}.npz": 6}  # layouts (Y arrays)
           bad = 0
           for name, n_layouts in expected.items():
               ref, new = os.path.join("results", name), os.path.join("ci-results", name)
