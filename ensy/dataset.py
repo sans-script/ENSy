@@ -45,6 +45,53 @@ WORD_RE = re.compile(r"^[a-z]+$")
 DEFAULT_OUT = Path(__file__).resolve().parent.parent / "data" / "dataset.json"
 
 
+# Brown corpus tags (Francis & Kucera) -> the same reference partition, mapped to
+# match the PTB decisions above: pronouns, determiners, prepositions and
+# subordinators, conjunctions, modals, wh-words, existential "there", particles
+# and "to" are function words; every form of be/have/do is a function word (as
+# AUXILIARIES does for PTB); nominal pronouns (PN: "nothing", "everybody") are
+# nouns, as PTB tags them NN; post-determiners (AP), qualifiers (QL), adjectives,
+# adverbs and numbers are outside the partition, as in PTB. Used only for the
+# independent confirmatory sample (docs/PROTOCOL.md).
+BROWN_TAG_TO_CATEGORY = {
+    "NN": "content_noun", "NNS": "content_noun", "PN": "content_noun",
+    "VB": "content_verb", "VBD": "content_verb", "VBG": "content_verb",
+    "VBN": "content_verb", "VBZ": "content_verb",
+    "AT": "function_word", "ABN": "function_word", "ABX": "function_word",
+    "DT": "function_word", "DTI": "function_word", "DTS": "function_word", "DTX": "function_word",
+    "IN": "function_word", "CS": "function_word", "CC": "function_word", "TO": "function_word",
+    "MD": "function_word", "PPS": "function_word", "PPSS": "function_word", "PPO": "function_word",
+    "PPL": "function_word", "PPLS": "function_word", "PP$": "function_word", "PP$$": "function_word",
+    "WDT": "function_word", "WPS": "function_word", "WPO": "function_word", "WP$": "function_word",
+    "WRB": "function_word", "WQL": "function_word", "EX": "function_word", "RP": "function_word",
+}
+BROWN_AUX_PREFIXES = ("BE", "HV", "DO")
+BROWN_PROPER = ("NP", "NPS")
+
+
+def brown_tagged_words():
+    """Brown corpus as (token, tag) pairs with tags normalised to a PTB-like form:
+    title/headline/citation suffixes dropped, foreign words (FW-) and negated or
+    contracted forms (tags with * or +) marked out of the partition, proper nouns
+    returned as NNP so that the PTB artefact rules apply unchanged."""
+    import nltk
+
+    nltk.download("brown", quiet=True)
+    from nltk.corpus import brown
+
+    out = []
+    for token, tag in brown.tagged_words():
+        base = tag.split("-")[0] if not tag.startswith("FW-") else "FW"
+        if "*" in base or "+" in base or base == "FW":
+            out.append((token, "OTHER")); continue
+        if base in BROWN_PROPER:
+            out.append((token, "NNP")); continue
+        if base.startswith(BROWN_AUX_PREFIXES):
+            out.append((token, "AUX")); continue
+        out.append((token, base))
+    return out
+
+
 def ptb_tagged_words():
     import nltk
 
@@ -54,14 +101,16 @@ def ptb_tagged_words():
     return treebank.tagged_words()
 
 
-def occurrence_category(word: str, tag: str) -> str:
-    cat = TAG_TO_CATEGORY.get(tag, "other")
+def occurrence_category(word: str, tag: str, tag_map: dict | None = None) -> str:
+    if tag == "AUX":  # Brown be/have/do
+        return "function_word"
+    cat = (tag_map or TAG_TO_CATEGORY).get(tag, "other")
     if cat == "content_verb" and word in AUXILIARIES:
         return "function_word"
     return cat
 
 
-def lexical_types(tagged) -> tuple[dict[str, Counter], dict[str, str]]:
+def lexical_types(tagged, tag_map: dict | None = None) -> tuple[dict[str, Counter], dict[str, str]]:
     """Steps 4-5: occurrences -> lexical types with per-category counts.
 
     Two fixed artefact rules remove forms that are not free lexical words:
@@ -83,7 +132,7 @@ def lexical_types(tagged) -> tuple[dict[str, Counter], dict[str, str]]:
         w = token.lower()
         if not WORD_RE.match(w):
             continue
-        types[w][occurrence_category(w, tag)] += 1
+        types[w][occurrence_category(w, tag, tag_map)] += 1
         n_total[w] += 1
         nxt = tagged[idx + 1] if idx + 1 < len(tagged) else ("", "")
         prv = tagged[idx - 1] if idx > 0 else ("", "")
@@ -139,16 +188,22 @@ def single_token_filter(words: dict[str, dict], model_keys, revisions: dict | No
     return kept, dropped
 
 
-def balance(words: dict[str, dict]) -> tuple[list[dict], dict]:
-    """Step 9: equal count per category = size of the smallest category; within a
-    category the most frequent forms are kept (ties broken alphabetically)."""
-    by_cat = {c: [] for c in CATEGORIES}
+def balance(words: dict[str, dict], categories=CATEGORIES, n_per_category: int | None = None) -> tuple[list[dict], dict]:
+    """Step 9: equal count per category = size of the smallest category (or a
+    fixed ``n_per_category``); within a category the most frequent forms are kept
+    (ties broken alphabetically)."""
+    by_cat = {c: [] for c in categories}
     for w, meta in words.items():
-        by_cat[meta["category"]].append((w, meta))
+        if meta["category"] in by_cat:
+            by_cat[meta["category"]].append((w, meta))
     available = {c: len(v) for c, v in by_cat.items()}
     n = min(available.values())
+    if n_per_category is not None:
+        if n_per_category > n:
+            raise ValueError(f"only {n} forms in the smallest category, {n_per_category} requested")
+        n = n_per_category
     items = []
-    for c in CATEGORIES:
+    for c in categories:
         ranked = sorted(by_cat[c], key=lambda wm: (-wm[1]["frequency"], wm[0]))[:n]
         items.extend({"word": w, **meta} for w, meta in ranked)
     items.sort(key=lambda it: (CATEGORIES.index(it["category"]), it["word"]))
@@ -162,22 +217,34 @@ def dataset_hash(items: list[dict], model_keys) -> str:
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 
-def build(model_keys=tuple(M.MODELS)) -> dict:
-    tagged = ptb_tagged_words()
-    types, artefacts = lexical_types(tagged)
+def build(model_keys=tuple(M.MODELS), corpus: str = "ptb", exclude: Path | None = None,
+          content_only: bool = False, n_per_category: int | None = None) -> dict:
+    """``corpus="brown"`` with ``exclude`` set to the PTB dataset builds the
+    independent confirmatory sample: same rules, a different corpus, and no word
+    in common with the excluded dataset (docs/PROTOCOL.md)."""
+    tagged = brown_tagged_words() if corpus == "brown" else ptb_tagged_words()
+    types, artefacts = lexical_types(tagged, BROWN_TAG_TO_CATEGORY if corpus == "brown" else None)
     words, excluded = disambiguate(types)
+    excluded_words = set()
+    if exclude is not None:
+        excluded_words = {it["word"] for it in load(exclude)["items"]}
+        words = {w: m for w, m in words.items() if w not in excluded_words}
     revisions = {k: M.resolved_revision(k) for k in model_keys}  # tokenizer and record share one commit
     single, dropped = single_token_filter(words, model_keys, revisions)
-    items, available = balance(single)
+    categories = ("content_noun", "content_verb") if content_only else CATEGORIES
+    items, available = balance(single, categories, n_per_category)
     complete = set(model_keys) == set(M.MODELS)
     return {
-        "name": "ENSy lexical dataset derived from the Penn Treebank",
+        "name": ("ENSy lexical dataset derived from the Penn Treebank" if corpus == "ptb" else
+                 "ENSy confirmatory lexical dataset derived from the Brown corpus"),
         "version": "2.1.2",
         "frozen": complete,
         "note": None if complete else
             f"PROVISIONAL: built without all {len(M.MODELS)} tokenizers; not valid for experiments",
         "created_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "source": "nltk.corpus.treebank (PTB WSJ sample)",
+        "source": ("nltk.corpus.treebank (PTB WSJ sample)" if corpus == "ptb" else
+                   "nltk.corpus.brown (Brown corpus, Francis and Kucera)"),
+        **({"excluded_words_from": str(exclude), "excluded_words": len(excluded_words)} if exclude is not None else {}),
         "models": {k: {"hf_id": M.MODELS[k].hf_id, "revision": revisions[k],
                        "surface_form": "' '+word" if M.MODELS[k].space_prefix else "word"}
                    for k in model_keys},
@@ -186,16 +253,19 @@ def build(model_keys=tuple(M.MODELS)) -> dict:
             "artefacts": "clitic stems (always before n't) excluded; function-word forms "
                          "that are name-internal (NNP count >= other count, or >50% of "
                          "occurrences between two NNP tokens) excluded",
-            "tag_map": TAG_TO_CATEGORY,
-            "auxiliaries_as_function_words": sorted(AUXILIARIES),
-            "disambiguation": "majority category over all PTB occurrences; ties and "
-                              "out-of-partition majorities excluded",
+            "tag_map": TAG_TO_CATEGORY if corpus == "ptb" else BROWN_TAG_TO_CATEGORY,
+            "auxiliaries_as_function_words": (sorted(AUXILIARIES) if corpus == "ptb" else
+                                              "Brown tags beginning with BE, HV or DO"),
+            "disambiguation": (f"majority category over all {'PTB' if corpus == 'ptb' else 'Brown'} "
+                               "occurrences; ties and out-of-partition majorities excluded"),
             "single_token": "exactly one id, add_special_tokens=False, not unk/special, "
                             "decodes back to the word, in every model",
-            "balancing": "n per category = min category size; most frequent forms kept",
+            "balancing": ("n per category = min category size; most frequent forms kept" if n_per_category is None
+                          else f"{n_per_category} per category, most frequent forms kept"),
+            **({"categories": "content words only (nouns and verbs); see docs/PROTOCOL.md"} if content_only else {}),
         },
         "counts": {
-            "ptb_tokens": len(tagged),
+            ("ptb_tokens" if corpus == "ptb" else "corpus_tokens"): len(tagged),
             "lexical_types": len(types) + len(artefacts),
             "excluded_artefacts": artefacts,
             "after_disambiguation": len(words),
@@ -223,9 +293,13 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--models", default=",".join(M.MODELS))
     ap.add_argument("--out", type=Path, default=DEFAULT_OUT)
+    ap.add_argument("--corpus", choices=("ptb", "brown"), default="ptb")
+    ap.add_argument("--exclude", type=Path, default=None, help="dataset whose words are left out")
+    ap.add_argument("--content-only", action="store_true", help="nouns and verbs only")
+    ap.add_argument("--n-per-category", type=int, default=None)
     args = ap.parse_args(argv)
     keys = tuple(args.models.split(","))
-    ds = build(keys)
+    ds = build(keys, args.corpus, args.exclude, args.content_only, args.n_per_category)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(ds, indent=1, ensure_ascii=False), encoding="utf-8")
     print(json.dumps(ds["counts"], indent=1))

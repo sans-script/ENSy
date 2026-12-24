@@ -239,3 +239,17 @@ def test_full_curves_match_per_k():
     Qi = C.coranking_matrix(rho, rho)
     fi = C.full_curves(Qi)
     assert np.allclose(fi["R_NX"], 1.0) and abs(fi["AUC_lnK"] - 1.0) < 1e-12
+
+
+def test_r_nx_at_largest_k_is_agreement_of_farthest_points(cloud):
+    """At K = N-2 each neighbourhood leaves out exactly one point, the farthest, so
+    R_NX(N-2) = 1 - (N-1) m / (N (N-2)), m = points whose farthest point differs
+    between the two spaces: the end of the curve is computed, not a convention."""
+    from ensy.coranking import full_curves
+    X, Y = cloud
+    rho, r = ranks_from_points(X), ranks_from_points(Y)
+    N = X.shape[0]
+    R = full_curves(coranking_matrix(rho, r))["R_NX"]
+    m = int((rho.argmax(1) != r.argmax(1)).sum())
+    assert len(R) == N - 2
+    assert R[-1] == pytest.approx(1 - (N - 1) * m / (N * (N - 2)), abs=1e-12)

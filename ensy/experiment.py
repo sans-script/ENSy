@@ -533,7 +533,10 @@ def run_sensitivity(ds: dict, model_keys, cache: M.EmbeddingCache | None = None)
             curves_full = {"K": runs[0]["curves_full"]["K"],
                            **{m: {"mean": a.mean(0).tolist(), "min": a.min(0).tolist(), "max": a.max(0).tolist()}
                               for m, a in full.items()},
-                           "AUC_lnK": {"mean": float(auc.mean()), "sd": float(auc.std(ddof=1))}}
+                           "AUC_lnK": {"mean": float(auc.mean()), "sd": float(auc.std(ddof=1)),
+                                       "min": float(auc.min()), "max": float(auc.max())}}
+            # the 2-D repetition of every seed (run_config computes it), aggregated the same way
+            two_d = {tk: _agg([r["two_d"][tk] for r in runs]) for tk in runs[0]["two_d"]}
             cref = [coranking.evaluate(centred(X)[r["kept"]], r["Y"], (K_MAIN,), high_metric="cosine")["curves"][0]
                     for r in runs]
             centred_reference = {m: _agg([c[m] for c in cref]) for m in ("trustworthiness", "Q_NX", "B_NX")}
@@ -544,6 +547,7 @@ def run_sensitivity(ds: dict, model_keys, cache: M.EmbeddingCache | None = None)
                 "curves_full": curves_full, "centred_reference": centred_reference,
                 "silhouette_projected": {"mean": float(sil.mean()), "sd": float(sil.std(ddof=1))},
                 "silhouette_projected_2d": {"mean": float(sil2.mean()), "sd": float(sil2.std(ddof=1))},
+                "two_d": two_d,
             })
             k10 = summary[K_CURVE.index(K_MAIN)]
             print(f"  {mk:6s} {alg:5s} {extra or ''} K=10: T={k10['trustworthiness']['mean']:.3f}"

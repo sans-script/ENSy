@@ -80,7 +80,7 @@ def table(name: str, caption: str, header: list[str], rows: list[list[str]], not
     return "\n".join(lines)
 
 
-def table_main(r: dict) -> str:
+def table_main(r: dict, name: str = "main", title: str | None = None) -> str:
     rows = []
     for c in r["configs"]:
         m = at_k(c["curves"], K_MAIN)
@@ -101,7 +101,7 @@ def table_main(r: dict) -> str:
                 f"${min(lin):+.3f}$ to ${max(lin):+.3f}$. "
                 "$\\sigma_\\epsilon$: SD of $B_{NX}(10)$ when the reference vectors receive noise of norm 0.01 "
                 "and the layout is kept. ")
-    return table("main", "Co-Ranking Metrics at $K = 10$ and Area Under $R_{NX}(K)$ for Every Model and Projection",
+    return table(name, title or "Co-Ranking Metrics at $K = 10$ and Area Under $R_{NX}(K)$ for Every Model and Projection",
                  ["Model", "Algorithm", "$M_T$", "$M_C$", "$Q_{NX}$", "$R_{NX}$", "$B_{NX}$", "$B_{TC}$",
                   r"AUC$_{\ln K}$", r"$\sigma_\epsilon(B_{NX})$"],
                  rows, note + provenance(r))
@@ -375,7 +375,7 @@ def table_model_comparison(r: dict, resamp: dict | None) -> str:
                  f"repetition index and evaluates at $K = {resamp['K_subsample']}$ (the same fraction of the other "
                  f"words as $K = 10$ in the full sample). In brackets: repetitions, of {n}, with the sign of the mean. "
                  "$^\\ast$: an ordering stated in the text: the mean $\\pm 2.935$ SD and the difference on all "
-                 f"{N} words $\\pm 2.935$ times its delete-$d$ jackknife SE (McINTOSH) both exclude zero, with the "
+                 f"{N} words $\\pm 2.935$ times its delete-$d$ jackknife SE \\cite{{r46}} both exclude zero, with the "
                  "same sign (Bonferroni over the 15 pairs of a configuration). Without a mark the two models are not "
                  "distinguished. Descriptive intervals, not tests. "
                  "The analysis with the layouts fixed is in Table~\\ref{tab:modelcomp-fixed}. " + provenance(resamp))
@@ -549,22 +549,101 @@ def table_models(r: dict, ds: dict) -> str:
                  "word vectors.")
 
 
-def table_dataset(ds: dict) -> str:
-    c = ds["counts"]
-    drop = ", ".join(f"{MODELS[k].split()[0]} {v}" for k, v in c["dropped_multi_token"].items())
-    per = c["single_token_per_category"]
-    rows = [["PTB tokens (NLTK sample)", f"{c['ptb_tokens']:,}"],
-            ["Lexical types (lower-cased, alphabetic, no proper nouns)", f"{c['lexical_types']:,}"],
-            ["Excluded artefacts (clitic stems, name-internal forms)", str(len(c["excluded_artefacts"]))],
-            ["Excluded: category tie / majority outside the partition",
-             f"{c['excluded_tie']} / {c['excluded_outside_partition']:,}"],
-            ["After disambiguation", f"{c['after_disambiguation']:,}"],
-            ["Dropped as multi-token (first failing tokenizer)", drop],
-            [f"Single-token in all {len(ds['models'])} tokenizers: noun / verb / function",
-             f"{per['content_noun']:,} / {per['content_verb']:,} / {per['function_word']}"],
-            [r"\textbf{Balanced dataset $N$}", rf"\textbf{{{ds['N']}}} ({ds['N'] // 3} per category)"]]
-    return table("dataset", "Construction of the Lexical Dataset", ["Stage", "Count"], rows,
-                 f"Dataset hash {tt(ds['dataset_hash'][:12])}.")
+def table_dataset(ds: dict, dsb: dict | None = None) -> str:
+    """Construction of the exploratory (PTB) and, if present, the confirmatory (Brown) sample."""
+    def col(d):
+        c = d["counts"]
+        per = c["single_token_per_category"]
+        cats = [k for k in ("content_noun", "content_verb", "function_word") if k in per]
+        return [f"{c.get('ptb_tokens', c.get('corpus_tokens')):,}",
+                f"{c['lexical_types']:,}",
+                str(len(c["excluded_artefacts"])),
+                f"{c['excluded_tie']} / {c['excluded_outside_partition']:,}",
+                (f"{d['excluded_words']}" if "excluded_words" in d else "--"),
+                f"{c['after_disambiguation']:,}",
+                (lambda xs: r"\shortstack[l]{" + ", ".join(xs[:3]) + r"\\" + ", ".join(xs[3:]) + "}")(
+                    [f"{MODELS[k].split()[0]} {v:,}" for k, v in c["dropped_multi_token"].items()]),
+                " / ".join(f"{per[k]:,}" for k in cats) + " (" + " / ".join(
+                    {"content_noun": "n", "content_verb": "v", "function_word": "f"}[k] for k in cats) + ")",
+                rf"\textbf{{{d['N']}}} ({d['N'] // len(cats)} per category)"]
+    stages = ["Corpus tokens", "Lexical types (lower-cased, alphabetic, no proper nouns)",
+              "Excluded artefacts (clitic stems, name-internal forms)",
+              "Excluded: category tie / majority outside the partition",
+              "Words of the exploratory sample, left out wherever they occur", "Remaining after the exclusions",
+              "Dropped as multi-token (first failing tokenizer)",
+              f"Single-token in all {len(ds['models'])} tokenizers, per category",
+              r"\textbf{Balanced sample $N$}"]
+    cols = [col(ds)] + ([col(dsb)] if dsb else [])
+    rows = [[st, *(cc[i] for cc in cols)] for i, st in enumerate(stages)]
+    head = ["Stage", "Exploratory (PTB, NLTK sample)"] + (["Confirmatory (Brown)"] if dsb else [])
+    note = f"Dataset hashes: exploratory {tt(ds['dataset_hash'][:12])}" + (
+        f", confirmatory {tt(dsb['dataset_hash'][:12])} (nouns and verbs only, built after "
+        f"\\texttt{{docs/PROTOCOL.md}} was committed)." if dsb else ".")
+    return table("dataset", "Construction of the Two Lexical Samples", head, rows, note)
+
+
+CLAIMS = [("C1_trustworthiness", r"C1: $M_T(10)$, neighbourhood configuration above PCA"),
+          ("C1_continuity", r"C1: $M_C(10)$, neighbourhood configuration above PCA"),
+          ("C1", r"\quad C1, both measures"),
+          ("C2_rho_D", r"C2: $\rho_D$, PCA above the neighbourhood configuration"),
+          ("C2_R_NX_Kg", r"C2: $R_{NX}(\lfloor N/4 \rfloor)$, PCA above the neighbourhood configuration"),
+          ("C2", r"\quad C2, both measures"),
+          ("C3", r"C3: no configuration best on all five measures (models)")]
+
+
+def table_confirmatory(ev_x: dict, ev_c: dict | None) -> str:
+    """Claims C1 to C3 of docs/PROTOCOL.md on both samples."""
+    cell = lambda ev, k: (f"{ev['outcomes'][k]['met']} of {ev['outcomes'][k]['of']}, {ev['outcomes'][k]['outcome']}"
+                          if ev else "--")
+    rows = [[label, cell(ev_x, k), cell(ev_c, k)] for k, label in CLAIMS]
+    return table("confirmatory", "The Hypothesis of the Research Proposal, Tested as Claims C1 to C3",
+                 ["Claim (criterion of the protocol)", "Exploratory sample (PTB)", "Confirmatory sample (Brown)"], rows,
+                 "Cells meeting the criterion out of all cells (6 models $\\times$ 3 neighbourhood configurations: "
+                 "t-SNE at perplexity 5 and 30, UMAP); C3 counts models. Above PCA: the minimum over five seeds exceeds "
+                 "PCA's value; PCA above: PCA's value exceeds the maximum over five seeds. Supported: every cell; partly "
+                 "supported: at least half. Criteria fixed in \\texttt{docs/PROTOCOL.md} before the confirmatory sample "
+                 "was built; the exploratory sample had been analysed before. C3 uses the canonical seed. Evaluated by "
+                 "\\texttt{docs/confirmatory.py} from \\texttt{results/main\\_<hash>.json} and "
+                 "\\texttt{results/sensitivity\\_<hash>.json} of both samples (hashes \\texttt{37ad3d560734}, "
+                 "\\texttt{cd8ff9c81179}).")
+
+
+def table_intervals(resamp: dict, name: str = "intervals", sample: str = "") -> str:
+    """95% intervals per configuration from the full-pipeline re-projections:
+    full-sample value +- 1.96 delete-d jackknife SE (SD x sqrt(n/(N-n)))."""
+    f = resamp["fraction"]
+    factor = (f / (1 - f)) ** 0.5
+    rows = []
+    for c in resamp["per_config"]:
+        cells = []
+        for m, signed in (("trustworthiness", False), ("Q_NX", False), ("B_NX", True)):
+            v = c[m]
+            half = 1.96 * factor * v["sd"]
+            cells.append(f"{num(v['full'], signed)} [{num(v['full'] - half, signed)}, {num(v['full'] + half, signed)}]")
+        rows.append([MODELS[c["model"]], ALGOS[c["algorithm"]], *cells])
+    return table(name, "95\\,\\% Intervals of the Main Measures at $K = 10$" + (f" ({sample})" if sample else ""),
+                 ["Model", "Algorithm", "$M_T$", "$Q_{NX}$", "$B_{NX}$"], rows,
+                 f"Full-sample value [interval]: value $\\pm 1.96$ delete-$d$ jackknife standard errors, from "
+                 f"{resamp['reps']} subsamples of {int(round(100 * f))}\\,\\% of the words, each projected again "
+                 f"(stochastic configurations with a new seed), so the interval covers the words and the projection "
+                 f"together. The subsample values use the scaled neighbourhood size $K = {resamp['K_subsample']}$. "
+                 + provenance(resamp))
+
+
+def table_two_d_seeds(sens: dict) -> str:
+    """2-D layouts over the five seeds (stochastic configurations)."""
+    rows = []
+    rng_ = lambda v, signed=False: f"{num(v['min'], signed)} to {num(v['max'], signed)}"
+    for (m, a), c in _sens_index(sens).items():
+        t = c.get("two_d")
+        if not t:
+            continue
+        rows.append([MODELS[m], ALGOS[a], rng_(t["trustworthiness"]), rng_(t["Q_NX"]), rng_(t["B_NX"], True),
+                     rng_(t["AUC_lnK"]), rng_(t["knn_purity"])])
+    return table("twod-seeds", "Two-Dimensional Layouts over Five Seeds ($K = 10$)",
+                 ["Model", "Algorithm", "$M_T$", "$Q_{NX}$", "$B_{NX}$", r"AUC$_{\ln K}$", r"$h_{10}$"], rows,
+                 "Exploratory sample. Range (minimum to maximum) over the seeds of the sensitivity analysis; every 2-D "
+                 "layout is a separate run with n\\_components = 2. " + provenance(sens))
 
 
 def replace_region(text: str, name: str, body: str) -> str:
@@ -587,7 +666,8 @@ def main():
     resamp = json.loads(res_path.read_text(encoding="utf-8")) if res_path.exists() else None
     text = DOCS.read_text(encoding="utf-8").replace("\r\n", "\n")
     for name, body in {
-        "dataset": table_dataset(ds),
+        "dataset": table_dataset(ds, json.loads((ROOT / "data" / "dataset_brown.json").read_text(encoding="utf-8"))
+                                 if (ROOT / "data" / "dataset_brown.json").exists() else None),
         "models": table_models(main_r, ds),
         "main": table_main(main_r),
         "highdim": table_highdim(main_r),
@@ -601,14 +681,42 @@ def main():
         "modelcomp": table_model_comparison(main_r, resamp),
         "modelcomp-fixed": table_model_comparison_fixed(main_r),
         "curves": figure_curves(main_r, sens, "curves_rnx_bnx",
-                                r"Quality $R_{NX}(K)$ (top) and behaviour $B_{NX}(K)$ (bottom) for $K = 1$ to $N-2$, on a "
-                                r"log scale. Bands: range over five seeds for t-SNE and UMAP. Grey band: $\pm 2$ SD of "
-                                r"$B_{NX}(10)$ for i.i.d. random layouts. Dotted line: $K = 10$. Positive $B_{NX}$: "
-                                r"intrusive; negative: extrusive."),
+                                r"Exploratory sample. Quality $R_{NX}(K)$ (rows 1 and 3) and behaviour $B_{NX}(K)$ (rows 2 "
+                                r"and 4) for $K = 1$ to $N-2$, on a log scale, three models per pair of rows. Bands: "
+                                r"range over five seeds for t-SNE and UMAP, in the colour of the line (black for "
+                                r"t-SNE at perplexity 30, so its band looks grey). Horizontal grey band centred on "
+                                r"$B_{NX} = 0$: $\pm 2$ SD of $B_{NX}(10)$ for i.i.d. random layouts. Dotted line: "
+                                r"$K = 10$. Positive $B_{NX}$: intrusive; negative: extrusive. The fall of every "
+                                r"$R_{NX}$ curve near $K = N-2$ is discussed in Section~\ref{sec:neighbourhood-preservation}."),
         "sensitivity": table_sensitivity(sens),
         "ablation": table_ablation(main_r, abl),
     }.items():
         text = replace_region(text, name, body)
+    # intervals, 2-D seeds and the confirmatory round (docs/PROTOCOL.md)
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("confirmatory", ROOT / "docs" / "confirmatory.py")
+    CF = importlib.util.module_from_spec(spec); spec.loader.exec_module(CF)
+    ev_x = CF.evaluate(h, ROOT / "results")
+    blocks = {"intervals": table_intervals(resamp, "intervals", "exploratory sample") if resamp else None,
+              "twod-seeds": table_two_d_seeds(sens) if any("two_d" in c for c in sens["configs"]) else None}
+    bpath = ROOT / "data" / "dataset_brown.json"
+    ev_c = None
+    if bpath.exists():
+        dsb = json.loads(bpath.read_text(encoding="utf-8"))
+        hb = dsb["dataset_hash"][:12]
+        if (ROOT / "results" / f"main_{hb}.json").exists():
+            ev_c = CF.evaluate(hb, ROOT / "results")
+            mb = load("main", hb)
+            blocks["main-brown"] = table_main(mb, "main-brown", "Co-Ranking Metrics at $K = 10$ on the Confirmatory "
+                                                                "Sample (Brown, Content Words)")
+            rb_path = ROOT / "results" / f"resampling_{hb}.json"
+            if rb_path.exists():
+                blocks["intervals-brown"] = table_intervals(json.loads(rb_path.read_text(encoding="utf-8")),
+                                                            "intervals-brown", "confirmatory sample")
+    blocks["confirmatory"] = table_confirmatory(ev_x, ev_c)
+    for name, body in blocks.items():
+        if body and f"% BEGIN:{name}\n" in text:
+            text = replace_region(text, name, body)
     DOCS.write_text(text, encoding="utf-8", newline="\n")
     print(f"DOCS.tex updated from results *_{h}.json")
 

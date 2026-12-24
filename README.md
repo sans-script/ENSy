@@ -1,13 +1,13 @@
 # ENSy: Embedding Navigation System
 
-**An interactive instrument for measuring how dimensionality reduction distorts the input-embedding geometry of language models**
+**The instrument of the thesis *Geometric Analysis of Embedding Spaces Through Dimensionality Reduction*: it measures how dimensionality reduction preserves or distorts the input-embedding geometry of language models**
 
 Undergraduate thesis (TCC), B.Sc. in Science and Technology, Computer Engineering track, Federal University of Maranhão (UFMA), 2026.
 Author: Alexandre da Silva Santos. Research line: *Representação Geométrica do Conhecimento* (geometric representation of knowledge).
 
 ![ENSy workspace](docs/screenshots/fig01_workspace.png)
 
-The thesis is written as a scientific article: [`docs/DOCS.pdf`](docs/DOCS.pdf) (source [`docs/DOCS.tex`](docs/DOCS.tex)). This README is the technical documentation of the software. ENSy was called *Semantic Manifold Vector Visualizer* in the scope document; it is the same platform.
+The thesis is written as a scientific article, *Geometric Analysis of Embedding Spaces Through Dimensionality Reduction*: [`docs/DOCS.pdf`](docs/DOCS.pdf) (source [`docs/DOCS.tex`](docs/DOCS.tex)). Its object of study is the geometry of the embedding spaces and what projections preserve of it; ENSy is the instrument that produces the evidence. This README is the technical documentation of the software. ENSy was called *Semantic Manifold Vector Visualizer* in the scope document; it is the same platform.
 
 ---
 
@@ -36,7 +36,7 @@ The thesis is written as a scientific article: [`docs/DOCS.pdf`](docs/DOCS.pdf) 
 <p align="center">
   <img src="docs/figures/projections_qwen.gif" alt="The 432 tokens of Qwen 2.5 moving from PCA to t-SNE (perplexity 5 and 30), UMAP and Isomap" width="100%" />
 </p>
-<p align="center"><em>The same 432 Qwen 2.5 input embeddings under each projection. Every token moves from its place in one layout to its place in the next; colours are the reference partition. The camera orbits a 3D layout; layouts are rotated or reflected onto PCA by orthogonal Procrustes, so the triad's axes are the model's first three principal components. The numbers are computed in 3D on the layout shown and equal the paper's tables at K = 10 (<code>docs/make_projection_gif.py</code> checks them against <code>results/</code>; the layouts come from the <em>ENSy Figure layouts</em> workflow); ↑ higher is better, ↓ lower is better.</em></p>
+<p align="center"><em>The same 432 Qwen 2.5 input embeddings under each projection. Every token moves from its place in one layout to its place in the next; colours are the reference partition. The camera orbits a 3D layout; layouts are rotated or reflected onto PCA by orthogonal Procrustes, so the triad's axes are the model's first three principal components. The numbers are computed in 3D on the layout shown and equal the paper's tables at <i>K</i> = 10 (<code>docs/make_projection_gif.py</code> checks them against <code>results/</code>; the layouts come from the <em>ENSy Figure layouts</em> workflow); ↑ higher is better, ↓ lower is better.</em></p>
 
 ## 1. Problem
 
@@ -46,14 +46,24 @@ ENSy projects the **static input-embedding matrices** of six language models wit
 
 **Research question** (scope document): how do PCA, t-SNE, UMAP and Isomap reveal or distort the geometric structure of the semantic space of language models?
 
-**Hypothesis** (scope document): no technique is universally superior; neighbourhood-based methods (t-SNE, UMAP) reveal more consistent semantic groupings than linear PCA, and UMAP is expected to balance the preservation of global structure better than t-SNE. The paper reads each part from the measures of Section 8; the measures for the second and third parts were revised after the first results (the paper explains why), and the revision is marked as exploratory.
+**Hypothesis** (research proposal, Section 1.4, translated; the proposal exists in two unreviewed working drafts, and this is the one tested): neighbourhood-preserving methods are expected to show higher trustworthiness and continuity, while linear methods preserve global properties better; different dimensionality reduction techniques preserve different aspects of the semantic structure of the embeddings, and no technique is universally superior. It is tested as three claims, C1 to C3, whose criteria were frozen in [`docs/PROTOCOL.md`](docs/PROTOCOL.md) before an independent confirmatory sample was built (432 nouns and verbs from the Brown corpus, disjoint from the first sample). The other draft states two specific predictions instead, that t-SNE and UMAP reveal more consistent semantic groupings than PCA (E1) and that UMAP balances the global structure better than t-SNE (E2); the protocol fixed no criteria for them, so they are reported as exploratory on both samples (see the addendum of [`docs/PROTOCOL.md`](docs/PROTOCOL.md)).
 
-**Main findings** (paper, Sections V and VI):
+**Confirmatory result** ([`docs/confirmatory.py`](docs/confirmatory.py), reported as it came out):
 
-1. The most faithful technique depends on the neighbourhood size $K$: t-SNE keeps the nearest few neighbours, UMAP neighbourhoods of about 10 to 50 words, Isomap and PCA the large-scale arrangement. A ranking at one $K$ is a statement about that scale.
-2. t-SNE at perplexity 30 is extrusive ($B_{NX}(10) < 0$) in every model, seed and preprocessing variant in 3D (not in every model in 2D); at perplexity 5 its behaviour is small, positive in most cases, and its sign is not robust in Gemma (across seeds) or SmolLM2 (with the exact gradient).
+| Claim | Exploratory sample (PTB) | Confirmatory sample (Brown) |
+|---|---|---|
+| C1: t-SNE and UMAP above PCA in trustworthiness and continuity at $K = 10$ (lowest of five seeds) | 34 of 36 cells, partly supported | 28 of 36, partly supported (all exceptions t-SNE) |
+| C2: PCA above them in the order of all distances ($\rho_D$) and in $R_{NX}(\lfloor N/4 \rfloor)$ (highest of five seeds) | 22 of 36, partly supported | 30 of 36, partly supported (GPT-2 fails $\rho_D$ on both) |
+| C3: no configuration best on all five measures | 6 of 6 models, supported | 6 of 6, supported (weak: UMAP leads on trustworthiness and continuity, t-SNE on the area under $R_{NX}$, in every model) |
+
+C2 compares PCA with t-SNE and UMAP only; Isomap keeps the order of all distances best in 4 (exploratory) and 3 (confirmatory) of the six models.
+
+**Exploratory findings** (paper, Sections VI and VII; first sample unless stated; Section VI-K of the paper checks each on the confirmatory sample):
+
+1. The most faithful technique depends on the neighbourhood size $K$: t-SNE keeps the nearest few neighbours, UMAP neighbourhoods from about 10 words, Isomap or PCA the large-scale arrangement on the first sample (PCA in five models and UMAP in GPT-2 on the confirmatory one). A ranking at one $K$ is a statement about that scale.
+2. t-SNE at perplexity 30 is extrusive ($B_{NX}(10) < 0$) in every model, seed and preprocessing variant in 3D (in four of six models over the seeds in 2D, five on the confirmatory sample); once the sampling of the words is included, its 95% interval excludes zero in only two models on the first sample but in all six on the confirmatory one. At perplexity 5 its behaviour is small and its sign is not stable: not robust in Gemma and SmolLM2 on the first sample, in GPT-2 and SmolLM2 on the second, and extrusive in 2D in two models of the second.
 3. Nouns, verbs and function words are already coherent among nearest neighbours in the original spaces (80% to 85% of the 10 nearest neighbours share the category, chance 33%), beyond what inflection and frequency explain. Projections increase the global separation; only UMAP raises the local purity in every model, and the Silhouette exaggerates the change.
-4. Gemma 2B and BLOOM 560M, the two spaces with the strongest common direction (mean cosine 0.767 and 0.319), are projected least faithfully under every nonlinear configuration; removing the mean vector lifts Gemma to second but not BLOOM. OLMo 1B, with the second strongest hubs, is among the best projected, so the association is partial and descriptive.
+4. Gemma 2B and BLOOM 560M, the two spaces with the strongest common direction (mean cosine 0.767 and 0.319), keep the fewest neighbours under every nonlinear configuration on both samples (between models the conservative rule states 7 of 75 differences on the first sample and 16 on the second, nearly all placing one of these two below another model); removing the mean vector lifts Gemma to second but not BLOOM. OLMo 1B, with the second strongest hubs, is among the best projected, so the association is partial and descriptive.
 
 ## 2. Objectives
 
@@ -63,7 +73,7 @@ ENSy projects the **static input-embedding matrices** of six language models wit
 |---|---|---|
 | **O1** | Build a visual-analytics platform for inspecting and diagnosing embeddings | the whole repository; Sections 4, 9 |
 | **O2** | Compare PCA, t-SNE, UMAP and Isomap with trustworthiness and continuity | `ensy/coranking.py`; Section 8.1 |
-| **O3** | Evaluate how well each projection preserves the semantic groups | `ensy/quality.py` (k-NN purity and rank separation in both spaces; Davies-Bouldin), `ensy/experiment.py` (Silhouette); Section 8.2 |
+| **O3** | Evaluate how well each projection preserves the semantic groups | `ensy/quality.py` ($k$-NN purity and rank separation in both spaces; Davies-Bouldin), `ensy/experiment.py` (Silhouette); Section 8.2 |
 | **O4** | Show where a projection is reliable, by diagnosing false and missing neighbours | neighbourhood probing and behaviour map; Section 9 |
 
 Supporting requirements derived from the scope's measurement table and methodology:
@@ -80,24 +90,24 @@ The full traceability matrix (objective → requirement → feature → algorith
 
 - **Static input embeddings only.** The token-to-vector lookup before any attention layer (`get_input_embeddings().weight`; for BLOOM, the table before its embedding LayerNorm). Contextual hidden states would require choosing layer, context and pooling; they are future work.
 - **Six causal Transformers from six labs, compared descriptively.** Every model is pre-trained from scratch by next-token prediction, is a base checkpoint (no instruction tuning, no distillation) and has its input matrix tied to the output layer. The models differ in lab, corpus, tokenizer, size and training recipe at once, so ENSy observes whether distortion patterns hold or vary across families; it does not attribute causes. Encoders, state-space models, untied, distilled and instruction-tuned checkpoints are out of scope.
-- **A frozen lexical sample**, not the full vocabulary: N = 432 English word types (Section 6).
+- **Two frozen lexical samples**, not the full vocabulary: $N = 432$ English word types from the Penn Treebank (exploratory) and $N = 432$ nouns and verbs from the Brown corpus, disjoint from the first (confirmatory) (Section 6).
 - **A local laboratory tool**: a browser client and a local FastAPI server on one machine, not a hosted multi-user service.
-- **Theoretical only:** the scope's discussion of quantum (complex Hilbert) representations is a section of the paper, with no implementation.
+- **Future work only:** the scope's discussion of quantum (complex Hilbert) representations is a short future-work subsection of the paper, with no implementation.
 
 ## 4. What ENSy does
 
 | Feature | Description |
 |---|---|
 | Embedding extraction | Reads only the needed rows of each model's input-embedding matrix from the checkpoint's safetensors file (HTTP range requests); bit-identical to the full matrix |
-| Lexical dataset | Penn Treebank sample → 432 single-token word types, balanced across nouns, verbs and function words, frozen with a SHA-256 hash |
+| Lexical samples | Penn Treebank sample → 432 single-token word types balanced across nouns, verbs and function words (exploratory); Brown corpus → 216 nouns and 216 verbs disjoint from it (confirmatory); each frozen with a SHA-256 hash |
 | Projections | PCA, PCA without centring (ablation), t-SNE at perplexity 5 and 30, UMAP, Isomap, all to 3D |
-| Quality measures | Co-ranking curves (trustworthiness, continuity, Q_NX, B_NX, B_TC, LCMC, R_NX) for K = 1…50; Silhouette and Davies-Bouldin; scale-normalised stress and distance correlation; density preservation |
+| Quality measures | Co-ranking curves (trustworthiness, continuity, $Q_{NX}$, $B_{NX}$, $B_{TC}$, LCMC, $R_{NX}$) for $K = 1, \dots, 50$, and $Q_{NX}$, $R_{NX}$, $B_{NX}$ for every $K$ up to $N - 2$; Silhouette and Davies-Bouldin; scale-normalised stress and distance correlation; density preservation |
 | 3D viewer | WebGL point cloud, flight camera, camera presets, perspective/parallel/two-point cameras, octant filter, minimap |
-| Diagnosis layers | Reference partition colours; behaviour map (per-token B_NX,i); neighbourhood probing (true, false, missing neighbours of the aimed token) |
-| Inspector | Coordinates, category, B_NX,i, neighbour lists with cosine similarity, CSV export |
+| Diagnosis layers | Reference partition colours; behaviour map (per-token $B_{NX,i}$); neighbourhood probing (true, false, missing neighbours of the aimed token) |
+| Inspector | Coordinates, category, $B_{NX,i}$, neighbour lists with cosine similarity, CSV export |
 | Interoperability | Export to and import from the TensorFlow Embedding Projector, with exact layouts as bookmarks |
 | Presentation | Gamepad flight and a presentation remote that steps through saved views |
-| Deep links | URL parameters reopen a model, algorithm, K, token or exact camera pose |
+| Deep links | URL parameters reopen a model, algorithm, $K$, token or exact camera pose |
 
 The frontend never shows placeholder data: if the server is unreachable or a projection fails, it says so.
 
@@ -120,7 +130,7 @@ src/gamepad.ts     gamepad mapping                     ensy/experiment batch run
 - **Backend:** Python 3.12, FastAPI, Uvicorn, NumPy, SciPy, scikit-learn, umap-learn, Transformers (tokenizers), huggingface_hub, safetensors, NLTK.
 - **Tests:** Pytest; Playwright (frontend benchmark). **Paper:** LaTeX (IEEEtran), built with Tectonic.
 
-The server keeps the extracted rows on disk (`.cache/embeddings/`) and every computed projection in memory. At start-up a background thread loads the embeddings and computes the default projection. Each projection response carries every K from 1 to 50, so the K slider never waits for the server.
+The server keeps the extracted rows on disk (`.cache/embeddings/`) and every computed projection in memory. At start-up a background thread loads the embeddings and computes the default projection. Each projection response carries every $K$ from 1 to 50, so the K slider never waits for the server.
 
 ### API
 
@@ -129,7 +139,7 @@ The server keeps the extracted rows on disk (`.cache/embeddings/`) and every com
 | `GET /api/health` | dataset path, N, frozen flag, load error |
 | `GET /api/models` | models, gating, whether the dataset covers them |
 | `GET /api/dataset` · `POST /api/dataset` | dataset metadata · rebuild (refuses to overwrite a frozen one without `force`) |
-| `GET /api/projection/{model}/{algorithm}` | 3D coordinates, co-ranking curves (K = 1…50), B_NX,i(K), 50 neighbours per token in both spaces, Silhouette, scope measures (`meta.quality`); `?silhouette_2d=true` adds the 2D Silhouette |
+| `GET /api/projection/{model}/{algorithm}` | 3D coordinates, co-ranking curves ($K = 1, \dots, 50$), $B_{NX,i}(K)$, 50 neighbours per token in both spaces, Silhouette, scope measures (`meta.quality`); `?silhouette_2d=true` adds the 2D Silhouette |
 | `GET /api/compare` | curves and measures of every configuration of the main matrix |
 | `GET /api/export/projector?model=…` | zip for the TF Embedding Projector |
 | `POST /api/import/projector` · `GET /api/external` | import Projector files as a non-frozen dataset · list imports |
@@ -138,7 +148,7 @@ The server keeps the extracted rows on disk (`.cache/embeddings/`) and every com
 
 ## 6. Data flow
 
-1. **Dataset** (`ensy/dataset.py`, run once and frozen). NLTK's Penn Treebank sample (100,676 tokens) → lower-cased alphabetic types, proper nouns removed → tags mapped to a *reference linguistic partition* (`content_noun`, `content_verb`, `function_word`; auxiliaries of *be/have/do* count as function words) → two fixed artefact rules (clitic stems, name-internal forms) → majority category per form, ties excluded → kept only if the form is **exactly one valid token in all six tokenizers** → balanced to the smallest category, most frequent first. Result: `data/dataset.json`, N = 432 (144 per category), with rules, model revisions and SHA-256 hash.
+1. **Dataset** (`ensy/dataset.py`, run once and frozen). NLTK's Penn Treebank sample (100,676 tokens) → lower-cased alphabetic types, proper nouns removed → tags mapped to a *reference linguistic partition* (`content_noun`, `content_verb`, `function_word`; auxiliaries of *be/have/do* count as function words) → two fixed artefact rules (clitic stems, name-internal forms) → majority category per form, ties excluded → kept only if the form is **exactly one valid token in all six tokenizers** → balanced to the smallest category, most frequent first. Result: `data/dataset.json`, $N = 432$ (144 per category), with rules, model revisions and SHA-256 hash.
 2. **Extraction** (`ensy/models.py`). Word-initial surface form (`" " + word`; every tokenizer marks a word-initial token by its leading space) → token id → that row of the input-embedding matrix, fetched with HTTP range requests → `float32` → **L2 normalisation**. On the unit sphere, Euclidean distance is a monotone function of cosine distance, so both give the same neighbour ranks.
 3. **Projection** (`ensy/projection.py`) to 3D with the frozen parameters of Section 7.
 4. **Evaluation**: ranks in the original space with the cosine distance, in the projection with the Euclidean distance → co-ranking matrix → curves and per-token values (`ensy/coranking.py`); the remaining scope measures (`ensy/quality.py`).
@@ -157,25 +167,25 @@ All six tie the input matrix to the output layer (`tests/test_models.py::test_in
 
 ## 7. Dimensionality reduction algorithms
 
-All algorithms receive the L2-normalised $N \times d$ matrix and return $N \times 3$ coordinates. Every parameter is written out in `ensy/projection.py` (`PARAMS`), including library defaults, so results do not depend on an installed version's defaults. Parameters were fixed before the results were collected.
+All algorithms receive the $L_2$-normalised $N \times d$ matrix and return $N \times 3$ coordinates. Every parameter is written out in `ensy/projection.py` (`PARAMS`), including library defaults, so results do not depend on an installed version's defaults. Parameters were fixed before the results were collected.
 
 | Algorithm | Idea | Parameters | What it preserves / known limits |
 |---|---|---|---|
-| **PCA** (Pearson, 1901; Hotelling, 1933) | Linear projection onto the 3 directions of maximum variance: SVD of the centred data, $X_c = U \Sigma V^\top$, $Y = X_c V_{:,1:3}$ | centred; full SVD; sign of each component fixed so its largest loading is positive | Global linear structure; 3 components keep only a small share of the variance here (Table II of the paper), so local neighbourhoods suffer |
+| **PCA** (Pearson, 1901; Hotelling, 1933) | Linear projection onto the 3 directions of maximum variance: SVD of the centred data, $X_c = U \Sigma V^\top$, $Y = X_c V_{:,1:3}$ | centred; full SVD; sign of each component fixed so its largest loading is positive | Global linear structure; 3 components keep only a small share of the variance here (Table IX of the paper), so local neighbourhoods suffer |
 | **PCA-NC** | As PCA, without centring | ablation only, never in the main matrix | Shows the effect of the mean vector of anisotropic embedding spaces |
 | **t-SNE** (van der Maaten & Hinton, 2008) | Matches neighbour probabilities: Gaussian kernel in the original space, Student-t in the projection, minimising $\mathrm{KL}(P \,\Vert\, Q)$ | perplexity **5** and **30**; cosine; PCA init; learning rate "auto"; 1000 iterations; early exaggeration 12; Barnes-Hut, $\theta = 0.5$; seed 42 | Local neighbourhoods; global distances and cluster sizes are not meaningful; the sign of $B_{NX}$ depends on perplexity, so both are reported |
 | **UMAP** (McInnes et al., 2018) | Fuzzy $k$-NN graph in the original space, layout optimised by cross-entropy | 15 neighbours; min. distance 0.1; cosine; seed 42; curve parameters $a$, $b$ written out | Local structure with more global arrangement than t-SNE |
 | **Isomap** (Tenenbaum et al., 2000) | Geodesic distances as shortest paths in a $k$-NN graph, embedded by classical MDS | 15 neighbours; cosine; exact (dense) eigendecomposition | Points outside the graph's giant component have no finite geodesic distance and are **removed** (the authors' note 19), never bridged; removed words are reported |
 
-**Reproducibility across machines.** With a fixed seed, t-SNE and UMAP still depend on the processor's numerical kernels and on the number of threads. ENSy pins both (`ensy/__init__.py`, `ensy/projection.py`): OpenBLAS and OpenMP run single-threaded inside the projections, OpenBLAS with its Haswell kernels, NumPy's AVX-512 loops are disabled, numba compiles for a fixed x86-64 target, UMAP's curve parameters are given explicitly, and Isomap uses the deterministic dense eigensolver. The 36 saved layouts of the six-model set (main matrix and ablation) are bit-identical on an Intel Core i9-13900K without AVX-512, where the committed results were computed, and on the CI runner's Intel Xeon Platinum 8573C with AVX-512 (`scripts/layout_fingerprint.py`; the CI checks every layout bit for bit against the committed ones). This holds on Linux only. On Windows (Ryzen 5 5500U, same package versions, pins active), Isomap is identical and PCA differs by at most 2.1e-15, but t-SNE and UMAP, started from these slightly different inputs, converge to different layouts: for Qwen 2.5 at K = 10, T(K) differs by up to 0.0013 and B_NX by up to 0.009 (UMAP: +0.014 on Windows, +0.023 on Linux). The cause of the last-bit PCA difference was not isolated. The published numbers come from Linux; the app run on Windows shows its own, slightly different values. The seed analysis (robustness) gives the scale of variation that a single layout carries.
+**Reproducibility across machines.** With a fixed seed, t-SNE and UMAP still depend on the processor's numerical kernels and on the number of threads. ENSy pins both (`ensy/__init__.py`, `ensy/projection.py`): OpenBLAS and OpenMP run single-threaded inside the projections, OpenBLAS with its Haswell kernels, NumPy's AVX-512 loops are disabled, numba compiles for a fixed x86-64 target, UMAP's curve parameters are given explicitly, and Isomap uses the deterministic dense eigensolver. The 66 saved layouts of the six-model set (main matrix and ablation of the exploratory sample, main matrix of the confirmatory one) are bit-identical on an Intel Core i9-13900K without AVX-512, where the committed results were computed, and on the CI runners (Intel Xeon Platinum 8573C with AVX-512, Intel Xeon 6975P-C) (`scripts/layout_fingerprint.py`; the CI checks every layout bit for bit against the committed ones). This holds on Linux only. On Windows (Ryzen 5 5500U, same package versions, pins active), Isomap is identical and PCA differs by at most $2.1 \times 10^{-15}$, but t-SNE and UMAP, started from these slightly different inputs, converge to different layouts: for Qwen 2.5 at $K = 10$, $M_T(K)$ differs by up to 0.0013 and $B_{NX}$ by up to 0.009 (UMAP: +0.014 on Windows, +0.023 on Linux). The cause of the last-bit PCA difference was not isolated. The published numbers come from Linux; the app run on Windows shows its own, slightly different values. The seed analysis (robustness) gives the scale of variation that a single layout carries.
 
 ![The five projections of Gemma 2B](docs/figures/projections_gemma.png)
 
-![Quality R_NX(K) and behaviour B_NX(K) over all neighbourhood sizes](docs/figures/curves_rnx_bnx.png)
+![Quality and behaviour curves over all neighbourhood sizes](docs/figures/curves_rnx_bnx.png)
 
-*R_NX(K) (top) and B_NX(K) (bottom) for K = 1 to N − 2, log scale, one column per model; bands: range over five seeds; grey band: random layouts.*
+*$R_{NX}(K)$ and $B_{NX}(K)$ for $K = 1, \dots, N - 2$ (log scale), two rows per group of three models; bands: range over five seeds; grey band: random layouts. Near $K = N - 2$ every curve falls towards zero because $R_{NX}$ then measures whether each word's farthest words agree in both spaces, not neighbourhoods; no comparison uses $K > \lfloor N/4 \rfloor = 108$ (paper, Section VI-D; `scripts/r_nx_tail.py`).*
 
-*Gemma 2B under the five projection configurations, orthographic view of each 3D layout, every point in the panel; the card gives the values at K = 10. The picture alone does not show how faithful a layout is: read the numbers. The same figure for every model: [GPT-2](docs/figures/projections_gpt2.png), [Qwen](docs/figures/projections_qwen.png), [OLMo](docs/figures/projections_olmo.png), [SmolLM2](docs/figures/projections_smollm2.png), [BLOOM](docs/figures/projections_bloom.png).*
+*Gemma 2B under the five projection configurations, orthographic view of each 3D layout, every point in the panel; the card gives the values at $K = 10$. The picture alone does not show how faithful a layout is: read the numbers. The same figure for every model: [GPT-2](docs/figures/projections_gpt2.png), [Qwen](docs/figures/projections_qwen.png), [OLMo](docs/figures/projections_olmo.png), [SmolLM2](docs/figures/projections_smollm2.png), [BLOOM](docs/figures/projections_bloom.png).*
 
 ![UMAP across the six models](docs/figures/umap_models.png)
 
@@ -221,7 +231,7 @@ All measure separation, not its cause. Two lexical controls check that cause: $h
 | Scale-normalised stress SNS (Smelser, Miller & Kobourov, 2024) | $\min_{\alpha > 0} \sqrt{\dfrac{\sum_{i<j} (d_{ij} - \alpha\,\delta_{ij})^2}{\sum_{i<j} d_{ij}^2}}$, minimised at $\alpha^\ast = \dfrac{\sum d_{ij}\delta_{ij}}{\sum \delta_{ij}^2}$ | 0 = scaled isometry. On these data it does not discriminate: the original distances are concentrated, its optimum is $\sqrt{1 - c^2}$ ($c$ the cosine between the two distance vectors), and random layouts reach the same values |
 | Distance correlations $r_D$, $\rho_D$ | Pearson and Spearman correlation of all $N(N-1)/2$ original and projected distances ($\rho_D$ is ZADU's `srho`, Jeon et al., 2023) | 1 = proportions ($r_D$) or order ($\rho_D$) of all distances kept |
 
-$d_{ij}$ is the Euclidean distance between L2-normalised vectors (monotone in cosine) and $\delta_{ij}$ the projected distance. Both are dominated by large distances: they describe the arrangement of the whole cloud.
+$d_{ij}$ is the Euclidean distance between $L_2$-normalised vectors (monotone in cosine) and $\delta_{ij}$ the projected distance. Both are dominated by large distances: they describe the arrangement of the whole cloud.
 
 ### 8.4 Local density (`ensy/quality.py`)
 
@@ -242,7 +252,7 @@ Local radius $R_K(i) = \frac{1}{K}\sum_{j \in \mathcal{N}_K(i)} d_{ij}^2$, the m
 - Flight camera: click the viewport for pointer lock, then W/A/S/D, R/F, mouse; or the gamepad (Section 10), which needs no pointer lock.
 - Camera presets Front, Top, Side, Isometric with smooth transitions; perspective, parallel and two-point cameras; adaptive grid, minimap, depth fog; octant filter (all, positive, negative).
 - **Reticle selection**: the token nearest the screen centre (within 25 px) is inspected in the right sidebar.
-- **K slider** 1–50, snapping to 5, 10, 15, 20; layers, probe and panel follow while dragging.
+- **$K$ slider** 1–50, snapping to 5, 10, 15, 20; layers, probe and panel follow while dragging.
 - Labels follow the TF Embedding Projector strategy: every token is a dot; words are placed nearest first wherever they do not overlap, each with a white halo. Click a word to pin it.
 - Settings and the last camera pose persist in `localStorage`.
 - **Deep links**: `?model=`, `?algorithm=`, `?k=`, `?focus=<word or id>` with `&zoom=` and `&animate=false`, or an exact pose with all six of `camX camY camZ camRX camRY camRZ` (takes priority over `focus`). The address bar is kept in sync once the camera stops.
@@ -285,7 +295,7 @@ Reference device: Sony DualShock 4, over **USB or Bluetooth**, in Chrome or Edge
 - Buttons act on the press only: holding R1 advances one view.
 - Only one controller is read, so the same DualShock 4 seen twice (e.g. with DS4Windows) never doubles a command.
 - On disconnect, movement stops at once; on reconnect, control resumes without reloading.
-- **Presentation remote** (bottom right): *Salvar vista atual* stores the aimed token and K as a step; in presentation mode the sticks stop moving the camera and L1/R1 step through the saved views. Steps persist in `localStorage`.
+- **Presentation remote** (bottom right): *Salvar vista atual* stores the aimed token and $K$ as a step; in presentation mode the sticks stop moving the camera and L1/R1 step through the saved views. Steps persist in `localStorage`.
 
 The browser does not report whether a controller uses USB or Bluetooth, so both modes are verified by the manual procedure in [`docs/TEST_PLAN.md`](docs/TEST_PLAN.md#6-gamepad-control-dualshock-4). **Physical tests are pending** (see `docs/AUDIT.md`).
 
@@ -327,7 +337,7 @@ python start.py --backend-only   # backend only; it also serves the built fronte
 
 ## 12. Reproducing the results
 
-The canonical run is the GitHub Actions workflow [`.github/workflows/experiment.yml`](.github/workflows/experiment.yml) (*ENSy Experiment*, run manually or on pushes to `ensy-*` branches): clean checkout, pinned dependencies, CPU-only PyTorch. It runs the validation suite, rebuilds the dataset and checks its hash, runs the main matrix with the PCA-NC ablation, the sensitivity, robustness and resampling analyses in parallel jobs, and fails if any number differs from the committed `results/` by more than 1e-5 or any saved layout by a single bit. The committed results were computed with the same commands on an Intel Core i9-13900K (Linux) and reproduced by the workflow (run 51451412015) on an Intel Xeon Platinum 8573C, an Intel Xeon 6973P-C and an AMD EPYC 7763.
+The canonical run is the GitHub Actions workflow [`.github/workflows/experiment.yml`](.github/workflows/experiment.yml) (*ENSy Experiment*, run manually or on pushes to `ensy-*` branches): clean checkout, pinned dependencies, CPU-only PyTorch. It runs the validation suite, rebuilds both samples and checks their hashes, runs the main matrix with the PCA-NC ablation, the sensitivity, robustness and resampling analyses, and the main, sensitivity and resampling analyses of the confirmatory sample in parallel jobs, evaluates claims C1 to C3, and fails if any number differs from the committed `results/` by more than $10^{-5}$ or any saved layout by a single bit. The committed results were computed with the same commands on an Intel Core i9-13900K (Linux) and reproduced by the workflow (run 51451412015) on an Intel Xeon Platinum 8573C, an Intel Xeon 6973P-C and an AMD EPYC 7763; run 51568897140 reproduced them again with the confirmatory sample (66 layouts bit for bit) on an Intel Xeon Platinum 8573C, an AMD EPYC 9V74 and an Intel Xeon 6975P-C.
 
 ```bash
 python -m ensy.dataset                       # rebuild data/dataset.json; the hash must match
@@ -336,6 +346,9 @@ python -m ensy.experiment --ablation         # PCA-NC → results/ablation_<hash
 python -m ensy.experiment --sensitivity      # seeds {0,1,2,3,42} → results/sensitivity_<hash>.json
 python -m ensy.experiment --robustness       # centred, Euclidean, exact t-SNE → results/robustness_<hash>.json
 python -m ensy.experiment --resampling       # model differences by re-projection → results/resampling_<hash>.json
+python -m ensy.dataset --corpus brown --exclude data/dataset.json --content-only --n-per-category 216 --out data/dataset_brown.json
+python -m ensy.experiment --dataset data/dataset_brown.json                # confirmatory sample (also --sensitivity, --resampling)
+python docs/confirmatory.py --hash cd8ff9c81179   # claims C1 to C3 (docs/PROTOCOL.md)
 python -m ensy.compare A.json B.json --markdown   # compare two runs
 python docs/update_results.py                # regenerate the paper's tables and plots
 python docs/build_pdf.py                     # build docs/DOCS.pdf
@@ -380,12 +393,12 @@ notebooks/              Colab notebook
 
 | Suite | Checks |
 |---|---|
-| `tests/test_coranking.py` | M_T, M_C equal to `sklearn.manifold.trustworthiness` to 1e-12 (the only comparison with an independent implementation); row/column sums of Q; synthetic rank permutations with exact B_NX,i values; sign anchors (crushed sphere intrusive, torn sphere extrusive); mean of B_NX,i equals B_NX; vectorised curves over all K equal the per-K computation |
+| `tests/test_coranking.py` | $M_T$, $M_C$ equal to `sklearn.manifold.trustworthiness` to $10^{-12}$ (the only comparison with an independent implementation); row/column sums of Q; synthetic rank permutations with exact $B_{NX,i}$ values; sign anchors (crushed sphere intrusive, torn sphere extrusive); mean of $B_{NX,i}$ equals $B_{NX}$; $R_{NX}(N-2)$ equals the agreement of farthest points; vectorised curves over all K equal the per-K computation |
 | `tests/test_quality.py` | isometry scores perfectly; stress, distance correlation and density are scale-invariant; the stress scale α* is the numerical minimiser; local radius by brute force; Davies-Bouldin by its definition; purity, rank separation and hubness on hand-built cases |
 | `tests/test_compare.py` | the comparison of two result files: identical files have no difference, a changed number is found at its path, metadata is ignored and structure is checked |
 | `tests/test_projection_threads.py` | an outer BLAS/OpenMP thread limit does not change a t-SNE layout |
 | `tests/test_dataset.py`, `tests/test_models.py` | dataset rules and hash; single-token criterion; range-request rows bit-identical to the full matrix; PCA, Isomap policy (some need network) |
-| `tests/test_projector.py`, `tests/test_interop_api.py` | Projector formats; export → import reproduces the metrics to 1e-9 |
+| `tests/test_projector.py`, `tests/test_interop_api.py` | Projector formats; export → import reproduces the metrics to $10^{-9}$ |
 | `tests/test_api.py` | REST contract (server running) |
 | `docs/bench_frontend.py` | frame rate and main-thread time while the camera moves |
 
@@ -394,12 +407,12 @@ notebooks/              Colab notebook
 ## 15. Known limitations
 
 - Static, context-free embeddings only; no causal attribution across models.
-- 432 frequent English word types: the single-token filter favours short, frequent words, whose embeddings are typically better trained; the 144 function words that are single tokens in all six tokenizers bound the sample.
-- Descriptive statistics: five seeds, 50 paired re-projections of word subsamples and 200 subsamples with the layouts fixed give coarse ranges; no hypothesis tests.
+- 432 frequent English word types per sample: the single-token filter favours short, frequent words, whose embeddings are typically better trained; the 144 function words that are single tokens in all six tokenizers bound the first sample, and the confirmatory sample has nouns and verbs only (44 disjoint single-token function words remained), so the confirmatory outcome (C1 and C2 partly supported, C3 supported) concerns content words.
+- Descriptive statistics: five seeds, 50 paired re-projections of word subsamples (also the 95% intervals) and 200 subsamples with the layouts fixed give coarse ranges; no significance tests. Only C1 to C3 are confirmatory, with fixed descriptive criteria.
 - Layouts are bit-identical across the Linux x86-64 machines tested, not across operating systems: on Windows, t-SNE and UMAP reach different layouts (Section 7). One unit in the last place of the input can move a t-SNE layout as much as a change of seed, so seed ranges, not single runs, carry the conclusions.
 - The reference partition is the majority class of each form in the WSJ sample, and frequency is not matched between categories (the paper reports a control).
 - The viewer was not evaluated with users; its frame rate is engineering telemetry on two machines ([`docs/benchmarks/README.md`](docs/benchmarks/README.md)).
-- Local radius uses uniform kNN weights, a simplification of densMAP's kernel weights (Section 8.4).
+- Local radius uses uniform $k$-NN weights, a simplification of densMAP's kernel weights (Section 8.4).
 - Gamepad support is verified by code and a simulated controller only; tests with a physical DualShock 4 over USB and Bluetooth are pending.
 - The npm scripts use Windows paths; on Linux/macOS use `python start.py` and `.venv/bin/…` directly.
 

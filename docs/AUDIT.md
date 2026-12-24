@@ -23,7 +23,7 @@ reason stated.
 | Area | Situation before | What changed |
 |---|---|---|
 | Scope objectives | 3 of the 4 metrics of the evaluation framework (scope, 5.3) **did not exist**: Davies-Bouldin, local density, global structure (stress / distance correlation). Without them, part H3 of the hypothesis was not testable | Implemented in `ensy/quality.py`, with tests, in the API, in the panel, in the results and in the paper |
-| Scope hypothesis | Absent from the paper | Stated (H1–H3), with the criterion for each part fixed in the protocol, and discussed against the data |
+| Scope hypothesis | Absent from the paper | Stated (H1–H3) in December; superseded on 24 December by claims C1 to C3 (`docs/PROTOCOL.md`, `docs/confirmatory.py`) and E1/E2, see section 13 |
 | Theoretical discussion (scope, 6.1) | Absent from the paper | Theoretical section on real and complex Hilbert spaces, with the 5 scope sources verified |
 | Viewer slowness | `App` re-rendered the entire React tree every frame; labels redrawn as text every frame; shaders recompiled while flying | 3 fixes; ~6× more frames and 5–9× less layout on the same machine (section 6) |
 | Gamepad (DualShock 4) | An idle controller locked the keyboard; no handling of non-standard mapping; a single controller read without a criterion | Module `src/gamepad.ts`; 16/16 checks with a simulated controller; physical USB/BT tests pending |
@@ -51,7 +51,7 @@ semantic spaces of language models.
 | R1d Global structure (scope: "Stress / distance correlation", Isomap, PCA) | SNS and ρ_D per projection | Scale-normalised stress (Smelser, Miller & Kobourov, 2024); Spearman of the distances (ZADU) | `quality.scale_normalised_stress`, `quality.global_structure` | **NEW** | AUT-2 (`test_optimal_alpha_*`, `test_isometry_is_perfect`) |
 | R2 Isomap: filter disconnected components | Only the giant component is projected; removed words listed | Tenenbaum et al. (2000), note 19 | `projection.project` (`isomap` branch) | OK; interface message **FIXED** (it said scikit-learn "linked" components) | `test_isomap_keeps_only_giant_component` |
 | R3 Reproducible protocol | Dataset with hash, pinned revisions, explicit parameters, seeds, CI | n/a | `ensy/dataset.py`, `projection.PARAMS`, `.github/workflows/experiment.yml` | **FIXED** (pinning of the runner and of the transitive dependencies) | AUT-8; section 4 |
-| Hypothesis H1–H3 | n/a | Criteria fixed in the paper's protocol | `docs/DOCS.tex`, `docs/check_claims.py` | **NEW** | `check_claims.py` |
+| Hypothesis H1–H3 (superseded) | n/a | Replaced by the proposal's hypothesis as C1 to C3 (section 13) | `docs/PROTOCOL.md`, `docs/confirmatory.py`, `docs/DOCS.tex` | **NEW** | `confirmatory.py`, `check_claims.py`, CI |
 | Gamepad control (interaction requirement of the project) | Flight and presentation mode | Gamepad API, W3C standard layout | `src/gamepad.ts`, `SpaceVisualizer`, `PresentationRemote` | **FIXED**; physical **PENDING** | `docs/check_gamepad.py`; TEST_PLAN GP-1…GP-13 |
 
 Scope items explicitly outside the experiment, and declared as such in the
@@ -341,13 +341,14 @@ blocks Hugging Face); on the workstation and in CI they run and pass.
 
 ## 9. Pending items
 
-State at the close of 23 December 2026 (section 12). The items of the earlier
+State at 24 December 2026 (sections 12 and 13). The items of the earlier
 version of this table (GPU frame rate, NotebookLM login, screenshots) are done.
 
 | Pending item | Why it is pending | How to close it |
 |---|---|---|
 | Physical tests of the DualShock 4 over USB and Bluetooth (GP-1…GP-13) | they require the controller in hand; a simulated controller passes 16/16 | script in `TEST_PLAN.md`, section 6; adjust `GAMEPAD_LOOK_SPEED` and `STICK_DEADZONE` if necessary |
 | Cause of the last-bit PCA difference on Windows | found on 23 December (section 12); results are reproduced on Linux, and the paper states the limit | compare the LAPACK/OpenBLAS paths of the Windows and Linux wheels stage by stage, as was done for AVX-512 (section 4) |
+| 2-D analysis over five seeds; confirmatory test of the proposal's hypothesis | done 24 December (section 13) | -- |
 | Distribution as an installable application | outside the approved scope (the v2.1.2 plan listed "no desktop packaging" as a non-goal) | not planned |
 
 ---
@@ -480,3 +481,84 @@ the rule for differences between models now also requires the full-sample
 difference +- 2.935 jackknife SE to exclude zero (7 of 75 comparisons by Q_NX
 instead of 34).
 
+
+## 13. Confirmatory round and reframing (24 December 2026)
+
+**Why.** A check of the TCC proposal in NotebookLM ("Escopo_Pesquisa_TCC", Sec. 1.4)
+found a hypothesis different from the paper's H2/H3 (category separation by
+t-SNE/UMAP; UMAP better than t-SNE globally). Correction (round 5, reviewer A): the
+proposal exists in two unreviewed drafts by the author; the PDF draft does state
+those two predictions, so they were not "wrongly" attributed. Both drafts are now
+quoted in the paper and in the addendum of `docs/PROTOCOL.md`; the author decided
+(24 December) that neither is official and to keep the frozen design. The
+proposal's hypothesis is: neighbourhood-preserving methods have higher
+trustworthiness and continuity, linear methods preserve global properties better,
+and no technique is universally superior. The author chose a confirmatory design
+on a new sample, the proposal's title, and four reinforcements (related-work table,
+95% intervals, 2-D over five seeds, Hilbert section trimmed to future work).
+ENSy is framed as the instrument; the object of study is the geometry of the
+embedding spaces and what projections preserve of it.
+
+**Order of events (git history).**
+
+| Commit | What |
+|---|---|
+| `22150c9` (06:49 -03) | `docs/PROTOCOL.md` frozen: claims C1 to C3, criteria, the confirmatory sample's rules, `docs/confirmatory.py` |
+| `033d5b5` | Brown sample (built 09:49:58 UTC, after the protocol), its main, sensitivity and resampling results; PTB sensitivity rerun adds 2-D seed aggregates (every other number identical: maximum difference 0, checked on the workstation) |
+| `66bb30f` | paper rewritten; `check_claims.py` extended |
+| `08b4ce4` | CI reproduces the confirmatory sample and its analyses |
+
+The Brown file's metadata strings (`rules.disambiguation`,
+`rules.auxiliaries_as_function_words`) first said "PTB occurrences" and listed the
+PTB auxiliaries; they were corrected in place. The hash covers the items only and
+did not change.
+
+**Outcome, as it came out** (`python docs/confirmatory.py --hash cd8ff9c81179`):
+
+| Claim | PTB (exploratory) | Brown (confirmatory) |
+|---|---|---|
+| C1 trustworthiness | 18/18 | 16/18 (not Gemma t-SNE p5, p30) |
+| C1 continuity | 16/18 | 12/18 (t-SNE: GPT-2 p5, BLOOM p5, Gemma p5 and p30, OLMo p5 and p30) |
+| C1 | 34/36 partly supported | 28/36 partly supported |
+| C2 rho_D | 9/18 | 13/18 (not GPT-2 x3, SmolLM2 p30, BLOOM p30) |
+| C2 R_NX(N/4) | 13/18 | 17/18 (not GPT-2 UMAP) |
+| C2 | 22/36 partly supported | 30/36 partly supported |
+| C3 | 6/6 supported | 6/6 supported |
+
+**Findings that changed with the reinforcements.**
+
+- 2-D over five seeds: t-SNE at perplexity 30 is extrusive in four models (GPT-2,
+  Qwen, OLMo, SmolLM2), not five as the single seed suggested; p30 above p5 in area
+  only in GPT-2, OLMo and SmolLM2.
+- 95% intervals with the words resampled: B_NX(10) excludes zero only for t-SNE p30
+  in GPT-2 and SmolLM2 on PTB; on Brown, for p30 in all six models (and Isomap in
+  Qwen and OLMo). The paper states this.
+- The Embedding Projector paper (2016) offers PCA, t-SNE and custom linear
+  projections; the earlier text said UMAP, which the 2016 paper does not include.
+
+**Related-work table.** Facts read in NotebookLM (notebook d811b20c; Espadoto,
+Smilkov and Ning PDFs added this session) and on the publishers' pages: Venna and
+Kaski 2006, Lee and Verleysen 2009, Espadoto et al. 2021, Kobak and Linderman 2021,
+Smilkov et al. 2016, Cai et al. 2021, Ning et al. 2025 (arXiv:2511.21594), Jo and
+Choi 2026 (Appl. Sci. 16(7) 3307). Brown corpus cited by its manual (Francis and
+Kucera 1964/1979).
+
+**CI.** Run 51568897140 (dev, `08b4ce4`): both samples rebuilt with identical
+hashes; every committed number reproduced to 1e-5; 66 layouts identical bit for bit
+(main and ablation of PTB, main of Brown); C1 28/36, C2 30/36, C3 6/6 recomputed in the
+job. Processors: Intel Xeon Platinum 8573C (main), AMD EPYC 9V74 (sensitivity,
+robustness, resampling), Intel Xeon 6975P-C (confirmatory).
+
+**End of the R_NX curves.** Asked by the author whether the fall of every curve
+near K = N-2 is an artefact: it is computed. K runs to N-2 = 430 (K = N-1 excluded,
+R_NX undefined there). At K = N-2, R_NX = 1 - (N-1)m/(N(N-2)), m = words whose farthest
+word differs between spaces (new test in `tests/test_coranking.py`). The chance spread
+does not grow near the end (SD 0.002 to 0.003 over 30 random layouts at every K,
+`scripts/r_nx_tail.py`). Near the end R_NX measures agreement of the farthest words,
+not neighbourhoods; no comparison uses K > 108; the paper says so (Section VI-D).
+
+**Review round 5.** Three reviewers; all findings adopted after verification,
+recorded in [`review/ROUND5_REFRAMED.md`](review/ROUND5_REFRAMED.md). Related-work
+sources now also include Liu et al. 2018 (TVCG) and Nosek et al. 2018 (PNAS), read on
+the publishers' pages; Cai et al. 2021 and Jo and Choi 2026 were read on OpenReview
+and MDPI, not in NotebookLM.
