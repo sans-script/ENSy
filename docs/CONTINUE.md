@@ -1,6 +1,6 @@
 # State of the project (24 December 2026)
 
-Branch `dev`, merged into `production` (`6c680d3`) after CI run 51589326751 passed. The thesis is *Geometric Analysis of Embedding Spaces Through
+Branch `dev`, merged into `production` (`2ccdbc1`) after CI run 51647308066 passed (72 layouts bit for bit, hash-locked dependencies). The thesis is *Geometric Analysis of Embedding Spaces Through
 Dimensionality Reduction*; ENSy is the instrument that produces its evidence, not
 the object of study.
 
