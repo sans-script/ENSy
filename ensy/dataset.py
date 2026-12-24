@@ -254,9 +254,10 @@ def build(model_keys=tuple(M.MODELS), corpus: str = "ptb", exclude: Path | None 
                          "that are name-internal (NNP count >= other count, or >50% of "
                          "occurrences between two NNP tokens) excluded",
             "tag_map": TAG_TO_CATEGORY if corpus == "ptb" else BROWN_TAG_TO_CATEGORY,
-            "auxiliaries_as_function_words": sorted(AUXILIARIES),
-            "disambiguation": "majority category over all PTB occurrences; ties and "
-                              "out-of-partition majorities excluded",
+            "auxiliaries_as_function_words": (sorted(AUXILIARIES) if corpus == "ptb" else
+                                              "Brown tags beginning with BE, HV or DO"),
+            "disambiguation": (f"majority category over all {'PTB' if corpus == 'ptb' else 'Brown'} "
+                               "occurrences; ties and out-of-partition majorities excluded"),
             "single_token": "exactly one id, add_special_tokens=False, not unk/special, "
                             "decodes back to the word, in every model",
             "balancing": ("n per category = min category size; most frequent forms kept" if n_per_category is None
