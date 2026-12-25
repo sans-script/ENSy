@@ -139,17 +139,17 @@ def main(argv=None) -> int:
         pad("p.buttons[5].pressed = true; p.buttons[5].value = 1", 1000)  # R1 held
         pad("p.buttons[5].pressed = false; p.buttons[5].value = 0", 300)
         t1 = panel.inner_text()
-        pad("p.buttons[5].pressed = true; p.buttons[5].value = 1", 150)
+        pad("p.buttons[5].pressed = true; p.buttons[5].value = 1", 300)  # a short press; software WebGL can draw at under 10 fps
         pad("p.buttons[5].pressed = false; p.buttons[5].value = 0", 300)
         t2 = panel.inner_text()
-        pad("p.buttons[4].pressed = true; p.buttons[4].value = 1", 150)  # L1
+        pad("p.buttons[4].pressed = true; p.buttons[4].value = 1", 300)  # L1
         pad("p.buttons[4].pressed = false; p.buttons[4].value = 0", 300)
         t3 = panel.inner_text()
         check("R1 held advances one step; R1 again advances; L1 goes back",
               "2 / 3" in t1 and "3 / 3" in t2 and "2 / 3" in t3,
               " -> ".join(next((ln for ln in t.splitlines() if " / " in ln), "?") for t in (t1, t2, t3)))
 
-        pad("p.buttons[3].pressed = true; p.buttons[3].value = 1", 150)
+        pad("p.buttons[3].pressed = true; p.buttons[3].value = 1", 300)
         pad("p.buttons[3].pressed = false; p.buttons[3].value = 0", 300)
         check("Triangle again leaves presentation mode", "Start (Y)" in panel.inner_text())
         page.wait_for_timeout(2500)  # let the last step's camera glide finish
