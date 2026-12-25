@@ -1076,9 +1076,8 @@ selects the nearest token in screen space within 25 px; the selected
 word is drawn larger, in bold dark type, so it stays legible whatever
 the colour of its dot. The minimap is
 omitted from the figures of this paper. A gamepad gives the same flight
-without pointer lock, and a presentation mode steps through saved views
-(token, \(K\)) with the shoulder buttons, for live demonstrations
-(Appendix~\ref{sec:app-gamepad}). Every state is reachable by URL
+without pointer lock (Appendix~\ref{sec:app-gamepad}), and an orbit mode
+turns the projection about the origin with the mouse. Every state is reachable by URL
 (model, algorithm, \(K\), token or exact camera pose), so a view cited in
 a discussion can be reopened exactly. Imported datasets are limited to
 3,000 points, because the co-ranking matrix is \(N \times N\); the frame
@@ -2777,8 +2776,6 @@ Input (standard index) & Action \\
 Left stick (axes 0, 1) & move; speed proportional to deflection \\
 Right stick (axes 2, 3) & look (pitch clamped) \\
 R2 / L2 (buttons 7 / 6) & up / down \\
-Triangle (button 3) & enter or leave presentation mode \\
-R1 / L1 (buttons 5 / 4) & next / previous saved view (presentation mode) \\
 \bottomrule
 \end{tabularx}
 \end{table}

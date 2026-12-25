@@ -188,10 +188,8 @@ interface SpaceVisualizerProps {
   showPlaneBackground: boolean;
   mouseSensitivity: number;
   /** Whether the left/right analog sticks of a connected gamepad drive free flight
-   *  (move/look), same as WASD/mouse-look but without needing Pointer Lock. Set to
-   *  false while a presentation walkthrough (PresentationRemote) is stepping through
-   *  saved views with the shoulder buttons, so the two controls don't fight over the
-   *  camera. Defaults to true. */
+   *  (move/look), same as WASD/mouse-look but without needing Pointer Lock.
+   *  Defaults to true. */
   gamepadFreeFlyEnabled?: boolean;
   initialCameraState?: {
     x: number;
@@ -212,10 +210,12 @@ interface SpaceVisualizerProps {
 /** Renders the view for export: the WebGL scene, the words and the axis labels, without
  *  the HUD, at `scale` times the CSS size of the viewport. */
 export interface FigureExporter {
-  capture(scale: number): HTMLCanvasElement;
+  /** The view laid out at `cssW` x `cssH` CSS px (default: the viewport) and drawn at
+   *  `scale` device px per CSS px. */
+  capture(scale: number, cssW?: number, cssH?: number): HTMLCanvasElement;
   /** `frames` captures of one full turn about the vertical axis through the origin;
    *  the camera is put back afterwards. `onFrame` may await (to report progress). */
-  captureTurn(frames: number, scale: number, onFrame: (c: HTMLCanvasElement, i: number) => void | Promise<void>): Promise<void>;
+  captureTurn(frames: number, scale: number, onFrame: (c: HTMLCanvasElement, i: number) => void | Promise<void>, cssW?: number, cssH?: number): Promise<void>;
 }
 
 export const SpaceVisualizer: React.FC<SpaceVisualizerProps> = ({
@@ -267,6 +267,8 @@ export const SpaceVisualizer: React.FC<SpaceVisualizerProps> = ({
   // export: pixel ratio forced while capturing, and a flag that pauses the render loop
   const dprOverrideRef = useRef<number | null>(null);
   const capturingRef = useRef(false);
+  // CSS size the view is laid out at while an export renders it at another size
+  const viewSizeOverrideRef = useRef<{ w: number; h: number } | null>(null);
 
   // Refs for ThreeJS objects
   const sceneRef = useRef<THREE.Scene | null>(null);
@@ -1096,16 +1098,26 @@ export const SpaceVisualizer: React.FC<SpaceVisualizerProps> = ({
   };
 
   // ---- Figure export ------------------------------------------------------------
-  const captureFigurePrivate = (scale: number): HTMLCanvasElement => {
+  const captureFigurePrivate = (scale: number, cssW?: number, cssH?: number): HTMLCanvasElement => {
     const renderer = rendererRef.current, scene = sceneRef.current, camera = activeCameraRef.current;
     const container = containerRef.current;
     const out = document.createElement("canvas");
     if (!renderer || !scene || !camera || !container) return out;
-    const w = container.clientWidth, h = container.clientHeight;
+    const cw = container.clientWidth, ch = container.clientHeight;
+    const w = Math.max(16, Math.round(cssW ?? cw)), h = Math.max(16, Math.round(cssH ?? ch));
     const prevRatio = renderer.getPixelRatio();
     dprOverrideRef.current = scale;
+    viewSizeOverrideRef.current = { w, h };
     renderer.setPixelRatio(scale);
     renderer.setSize(w, h, false);
+    // the cameras take the figure's aspect for this frame only
+    const persp = perspCameraRef.current, ortho = orthoCameraRef.current;
+    const saved = { aspect: persp?.aspect ?? 1, l: ortho?.left ?? 0, r: ortho?.right ?? 0 };
+    if (persp) { persp.aspect = w / h; persp.updateProjectionMatrix(); }
+    if (ortho) {
+      const halfW = ((ortho.top - ortho.bottom) / 2) * (w / h);
+      ortho.left = -halfW; ortho.right = halfW; ortho.updateProjectionMatrix();
+    }
     camera.updateMatrixWorld();
     updateOverlayLabels();
     updateFogPrivate(scene, camera);
@@ -1136,7 +1148,7 @@ export const SpaceVisualizer: React.FC<SpaceVisualizerProps> = ({
       const op = parseFloat(cs.opacity);
       if (cs.display === "none" || cs.visibility === "hidden" || !(op > 0.02)) continue;
       const r = el.getBoundingClientRect();
-      if (r.width === 0 || r.right < box.left || r.left > box.right || r.bottom < box.top || r.top > box.bottom) continue;
+      if (r.width === 0 || r.right < box.left || r.left > box.left + w || r.bottom < box.top || r.top > box.top + h) continue;
       const zoom = el.offsetHeight > 0 ? r.height / el.offsetHeight : 1;
       ctx.globalAlpha = op;
       ctx.fillStyle = cs.color;
@@ -1146,8 +1158,11 @@ export const SpaceVisualizer: React.FC<SpaceVisualizerProps> = ({
     ctx.restore();
 
     dprOverrideRef.current = null;
+    viewSizeOverrideRef.current = null;
+    if (persp) { persp.aspect = saved.aspect; persp.updateProjectionMatrix(); }
+    if (ortho) { ortho.left = saved.l; ortho.right = saved.r; ortho.updateProjectionMatrix(); }
     renderer.setPixelRatio(prevRatio);
-    renderer.setSize(w, h, false);
+    renderer.setSize(cw, ch, false);
     updateOverlayLabels();
     renderer.render(scene, camera);
     return out;
@@ -1155,6 +1170,7 @@ export const SpaceVisualizer: React.FC<SpaceVisualizerProps> = ({
 
   const captureTurnPrivate = async (
     frames: number, scale: number, onFrame: (c: HTMLCanvasElement, i: number) => void | Promise<void>,
+    cssW?: number, cssH?: number,
   ) => {
     const camera = activeCameraRef.current;
     const persp = perspCameraRef.current, ortho = orthoCameraRef.current;
@@ -1174,7 +1190,7 @@ export const SpaceVisualizer: React.FC<SpaceVisualizerProps> = ({
         const other = camera === persp ? ortho : persp;
         other.position.copy(camera.position);
         other.quaternion.copy(camera.quaternion);
-        await onFrame(captureFigurePrivate(scale), i);
+        await onFrame(captureFigurePrivate(scale, cssW, cssH), i);
       }
     } finally {
       camera.position.copy(pos0);
@@ -1192,8 +1208,8 @@ export const SpaceVisualizer: React.FC<SpaceVisualizerProps> = ({
   useEffect(() => {
     // stable object whose methods always call the latest closures
     const api: FigureExporter = {
-      capture: (sc) => exporterRef.current.capture(sc),
-      captureTurn: (n, sc, f) => exporterRef.current.captureTurn(n, sc, f),
+      capture: (sc, w, h) => exporterRef.current.capture(sc, w, h),
+      captureTurn: (n, sc, f, w, h) => exporterRef.current.captureTurn(n, sc, f, w, h),
     };
     onExporterReady?.(api);
     return () => onExporterReady?.(null);
@@ -1239,8 +1255,7 @@ export const SpaceVisualizer: React.FC<SpaceVisualizerProps> = ({
   // Gamepad free flight (mapping in src/gamepad.ts): the left stick moves (analog
   // speed), the right stick looks (mirrors onMouseMove's yaw/pitch and clamp),
   // R2/L2 ascend/descend. The Gamepad API needs no Pointer Lock, so flight works
-  // without clicking the viewport. Disabled while the presentation remote owns
-  // the camera (gamepadFreeFlyEnabled = false), so the two controls never fight.
+  // without clicking the viewport (unless gamepadFreeFlyEnabled is false).
   // GAMEPAD_LOOK_SPEED was tuned without a physical controller; it is the first
   // constant to adjust after the hardware test (docs/TEST_PLAN.md).
   const GAMEPAD_LOOK_SPEED = 2.2; // radians/sec at full stick deflection, before mouseSensitivity scaling
@@ -1249,7 +1264,7 @@ export const SpaceVisualizer: React.FC<SpaceVisualizerProps> = ({
     const camera = activeCameraRef.current;
     const { pad } = activePad();
     if (!camera || !pad || !gamepadFreeFlyRef.current) {
-      // no controller, a disconnect, or the presentation remote took over:
+      // no controller, a disconnect, or flight disabled:
       // never leave movement stuck on
       padFly.forward = padFly.strafe = padFly.vertical = 0;
       return;
@@ -2488,8 +2503,8 @@ export const SpaceVisualizer: React.FC<SpaceVisualizerProps> = ({
     const activeCamera = activeCameraRef.current;
     if (!activeCamera || !containerRef.current) return;
 
-    const width = containerRef.current.clientWidth;
-    const height = containerRef.current.clientHeight;
+    const width = viewSizeOverrideRef.current?.w ?? containerRef.current.clientWidth;
+    const height = viewSizeOverrideRef.current?.h ?? containerRef.current.clientHeight;
     const cx = width / 2;
     const cy = height / 2;
     const maxDistancePX = 25; // 25px target buffer for strict aiming
@@ -2586,8 +2601,8 @@ export const SpaceVisualizer: React.FC<SpaceVisualizerProps> = ({
     activeCamera.updateMatrixWorld();
     activeCamera.matrixWorldInverse.copy(activeCamera.matrixWorld).invert();
 
-    const width = containerRef.current.clientWidth;
-    const height = containerRef.current.clientHeight;
+    const width = viewSizeOverrideRef.current?.w ?? containerRef.current.clientWidth;
+    const height = viewSizeOverrideRef.current?.h ?? containerRef.current.clientHeight;
 
     const dir = new THREE.Vector3();
     activeCamera.getWorldDirection(dir);

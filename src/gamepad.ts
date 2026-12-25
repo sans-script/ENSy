@@ -1,14 +1,14 @@
 /**
- * Gamepad input shared by the free-flight loop (SpaceVisualizer) and the
- * presentation remote (PresentationRemote).
+ * Gamepad input for free flight (SpaceVisualizer) and the connection status shown
+ * in the navigation HUD (BottomHUD).
  *
  * Reference device: Sony DualShock 4 (CUH-ZCT1 / CUH-ZCT2), over USB or
  * Bluetooth. Both components read the W3C Gamepad API "standard" layout
  * (https://www.w3.org/TR/gamepad/#remapping), which Chromium-based browsers
  * (Chrome, Edge) apply to the DualShock 4 on both connections. A controller the
  * browser does not remap reports `mapping === ""`; its button and axis indices
- * are device-specific, so ENSy ignores it instead of guessing, and the
- * presentation panel says so.
+ * are device-specific, so ENSy ignores it instead of guessing, and the HUD
+ * says so.
  *
  * The Gamepad API does not say whether a controller is connected by USB or by
  * Bluetooth; that distinction is verified only by the manual test procedure
@@ -20,9 +20,9 @@ export const BUTTON = {
   CROSS: 0,
   CIRCLE: 1,
   SQUARE: 2,
-  TRIANGLE: 3, // Y on Xbox-style pads: toggles presentation mode
-  L1: 4, // previous saved view (presentation mode)
-  R1: 5, // next saved view (presentation mode)
+  TRIANGLE: 3,
+  L1: 4,
+  R1: 5,
   L2: 6, // analog: descend (free flight)
   R2: 7, // analog: ascend (free flight)
   SHARE: 8,

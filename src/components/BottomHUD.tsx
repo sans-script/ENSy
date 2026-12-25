@@ -1,22 +1,31 @@
 import React, { useEffect, useState } from 'react';
+import { PadStatus, activePad, describePad } from '../gamepad';
 
 interface BottomHUDProps {
   /** Orbit mode: dragging rotates the projection about its centre (as in the TF Projector). */
   orbitMode: boolean;
   onOrbitModeChange: (on: boolean) => void;
-  presentationOpen: boolean;
-  onPresentationOpenChange: (open: boolean) => void;
 }
 
 const GROUP = 'font-bold uppercase text-[10px] tracking-[0.5px] text-[#111111]';
 
-export const BottomHUD: React.FC<BottomHUDProps> = ({ orbitMode, onOrbitModeChange, presentationOpen, onPresentationOpenChange }) => {
+export const BottomHUD: React.FC<BottomHUDProps> = ({ orbitMode, onOrbitModeChange }) => {
   const [pressedKeys, setPressedKeys] = useState<Set<string>>(new Set());
+  // gamepad status, shown only while a controller is present (src/gamepad.ts)
+  const [pad, setPad] = useState<{ status: PadStatus; name: string | null }>({ status: 'none', name: null });
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      const { pad: p, status } = activePad();
+      const name = p ? describePad(p) : null;
+      setPad((prev) => (prev.status === status && prev.name === name ? prev : { status, name }));
+    }, 300);
+    return () => window.clearInterval(id);
+  }, []);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       // Direct mapping to standard WASDRF controls and Escape
-      if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyR', 'KeyF', 'KeyO', 'KeyP', 'Escape'].includes(e.code)) {
+      if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyR', 'KeyF', 'KeyO', 'Escape'].includes(e.code)) {
         setPressedKeys((prev) => {
           const next = new Set(prev);
           next.add(e.code);
@@ -26,7 +35,7 @@ export const BottomHUD: React.FC<BottomHUDProps> = ({ orbitMode, onOrbitModeChan
     };
 
     const handleKeyUp = (e: KeyboardEvent) => {
-      if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyR', 'KeyF', 'KeyO', 'KeyP', 'Escape'].includes(e.code)) {
+      if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyR', 'KeyF', 'KeyO', 'Escape'].includes(e.code)) {
         setPressedKeys((prev) => {
           const next = new Set(prev);
           next.delete(e.code);
@@ -104,18 +113,21 @@ export const BottomHUD: React.FC<BottomHUDProps> = ({ orbitMode, onOrbitModeChan
           </button>
         </div>
 
-        <div className="border-l border-dashed border-[#cccccc] self-stretch my-0.5" />
-
-        <div className="flex flex-col items-start gap-1.5">
-          <span className={GROUP}>
-            Presentation
-          </span>
-          <button type="button" onClick={() => onPresentationOpenChange(!presentationOpen)} aria-pressed={presentationOpen}
-            title="Show or hide the presentation panel (P)"
-            className={`key ${pressedKeys.has('KeyP') || presentationOpen ? 'active' : ''}`}>
-            P
-          </button>
-        </div>
+        {pad.status !== 'none' && (
+          <>
+            <div className="border-l border-dashed border-[#cccccc] self-stretch my-0.5" />
+            {/* gamepad: sticks fly, triggers rise and descend (README, section 10) */}
+            <div className="flex flex-col items-start gap-1.5" data-hud="gamepad"
+              title={pad.status === 'nonstandard'
+                ? 'The browser did not apply the standard mapping to this controller. Use Chrome or Edge.'
+                : pad.name ?? undefined}>
+              <span className={GROUP}>Gamepad</span>
+              <span className={'h-[21px] flex items-center text-[11px] ' + (pad.status === 'standard' ? 'text-green-700' : 'text-red-700')}>
+                {pad.status === 'standard' ? (pad.name ?? 'controller connected') : 'controller without standard mapping'}
+              </span>
+            </div>
+          </>
+        )}
       </div>
     </div>
   );

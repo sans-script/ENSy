@@ -3,7 +3,7 @@ not a scientific result).
 
 Opens the viewer in Chromium, keeps the camera moving by calling the app's own
 ``window.__focusCamera`` on a fixed list of tokens (the same LERP/SLERP path the
-URL ``?focus=`` parameter and the presentation remote use), and measures, over a
+URL ``?focus=`` parameter uses), and measures, over a
 fixed window:
 
 * rendered frames per second (``requestAnimationFrame`` callbacks counted in the page);

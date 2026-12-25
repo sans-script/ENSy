@@ -4,7 +4,6 @@ import { SidebarRight } from './components/SidebarRight';
 import { PerfSample, SpaceVisualizer } from './components/SpaceVisualizer';
 import { BottomHUD } from './components/BottomHUD';
 import { MetricsPanel } from './components/MetricsPanel';
-import { PresentationRemote } from './components/PresentationRemote';
 import { ExportFigureDialog } from './components/ExportFigureDialog';
 import type { FigureExporter } from './components/SpaceVisualizer';
 import { Algorithm, ColorLayer, ExternalDataset, ModelKey, SemanticNode, SemanticSpace } from './types';
@@ -94,11 +93,6 @@ export default function App() {
   }, [modelKey, projectionType]);
   const [colorLayer, setColorLayer] = useState<ColorLayer>('category');
   const [metricK, setMetricK] = useState(initialMetricK);
-  // Gamepad presentation walkthrough (PresentationRemote): while true, the
-  // left/right analog sticks stop driving free flight in SpaceVisualizer so
-  // the shoulder-button step navigation has the camera to itself.
-  const [presentationMode, setPresentationMode] = useState(false);
-  const [presentationOpen, setPresentationOpen] = useState(false);
   // Orbit mode (key O): the mouse rotates the projection about its centre, as in
   // the TF Embedding Projector, instead of starting first-person flight.
   const [orbitMode, setOrbitMode] = useState(false);
@@ -108,7 +102,6 @@ export default function App() {
       if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
       if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
       if (e.code === 'KeyO') setOrbitMode((o) => !o);
-      else if (e.code === 'KeyP') setPresentationOpen((o) => !o);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -333,7 +326,7 @@ export default function App() {
   const shownCameraRef = useRef<{ x: number; y: number; z: number } | null>(null);
   const lastDisplayRef = useRef(0);
 
-  // Keep the address bar in sync with where navigation (WASD, gamepad, presentation
+  // Keep the address bar in sync with where navigation (WASD, gamepad, orbit
   // steps, clicking a word) has actually landed, so the current view is always a
   // copy-pasteable link. Carries two things: the ?model=&algorithm=&k=&focus= shape
   // __focusCamera already reads on load (an approximate re-frame of the nearest
@@ -571,7 +564,6 @@ export default function App() {
             showGridPlanes={showGridPlanes}
             showPlaneBackground={showPlaneBackground}
             mouseSensitivity={mouseSensitivity}
-            gamepadFreeFlyEnabled={!presentationMode}
             orbitMode={orbitMode}
             onExporterReady={setExporter}
             initialCameraState={initialCameraState}
@@ -579,15 +571,7 @@ export default function App() {
           />
         )}
 
-        <PresentationRemote
-          activeNode={activeNode}
-          metricK={metricK}
-          semanticSpace={semanticSpace}
-          presentationMode={presentationMode}
-          onPresentationModeChange={setPresentationMode}
-          open={presentationOpen}
-          onOpenChange={setPresentationOpen}
-        />
+
 
 
         {status === 'LOADING' && (
@@ -600,8 +584,7 @@ export default function App() {
         )}
 
         {showBottomHud && (
-          <BottomHUD orbitMode={orbitMode} onOrbitModeChange={setOrbitMode}
-            presentationOpen={presentationOpen || presentationMode} onPresentationOpenChange={setPresentationOpen} />
+          <BottomHUD orbitMode={orbitMode} onOrbitModeChange={setOrbitMode} />
         )}
         </>
       }

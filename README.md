@@ -106,7 +106,6 @@ The full traceability matrix (objective → requirement → feature → algorith
 | Diagnosis layers | Reference partition colours; behaviour map (per-token $B_{NX,i}$); neighbourhood probing (true, false, missing neighbours of the aimed token) |
 | Inspector | Coordinates, category, $B_{NX,i}$, neighbour lists with cosine similarity, CSV export |
 | Interoperability | Export to and import from the TensorFlow Embedding Projector, with exact layouts as bookmarks |
-| Presentation | Automatic looping tour of saved views or of words spread over the cloud; keyboard, mouse or gamepad as remote |
 | Figures | Export of the view with an editable title, caption and legend: PNG, JPEG, WebP, PDF, animated GIF |
 | Deep links | URL parameters reopen a model, algorithm, $K$, token or exact camera pose |
 
@@ -123,7 +122,7 @@ SpaceVisualizer    WebGL scene, camera,       JSON     ensy/models    tokenizers
                    colour layers, labels               ensy/projection PCA · t-SNE · UMAP · Isomap
 SidebarLeft/Right  controls, inspector                 ensy/coranking  co-ranking matrix and metrics
 MetricsPanel       curves and measures                 ensy/quality    DB, stress, distance corr., density
-PresentationRemote gamepad walkthrough                 ensy/projector  TF Projector import/export
+BottomHUD          HUD keys, gamepad status            ensy/projector  TF Projector import/export
 src/gamepad.ts     gamepad mapping                     ensy/experiment batch runs → results/*.json
 ```
 
@@ -252,8 +251,7 @@ Local radius $R_K(i) = \frac{1}{K}\sum_{j \in \mathcal{N}_K(i)} d_{ij}^2$, the m
 
 - Flight camera: click the viewport for pointer lock, then W/A/S/D, R/F, mouse; or the gamepad (Section 10), which needs no pointer lock.
 - **Orbit** (`O`): drag to turn the projection about the origin, like a 3-D model in a viewer; the wheel moves toward or away from the origin. A click still pins a word; `O` again returns to flight.
-- **Presentation** (`P` shows the panel): an automatic, looping tour. The camera flies to each stop and frames the word's $K$-neighbourhood, waits a few seconds (4, 6, 10 or 15) and moves on. The stops are the saved views (aim at a word, *+ Save current view*), or, with fewer than two, eight words spread over the cloud (farthest-point sampling of the 3-D layout). Start and stop with the button or Triangle/Y, step with ←/→ or L1/R1, pause with Space, leave with `Esc`. The gamepad is an optional remote, not required.
-- **Export figure** (activity bar): the view as it is (scene, words and axis labels, without the HUD) with an editable title, caption and legend (title, entry names, which entries, position), as PNG, JPEG or WebP at 1×–3×, PDF, or an animated GIF of one full turn about the vertical axis.
+- **Export figure** (activity bar): fully adjustable. Size in pixels (presets or custom), margins around the plot, background (white, a colour or none) and font; title, caption and legend each with their own text, size, weight, alignment and colour, placed by dragging them in the preview; legend entries renamed or hidden. The plot is the view as it is (scene, words, axis labels; never the HUD), rendered again at the plot's size. PNG, JPEG, WebP, PDF, or an animated GIF of one full turn about the vertical axis.
 - **Maximise** (top right, or double-click a tab): the projection takes the whole window; the same button or `Esc` restores the panels.
 - Camera presets Front, Top, Side, Isometric with smooth transitions; perspective, parallel and two-point cameras; adaptive grid, minimap, depth fog; octant filter (all, positive, negative).
 - **Reticle selection**: the token nearest the screen centre (within 25 px) is inspected in the right sidebar.
@@ -271,11 +269,9 @@ Local radius $R_K(i) = \frac{1}{K}\sum_{j \in \mathcal{N}_K(i)} d_{ij}^2$, the m
 | Mouse | look (pitch clamped) |
 | Wheel | zoom |
 | `O` | orbit mode on or off |
-| `P` | show or hide the presentation panel |
-| `←` / `→`, Space | previous / next stop, pause (while presenting) |
 | `H` | toggle the navigation HUD |
 | `Shift`+`P` | print point-cloud diagnostics to the console |
-| `Esc` | release pointer lock; stop presenting; leave the maximised view |
+| `Esc` | release pointer lock; leave the maximised view |
 
 <table align="center">
   <thead><tr><th>Front (XY)</th><th>Top (XZ)</th></tr></thead>
@@ -295,15 +291,12 @@ Reference device: Sony DualShock 4, over **USB or Bluetooth**, in Chrome or Edge
 | Right stick | axes 2, 3 | look (pitch clamped) |
 | R2 | button 7 (analog) | ascend |
 | L2 | button 6 (analog) | descend |
-| Triangle | button 3 | start / stop the presentation tour |
-| L1 / R1 | buttons 4 / 5 | previous / next stop (presentation mode) |
 
 - Radial dead zone of 0.18 on both sticks, rescaled so movement starts smoothly; triggers below 0.1 count as released.
 - Gamepad and keyboard flight are independent and add up; an idle controller never blocks W/A/S/D.
-- Buttons act on the press only: holding R1 advances one view.
 - Only one controller is read, so the same DualShock 4 seen twice (e.g. with DS4Windows) never doubles a command.
 - On disconnect, movement stops at once; on reconnect, control resumes without reloading.
-- **Presentation** (Section 9): the controller is a remote for the automatic tour, useful when presenting from a distance; the tour also runs from the keyboard and the mouse. While it runs the sticks do not move the camera. Saved views persist in `localStorage`; connecting a controller opens the panel.
+- The navigation HUD shows a *Gamepad* group while a controller is connected (its name, or that it lacks the standard mapping).
 
 The browser does not report whether a controller uses USB or Bluetooth, so both modes are verified by the manual procedure in [`docs/TEST_PLAN.md`](docs/TEST_PLAN.md#6-gamepad-control-dualshock-4). **Physical tests are pending** (see `docs/AUDIT.md`).
 
@@ -385,7 +378,7 @@ ensy/                   scientific pipeline (no web code)
 src/                    React + Three.js client
   App.tsx               state, data loading, URL sync, settings
   gamepad.ts            DualShock 4 / standard-gamepad mapping
-  components/           SpaceVisualizer (WebGL), sidebars, MetricsPanel, PresentationRemote, …
+  components/           SpaceVisualizer (WebGL), sidebars, MetricsPanel, ExportFigureDialog, …
 data/dataset.json       exploratory sample (hash-checked on load)
 data/dataset_brown.json confirmatory sample (docs/PROTOCOL.md)
 results/                committed results (workstation run, reproduced by the CI workflow)

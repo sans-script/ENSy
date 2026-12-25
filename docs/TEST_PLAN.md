@@ -102,9 +102,8 @@ The objectives are those of the research proposal (an unreviewed working draft b
 | UI-11 | Tabs do not move | MAN | Switch between tabs several times; hover each inactive tab | The labels (title case, e.g. "Qwen 2.5 · UMAP") stay at the same height in both states; the hover background is inset and never touches a neighbour; no underline |
 | UI-12 | Maximise | MAN | Top-right button, or double-click a tab; then the button again or Esc | The projection takes the whole window; the panels come back as they were |
 | UI-13 | Orbit | MAN | Press O; drag in all directions; use the wheel; click a word; press O again | The camera turns to face the origin, then turns about it like a 3-D model; the wheel moves toward or away from the origin; a click pins the word without capturing the cursor; O returns to flight |
-| UI-14 | Presentation tour | MAN | Press P; Start with fewer than two saved views; wait; ←, →, Space, Esc. Then save three views and Start again | Automatic tour of eight spread words, one every 6 s, looping; arrows step, Space pauses, Esc stops; with three saved views the tour visits them in order |
-| UI-15 | Export figure | MAN | Activity bar, *Export figure*: edit title, caption, legend title and an entry, hide an entry, move the legend; export PNG at 2×, JPEG, WebP, PDF and GIF | The preview follows each edit; the files open; the PNG is twice the viewport size; the GIF turns once about the vertical axis; the HUD is never in the figure |
-| UI-16 | Loading state | MAN | Switch to a model and projection not computed yet | After 0.3 s a *Computing ...* box covers the old cloud until the new one arrives |
+| UI-14 | Export figure | MAN | Activity bar, *Export figure*: pick a size preset and a custom size; change margins, background and font; edit, resize, restyle and drag the title, caption and legend in the preview; hide a legend entry; export PNG, JPEG, WebP, PDF and GIF | The preview follows each change; the files open at the chosen size; elements sit where they were dragged; the GIF turns once about the vertical axis; the HUD is never in the figure |
+| UI-15 | Loading state | MAN | Switch to a model and projection not computed yet | After 0.3 s a *Computing ...* box covers the old cloud until the new one arrives |
 
 ---
 
@@ -124,30 +123,27 @@ Mapping (code in `src/gamepad.ts`):
 | Right stick | axes 2 and 3 | look (yaw and pitch, pitch limited) |
 | R2 | button 7 (analogue) | rise |
 | L2 | button 6 (analogue) | descend |
-| Triangle | button 3 | start and stop the presentation tour |
-| L1 | button 4 | previous stop (presentation mode) |
-| R1 | button 5 | next stop (presentation mode) |
 
 Radial dead zone of 0.18 on both sticks; triggers below 0.1 count
 as released.
 
 | ID | What | Procedure | Expected result | Possible failures |
 |---|---|---|---|---|
-| GP-1 | Detection | Connect the DS4 and press any button (the browser only exposes the controller after a button) | The *Presentation* panel opens and shows "controller connected" and "DualShock 4 (054c:05c4)" or "(054c:09cc)" | "controller without standard mapping": browser without support (e.g. Firefox on Windows); use Chrome/Edge |
-| GP-2 | No controller | Open without a controller | "no controller"; keyboard and mouse work normally | n/a |
+| GP-1 | Detection | Connect the DS4 and press any button (the browser only exposes the controller after a button) | A *Gamepad* group appears in the navigation HUD with "DualShock 4 (054c:05c4)" or "(054c:09cc)" | "controller without standard mapping": browser without support (e.g. Firefox on Windows); use Chrome/Edge |
+| GP-2 | No controller | Open without a controller | No *Gamepad* group in the HUD; keyboard and mouse work normally | n/a |
 | GP-3 | Rest | Release everything for 10 s | The camera stays still (no drift) | Drift: increase `STICK_DEADZONE` |
 | GP-4 | Move | Left stick in 8 directions, half travel and full travel | Moves in the expected direction; half travel ≈ half the speed | Inverted direction on the Y axis |
 | GP-5 | Look | Right stick | Turns; pitch stops before the vertical | Too fast or too slow: adjust `GAMEPAD_LOOK_SPEED` |
 | GP-6 | Rise and descend | R2 and L2 | Rises and descends along the world's vertical axis | n/a |
 | GP-7 | Keyboard and controller together | With the DS4 connected and idle, fly with W/A/S/D | The keyboard moves the camera normally | Keyboard locked (this was the defect fixed in this stage) |
-| GP-8 | Presentation mode | Save 3 views in the panel; Triangle; R1, R1, L1; Triangle | Enters, advances 2, goes back 1, leaves; in presentation mode the sticks do not move the camera | Skipped step: duplicated command |
-| GP-9 | Held button | Hold R1 for 3 s | Advances **one** view only | Repeated advance |
-| GP-10 | Disconnection | During flight, switch the controller off (USB: pull the cable; BT: hold PS for 10 s) | The camera stops; the panel shows "no controller"; no stuck movement | Movement continues |
+| GP-8 | Retired | Presentation mode was removed on 24 December 2026 | n/a | n/a |
+| GP-9 | Retired | (held R1 in presentation mode) | n/a | n/a |
+| GP-10 | Disconnection | During flight, switch the controller off (USB: pull the cable; BT: hold PS for 10 s) | The camera stops; the *Gamepad* group leaves the HUD; no stuck movement | Movement continues |
 | GP-11 | Reconnection | Reconnect and press a button | Works again without reloading the page | Requires reloading |
 | GP-12 | Two controllers | Connect the DS4 over USB and over BT, or with DS4Windows active | Only one controller is in command; each press counts once | Doubled actions |
 | GP-13 | Background tab | Switch tabs with the stick tilted and come back | The camera does not "jump" on return | Large jump |
 
-Gamepad pass criterion: GP-1 to GP-11 pass over USB **and** over
+Gamepad pass criterion: GP-1 to GP-7, GP-10 and GP-11 pass over USB **and** over
 Bluetooth in Chrome or in Edge. GP-12 and GP-13 are desirable.
 
 **Run of 24 December 2026 (physical controller).** DualShock 4 ("Wireless

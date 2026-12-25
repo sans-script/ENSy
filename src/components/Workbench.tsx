@@ -150,11 +150,13 @@ function ActiveTabShape() {
     `L ${x1 - R} ${t} A ${R} ${R} 0 0 1 ${x1} ${t + R} ` +
     `L ${x1} ${B - R} A ${R} ${R} 0 0 0 ${x1 + R} ${B}`;
   return (
-    <svg ref={ref} aria-hidden="true" width={w + 2 * R} height={h}
+    <svg ref={ref} aria-hidden="true" width={w + 2 * R} height={h + 3}
       style={{ position: 'absolute', left: -R, top: 0, zIndex: -1, overflow: 'visible', pointerEvents: 'none' }}>
       {box && (
         <>
-          <path d={`${outline} L ${w + 2 * R} ${h} L 0 ${h} Z`} fill={TAB_BG} />
+          {/* the fill reaches 3 px below the tab, so the strip's rule never shows through
+              under it at fractional device-pixel ratios (125 %, 150 % display scaling) */}
+          <path d={`${outline} L ${w + 2 * R} ${h + 3} L 0 ${h + 3} Z`} fill={TAB_BG} />
           <path d={outline} fill="none" stroke="#111111" strokeWidth={1} />
         </>
       )}

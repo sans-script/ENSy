@@ -52,7 +52,7 @@ semantic spaces of language models.
 | R2 Isomap: filter disconnected components | Only the giant component is projected; removed words listed | Tenenbaum et al. (2000), note 19 | `projection.project` (`isomap` branch) | OK; interface message **FIXED** (it said scikit-learn "linked" components) | `test_isomap_keeps_only_giant_component` |
 | R3 Reproducible protocol | Dataset with hash, pinned revisions, explicit parameters, seeds, CI | n/a | `ensy/dataset.py`, `projection.PARAMS`, `.github/workflows/experiment.yml` | **FIXED** (pinning of the runner and of the transitive dependencies) | AUT-8; section 4 |
 | Hypothesis H1–H3 (superseded) | n/a | Replaced by the proposal's hypothesis as C1 to C3 (section 13) | `docs/PROTOCOL.md`, `docs/confirmatory.py`, `docs/DOCS.tex` | **NEW** | `confirmatory.py`, `check_claims.py`, CI |
-| Gamepad control (interaction requirement of the project) | Flight and presentation mode | Gamepad API, W3C standard layout | `src/gamepad.ts`, `SpaceVisualizer`, `PresentationRemote` | **FIXED**; physical **PENDING** | `docs/check_gamepad.py`; TEST_PLAN GP-1…GP-13 |
+| Gamepad control (interaction requirement of the project) | Flight (presentation mode removed on 24 December 2026) | Gamepad API, W3C standard layout | `src/gamepad.ts`, `SpaceVisualizer`, `BottomHUD` | **FIXED**; physical **PENDING** | `docs/check_gamepad.py`; TEST_PLAN GP-1…GP-13 |
 
 Scope items explicitly outside the experiment, and declared as such in the
 paper: contextual embeddings; applications (RAG, Quantum ML) and extensions

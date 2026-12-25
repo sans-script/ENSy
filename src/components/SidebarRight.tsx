@@ -27,7 +27,7 @@ export const SidebarRight: React.FC<SidebarRightProps> = ({ activeNode, nodes, m
 
   return (
     <aside className="w-full h-full bg-[#fcfcfc] flex flex-col p-[18px] overflow-hidden shrink-0 select-none font-sans text-[#111111]">
-      {/* the inspector scrolls; the Projector export and the footer stay pinned below it */}
+      {/* the inspector, the Projector export and the footer scroll together */}
       <div className="flex flex-col flex-1 min-h-0 overflow-y-auto pr-1 -mr-1" ref={containerRef}>
         <span className="block font-serif text-[14px] font-bold uppercase tracking-[0.5px] border-b border-[#111111] pb-[4px] mb-[12px] text-black shrink-0">
           Manifold Vector Analysis
@@ -134,20 +134,23 @@ export const SidebarRight: React.FC<SidebarRightProps> = ({ activeNode, nodes, m
             </div>
           </div>
         )}
-      </div>
 
-      {/* vectors, metadata and a bookmark per projection, for projector.tensorflow.org */}
-      <a
-        href={`/api/export/projector?model=${modelKey}`}
-        download
-        title="vectors.tsv, metadata.tsv, state.txt (a bookmark with ENSy's exact layout per projection) and projector_config.json"
-        className="shrink-0 mt-[14px] w-full flex items-center justify-center bg-white border border-[#111111] hover:bg-[#111111] hover:text-white rounded-sm h-[37px] px-1 optical-center text-center cursor-pointer transition-all duration-75 text-[10.5px] text-black uppercase font-bold tracking-wider"
-      >
-        <span className="cap-box">Export to TF Projector</span>
-      </a>
+        {/* scrolls with the inspector; when the inspector is short it sits at the bottom */}
+        <div className="mt-auto pt-[14px] shrink-0">
+        {/* vectors, metadata and a bookmark per projection, for projector.tensorflow.org */}
+        <a
+          href={`/api/export/projector?model=${modelKey}`}
+          download
+          title="vectors.tsv, metadata.tsv, state.txt (a bookmark with ENSy's exact layout per projection) and projector_config.json"
+          className="w-full flex items-center justify-center bg-white border border-[#111111] hover:bg-[#111111] hover:text-white rounded-sm h-[37px] px-1 optical-center text-center cursor-pointer transition-all duration-75 text-[10.5px] text-black uppercase font-bold tracking-wider"
+        >
+          <span className="cap-box">Export to TF Projector</span>
+        </a>
 
-      <div className="text-[12px] font-serif italic text-slate-700 text-center border-t border-dashed border-[#cccccc] pt-[12px] mt-[14px] shrink-0">
-        ENSy v2.3.0: projected coordinates y<sub>i</sub> ∈ ℝ³
+        <div className="text-[12px] font-serif italic text-slate-700 text-center border-t border-dashed border-[#cccccc] pt-[12px] mt-[14px] shrink-0">
+          ENSy v2.3.0: projected coordinates y<sub>i</sub> ∈ ℝ³
+        </div>
+        </div>
       </div>
     </aside>
   );
