@@ -41,6 +41,8 @@ interface Layout {
   fit: boolean;
   /** Words drawn in the plot, nearest first; 'all' = as many as fit. */
   words: number | 'all';
+  /** Dot size relative to the viewer's. */
+  dot: number;
   title: TextEl; subtitle: TextEl; caption: TextEl; legend: LegendEl; metrics: MetricsEl; triad: TriadEl;
 }
 type Box = { x0: number; y0: number; x1: number; y1: number };
@@ -307,6 +309,7 @@ function applyStyle(L: Layout, style: Style): Layout {
       bare: true,
       fit: true,
       words: 24,
+      dot: 1.5,
       detail: Math.max(1, Math.round((W / 800) * 2) / 2),
       title: { ...L.title, show: true, size: 30 * u, bold: true, italic: false, color: '#121212', align: 'left', x: 36 * u, y: 42 * u },
       subtitle: { ...L.subtitle, show: true, size: 18 * u, bold: false, italic: false, color: '#545454', align: 'left', x: 36 * u, y: 74 * u },
@@ -325,6 +328,7 @@ function applyStyle(L: Layout, style: Style): Layout {
     bare: false,
     fit: false,
     words: 'all',
+    dot: 1,
     detail: Math.max(1, Math.round((W / 800) * 2) / 2),
     title: { ...L.title, show: true, size: 36 * u, bold: true, italic: false, color: '#111111', align: 'center', x: W / 2, y: m.top / 2 },
     subtitle: { ...L.subtitle, show: false },
@@ -450,6 +454,7 @@ export const ExportFigureDialog: React.FC<Props> = ({ exporter, space, colorLaye
     bare: true,
     fit: true,
     words: 24,
+    dot: 1.5,
     title: { show: true, text: defaultTitle, size: 30, bold: true, italic: false, color: '#121212', align: 'left', x: 0, y: 0 },
     subtitle: { show: true, text: `Input embeddings, N = ${n} word types`, size: 18, bold: false, italic: false, color: '#545454', align: 'left', x: 0, y: 0 },
     caption: {
@@ -477,11 +482,11 @@ export const ExportFigureDialog: React.FC<Props> = ({ exporter, space, colorLaye
   useEffect(() => {
     if (!exporter) return;
     const id = window.setTimeout(() => {
-      setScene(exporter.capture(L.detail, pw / L.detail, ph / L.detail, { bare: L.bare, fit: L.fit, words: L.words === 'all' ? undefined : L.words }));
+      setScene(exporter.capture(L.detail, pw / L.detail, ph / L.detail, { bare: L.bare, fit: L.fit, words: L.words === 'all' ? undefined : L.words, dotScale: L.dot }));
       setAxes(exporter.axes());
     }, 120);
     return () => window.clearTimeout(id);
-  }, [exporter, pw, ph, L.detail, L.bare, L.fit, L.words]);
+  }, [exporter, pw, ph, L.detail, L.bare, L.fit, L.words, L.dot]);
 
   // preview
   const previewRef = useRef<HTMLCanvasElement>(null);
@@ -580,13 +585,13 @@ export const ExportFigureDialog: React.FC<Props> = ({ exporter, space, colorLaye
           const palette = quantize(data, 256);
           gif.writeFrame(applyPalette(data, palette), fig.width, fig.height, { palette, delay });
           await new Promise((r) => setTimeout(r, 0)); // let the progress text paint
-        }, pw / Lx.detail, ph / Lx.detail, { bare: Lx.bare, fit: Lx.fit, words: Lx.words === 'all' ? undefined : Lx.words });
+        }, pw / Lx.detail, ph / Lx.detail, { bare: Lx.bare, fit: Lx.fit, words: Lx.words === 'all' ? undefined : Lx.words, dotScale: Lx.dot });
         gif.finish();
         download(new Blob([gif.bytes()], { type: 'image/gif' }), `${file}.gif`);
       } else {
         setBusy('Rendering...');
         await new Promise((r) => setTimeout(r, 0));
-        const fig = compose(exporter.capture(Lx.detail, pw / Lx.detail, ph / Lx.detail, { bare: Lx.bare, fit: Lx.fit, words: Lx.words === 'all' ? undefined : Lx.words }), Lx, 1, rows, exporter.axes()).canvas;
+        const fig = compose(exporter.capture(Lx.detail, pw / Lx.detail, ph / Lx.detail, { bare: Lx.bare, fit: Lx.fit, words: Lx.words === 'all' ? undefined : Lx.words, dotScale: Lx.dot }), Lx, 1, rows, exporter.axes()).canvas;
         const blob = format === 'pdf' ? pdfFromCanvas(fig) : await toBlob(fig, `image/${format}`, format === 'png' ? undefined : 0.95);
         download(blob, `${file}.${format === 'jpeg' ? 'jpg' : format}`);
       }
@@ -681,6 +686,9 @@ export const ExportFigureDialog: React.FC<Props> = ({ exporter, space, colorLaye
                 <Row label="Words" title="Words written in the plot, nearest first">
                   <Seg<number | 'all'> options={[0, 12, 24, 48, 'all']} value={L.words}
                     onChange={(v) => setL((p) => ({ ...p, words: v }))} render={(v) => (v === 'all' ? 'All' : String(v))} />
+                </Row>
+                <Row label="Dot size" title="Relative to the viewer">
+                  <Seg<number> options={[0.5, 1, 1.5, 2, 3]} value={L.dot} onChange={(v) => setL((p) => ({ ...p, dot: v }))} render={(v) => `${v}×`} />
                 </Row>
                 <Row label="Font">
                   <select className={FIELD} value={L.font} onChange={(e) => setL((p) => ({ ...p, font: e.target.value }))} aria-label="Font">

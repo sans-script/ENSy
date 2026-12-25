@@ -226,6 +226,8 @@ export interface CaptureOptions {
   fit?: boolean;
   /** At most this many words (nearest first); undefined: as many as fit. */
   words?: number;
+  /** Dot size relative to the viewer's (1). */
+  dotScale?: number;
 }
 export type ScreenAxes = { x: [number, number]; y: [number, number]; z: [number, number] };
 
@@ -1156,6 +1158,9 @@ export const SpaceVisualizer: React.FC<SpaceVisualizerProps> = ({
       ortho.left = -halfW; ortho.right = halfW; ortho.updateProjectionMatrix();
     }
     wordLimitRef.current = opts?.words ?? null;
+    const mat = cloudRef.current?.material as THREE.PointsMaterial | undefined;
+    const size0 = mat?.size ?? 0;
+    if (mat && opts?.dotScale) mat.size = size0 * opts.dotScale;
     camera.updateMatrixWorld();
     lastAxesRef.current = screenAxesPrivate(); // the triad of the view actually rendered
     updateOverlayLabels();
@@ -1207,6 +1212,7 @@ export const SpaceVisualizer: React.FC<SpaceVisualizerProps> = ({
     dprOverrideRef.current = null;
     viewSizeOverrideRef.current = null;
     wordLimitRef.current = null;
+    if (mat) mat.size = size0;
     camera.position.copy(pos0);
     camera.quaternion.copy(q0);
     camera.updateMatrixWorld();
