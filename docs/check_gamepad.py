@@ -4,7 +4,8 @@ Replaces ``navigator.getGamepads`` in the page with a controllable pad that
 reports the W3C standard mapping and the DualShock 4's id, then checks the
 behaviour listed in docs/TEST_PLAN.md, section 6, that can be checked without a
 physical controller: detection, dead zone, flight, release, presentation mode
-toggling, rising-edge buttons, non-standard mappings and disconnection.
+toggling, rising-edge buttons, non-standard mappings and disconnection. The
+presentation panel is hidden until key P or a controller connection opens it.
 
 It does NOT replace the hardware tests: it cannot tell whether the browser
 really maps a DualShock 4 over USB or Bluetooth to the standard layout, nor how
@@ -84,9 +85,15 @@ def main(argv=None) -> int:
         def moved(a, b, tol=1e-3) -> bool:
             return a is None or b is None or max(abs(x - y) for x, y in zip(a, b)) > tol
 
-        check("no controller: panel says so", "no controller" in panel.inner_text())
+        check("no controller: presentation panel hidden", panel.count() == 0)
+        page.keyboard.press("p")
+        page.wait_for_timeout(300)
+        check("key P opens the panel, which reports no controller", "no controller" in panel.inner_text())
+        page.keyboard.press("p")
+        page.wait_for_timeout(300)
 
         pad("p.connected = true", 300)
+        check("connecting a controller opens the panel", panel.count() == 1)
         text = panel.inner_text()
         check("detection: standard DualShock 4 recognised",
               "controller connected" in text and "DualShock 4 (054c:09cc)" in text, text.replace("\n", " | ")[:120])
@@ -122,7 +129,7 @@ def main(argv=None) -> int:
         # Triangle held for 1 s toggles presentation mode exactly once
         pad("p.buttons[3].pressed = true; p.buttons[3].value = 1", 1000)
         pad("p.buttons[3].pressed = false; p.buttons[3].value = 0", 300)
-        check("Triangle held: presentation mode toggles once", "Sair (Y)" in panel.inner_text())
+        check("Triangle held: presentation mode toggles once", "Stop (Esc, Y)" in panel.inner_text())
 
         pad("p.axes[1] = -1", 800)
         pad("p.axes[1] = 0")
@@ -144,7 +151,7 @@ def main(argv=None) -> int:
 
         pad("p.buttons[3].pressed = true; p.buttons[3].value = 1", 150)
         pad("p.buttons[3].pressed = false; p.buttons[3].value = 0", 300)
-        check("Triangle again leaves presentation mode", "Entrar (Y)" in panel.inner_text())
+        check("Triangle again leaves presentation mode", "Start (Y)" in panel.inner_text())
         page.wait_for_timeout(2500)  # let the last step's camera glide finish
 
         pad("p.axes[1] = -1", 400)
