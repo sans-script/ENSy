@@ -212,11 +212,18 @@ interface SpaceVisualizerProps {
 export interface FigureExporter {
   /** The view laid out at `cssW` x `cssH` CSS px (default: the viewport) and drawn at
    *  `scale` device px per CSS px. */
-  capture(scale: number, cssW?: number, cssH?: number): HTMLCanvasElement;
+  capture(scale: number, cssW?: number, cssH?: number, opts?: CaptureOptions): HTMLCanvasElement;
   /** `frames` captures of one full turn about the vertical axis through the origin;
    *  the camera is put back afterwards. `onFrame` may await (to report progress). */
-  captureTurn(frames: number, scale: number, onFrame: (c: HTMLCanvasElement, i: number) => void | Promise<void>, cssW?: number, cssH?: number): Promise<void>;
+  captureTurn(frames: number, scale: number, onFrame: (c: HTMLCanvasElement, i: number, axes: ScreenAxes) => void | Promise<void>, cssW?: number, cssH?: number, opts?: CaptureOptions): Promise<void>;
+  /** Directions of the scene's x, y and z axes on screen (unit vectors, y down), for an axis triad. */
+  axes(): ScreenAxes;
 }
+export interface CaptureOptions {
+  /** Only the dots and the words: no grid planes, axes, axis labels or grid numbers. */
+  bare?: boolean;
+}
+export type ScreenAxes = { x: [number, number]; y: [number, number]; z: [number, number] };
 
 export const SpaceVisualizer: React.FC<SpaceVisualizerProps> = ({
   colorLayer,
@@ -1098,7 +1105,14 @@ export const SpaceVisualizer: React.FC<SpaceVisualizerProps> = ({
   };
 
   // ---- Figure export ------------------------------------------------------------
-  const captureFigurePrivate = (scale: number, cssW?: number, cssH?: number): HTMLCanvasElement => {
+  const screenAxesPrivate = (): ScreenAxes => {
+    const camera = activeCameraRef.current;
+    const inv = camera ? camera.quaternion.clone().invert() : new THREE.Quaternion();
+    const f = (v: THREE.Vector3): [number, number] => { v.applyQuaternion(inv); return [v.x, -v.y]; };
+    return { x: f(new THREE.Vector3(1, 0, 0)), y: f(new THREE.Vector3(0, 1, 0)), z: f(new THREE.Vector3(0, 0, 1)) };
+  };
+
+  const captureFigurePrivate = (scale: number, cssW?: number, cssH?: number, opts?: CaptureOptions): HTMLCanvasElement => {
     const renderer = rendererRef.current, scene = sceneRef.current, camera = activeCameraRef.current;
     const container = containerRef.current;
     const out = document.createElement("canvas");
@@ -1121,7 +1135,15 @@ export const SpaceVisualizer: React.FC<SpaceVisualizerProps> = ({
     camera.updateMatrixWorld();
     updateOverlayLabels();
     updateFogPrivate(scene, camera);
+    // bare: hide everything but the token cloud for this render
+    const hidden: THREE.Object3D[] = [];
+    if (opts?.bare) {
+      for (const o of scene.children) {
+        if (o !== cloudRef.current && o.visible && !(o instanceof THREE.Light)) { o.visible = false; hidden.push(o); }
+      }
+    }
     renderer.render(scene, camera);
+    hidden.forEach((o) => { o.visible = true; });
 
     out.width = Math.round(w * scale);
     out.height = Math.round(h * scale);
@@ -1133,10 +1155,10 @@ export const SpaceVisualizer: React.FC<SpaceVisualizerProps> = ({
 
     // axis labels and grid numbers are DOM text: draw each visible one where it is
     const box = container.getBoundingClientRect();
-    const textEls = [
+    const textEls = (opts?.bare ? [] : [
       ...(labelsContainerRef.current ? Array.from(labelsContainerRef.current.children) : []),
       ...(gridNumbersContainerRef.current ? Array.from(gridNumbersContainerRef.current.children) : []),
-    ] as HTMLElement[];
+    ]) as HTMLElement[];
     ctx.save();
     ctx.scale(scale, scale);
     ctx.textAlign = "center";
@@ -1169,8 +1191,8 @@ export const SpaceVisualizer: React.FC<SpaceVisualizerProps> = ({
   };
 
   const captureTurnPrivate = async (
-    frames: number, scale: number, onFrame: (c: HTMLCanvasElement, i: number) => void | Promise<void>,
-    cssW?: number, cssH?: number,
+    frames: number, scale: number, onFrame: (c: HTMLCanvasElement, i: number, axes: ScreenAxes) => void | Promise<void>,
+    cssW?: number, cssH?: number, opts?: CaptureOptions,
   ) => {
     const camera = activeCameraRef.current;
     const persp = perspCameraRef.current, ortho = orthoCameraRef.current;
@@ -1190,7 +1212,7 @@ export const SpaceVisualizer: React.FC<SpaceVisualizerProps> = ({
         const other = camera === persp ? ortho : persp;
         other.position.copy(camera.position);
         other.quaternion.copy(camera.quaternion);
-        await onFrame(captureFigurePrivate(scale, cssW, cssH), i);
+        await onFrame(captureFigurePrivate(scale, cssW, cssH, opts), i, screenAxesPrivate());
       }
     } finally {
       camera.position.copy(pos0);
@@ -1202,14 +1224,18 @@ export const SpaceVisualizer: React.FC<SpaceVisualizerProps> = ({
     }
   };
 
-  const exporterRef = useRef<FigureExporter>({ capture: () => document.createElement("canvas"), captureTurn: async () => {} });
+  const exporterRef = useRef<FigureExporter>({
+    capture: () => document.createElement("canvas"), captureTurn: async () => {}, axes: () => ({ x: [1, 0], y: [0, -1], z: [0, 0] }),
+  });
   exporterRef.current.capture = captureFigurePrivate;
   exporterRef.current.captureTurn = captureTurnPrivate;
+  exporterRef.current.axes = screenAxesPrivate;
   useEffect(() => {
     // stable object whose methods always call the latest closures
     const api: FigureExporter = {
-      capture: (sc, w, h) => exporterRef.current.capture(sc, w, h),
-      captureTurn: (n, sc, f, w, h) => exporterRef.current.captureTurn(n, sc, f, w, h),
+      capture: (sc, w, h, o) => exporterRef.current.capture(sc, w, h, o),
+      captureTurn: (n, sc, f, w, h, o) => exporterRef.current.captureTurn(n, sc, f, w, h, o),
+      axes: () => exporterRef.current.axes(),
     };
     onExporterReady?.(api);
     return () => onExporterReady?.(null);

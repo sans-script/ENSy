@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { GIFEncoder, applyPalette, quantize } from 'gifenc';
 import { IconClose } from './icons';
-import type { FigureExporter } from './SpaceVisualizer';
+import type { FigureExporter, ScreenAxes } from './SpaceVisualizer';
 import { HEAT_STEPS } from './SpaceVisualizer';
 import { ColorLayer, SemanticSpace } from '../types';
 
@@ -20,17 +20,28 @@ type Align = 'left' | 'center' | 'right';
 
 interface TextEl { show: boolean; text: string; size: number; bold: boolean; italic: boolean; color: string; align: Align; x: number; y: number }
 interface LegendEntry { color: string; label: string; show: boolean }
-interface LegendEl { show: boolean; title: string; size: number; border: boolean; x: number; y: number; entries: LegendEntry[] }
+interface LegendEl { show: boolean; title: string; size: number; border: boolean; horizontal: boolean; x: number; y: number; entries: LegendEntry[] }
+/** Card of quality measures (top right in the README figures). */
+interface MetricsEl { show: boolean; size: number; x: number; y: number }
+/** Axis triad: the scene's x, y, z axes as seen by the camera. */
+interface TriadEl { show: boolean; size: number; x: number; y: number }
+/** A typeset label: runs of upright, italic and italic-subscript text. */
+type Run = [string, 'n' | 'i' | 'sub'];
+type MetricRow = [Run[], string];
+type Style = 'readme' | 'classic';
 interface Layout {
   width: number; height: number;
   margin: { top: number; right: number; bottom: number; left: number };
   background: string; // CSS colour or 'transparent'
   font: string;
   detail: number; // device px per CSS px when the scene is rendered: larger = smaller words and dots
-  title: TextEl; caption: TextEl; legend: LegendEl;
+  /** Only the dots and words in the plot (no grid planes, axes or their labels). */
+  bare: boolean;
+  title: TextEl; subtitle: TextEl; caption: TextEl; legend: LegendEl; metrics: MetricsEl; triad: TriadEl;
 }
 type Box = { x0: number; y0: number; x1: number; y1: number };
-type Hit = 'title' | 'caption' | 'legend';
+type Hit = 'title' | 'subtitle' | 'caption' | 'legend' | 'metrics' | 'triad';
+const HITS: Hit[] = ['legend', 'metrics', 'triad', 'title', 'subtitle', 'caption'];
 
 const FONTS: Record<string, string> = {
   'Times New Roman': '"Times New Roman", Times, serif',
@@ -38,12 +49,32 @@ const FONTS: Record<string, string> = {
   Arial: 'Arial, Helvetica, sans-serif',
   'Courier New': '"Courier New", monospace',
 };
+const sgn = (v: number) => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(3);
+/** The rows of the README figures' card, for the projection on screen at K. */
+function metricRows(space: SemanticSpace | null, K: number): MetricRow[] {
+  const meta = space?.meta as any;
+  const m = (meta?.metrics ?? []).find((r: any) => r.K === K) ?? (meta?.metrics_all ?? []).find((r: any) => r.K === K);
+  const q = meta?.quality ?? {};
+  if (!m) return [];
+  const rows: MetricRow[] = [
+    [[[`Trustworthiness  `, 'n'], ['M', 'i'], ['T', 'sub'], [`(${K})  ↑`, 'n']], m.trustworthiness.toFixed(3)],
+    [[[`Continuity  `, 'n'], ['M', 'i'], ['C', 'sub'], [`(${K})  ↑`, 'n']], m.continuity.toFixed(3)],
+    [[[`Behaviour  `, 'n'], ['B', 'i'], ['NX', 'sub'], [`(${K})  +intr./−extr.`, 'n']], sgn(m.B_NX)],
+  ];
+  if (typeof q.stress_sn === 'number') rows.push([[['Stress, scale-normalised  ↓', 'n']], q.stress_sn.toFixed(3)]);
+  if (typeof q.distance_spearman === 'number') rows.push([[['Distance corr.  ', 'n'], ['ρ', 'i'], ['D', 'sub'], ['  ↑', 'n']], sgn(q.distance_spearman)]);
+  if (typeof q.davies_bouldin === 'number') rows.push([[['Davies–Bouldin  ↓', 'n']], q.davies_bouldin.toFixed(3)]);
+  return rows;
+}
+
 const CATEGORY_LABELS: Record<string, string> = {
   content_noun: 'content noun',
   content_verb: 'content verb',
   function_word: 'function word',
 };
 const SIZES: [string, number, number][] = [
+  ['1200 × 675 (README panel)', 1200, 675],
+  ['2400 × 1350 (README panel, 2×)', 2400, 1350],
   ['1600 × 1200 (4:3)', 1600, 1200],
   ['1920 × 1080 (16:9)', 1920, 1080],
   ['2048 × 2048 (square)', 2048, 2048],
@@ -69,7 +100,8 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, width: number): strin
 
 /** Draws the figure at `k` times the layout's pixel size; returns the element boxes in
  *  layout px (for dragging in the preview). */
-function compose(scene: HTMLCanvasElement | null, L: Layout, k: number): { canvas: HTMLCanvasElement; boxes: Record<Hit, Box | null> } {
+function compose(scene: HTMLCanvasElement | null, L: Layout, k: number, rows: MetricRow[], axes: ScreenAxes):
+  { canvas: HTMLCanvasElement; boxes: Record<Hit, Box | null> } {
   const c = document.createElement('canvas');
   c.width = Math.round(L.width * k);
   c.height = Math.round(L.height * k);
@@ -82,7 +114,7 @@ function compose(scene: HTMLCanvasElement | null, L: Layout, k: number): { canva
   const pw = L.width - m.left - m.right, ph = L.height - m.top - m.bottom;
   if (scene && pw > 0 && ph > 0) ctx.drawImage(scene, m.left * k, m.top * k, pw * k, ph * k);
 
-  const boxes: Record<Hit, Box | null> = { title: null, caption: null, legend: null };
+  const boxes: Record<Hit, Box | null> = { title: null, subtitle: null, caption: null, legend: null, metrics: null, triad: null };
   ctx.textBaseline = 'middle';
 
   const drawText = (t: TextEl, key: Hit) => {
@@ -99,19 +131,88 @@ function compose(scene: HTMLCanvasElement | null, L: Layout, k: number): { canva
     boxes[key] = { x0, y0: t.y - lh / 2, x1: x0 + w, y1: t.y + (lines.length - 0.5) * lh };
   };
   drawText(L.title, 'title');
+  drawText(L.subtitle, 'subtitle');
   drawText(L.caption, 'caption');
+
+  // metrics card: label runs on the left, values right-aligned
+  const mt = L.metrics;
+  if (mt.show && rows.length) {
+    const s = mt.size, family = FONTS[L.font] ?? L.font;
+    const runW = (runs: Run[]) => runs.reduce((w, [t, st]) => {
+      ctx.font = `${st === 'n' ? '' : 'italic '}${(st === 'sub' ? s * 0.72 : s) * k}px ${family}`;
+      return w + ctx.measureText(t).width / k;
+    }, 0);
+    ctx.font = `${s * k}px ${family}`;
+    const labelW = Math.max(...rows.map(([r]) => runW(r)));
+    ctx.font = `${s * k}px ${family}`;
+    const valW = Math.max(...rows.map(([, v]) => ctx.measureText(v).width / k));
+    const pad = s * 0.82, row = s * 1.59;
+    const w = pad * 2 + labelW + s * 1.2 + valW, h = pad * 2 + row * rows.length - (row - s) + s * 0.3;
+    const x = mt.x, y = mt.y;
+    ctx.fillStyle = 'rgba(255,255,255,0.94)';
+    ctx.fillRect(x * k, y * k, w * k, h * k);
+    ctx.strokeStyle = '#121212';
+    ctx.lineWidth = Math.max(1, s / 14) * k;
+    ctx.strokeRect(x * k, y * k, w * k, h * k);
+    ctx.fillStyle = '#121212';
+    ctx.textBaseline = 'alphabetic';
+    rows.forEach(([runs, val], i) => {
+      const base = y + pad + s * 0.85 + i * row;
+      let xx = x + pad;
+      for (const [t, st] of runs) {
+        const fs = st === 'sub' ? s * 0.72 : s;
+        ctx.font = `${st === 'n' ? '' : 'italic '}${fs * k}px ${family}`;
+        ctx.textAlign = 'left';
+        ctx.fillText(t, xx * k, (base + (st === 'sub' ? s * 0.22 : 0)) * k);
+        xx += ctx.measureText(t).width / k;
+      }
+      ctx.font = `${s * k}px ${family}`;
+      ctx.textAlign = 'right';
+      ctx.fillText(val, (x + w - pad) * k, base * k);
+    });
+    ctx.textBaseline = 'middle';
+    boxes.metrics = { x0: x, y0: y, x1: x + w, y1: y + h };
+  }
+
+  // axis triad, turned with the camera
+  const tr = L.triad;
+  if (tr.show) {
+    const len = tr.size * 2.7, ox = tr.x, oy = tr.y;
+    ctx.strokeStyle = '#595959';
+    ctx.fillStyle = '#595959';
+    ctx.lineWidth = Math.max(1, tr.size / 9) * k;
+    ctx.font = `${tr.size * k}px ${FONTS[L.font] ?? L.font}`;
+    ctx.textBaseline = 'middle';
+    let x0 = ox, y0 = oy, x1 = ox, y1 = oy;
+    for (const [name, [dx, dy]] of [['x', axes.x], ['y', axes.y], ['z', axes.z]] as [string, [number, number]][]) {
+      const ex = ox + dx * len, ey = oy + dy * len;
+      ctx.beginPath();
+      ctx.moveTo(ox * k, oy * k);
+      ctx.lineTo(ex * k, ey * k);
+      ctx.stroke();
+      const nrm = Math.hypot(dx, dy) || 1;
+      const lx = ex + (dx / nrm) * tr.size * 0.7, ly = ey + (dy / nrm) * tr.size * 0.7;
+      ctx.textAlign = 'center';
+      ctx.fillText(name, lx * k, ly * k);
+      x0 = Math.min(x0, lx - tr.size); x1 = Math.max(x1, lx + tr.size);
+      y0 = Math.min(y0, ly - tr.size); y1 = Math.max(y1, ly + tr.size);
+    }
+    boxes.triad = { x0, y0, x1, y1 };
+  }
 
   const lg = L.legend;
   const entries = lg.entries.filter((e) => e.show);
   if (lg.show && entries.length) {
     const s = lg.size;
-    const pad = s * 0.8, row = s * 1.45, dot = s * 0.38;
+    const pad = lg.border ? s * 0.8 : 0, row = s * 1.45, dot = s * 0.38, gap = s * 1.2;
     ctx.font = fontOf({ size: s }, L.font, k);
-    const itemW = Math.max(...entries.map((e) => ctx.measureText(e.label).width)) / k + dot * 2 + s * 0.6;
+    const widths = entries.map((e) => ctx.measureText(e.label).width / k + dot * 2 + s * 0.5);
     ctx.font = fontOf({ size: s, bold: true }, L.font, k);
-    const titleW = lg.title.trim() ? ctx.measureText(lg.title.trim()).width / k : 0;
-    const w = Math.max(itemW, titleW) + 2 * pad;
-    const h = (lg.title.trim() ? row : 0) + entries.length * row + 2 * pad - (row - s);
+    const title = lg.title.trim();
+    const titleW = title ? ctx.measureText(title).width / k : 0;
+    const bodyW = lg.horizontal ? widths.reduce((a, b) => a + b, 0) + gap * (entries.length - 1) : Math.max(...widths);
+    const w = Math.max(bodyW, titleW) + 2 * pad;
+    const h = (title ? row : 0) + (lg.horizontal ? s : entries.length * row - (row - s)) + 2 * pad;
     const x = lg.x, y = lg.y;
     if (lg.border) {
       ctx.fillStyle = 'rgba(255,255,255,0.92)';
@@ -122,22 +223,23 @@ function compose(scene: HTMLCanvasElement | null, L: Layout, k: number): { canva
     }
     ctx.textAlign = 'left';
     let yy = y + pad + s / 2;
-    if (lg.title.trim()) {
+    if (title) {
       ctx.fillStyle = '#111111';
       ctx.font = fontOf({ size: s, bold: true }, L.font, k);
-      ctx.fillText(lg.title.trim(), (x + pad) * k, yy * k);
+      ctx.fillText(title, (x + pad) * k, yy * k);
       yy += row;
     }
     ctx.font = fontOf({ size: s }, L.font, k);
-    for (const e of entries) {
+    let xx = x + pad;
+    entries.forEach((e, i) => {
       ctx.fillStyle = e.color;
       ctx.beginPath();
-      ctx.arc((x + pad + dot) * k, yy * k, dot * k, 0, 2 * Math.PI);
+      ctx.arc((xx + dot) * k, yy * k, dot * k, 0, 2 * Math.PI);
       ctx.fill();
-      ctx.fillStyle = '#111111';
-      ctx.fillText(e.label, (x + pad + dot * 2 + s * 0.6) * k, yy * k);
-      yy += row;
-    }
+      ctx.fillStyle = '#262626';
+      ctx.fillText(e.label, (xx + dot * 2 + s * 0.5) * k, yy * k);
+      if (lg.horizontal) xx += widths[i] + gap; else yy += row;
+    });
     boxes.legend = { x0: x, y0: y, x1: x + w, y1: y + h };
   }
   return { canvas: c, boxes };
@@ -184,14 +286,44 @@ function download(blob: Blob, name: string) {
   setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
 
-/** Default positions for a figure of this size and these margins. */
-function place(L: Layout): Layout {
-  const m = L.margin;
+/** Positions, sizes and page settings of a style for a figure of the layout's size;
+ *  the texts and legend entries are kept. 'readme' follows the figures of the README
+ *  (docs/make_projection_gif.py): full-bleed plot on #fcfcfc, bold title and grey
+ *  subtitle top left, measures card top right, axis triad bottom left, a one-line
+ *  legend at the bottom and the note bottom right. 'classic' puts a centred title
+ *  above the plot and the caption below it, with a boxed legend. */
+function applyStyle(L: Layout, style: Style): Layout {
+  const W = L.width, Hh = L.height;
+  if (style === 'readme') {
+    const u = W / 1200;
+    return {
+      ...L,
+      margin: { top: 0, right: 0, bottom: 0, left: 0 },
+      background: '#fcfcfc',
+      bare: true,
+      detail: Math.max(1, Math.round((W / 800) * 2) / 2),
+      title: { ...L.title, show: true, size: 30 * u, bold: true, italic: false, color: '#121212', align: 'left', x: 36 * u, y: 42 * u },
+      subtitle: { ...L.subtitle, show: true, size: 18 * u, bold: false, italic: false, color: '#545454', align: 'left', x: 36 * u, y: 74 * u },
+      metrics: { show: true, size: 17 * u, x: W - 370 * u, y: 26 * u },
+      triad: { show: true, size: 14 * u, x: 70 * u, y: Hh - 70 * u },
+      legend: { ...L.legend, show: true, title: '', horizontal: true, border: false, size: 18 * u, x: 130 * u, y: Hh - 43 * u },
+      caption: { ...L.caption, show: true, size: 14 * u, bold: false, italic: false, color: '#737373', align: 'right', x: W - 30 * u, y: Hh - 36 * u },
+    };
+  }
+  const u = W / 1600;
+  const m = { top: 80 * u, right: 24 * u, bottom: 70 * u, left: 24 * u };
   return {
     ...L,
-    title: { ...L.title, align: 'center', x: L.width / 2, y: Math.max(L.title.size, m.top / 2) },
-    caption: { ...L.caption, align: 'left', x: m.left + 8, y: L.height - Math.max(L.caption.size, m.bottom / 2) },
-    legend: { ...L.legend, x: L.width - m.right - 20 - L.legend.size * 12, y: m.top + 20 },
+    margin: m,
+    background: '#ffffff',
+    bare: false,
+    detail: Math.max(1, Math.round((W / 800) * 2) / 2),
+    title: { ...L.title, show: true, size: 36 * u, bold: true, italic: false, color: '#111111', align: 'center', x: W / 2, y: m.top / 2 },
+    subtitle: { ...L.subtitle, show: false },
+    metrics: { ...L.metrics, show: false, size: 17 * u, x: W - m.right - 380 * u, y: m.top + 20 * u },
+    triad: { ...L.triad, show: false, size: 14 * u, x: m.left + 60 * u, y: Hh - m.bottom - 60 * u },
+    legend: { ...L.legend, show: true, horizontal: false, border: true, size: 22 * u, x: W - m.right - 20 * u - 22 * u * 12, y: m.top + 20 * u },
+    caption: { ...L.caption, show: true, size: 22 * u, bold: false, italic: false, color: '#111111', align: 'left', x: m.left + 8 * u, y: Hh - m.bottom / 2 },
   };
 }
 
@@ -300,19 +432,24 @@ export const ExportFigureDialog: React.FC<Props> = ({ exporter, space, colorLaye
   ), [colorLayer, space]);
   const n = space?.meta?.total_tokens ?? space?.nodes.length ?? 0;
 
-  const [L, setL] = useState<Layout>(() => place({
-    width: 1600, height: 1200,
-    margin: { top: 80, right: 24, bottom: 70, left: 24 },
-    background: '#ffffff',
+  const [style, setStyle] = useState<Style>('readme');
+  const [L, setL] = useState<Layout>(() => applyStyle({
+    width: 2400, height: 1350,
+    margin: { top: 0, right: 0, bottom: 0, left: 0 },
+    background: '#fcfcfc',
     font: 'Times New Roman',
-    detail: 2,
-    title: { show: true, text: defaultTitle, size: 36, bold: true, italic: false, color: '#111111', align: 'center', x: 0, y: 0 },
+    detail: 3,
+    bare: true,
+    title: { show: true, text: defaultTitle, size: 30, bold: true, italic: false, color: '#121212', align: 'left', x: 0, y: 0 },
+    subtitle: { show: true, text: `Input embeddings, N = ${n} word types`, size: 18, bold: false, italic: false, color: '#545454', align: 'left', x: 0, y: 0 },
     caption: {
-      show: true, size: 22, bold: false, italic: false, color: '#111111', align: 'left', x: 0, y: 0,
-      text: `${n} words; colour: ${colorLayer === 'heat' ? `behaviour B_NX,i(K = ${metricK}), extrusive (blue) to intrusive (red)` : 'reference partition'}.`,
+      show: true, size: 14, bold: false, italic: false, color: '#737373', align: 'right', x: 0, y: 0,
+      text: `One view of a 3D layout; values computed in 3D on the layout shown, K = ${metricK}. ↑ higher is better, ↓ lower is better.`,
     },
-    legend: { show: true, title: colorLayer === 'heat' ? `B_NX,i (K = ${metricK})` : 'Reference partition', size: 22, border: true, x: 0, y: 0, entries },
-  }));
+    legend: { show: true, title: colorLayer === 'heat' ? `B_NX,i (K = ${metricK})` : '', size: 18, border: false, horizontal: true, x: 0, y: 0, entries },
+    metrics: { show: true, size: 17, x: 0, y: 0 },
+    triad: { show: true, size: 14, x: 0, y: 0 },
+  }, 'readme'));
   const [format, setFormat] = useState<Format>('png');
   const [gifFrames, setGifFrames] = useState(48);
   const [gifSeconds, setGifSeconds] = useState(6);
@@ -325,20 +462,25 @@ export const ExportFigureDialog: React.FC<Props> = ({ exporter, space, colorLaye
   const pw = Math.max(16, L.width - L.margin.left - L.margin.right);
   const ph = Math.max(16, L.height - L.margin.top - L.margin.bottom);
   const [scene, setScene] = useState<HTMLCanvasElement | null>(null);
+  const [axes, setAxes] = useState<ScreenAxes>({ x: [1, 0], y: [0, -1], z: [0, 0] });
+  const rows = useMemo(() => metricRows(space, metricK), [space, metricK]);
   useEffect(() => {
     if (!exporter) return;
-    const id = window.setTimeout(() => setScene(exporter.capture(L.detail, pw / L.detail, ph / L.detail)), 120);
+    const id = window.setTimeout(() => {
+      setScene(exporter.capture(L.detail, pw / L.detail, ph / L.detail, { bare: L.bare }));
+      setAxes(exporter.axes());
+    }, 120);
     return () => window.clearTimeout(id);
-  }, [exporter, pw, ph, L.detail]);
+  }, [exporter, pw, ph, L.detail, L.bare]);
 
   // preview
   const previewRef = useRef<HTMLCanvasElement>(null);
-  const boxesRef = useRef<Record<Hit, Box | null>>({ title: null, caption: null, legend: null });
+  const boxesRef = useRef<Record<Hit, Box | null>>({ title: null, subtitle: null, caption: null, legend: null, metrics: null, triad: null });
   useEffect(() => {
     const pv = previewRef.current;
     if (!pv) return;
     const k = Math.min(1, 1100 / L.width);
-    const { canvas, boxes } = compose(scene, L, k);
+    const { canvas, boxes } = compose(scene, L, k, rows, axes);
     boxesRef.current = boxes;
     pv.width = canvas.width;
     pv.height = canvas.height;
@@ -349,7 +491,7 @@ export const ExportFigureDialog: React.FC<Props> = ({ exporter, space, colorLaye
     ctx.strokeStyle = 'rgba(0,114,178,0.5)';
     ctx.setLineDash([4, 4]);
     ctx.strokeRect(L.margin.left * k + 0.5, L.margin.top * k + 0.5, pw * k - 1, ph * k - 1);
-  }, [scene, L, pw, ph]);
+  }, [scene, L, pw, ph, rows, axes]);
 
   // dragging the title, caption and legend in the preview
   const drag = useRef<{ hit: Hit; dx: number; dy: number } | null>(null);
@@ -358,7 +500,7 @@ export const ExportFigureDialog: React.FC<Props> = ({ exporter, space, colorLaye
     return { x: ((e.clientX - r.left) / r.width) * L.width, y: ((e.clientY - r.top) / r.height) * L.height };
   };
   const hitAt = (x: number, y: number): Hit | null => {
-    for (const h of ['legend', 'title', 'caption'] as Hit[]) {
+    for (const h of HITS) {
       const b = boxesRef.current[h];
       if (b && x >= b.x0 - 6 && x <= b.x1 + 6 && y >= b.y0 - 6 && y <= b.y1 + 6) return h;
     }
@@ -368,7 +510,7 @@ export const ExportFigureDialog: React.FC<Props> = ({ exporter, space, colorLaye
     const p = toLayout(e);
     const hit = hitAt(p.x, p.y);
     if (!hit) return;
-    const el = hit === 'legend' ? L.legend : L[hit];
+    const el = L[hit];
     drag.current = { hit, dx: p.x - el.x, dy: p.y - el.y };
     e.currentTarget.setPointerCapture(e.pointerId);
   };
@@ -381,8 +523,9 @@ export const ExportFigureDialog: React.FC<Props> = ({ exporter, space, colorLaye
     const { hit, dx, dy } = drag.current;
     let x = Math.round(p.x - dx), y = Math.round(p.y - dy);
     // snap a centred text to the figure's vertical centre line
-    if (hit !== 'legend' && L[hit].align === 'center' && Math.abs(x - L.width / 2) < L.width * 0.01) x = Math.round(L.width / 2);
-    setL((prev) => (hit === 'legend' ? { ...prev, legend: { ...prev.legend, x, y } } : { ...prev, [hit]: { ...prev[hit], x, y } }));
+    const el = L[hit];
+    if ('align' in el && el.align === 'center' && Math.abs(x - L.width / 2) < L.width * 0.01) x = Math.round(L.width / 2);
+    setL((prev) => ({ ...prev, [hit]: { ...prev[hit], x, y } }));
   };
   const onUp = () => { drag.current = null; };
 
@@ -392,17 +535,17 @@ export const ExportFigureDialog: React.FC<Props> = ({ exporter, space, colorLaye
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose, busy]);
 
-  // a new size keeps every element at the same relative place
+  // a new size keeps every element at the same relative place and scales the type
   const resize = useCallback((w: number, h: number) => setL((p) => {
-    const fx = w / p.width, fy = h / p.height;
+    const fx = w / p.width, fy = h / p.height, fs = Math.sqrt(fx * fy);
+    const mv = <T extends { x: number; y: number; size: number }>(e: T): T => ({ ...e, x: e.x * fx, y: e.y * fy, size: Math.round(e.size * fs * 10) / 10 });
     return {
       ...p, width: w, height: h,
-      title: { ...p.title, x: p.title.x * fx, y: p.title.y * fy },
-      caption: { ...p.caption, x: p.caption.x * fx, y: p.caption.y * fy },
-      legend: { ...p.legend, x: p.legend.x * fx, y: p.legend.y * fy },
+      margin: { top: p.margin.top * fy, right: p.margin.right * fx, bottom: p.margin.bottom * fy, left: p.margin.left * fx },
+      title: mv(p.title), subtitle: mv(p.subtitle), caption: mv(p.caption), legend: mv(p.legend), metrics: mv(p.metrics), triad: mv(p.triad),
     };
   }), []);
-  const setText = (key: 'title' | 'caption') => (patch: Partial<TextEl>) => setL((p) => ({ ...p, [key]: { ...p[key], ...patch } }));
+  const setText = (key: 'title' | 'subtitle' | 'caption') => (patch: Partial<TextEl>) => setL((p) => ({ ...p, [key]: { ...p[key], ...patch } }));
   const setLegend = (patch: Partial<LegendEl>) => setL((p) => ({ ...p, legend: { ...p.legend, ...patch } }));
   const setEntry = (i: number, patch: Partial<LegendEntry>) =>
     setL((p) => ({ ...p, legend: { ...p.legend, entries: p.legend.entries.map((e, j) => (j === i ? { ...e, ...patch } : e)) } }));
@@ -420,20 +563,20 @@ export const ExportFigureDialog: React.FC<Props> = ({ exporter, space, colorLaye
         const gif = GIFEncoder();
         const delay = Math.round((gifSeconds * 1000) / gifFrames);
         const bg = { ...Lx, background: Lx.background === 'transparent' ? '#ffffff' : Lx.background };
-        await exporter.captureTurn(gifFrames, Lx.detail * k, async (frame, i) => {
+        await exporter.captureTurn(gifFrames, Lx.detail * k, async (frame, i, ax) => {
           setBusy(`Rendering frame ${i + 1} of ${gifFrames}...`);
-          const fig = compose(frame, bg, k).canvas;
+          const fig = compose(frame, bg, k, rows, ax).canvas;
           const data = fig.getContext('2d')!.getImageData(0, 0, fig.width, fig.height).data;
           const palette = quantize(data, 256);
           gif.writeFrame(applyPalette(data, palette), fig.width, fig.height, { palette, delay });
           await new Promise((r) => setTimeout(r, 0)); // let the progress text paint
-        }, pw / Lx.detail, ph / Lx.detail);
+        }, pw / Lx.detail, ph / Lx.detail, { bare: Lx.bare });
         gif.finish();
         download(new Blob([gif.bytes()], { type: 'image/gif' }), `${file}.gif`);
       } else {
         setBusy('Rendering...');
         await new Promise((r) => setTimeout(r, 0));
-        const fig = compose(exporter.capture(Lx.detail, pw / Lx.detail, ph / Lx.detail), Lx, 1).canvas;
+        const fig = compose(exporter.capture(Lx.detail, pw / Lx.detail, ph / Lx.detail, { bare: Lx.bare }), Lx, 1, rows, exporter.axes()).canvas;
         const blob = format === 'pdf' ? pdfFromCanvas(fig) : await toBlob(fig, `image/${format}`, format === 'png' ? undefined : 0.95);
         download(blob, `${file}.${format === 'jpeg' ? 'jpg' : format}`);
       }
@@ -471,13 +614,18 @@ export const ExportFigureDialog: React.FC<Props> = ({ exporter, space, colorLaye
                 aria-label="Preview of the figure" className="max-w-full max-h-full shadow-[0_0_0_1px_#cccccc]" style={{ objectFit: 'contain' }} />
             </div>
             <div className="text-[11px] text-[#555] shrink-0">
-              Drag the title, caption and legend in the preview to move them. The dashed line marks the plot (not exported). {L.width} × {L.height} px.
+              Drag the title, subtitle, caption, legend, measures and axis triad in the preview to move them. The dashed line marks the plot (not exported). {L.width} × {L.height} px.
             </div>
           </div>
 
           <div className="w-[344px] shrink-0 flex flex-col min-h-0 text-[12px]">
             <div className="flex-1 min-h-0 overflow-y-auto pr-2 flex flex-col gap-4">
               <Section title="Figure">
+                <Row label="Style" title="README: the layout of the figures in the README. Classic: title above, caption below">
+                  <Seg<Style> options={['readme', 'classic']} value={style}
+                    onChange={(v) => { setStyle(v); setL((p) => applyStyle(p, v)); }}
+                    render={(v) => (v === 'readme' ? 'README' : 'Classic')} />
+                </Row>
                 <Row label="Size">
                   <select className={FIELD} value={preset} aria-label="Size preset"
                     onChange={(e) => { const sz = SIZES.find(([l]) => l === e.target.value); if (sz) resize(sz[1], sz[2]); }}>
@@ -511,17 +659,23 @@ export const ExportFigureDialog: React.FC<Props> = ({ exporter, space, colorLaye
                       value={L.background === 'transparent' ? '#ffffff' : L.background} onChange={(e) => setL((p) => ({ ...p, background: e.target.value }))} />
                   </div>
                 </Row>
+                <Row label="Plot" title="Grid planes, axes and their labels in the plot, or only the dots and words">
+                  <Seg<string> options={['words', 'grid']} value={L.bare ? 'words' : 'grid'}
+                    onChange={(v) => setL((p) => ({ ...p, bare: v === 'words' }))}
+                    render={(v) => (v === 'words' ? 'Dots and words' : 'With grid, axes')} />
+                </Row>
                 <Row label="Font">
                   <select className={FIELD} value={L.font} onChange={(e) => setL((p) => ({ ...p, font: e.target.value }))} aria-label="Font">
                     {Object.keys(FONTS).map((f) => <option key={f} value={f}>{f}</option>)}
                   </select>
                 </Row>
                 <Row label="Positions">
-                  <button type="button" className={`${segCls(false)} w-full`} onClick={() => setL((p) => place(p))}><span className="cap-box">Reset</span></button>
+                  <button type="button" className={`${segCls(false)} w-full`} onClick={() => setL((p) => applyStyle(p, style))}><span className="cap-box">Reset</span></button>
                 </Row>
               </Section>
 
               <TextControls name="Title" t={L.title} onChange={setText('title')} />
+              <TextControls name="Subtitle" t={L.subtitle} onChange={setText('subtitle')} />
               <TextControls name="Caption" t={L.caption} onChange={setText('caption')} />
 
               <Section title="Legend" on={L.legend.show} onToggle={(v) => setLegend({ show: v })}>
@@ -538,6 +692,10 @@ export const ExportFigureDialog: React.FC<Props> = ({ exporter, space, colorLaye
                     <input className={FIELD} value={e.label} onChange={(ev) => setEntry(i, { label: ev.target.value })} aria-label="Legend entry" />
                   </Row>
                 ))}
+                <Row label="Layout">
+                  <Seg<string> options={['row', 'column']} value={L.legend.horizontal ? 'row' : 'column'}
+                    onChange={(v) => setLegend({ horizontal: v === 'row' })} render={(v) => (v === 'row' ? 'One row' : 'One column')} />
+                </Row>
                 <Row label="Size, box">
                   <Pair>
                     <Num value={L.legend.size} min={6} max={200} onChange={(v) => setLegend({ size: v })} label="Legend font size (px)" />
@@ -550,6 +708,30 @@ export const ExportFigureDialog: React.FC<Props> = ({ exporter, space, colorLaye
                   <Pair>
                     <Num value={Math.round(L.legend.x)} min={-5000} onChange={(v) => setLegend({ x: v })} label="Legend x (px)" />
                     <Num value={Math.round(L.legend.y)} min={-5000} onChange={(v) => setLegend({ y: v })} label="Legend y (px)" />
+                  </Pair>
+                </Row>
+              </Section>
+
+              <Section title={`Measures (K = ${metricK})`} on={L.metrics.show} onToggle={(v) => setL((p) => ({ ...p, metrics: { ...p.metrics, show: v } }))}>
+                <Row label="Size" title="Font size (px)">
+                  <Num value={L.metrics.size} min={6} max={200} onChange={(v) => setL((p) => ({ ...p, metrics: { ...p.metrics, size: v } }))} label="Measures font size (px)" />
+                </Row>
+                <Row label="Position x, y" title="Top-left corner in figure pixels; or drag it in the preview">
+                  <Pair>
+                    <Num value={Math.round(L.metrics.x)} min={-5000} onChange={(v) => setL((p) => ({ ...p, metrics: { ...p.metrics, x: v } }))} label="Measures x (px)" />
+                    <Num value={Math.round(L.metrics.y)} min={-5000} onChange={(v) => setL((p) => ({ ...p, metrics: { ...p.metrics, y: v } }))} label="Measures y (px)" />
+                  </Pair>
+                </Row>
+              </Section>
+
+              <Section title="Axis triad" on={L.triad.show} onToggle={(v) => setL((p) => ({ ...p, triad: { ...p.triad, show: v } }))}>
+                <Row label="Size" title="Font size (px); the arms scale with it">
+                  <Num value={L.triad.size} min={6} max={200} onChange={(v) => setL((p) => ({ ...p, triad: { ...p.triad, size: v } }))} label="Triad size (px)" />
+                </Row>
+                <Row label="Position x, y" title="Origin of the triad in figure pixels; or drag it in the preview">
+                  <Pair>
+                    <Num value={Math.round(L.triad.x)} min={-5000} onChange={(v) => setL((p) => ({ ...p, triad: { ...p.triad, x: v } }))} label="Triad x (px)" />
+                    <Num value={Math.round(L.triad.y)} min={-5000} onChange={(v) => setL((p) => ({ ...p, triad: { ...p.triad, y: v } }))} label="Triad y (px)" />
                   </Pair>
                 </Row>
               </Section>
