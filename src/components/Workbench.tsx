@@ -237,10 +237,11 @@ function ChromeTabs({ tabs, activeTab, onSelectTab, onCloseTab, onNewTab, onTabD
             )}
             {icon && <IconProjection size={14} className="shrink-0 text-[#111]" />}
             <span
-              className="flex-1 min-w-0 overflow-hidden whitespace-nowrap"
+              className="flex-1 min-w-0 overflow-hidden whitespace-nowrap optical-center"
               style={{ maskImage: 'linear-gradient(to right, black 80%, transparent)', WebkitMaskImage: 'linear-gradient(to right, black 80%, transparent)' }}
             >
-              {t.label}
+              {/* trimmed to cap height, so the label is centred like the icon beside it */}
+              <span className="cap-box" style={{ textOverflow: 'clip' }}>{t.label}</span>
             </span>
             {onCloseTab && tabs.length > 1 && (
               <button
@@ -348,7 +349,7 @@ export function Workbench(p: WorkbenchProps) {
           >
             <IconSearch size={14} className="shrink-0 text-[#555]" />
             {p.commandParts.map((part, i) => (
-              <span key={i} className={'truncate ' + (i > 0 ? 'pl-2.5 border-l border-[#bbbbbb]' : '')}>{part}</span>
+              <span key={i} className={'min-w-0 optical-center ' + (i > 0 ? 'pl-2.5 border-l border-[#bbbbbb]' : '')}><span className="cap-box">{part}</span></span>
             ))}
           </div>
         </div>

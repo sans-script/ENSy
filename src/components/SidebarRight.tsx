@@ -143,7 +143,7 @@ export const SidebarRight: React.FC<SidebarRightProps> = ({ activeNode, nodes, m
         title="vectors.tsv, metadata.tsv, state.txt (a bookmark with ENSy's exact layout per projection) and projector_config.json"
         className="shrink-0 mt-[14px] w-full flex items-center justify-center bg-white border border-[#111111] hover:bg-[#111111] hover:text-white rounded-sm h-[37px] px-1 optical-center text-center cursor-pointer transition-all duration-75 text-[10.5px] text-black uppercase font-bold tracking-wider"
       >
-        Export to TF Projector
+        <span className="cap-box">Export to TF Projector</span>
       </a>
 
       <div className="text-[12px] font-serif italic text-slate-700 text-center border-t border-dashed border-[#cccccc] pt-[12px] mt-[14px] shrink-0">

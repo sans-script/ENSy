@@ -584,6 +584,15 @@ export default function App() {
         />
 
 
+        {status === 'LOADING' && (
+          // the cloud on screen still belongs to the previous tab until the new projection arrives
+          <div data-hud="loading" className="ensy-delayed-fade absolute inset-0 z-30 flex items-center justify-center bg-white/60 pointer-events-none">
+            <div className="bg-white border border-[#111111] rounded-[4px] shadow-[3px_3px_0px_rgba(0,0,0,1)] px-4 h-[34px] flex items-center font-sans text-[12px] optical-center">
+              <span className="cap-box">Computing {tabLabel(modelKey, projectionType)}...</span>
+            </div>
+          </div>
+        )}
+
         {showBottomHud && (
           <BottomHUD orbitMode={orbitMode} onOrbitModeChange={setOrbitMode}
             presentationOpen={presentationOpen || presentationMode} onPresentationOpenChange={setPresentationOpen} />

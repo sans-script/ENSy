@@ -229,7 +229,7 @@ export const PresentationRemote: React.FC<PresentationRemoteProps> = ({
       data-hud="presentation-remote"
     >
       <div className="bg-white/95 border border-[#111111] px-3 py-2 shadow-[3px_3px_0px_rgba(0,0,0,1)] rounded-[4px] w-64">
-        <div className="flex items-center gap-2 mb-1.5">
+        <div className="flex items-center gap-2 mb-1.5 leading-none">
           <span className="font-bold uppercase text-[10px] tracking-[0.5px] text-[#111111]">Presentation</span>
           <span
             className={'ml-auto text-[11px] ' + (padStatus === 'standard' ? 'text-green-700' : padStatus === 'nonstandard' ? 'text-red-700' : 'text-gray-400')}

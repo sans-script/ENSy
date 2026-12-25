@@ -293,7 +293,7 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({
             <button
               type="button"
               onClick={() => onCameraModeChange('perspective')}
-              className={`flex-1 flex flex-col items-center justify-center gap-1 bg-white border border-[#111111] rounded-sm py-2 px-1 text-center cursor-pointer font-medium transition-all duration-75 text-[9px] text-[#111111] leading-tight
+              className={`flex-1 flex flex-col items-center justify-start gap-1 bg-white border border-[#111111] rounded-sm pt-2 pb-1.5 px-1 text-center cursor-pointer font-medium transition-all duration-75 text-[9px] text-[#111111] leading-tight
                 ${cameraMode === 'perspective' ? 'bg-[#eaeaea] shadow-none font-bold translate-y-[1.5px]' : 'hover:bg-slate-50 shadow-[0_1.5px_0_0_#111111] translate-y-0'}`}
             >
               <svg viewBox="0 0 24 24" fill="none" className="w-5 h-5 text-[#111111]">
@@ -301,12 +301,12 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({
                 <path fillRule="evenodd" clipRule="evenodd" d="M12.9687 8.98852C13.0925 8.9824 13.1978 9.07829 13.2039 9.20271L13.764 20.6475C13.7701 20.772 13.6747 20.8778 13.5509 20.8839C13.4271 20.89 13.3218 20.7941 13.3157 20.6697L12.7556 9.22487C12.7495 9.10045 12.8449 8.99464 12.9687 8.98852Z" fill="currentColor"></path>
                 <path fillRule="evenodd" clipRule="evenodd" d="M21.709 4.42406C21.7679 4.53364 21.7273 4.67049 21.6183 4.72972L13.0865 9.36491C13.0378 9.39138 12.981 9.39881 12.9272 9.38577L2.41858 6.84114C2.29809 6.81197 2.22395 6.69015 2.25298 6.56905C2.28201 6.44795 2.40322 6.37343 2.52371 6.40261L12.9487 8.92698L21.4048 4.3329C21.5139 4.27367 21.65 4.31448 21.709 4.42406Z" fill="currentColor"></path>
               </svg>
-              <span>Perspective</span>
+              <span className="h-[22px] flex items-center">Perspective</span>
             </button>
             <button
               type="button"
               onClick={() => onCameraModeChange('parallel')}
-              className={`flex-1 flex flex-col items-center justify-center gap-1 bg-white border border-[#111111] rounded-sm py-2 px-1 text-center cursor-pointer font-medium transition-all duration-75 text-[9px] text-[#111111] leading-tight
+              className={`flex-1 flex flex-col items-center justify-start gap-1 bg-white border border-[#111111] rounded-sm pt-2 pb-1.5 px-1 text-center cursor-pointer font-medium transition-all duration-75 text-[9px] text-[#111111] leading-tight
                 ${cameraMode === 'parallel' ? 'bg-[#eaeaea] shadow-none font-bold translate-y-[1.5px]' : 'hover:bg-slate-50 shadow-[0_1.5px_0_0_#111111] translate-y-0'}`}
             >
               <svg viewBox="0 0 24 24" fill="none" className="w-5 h-5 text-[#111111]">
@@ -314,19 +314,19 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({
                 <path fillRule="evenodd" clipRule="evenodd" d="M9.49939 13.3403L21.3503 6.45678L21.5916 6.87617L9.49596 13.9018L2.45241 9.69409L2.69883 9.2777L9.49939 13.3403Z" fill="currentColor"></path>
                 <path fillRule="evenodd" clipRule="evenodd" d="M9.25659 21.3275V13.621H9.73876V21.3275H9.25659Z" fill="currentColor"></path>
               </svg>
-              <span>Parallel<br/>Projection</span>
+              <span className="h-[22px] flex items-center"><span>Parallel<br/>Projection</span></span>
             </button>
             <button
               type="button"
               onClick={() => onCameraModeChange('twopoint')}
-              className={`flex-1 flex flex-col items-center justify-center gap-1 bg-white border border-[#111111] rounded-sm py-2 px-1 text-center cursor-pointer font-medium transition-all duration-75 text-[9px] text-[#111111] leading-tight
+              className={`flex-1 flex flex-col items-center justify-start gap-1 bg-white border border-[#111111] rounded-sm pt-2 pb-1.5 px-1 text-center cursor-pointer font-medium transition-all duration-75 text-[9px] text-[#111111] leading-tight
                 ${cameraMode === 'twopoint' ? 'bg-[#eaeaea] shadow-none font-bold translate-y-[1.5px]' : 'hover:bg-slate-50 shadow-[0_1.5px_0_0_#111111] translate-y-0'}`}
             >
               <svg viewBox="0 0 24 24" fill="none" className="w-5 h-5 text-[#111111]">
                 <path fillRule="evenodd" clipRule="evenodd" d="M8.52237 2.12056C8.67485 1.97679 8.89504 1.96013 9.06398 2.0796L21.7913 11.0796C21.9214 11.1716 22 11.3301 22 11.5002V20.5002C22 20.7625 21.8157 20.9802 21.5778 20.9989L8.85057 21.9989C8.81831 22.0014 8.78591 22.0002 8.7539 21.9952L2.39026 20.9952C2.16633 20.96 2 20.749 2 20.5002V8.50019C2 8.35422 2.05798 8.21555 2.15873 8.12056L8.52237 2.12056ZM8.85705 3.12208L2.90909 8.73015V20.0665L8.83431 20.9976L21.0909 20.0346V11.7732L8.85705 3.12208Z" fill="currentColor"></path>
                 <path fillRule="evenodd" clipRule="evenodd" d="M8.59091 21.5002V2.50019H9.04546V21.5002H8.59091Z" fill="currentColor"></path>
               </svg>
-              <span>Two-Point<br/>Perspective</span>
+              <span className="h-[22px] flex items-center"><span>Two-Point<br/>Perspective</span></span>
             </button>
           </div>
 
