@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { GIFEncoder, applyPalette, quantize } from 'gifenc';
 import { IconClose } from './icons';
 import { Dropdown } from './Dropdown';
+import { Checkbox } from './Checkbox';
 import type { FigureExporter, ScreenAxes } from './SpaceVisualizer';
 import { HEAT_STEPS } from './SpaceVisualizer';
 import { ColorLayer, SemanticSpace } from '../types';
@@ -368,10 +369,11 @@ function Pair({ children }: { children: React.ReactNode }) {
 function Section({ title, on, onToggle, children }: { title: string; on?: boolean; onToggle?: (v: boolean) => void; children?: React.ReactNode }) {
   return (
     <section className="flex flex-col gap-2">
-      <label className="flex items-center gap-2 border-b border-[#111111] pb-1">
-        {onToggle && <input type="checkbox" checked={!!on} onChange={(e) => onToggle(e.target.checked)} />}
-        <span className="font-bold uppercase tracking-[0.5px] text-[11px]">{title}</span>
-      </label>
+      <div className="flex items-center gap-2 border-b border-[#111111] pb-1">
+        {onToggle && <Checkbox checked={!!on} onChange={onToggle} label={`Show ${title.toLowerCase()}`} />}
+        <span className={`font-bold uppercase tracking-[0.5px] text-[11px] ${onToggle ? 'cursor-pointer select-none' : ''}`}
+          onClick={onToggle ? () => onToggle(!on) : undefined}>{title}</span>
+      </div>
       {(on ?? true) && children && <div className="grid grid-cols-[84px_minmax(0,1fr)] gap-x-2 gap-y-1.5">{children}</div>}
     </section>
   );
@@ -684,7 +686,7 @@ export const ExportFigureDialog: React.FC<Props> = ({ exporter, space, colorLaye
                 {L.legend.entries.map((e, i) => (
                   <Row key={i} title="Show this entry" label={
                     <span className="flex items-center gap-2">
-                      <input type="checkbox" checked={e.show} onChange={(ev) => setEntry(i, { show: ev.target.checked })} aria-label={`Show ${e.label}`} />
+                      <Checkbox checked={e.show} onChange={(v) => setEntry(i, { show: v })} label={`Show ${e.label}`} />
                       <span className="w-3 h-3 rounded-full shrink-0" style={{ background: e.color }} />
                     </span>
                   }>
