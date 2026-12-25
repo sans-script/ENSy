@@ -99,6 +99,12 @@ The objectives are those of the research proposal (an unreviewed working draft b
 | UI-8 | Workbench panels | MAN | Drag each handle between the panels; hide and show the side bars and the bottom panel from the title bar; reload | Sizes stay within their limits and are restored after reloading (`ensy.workbench.v1`); a corrupted stored value falls back to the default |
 | UI-9 | Workbench keyboard | MAN | Tab to a handle and use the arrow keys; Tab to the tabs and use the arrow keys, Enter and Delete | A handle resizes its panel by 16 px per key press; arrows move between tabs, Enter opens one, Delete closes it |
 | UI-10 | Tabs per model and projection | MAN | Change model or projection; press +; middle-click or × a tab | A tab exists for each pair opened; + opens the next projection of the current model; closing selects the neighbouring tab |
+| UI-11 | Tabs do not move | MAN | Switch between tabs several times; hover each inactive tab | The labels (title case, e.g. "Qwen 2.5 · UMAP") stay at the same height in both states; the hover background is inset and never touches a neighbour; no underline |
+| UI-12 | Maximise | MAN | Top-right button, or double-click a tab; then the button again or Esc | The projection takes the whole window; the panels come back as they were |
+| UI-13 | Orbit | MAN | Press O; drag in all directions; use the wheel; click a word; press O again | The camera turns to face the origin, then turns about it like a 3-D model; the wheel moves toward or away from the origin; a click pins the word without capturing the cursor; O returns to flight |
+| UI-14 | Presentation tour | MAN | Press P; Start with fewer than two saved views; wait; ←, →, Space, Esc. Then save three views and Start again | Automatic tour of eight spread words, one every 6 s, looping; arrows step, Space pauses, Esc stops; with three saved views the tour visits them in order |
+| UI-15 | Export figure | MAN | Activity bar, *Export figure*: edit title, caption, legend title and an entry, hide an entry, move the legend; export PNG at 2×, JPEG, WebP, PDF and GIF | The preview follows each edit; the files open; the PNG is twice the viewport size; the GIF turns once about the vertical axis; the HUD is never in the figure |
+| UI-16 | Loading state | MAN | Switch to a model and projection not computed yet | After 0.3 s a *Computing ...* box covers the old cloud until the new one arrives |
 
 ---
 
@@ -118,16 +124,16 @@ Mapping (code in `src/gamepad.ts`):
 | Right stick | axes 2 and 3 | look (yaw and pitch, pitch limited) |
 | R2 | button 7 (analogue) | rise |
 | L2 | button 6 (analogue) | descend |
-| Triangle | button 3 | enter and leave presentation mode |
-| L1 | button 4 | previous saved view (presentation mode) |
-| R1 | button 5 | next saved view (presentation mode) |
+| Triangle | button 3 | start and stop the presentation tour |
+| L1 | button 4 | previous stop (presentation mode) |
+| R1 | button 5 | next stop (presentation mode) |
 
 Radial dead zone of 0.18 on both sticks; triggers below 0.1 count
 as released.
 
 | ID | What | Procedure | Expected result | Possible failures |
 |---|---|---|---|---|
-| GP-1 | Detection | Connect the DS4 and press any button (the browser only exposes the controller after a button) | The *Presentation Mode* panel shows "controller connected" and "DualShock 4 (054c:05c4)" or "(054c:09cc)" | "controller without standard mapping": browser without support (e.g. Firefox on Windows); use Chrome/Edge |
+| GP-1 | Detection | Connect the DS4 and press any button (the browser only exposes the controller after a button) | The *Presentation* panel opens and shows "controller connected" and "DualShock 4 (054c:05c4)" or "(054c:09cc)" | "controller without standard mapping": browser without support (e.g. Firefox on Windows); use Chrome/Edge |
 | GP-2 | No controller | Open without a controller | "no controller"; keyboard and mouse work normally | n/a |
 | GP-3 | Rest | Release everything for 10 s | The camera stays still (no drift) | Drift: increase `STICK_DEADZONE` |
 | GP-4 | Move | Left stick in 8 directions, half travel and full travel | Moves in the expected direction; half travel ≈ half the speed | Inverted direction on the Y axis |

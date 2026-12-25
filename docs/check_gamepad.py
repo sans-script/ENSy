@@ -147,7 +147,7 @@ def main(argv=None) -> int:
         t3 = panel.inner_text()
         check("R1 held advances one step; R1 again advances; L1 goes back",
               "2 / 3" in t1 and "3 / 3" in t2 and "2 / 3" in t3,
-              f"{t1.splitlines()[2] if len(t1.splitlines()) > 2 else t1!r} -> ... ")
+              " -> ".join(next((ln for ln in t.splitlines() if " / " in ln), "?") for t in (t1, t2, t3)))
 
         pad("p.buttons[3].pressed = true; p.buttons[3].value = 1", 150)
         pad("p.buttons[3].pressed = false; p.buttons[3].value = 0", 300)
