@@ -80,8 +80,8 @@ const CATEGORY_LABELS: Record<string, string> = {
   function_word: 'function word',
 };
 const SIZES: [string, number, number][] = [
-  ['1200 × 675 (README panel)', 1200, 675],
-  ['2400 × 1350 (README panel, 2×)', 2400, 1350],
+  ['1200 × 675 (16:9)', 1200, 675],
+  ['2400 × 1350 (16:9, 2×)', 2400, 1350],
   ['1600 × 1200 (4:3)', 1600, 1200],
   ['1920 × 1080 (16:9)', 1920, 1080],
   ['2048 × 2048 (square)', 2048, 2048],
