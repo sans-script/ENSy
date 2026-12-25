@@ -17,7 +17,7 @@ export function classifyLoadError(err: unknown, status?: number): LoadError {
     return {
       kind: 'offline',
       title: 'The ENSy server is not responding',
-      detail: 'Nothing answers at localhost:3000. Start it with `python start.py` in the project folder; this page reconnects by itself.',
+      detail: 'The projection cannot be loaded right now. This page reconnects by itself as soon as the server answers again.',
     };
   }
   return {
