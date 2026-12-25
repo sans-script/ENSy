@@ -36,7 +36,7 @@ export function ErrorNotice({ error, compact = false, children }: { error: LoadE
   return (
     <div
       role="alert"
-      className={`flex gap-2.5 bg-[#fef2f2] border border-[#b91c1c] rounded-[4px] font-sans text-left ${compact ? 'px-3 py-2' : 'px-4 py-3 shadow-[3px_3px_0px_rgba(185,28,28,1)] max-w-[460px]'}`}
+      className={`flex gap-2.5 bg-[#fef2f2] border border-[#b91c1c] rounded-[4px] font-sans text-left ${compact ? 'px-3 py-2 min-w-[220px]' : 'px-4 py-3 shadow-[3px_3px_0px_rgba(185,28,28,1)] w-[min(460px,100%)] min-w-[240px]'}`}
       style={{ color: '#7f1d1d' }}
     >
       <svg width={compact ? 14 : 18} height={compact ? 14 : 18} viewBox="0 0 16 16" aria-hidden="true" className="shrink-0 mt-[1px]"

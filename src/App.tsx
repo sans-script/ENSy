@@ -601,7 +601,7 @@ export default function App() {
 
 
         {loadError && status === 'OFFLINE' && (
-          <div data-hud="load-error" className="absolute inset-0 z-30 flex items-center justify-center p-6 bg-[#fcfcfc]/80">
+          <div data-hud="load-error" className="absolute inset-0 z-30 flex items-center justify-center p-6 bg-[#fcfcfc]/80 overflow-auto">
             <ErrorNotice error={loadError}>
               <div className="flex items-center gap-3 mt-1.5">
                 <button type="button" onClick={() => setReloadKey((k) => k + 1)}
