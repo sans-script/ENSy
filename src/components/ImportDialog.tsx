@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ExternalDataset } from '../types';
+import { IconClose } from './icons';
 
 interface ImportDialogProps {
   onClose: () => void;
@@ -33,6 +34,12 @@ export const ImportDialog: React.FC<ImportDialogProps> = ({ onClose, onImported 
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
 
   const chooseMetadata = async (file: File | null) => {
     setMetadata(file);
@@ -78,9 +85,12 @@ export const ImportDialog: React.FC<ImportDialogProps> = ({ onClose, onImported 
         className="w-[440px] bg-white border border-[#111111] rounded-[4px] shadow-[3px_3px_0px_rgba(0,0,0,1)] p-4 font-sans text-[#111111]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex justify-between items-baseline border-b border-[#111111] pb-1 mb-3">
-          <span className="font-bold uppercase tracking-wide text-[12px]">Import from TF Embedding Projector</span>
-          <button type="button" onClick={onClose} className="text-[12px] cursor-pointer hover:underline">close</button>
+        <div className="flex justify-between items-center border-b border-[#111111] pb-1.5 mb-3">
+          <span className="font-bold uppercase tracking-wide text-[12px] optical-center"><span className="cap-box">Import from TF Embedding Projector</span></span>
+          <button type="button" onClick={onClose} aria-label="Close" title="Close (Esc)"
+            className="w-[22px] h-[22px] shrink-0 flex items-center justify-center rounded-full text-[#444] hover:bg-[#eeeeee] hover:text-black">
+            <IconClose size={12} />
+          </button>
         </div>
 
         <div className="flex flex-col gap-2.5 text-[12px]">

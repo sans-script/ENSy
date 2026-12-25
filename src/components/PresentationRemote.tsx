@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { IconClose } from './icons';
 import { PresentationStep, SemanticNode, SemanticSpace } from '../types';
 import { BUTTON, PadStatus, activePad, describePad } from '../gamepad';
 
@@ -32,6 +33,9 @@ interface PresentationRemoteProps {
   semanticSpace: SemanticSpace | null;
   presentationMode: boolean;
   onPresentationModeChange: (on: boolean) => void;
+  /** Whether the panel is shown (key P, or a controller being connected). */
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
 }
 
 /**
@@ -65,6 +69,8 @@ export const PresentationRemote: React.FC<PresentationRemoteProps> = ({
   semanticSpace,
   presentationMode,
   onPresentationModeChange,
+  open,
+  onOpenChange,
 }) => {
   const [steps, setSteps] = useState<PresentationStep[]>(() => loadSteps());
   const [index, setIndex] = useState(0);
@@ -208,22 +214,35 @@ export const PresentationRemote: React.FC<PresentationRemoteProps> = ({
 
   const currentStep = steps[index];
 
+  // a controller being connected opens the panel once; closing it is then respected
+  const prevStatus = useRef<PadStatus>('none');
+  useEffect(() => {
+    if (prevStatus.current === 'none' && padStatus !== 'none') onOpenChange(true);
+    prevStatus.current = padStatus;
+  }, [padStatus, onOpenChange]);
+
+  if (!open && !presentationMode) return null;
+
   return (
     <div
       className="absolute bottom-4 right-4 z-40 font-sans text-xs select-none"
       data-hud="presentation-remote"
     >
       <div className="bg-white/95 border border-[#111111] px-3 py-2 shadow-[3px_3px_0px_rgba(0,0,0,1)] rounded-[4px] w-64">
-        <div className="flex items-center justify-between mb-1.5">
-          <span className="font-bold">Presentation Mode</span>
+        <div className="flex items-center gap-2 mb-1.5">
+          <span className="font-bold uppercase text-[10px] tracking-[0.5px] text-[#111111]">Presentation</span>
           <span
-            className={padStatus === 'standard' ? 'text-green-700' : padStatus === 'nonstandard' ? 'text-red-700' : 'text-gray-400'}
+            className={'ml-auto text-[11px] ' + (padStatus === 'standard' ? 'text-green-700' : padStatus === 'nonstandard' ? 'text-red-700' : 'text-gray-400')}
             title={padStatus === 'nonstandard'
               ? 'The browser did not apply the standard mapping to this controller. Use Chrome or Edge.'
               : padName ?? undefined}
           >
             {padStatus === 'standard' ? 'controller connected' : padStatus === 'nonstandard' ? 'controller without standard mapping' : 'no controller'}
           </span>
+          <button type="button" onClick={() => onOpenChange(false)} aria-label="Hide the presentation panel (P)" title="Hide (P)"
+            className="w-[18px] h-[18px] shrink-0 flex items-center justify-center rounded-full text-[#444] hover:bg-[#eeeeee] hover:text-black">
+            <IconClose size={10} />
+          </button>
         </div>
         {padStatus === 'standard' && padName && (
           <div className="text-[10px] text-gray-500 -mt-1 mb-1.5 truncate">{padName}</div>

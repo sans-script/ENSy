@@ -26,9 +26,13 @@ const urlFocusRaw = URL_PARAMS.get('focus');
 const urlAnimate = URL_PARAMS.get('animate');
 const urlZoom = URL_PARAMS.get('zoom');
 
-/** Short projection names for the editor tabs ("gpt2-t-sne"). */
+/** Names for the editor tabs and the command box, in title case ("GPT-2 · t-SNE P5").
+ *  Acronyms keep their own casing (t-SNE is written so by its authors). */
 const ALG_TAB: Record<string, string> = {
-  umap: 'umap', tsne: 't-sne-p5', tsne_p30: 't-sne-p30', pca: 'pca', isomap: 'isomap', pca_nc: 'pca-nc',
+  umap: 'UMAP', tsne: 't-SNE P5', tsne_p30: 't-SNE P30', pca: 'PCA', isomap: 'Isomap', pca_nc: 'PCA-NC',
+};
+const MODEL_TAB: Record<string, string> = {
+  gpt2: 'GPT-2', qwen: 'Qwen 2.5', gemma: 'Gemma', olmo: 'OLMo', smollm2: 'SmolLM2', bloom: 'BLOOM',
 };
 
 const initialModelKey = (): ModelKey =>
@@ -92,6 +96,21 @@ export default function App() {
   // left/right analog sticks stop driving free flight in SpaceVisualizer so
   // the shoulder-button step navigation has the camera to itself.
   const [presentationMode, setPresentationMode] = useState(false);
+  const [presentationOpen, setPresentationOpen] = useState(false);
+  // Orbit mode (key O): the mouse rotates the projection about its centre, as in
+  // the TF Embedding Projector, instead of starting first-person flight.
+  const [orbitMode, setOrbitMode] = useState(false);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      if (e.code === 'KeyO') setOrbitMode((o) => !o);
+      else if (e.code === 'KeyP') setPresentationOpen((o) => !o);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
   const [probeEnabled, setProbeEnabled] = useState(false);
   const [perf, setPerf] = useState<PerfSample | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -434,7 +453,7 @@ export default function App() {
   const tabLabel = (m: ModelKey, a: Algorithm) => {
     const ext = externals.find((e) => e.key === m);
     const alg = ext?.bookmarks.find((b) => b.id === a)?.label ?? ALG_TAB[a as string] ?? a;
-    return `${ext ? ext.name : m}-${alg}`;
+    return `${ext ? ext.name : MODEL_TAB[m] ?? m} \u00b7 ${alg}`;
   };
   const activeTabId = `${modelKey}|${projectionType}`;
   const commandParts = [tabLabel(modelKey, projectionType), `K = ${metricK}`, `N = ${semanticSpace?.meta?.total_tokens ?? '…'}`];
@@ -548,6 +567,7 @@ export default function App() {
             showPlaneBackground={showPlaneBackground}
             mouseSensitivity={mouseSensitivity}
             gamepadFreeFlyEnabled={!presentationMode}
+            orbitMode={orbitMode}
             initialCameraState={initialCameraState}
             data={semanticSpace}
           />
@@ -559,10 +579,15 @@ export default function App() {
           semanticSpace={semanticSpace}
           presentationMode={presentationMode}
           onPresentationModeChange={setPresentationMode}
+          open={presentationOpen}
+          onOpenChange={setPresentationOpen}
         />
 
 
-        {showBottomHud && <BottomHUD />}
+        {showBottomHud && (
+          <BottomHUD orbitMode={orbitMode} onOrbitModeChange={setOrbitMode}
+            presentationOpen={presentationOpen || presentationMode} onPresentationOpenChange={setPresentationOpen} />
+        )}
         </>
       }
       bottomTabs={[

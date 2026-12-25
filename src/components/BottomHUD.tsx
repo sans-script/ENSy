@@ -1,12 +1,22 @@
 import React, { useEffect, useState } from 'react';
 
-export const BottomHUD: React.FC = () => {
+interface BottomHUDProps {
+  /** Orbit mode: dragging rotates the projection about its centre (as in the TF Projector). */
+  orbitMode: boolean;
+  onOrbitModeChange: (on: boolean) => void;
+  presentationOpen: boolean;
+  onPresentationOpenChange: (open: boolean) => void;
+}
+
+const GROUP = 'font-bold uppercase text-[10px] tracking-[0.5px] text-[#111111]';
+
+export const BottomHUD: React.FC<BottomHUDProps> = ({ orbitMode, onOrbitModeChange, presentationOpen, onPresentationOpenChange }) => {
   const [pressedKeys, setPressedKeys] = useState<Set<string>>(new Set());
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       // Direct mapping to standard WASDRF controls and Escape
-      if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyR', 'KeyF', 'Escape'].includes(e.code)) {
+      if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyR', 'KeyF', 'KeyO', 'KeyP', 'Escape'].includes(e.code)) {
         setPressedKeys((prev) => {
           const next = new Set(prev);
           next.add(e.code);
@@ -16,7 +26,7 @@ export const BottomHUD: React.FC = () => {
     };
 
     const handleKeyUp = (e: KeyboardEvent) => {
-      if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyR', 'KeyF', 'Escape'].includes(e.code)) {
+      if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyR', 'KeyF', 'KeyO', 'KeyP', 'Escape'].includes(e.code)) {
         setPressedKeys((prev) => {
           const next = new Set(prev);
           next.delete(e.code);
@@ -40,7 +50,7 @@ export const BottomHUD: React.FC = () => {
         
         {/* Navigation Indicator Group */}
         <div className="flex flex-col items-start gap-1.5">
-          <span className="font-bold uppercase text-[10px] tracking-[0.5px] text-[#111111]">
+          <span className={GROUP}>
             Navigation
           </span>
           <div className="inline-flex gap-2 items-center">
@@ -56,7 +66,7 @@ export const BottomHUD: React.FC = () => {
 
         {/* Elevation Group */}
         <div className="flex flex-col items-start gap-1.5">
-          <span className="font-bold uppercase text-[10px] tracking-[0.5px] text-[#111111]">
+          <span className={GROUP}>
             Elevation
           </span>
           <div className="inline-flex gap-2 items-center">
@@ -68,9 +78,9 @@ export const BottomHUD: React.FC = () => {
         {/* Divider 2 */}
         <div className="border-l border-dashed border-[#cccccc] self-stretch my-0.5" />
 
-        {/* Mouse controls */}
+        {/* Mouse: release the cursor (flight) */}
         <div className="flex flex-col items-start gap-1.5">
-          <span className="font-bold uppercase text-[10px] tracking-[0.5px] text-[#111111]">
+          <span className={GROUP}>
             Mouse
           </span>
           <div className="inline-flex gap-2 items-center">
@@ -78,6 +88,33 @@ export const BottomHUD: React.FC = () => {
               ESC
             </span>
           </div>
+        </div>
+
+        <div className="border-l border-dashed border-[#cccccc] self-stretch my-0.5" />
+
+        {/* Orbit: drag to rotate, right-drag to pan, wheel to zoom */}
+        <div className="flex flex-col items-start gap-1.5">
+          <span className={GROUP} title="Drag to rotate about the centre, right-drag to pan, wheel to zoom">
+            Orbit {orbitMode ? 'on' : 'off'}
+          </span>
+          <button type="button" onClick={() => onOrbitModeChange(!orbitMode)} aria-pressed={orbitMode}
+            title="Rotate the projection with the mouse, as in the TF Projector (O)"
+            className={`key ${pressedKeys.has('KeyO') || orbitMode ? 'active' : ''}`}>
+            O
+          </button>
+        </div>
+
+        <div className="border-l border-dashed border-[#cccccc] self-stretch my-0.5" />
+
+        <div className="flex flex-col items-start gap-1.5">
+          <span className={GROUP}>
+            Presentation
+          </span>
+          <button type="button" onClick={() => onPresentationOpenChange(!presentationOpen)} aria-pressed={presentationOpen}
+            title="Show or hide the presentation panel (P)"
+            className={`key ${pressedKeys.has('KeyP') || presentationOpen ? 'active' : ''}`}>
+            P
+          </button>
         </div>
       </div>
     </div>

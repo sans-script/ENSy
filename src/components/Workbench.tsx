@@ -1,5 +1,5 @@
 import { ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { IconClose, IconControls, IconFullScreen, IconImport, IconInspector, IconMetrics, IconNeighbours, IconPanel, IconPlus, IconProjection, IconSearch, IconSideBar } from './icons';
+import { IconClose, IconControls, IconFullScreen, IconImport, IconMetrics, IconNeighbours, IconPlus, IconProjection, IconRestore, IconSearch } from './icons';
 
 /** Layout in the manner of a code editor, after docs/design/panel-layout-sketch.png:
  *  separate framed boxes (activity bar with side bar, editor with tabs, bottom
@@ -173,9 +173,9 @@ const STRIP_BG = '#ffffff';
 // bottom panel's strip uses the same height, so both tab rows have the same top gap.
 const HEADING_RULE = 44;
 
-function ChromeTabs({ tabs, activeTab, onSelectTab, onCloseTab, onNewTab, icon = true, maxWidth = 240, height = HEADING_RULE }: {
+function ChromeTabs({ tabs, activeTab, onSelectTab, onCloseTab, onNewTab, onTabDoubleClick, icon = true, maxWidth = 240, height = HEADING_RULE }: {
   tabs: EditorTab[]; activeTab: string; onSelectTab: (id: string) => void;
-  onCloseTab?: (id: string) => void; onNewTab?: () => void; icon?: boolean; maxWidth?: number; height?: number;
+  onCloseTab?: (id: string) => void; onNewTab?: () => void; onTabDoubleClick?: () => void; icon?: boolean; maxWidth?: number; height?: number;
 }) {
   const activeIndex = tabs.findIndex((t) => t.id === activeTab);
   const refs = useRef<(HTMLDivElement | null)[]>([]);
@@ -218,15 +218,22 @@ function ChromeTabs({ tabs, activeTab, onSelectTab, onCloseTab, onNewTab, icon =
                 if (onCloseTab && tabs.length > 1) onCloseTab(t.id);
               }
             }}
+            // Both states put the label's centre 16 px above the strip's rule, so
+            // switching tabs moves nothing: the active tab is 33 px tall, overlaps
+            // the rule by 1 px and pads 1 px at the bottom; an inactive tab is 26 px
+            // tall and sits 3 px above the rule.
             className={
-              'group relative h-[32px] min-w-[56px] flex-1 flex items-center gap-2 pl-3 pr-1.5 text-[12px] rounded-t-[6px] cursor-default outline-none focus-visible:underline ' +
-              (active ? 'text-black z-10 -mb-px h-[33px]' : 'text-[#3c3c3c] hover:bg-[#f2f2f2] mb-[3px] h-[28px] rounded-[6px]')
+              'group relative isolate min-w-[56px] flex-1 flex items-center gap-2 pl-3 pr-1.5 text-[12px] leading-none cursor-default outline-none ' +
+              'focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#111111] focus-visible:-outline-offset-4 focus-visible:rounded-[6px] ' +
+              (active ? 'text-black z-10 -mb-px h-[33px] pb-px' : 'text-[#3c3c3c] mb-[3px] h-[26px]')
             }
+            onDoubleClick={onTabDoubleClick}
           >
-            {active && (
-              <>
-                <ActiveTabShape />
-              </>
+            {active ? (
+              <ActiveTabShape />
+            ) : (
+              // hover background inset from both sides, so it never touches the neighbours
+              <span aria-hidden="true" className="absolute inset-y-0 left-[3px] right-[3px] -z-10 rounded-[6px] group-hover:bg-[#efefef]" />
             )}
             {icon && <IconProjection size={14} className="shrink-0 text-[#111]" />}
             <span
@@ -249,7 +256,7 @@ function ChromeTabs({ tabs, activeTab, onSelectTab, onCloseTab, onNewTab, icon =
                 <IconClose size={11} />
               </button>
             )}
-            {divider && <span className="absolute -right-px top-[6px] h-[16px] w-px bg-[#9a9a9a] group-hover:opacity-0" />}
+            {divider && <span className="absolute -right-px top-[5px] h-[16px] w-px bg-[#9a9a9a] group-hover:opacity-0" />}
           </div>
         );
       })}
@@ -309,10 +316,24 @@ export function Workbench(p: WorkbenchProps) {
   // Panels: 6 px radius. Elements nested in a panel follow concentric corners,
   // r_inner = r_outer - inset (6 - 6 for the activity-bar buttons), floored at 2 px.
   const panel = 'bg-white border border-[#111111] rounded-[6px] overflow-hidden';
-  const fullscreen = () => {
-    const done = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
-    done?.catch(() => { /* not allowed here (e.g. inside a frame) */ });
-  };
+  // Maximise: the projection takes the whole window; the panels come back as they
+  // were. Not the browser's full screen, which embedded browsers often refuse.
+  const [maximized, setMaximized] = useState(false);
+  const toggleMaximized = useCallback(() => setMaximized((m) => !m), []);
+  useEffect(() => {
+    if (!maximized) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !document.pointerLockElement) setMaximized(false); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [maximized]);
+  // an activity-bar button that shows a panel leaves the maximised view first
+  const show = useCallback((key: keyof Visible) => {
+    if (maximized) {
+      setMaximized(false);
+      setVisible((v) => ({ ...v, [key]: true }));
+    } else toggle(key);
+  }, [maximized, toggle]);
+  const vis: Visible = maximized ? { left: false, right: false, bottom: false } : visible;
 
   return (
     <div className="flex flex-col w-screen h-screen overflow-hidden bg-white font-serif antialiased text-[#111111] px-[8px] pb-[8px]">
@@ -331,40 +352,41 @@ export function Workbench(p: WorkbenchProps) {
             ))}
           </div>
         </div>
-        <div className="w-[180px] flex justify-end gap-0.5">
-          <IconButton title="Toggle side bar" active={visible.left} onClick={() => toggle('left')}><IconSideBar /></IconButton>
-          <IconButton title="Toggle panel" active={visible.bottom} onClick={() => toggle('bottom')}><IconPanel /></IconButton>
-          <IconButton title="Toggle inspector" active={visible.right} onClick={() => toggle('right')}><IconInspector /></IconButton>
-          <IconButton title="Full screen" onClick={fullscreen}><IconFullScreen /></IconButton>
+        <div className="w-[180px] flex justify-end">
+          <IconButton title={maximized ? 'Restore the panels (double-click a tab)' : 'Maximise the projection (double-click a tab)'}
+            active={maximized} onClick={toggleMaximized}>
+            {maximized ? <IconRestore /> : <IconFullScreen />}
+          </IconButton>
         </div>
       </header>
 
       <div className="flex flex-1 min-h-0">
         {/* left box: activity bar and side bar share one frame */}
-        <div className={`${panel} h-full shrink-0 flex`} style={visible.left ? { width: sizes.left + 48 } : undefined}>
+        <div className={`${panel} h-full shrink-0 flex`} style={vis.left ? { width: sizes.left + 48 } : undefined} hidden={maximized}>
           <nav className="w-[48px] shrink-0 flex flex-col items-center gap-1 pt-2 font-sans" aria-label="Activity bar">
-            <IconButton title="Controls" active={visible.left} onClick={() => toggle('left')}><IconControls size={18} /></IconButton>
-            <IconButton title="Neighbours inspector" active={visible.right} onClick={() => toggle('right')}><IconNeighbours size={18} /></IconButton>
-            <IconButton title="Metrics panel" active={visible.bottom} onClick={() => toggle('bottom')}><IconMetrics size={18} /></IconButton>
+            <IconButton title="Controls" active={vis.left} onClick={() => show('left')}><IconControls size={18} /></IconButton>
+            <IconButton title="Neighbours inspector" active={vis.right} onClick={() => show('right')}><IconNeighbours size={18} /></IconButton>
+            <IconButton title="Metrics panel" active={vis.bottom} onClick={() => show('bottom')}><IconMetrics size={18} /></IconButton>
             <IconButton title="Import from the Embedding Projector" onClick={p.onImportClick}><IconImport size={18} /></IconButton>
           </nav>
-          {visible.left && (
+          {vis.left && (
             <div className="h-full flex-1 min-w-0 flex border-l border-[#111111]" data-region="sidebar-left">
               {p.left}
             </div>
           )}
         </div>
-        {visible.left ? <Sash axis="x" label="Resize side bar" value={sizes.left} min={LIMITS.left[0]} max={LIMITS.left[1]} onDrag={(d) => resize('left', d)} /> : <div className="w-[10px] shrink-0" />}
+        {maximized ? null : vis.left ? <Sash axis="x" label="Resize side bar" value={sizes.left} min={LIMITS.left[0]} max={LIMITS.left[1]} onDrag={(d) => resize('left', d)} /> : <div className="w-[10px] shrink-0" />}
 
         {/* editor column: editor box, then the panel box below it */}
         <div className="flex-1 min-w-0 flex flex-col">
           <main className={`${panel} flex-1 min-h-0 flex flex-col`}>
-            <ChromeTabs tabs={p.tabs} activeTab={p.activeTab} onSelectTab={p.onSelectTab} onCloseTab={p.onCloseTab} onNewTab={p.onNewTab} height={HEADING_RULE} />
+            <ChromeTabs tabs={p.tabs} activeTab={p.activeTab} onSelectTab={p.onSelectTab} onCloseTab={p.onCloseTab} onNewTab={p.onNewTab}
+              onTabDoubleClick={toggleMaximized} height={HEADING_RULE} />
             <div className="flex-1 min-h-0 relative overflow-hidden" role="tabpanel" aria-label="Projection" data-region="viewport">
               {p.editor}
             </div>
           </main>
-          {visible.bottom && (
+          {vis.bottom && (
             <>
               <Sash axis="y" label="Resize panel" value={sizes.bottom} min={LIMITS.bottom[0]} max={LIMITS.bottom[1]} onDrag={(d) => resize('bottom', -d)} />
               <section className={`${panel} shrink-0 flex flex-col font-sans`} style={{ height: sizes.bottom }} data-region="panel">
@@ -378,7 +400,7 @@ export function Workbench(p: WorkbenchProps) {
           )}
         </div>
 
-        {visible.right && (
+        {vis.right && (
           <>
             <Sash axis="x" label="Resize inspector" value={sizes.right} min={LIMITS.right[0]} max={LIMITS.right[1]} onDrag={(d) => resize('right', -d)} />
             <div className={`${panel} h-full shrink-0 flex`} style={{ width: sizes.right }} data-region="sidebar-right">

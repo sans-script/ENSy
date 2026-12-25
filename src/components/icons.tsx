@@ -95,6 +95,22 @@ export const IconFullScreen = (p: IconProps) => (
   </Icon>
 );
 
+/** Four corners pointing inward (leave the maximised view). */
+export const IconRestore = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M6 2v4H2M10 2v4h4M14 10h-4v4M2 10h4v4" />
+  </Icon>
+);
+
+/** Orbit: an ellipse around a centre point (rotate the view with the mouse). */
+export const IconOrbit = (p: IconProps) => (
+  <Icon {...p}>
+    <ellipse cx="8" cy="8" rx="6" ry="3" />
+    <path d="M12.5 3.5l1.5 1.4-2 .6" />
+    <circle cx="8" cy="8" r="1" fill="currentColor" stroke="none" />
+  </Icon>
+);
+
 /** Magnifier (command box). */
 export const IconSearch = (p: IconProps) => (
   <Icon {...p}>

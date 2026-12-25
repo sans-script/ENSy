@@ -202,6 +202,9 @@ interface SpaceVisualizerProps {
     rz: number;
   };
   data?: SemanticSpace | null;
+  /** Orbit mode: left-drag rotates the camera about the projection's centre,
+   *  right-drag pans, the wheel zooms (the TF Projector's mouse model). */
+  orbitMode?: boolean;
 }
 
 export const SpaceVisualizer: React.FC<SpaceVisualizerProps> = ({
@@ -228,6 +231,7 @@ export const SpaceVisualizer: React.FC<SpaceVisualizerProps> = ({
   gamepadFreeFlyEnabled = true,
   initialCameraState,
   data,
+  orbitMode = false,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const labelsContainerRef = useRef<HTMLDivElement>(null);
@@ -241,6 +245,12 @@ export const SpaceVisualizer: React.FC<SpaceVisualizerProps> = ({
 
   // States
   const [isLocked, setIsLocked] = useState(false);
+  const orbitModeRef = useRef(orbitMode);
+  // point the orbit turns about: the centre of the placed cloud (scene origin)
+  const orbitTargetRef = useRef(new THREE.Vector3(0, 0, 0));
+  const orbitDragRef = useRef<{ button: number; x: number; y: number; moved: boolean } | null>(null);
+  // set when a drag ends, so the click that follows it does not pin a word
+  const suppressClickRef = useRef(false);
 
   // Refs for ThreeJS objects
   const sceneRef = useRef<THREE.Scene | null>(null);
@@ -364,6 +374,16 @@ export const SpaceVisualizer: React.FC<SpaceVisualizerProps> = ({
   }, [data]);
 
   useEffect(() => {
+    orbitModeRef.current = orbitMode;
+    if (orbitMode) {
+      // leave flight; orbit about the cloud's centre
+      if (document.pointerLockElement === containerRef.current) document.exitPointerLock();
+      orbitTargetRef.current.set(0, 0, 0);
+    }
+    orbitDragRef.current = null;
+  }, [orbitMode]);
+
+  useEffect(() => {
     projectionTypeRef.current = projectionType;
   }, [projectionType]);
 
@@ -436,7 +456,8 @@ export const SpaceVisualizer: React.FC<SpaceVisualizerProps> = ({
     };
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (document.pointerLockElement !== container && e.code !== 'KeyP') return;
+      const debugKey = e.code === 'KeyP' && e.shiftKey;
+      if (document.pointerLockElement !== container && !debugKey) return;
 
       targetLerpStateRef.current = null; // Interrupt lerp on keyboard movement
 
@@ -451,8 +472,8 @@ export const SpaceVisualizer: React.FC<SpaceVisualizerProps> = ({
       const kIndicator = document.getElementById(`key-${e.code}`);
       if (kIndicator) kIndicator.classList.add("active");
 
-      // Debug: press 'P' (while not pointer-locked) to print cloud stats
-      if (e.code === 'KeyP') {
+      // Debug: press Shift+P to print cloud stats
+      if (debugKey) {
         logTokenCloudDebug();
       }
     };
@@ -559,6 +580,13 @@ export const SpaceVisualizer: React.FC<SpaceVisualizerProps> = ({
         const zoomFactor = e.deltaY > 0 ? 1 - ZOOM_SPEED : 1 + ZOOM_SPEED;
         camera.zoom = Math.max(0.1, Math.min(20, camera.zoom * zoomFactor));
         camera.updateProjectionMatrix();
+      } else if (orbitModeRef.current) {
+        // dolly toward / away from the orbit centre, proportionally to the distance
+        const target = orbitTargetRef.current;
+        const offset = camera.position.clone().sub(target);
+        const factor = Math.exp(THREE.MathUtils.clamp(e.deltaY, -200, 200) * 0.0015);
+        const len = THREE.MathUtils.clamp(offset.length() * factor, 1, 400);
+        camera.position.copy(target).add(offset.setLength(len));
       } else {
         const MOVE_SPEED = 0.03;
         camera.translateZ(e.deltaY * MOVE_SPEED);
@@ -949,10 +977,22 @@ export const SpaceVisualizer: React.FC<SpaceVisualizerProps> = ({
 
   const handleContainerMouseMove = (e: React.MouseEvent) => {
     if (document.pointerLockElement === containerRef.current || !containerRef.current) return;
-    containerRef.current.style.cursor = wordAt(e.clientX, e.clientY) !== null ? "pointer" : "";
+    containerRef.current.style.cursor = orbitDragRef.current?.moved
+      ? "grabbing"
+      : wordAt(e.clientX, e.clientY) !== null ? "pointer" : orbitModeRef.current ? "grab" : "";
   };
 
   const handleContainerClick = (e: React.MouseEvent) => {
+    if (suppressClickRef.current) {
+      suppressClickRef.current = false;
+      return;
+    }
+    // in orbit mode a click only pins a word; the cursor is never captured
+    if (orbitModeRef.current) {
+      const id = wordAt(e.clientX, e.clientY);
+      if (id !== null) pinnedIdRef.current = id;
+      return;
+    }
     // clicking a word (cursor free) pins that token instead of starting flight
     if (document.pointerLockElement !== containerRef.current) {
       const id = wordAt(e.clientX, e.clientY);
@@ -974,6 +1014,58 @@ export const SpaceVisualizer: React.FC<SpaceVisualizerProps> = ({
         console.debug("Pointer lock unavailable:", e);
       }
     }
+  };
+
+  // Orbit mode (TF Projector mouse model): left-drag rotates about the target,
+  // right-drag pans the camera and the target together.
+  const handleOrbitPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!orbitModeRef.current || (e.button !== 0 && e.button !== 2)) return;
+    orbitDragRef.current = { button: e.button, x: e.clientX, y: e.clientY, moved: false };
+    e.currentTarget.setPointerCapture(e.pointerId);
+    targetLerpStateRef.current = null;
+  };
+
+  const handleOrbitPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const drag = orbitDragRef.current;
+    const camera = activeCameraRef.current;
+    if (!drag || !camera) return;
+    const dx = e.clientX - drag.x;
+    const dy = e.clientY - drag.y;
+    if (!drag.moved && Math.hypot(dx, dy) < 3) return;
+    drag.moved = true;
+    drag.x = e.clientX;
+    drag.y = e.clientY;
+    const target = orbitTargetRef.current;
+    if (drag.button === 0) {
+      const ROT = 0.006; // radians per pixel
+      const offset = camera.position.clone().sub(target);
+      const sph = new THREE.Spherical().setFromVector3(offset);
+      sph.theta -= dx * ROT;
+      sph.phi = THREE.MathUtils.clamp(sph.phi - dy * ROT, 0.05, Math.PI - 0.05);
+      camera.position.copy(target).add(new THREE.Vector3().setFromSpherical(sph));
+      camera.rotation.order = "YXZ";
+      camera.lookAt(target);
+    } else {
+      // pan: one pixel moves the view by the size of one pixel at the target's depth
+      const h = containerRef.current?.clientHeight || 1;
+      const dist = camera.position.distanceTo(target);
+      const perPx = camera instanceof THREE.PerspectiveCamera
+        ? (2 * dist * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2)) / h
+        : camera instanceof THREE.OrthographicCamera ? (camera.top - camera.bottom) / camera.zoom / h : 0.05;
+      const right = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion);
+      const up = new THREE.Vector3(0, 1, 0).applyQuaternion(camera.quaternion);
+      const move = right.multiplyScalar(-dx * perPx).add(up.multiplyScalar(dy * perPx));
+      camera.position.add(move);
+      target.add(move);
+    }
+  };
+
+  const handleOrbitPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    const drag = orbitDragRef.current;
+    if (!drag) return;
+    if (drag.moved) suppressClickRef.current = drag.button === 0;
+    orbitDragRef.current = null;
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
   };
 
   // Flying vector kinematics translation
@@ -2872,6 +2964,11 @@ export const SpaceVisualizer: React.FC<SpaceVisualizerProps> = ({
       className="relative w-full h-full select-none outline-none overflow-hidden"
       onClick={handleContainerClick}
       onMouseMove={handleContainerMouseMove}
+      onPointerDown={handleOrbitPointerDown}
+      onPointerMove={handleOrbitPointerMove}
+      onPointerUp={handleOrbitPointerUp}
+      onPointerCancel={handleOrbitPointerUp}
+      onContextMenu={(e) => { if (orbitModeRef.current) e.preventDefault(); }}
     >
       {/* Target Reticle Crosshair HUD */}
       <div
@@ -2897,13 +2994,23 @@ export const SpaceVisualizer: React.FC<SpaceVisualizerProps> = ({
       {/* Interactive cursor pointer capture banner */}
       {!isLocked && (
         <div data-hud="lock-hint" className="absolute top-[20px] left-1/2 -translate-x-1/2 bg-white/98 border border-[#111111] px-5 py-[10px] z-50 shadow-[3px_3px_0px_rgba(0,0,0,1)] font-sans pointer-events-none transition-all duration-200 rounded-[4px] flex items-center justify-center">
+          {orbitMode ? (
+            <span className="inline-flex items-center whitespace-nowrap font-sans text-[12px] text-[#111111] font-medium tracking-wide leading-none">
+              Drag to rotate &nbsp;|&nbsp; Right-drag to pan &nbsp;|&nbsp; Wheel to zoom &nbsp;|&nbsp; Press
+              <span className="key mx-1 align-middle">O</span>
+              to fly
+            </span>
+          ) : (
           <span className="inline-flex items-center whitespace-nowrap font-sans text-[12px] text-[#111111] font-medium tracking-wide leading-none">
             Click viewport to navigate &nbsp;|&nbsp; Press{" "}
             <span className="key mx-1 align-middle">
               ESC
             </span>{" "}
-            to adjust HUD options
+            to adjust HUD options &nbsp;|&nbsp; Press
+            <span className="key mx-1 align-middle">O</span>
+            to orbit
           </span>
+          )}
         </div>
       )}
 
