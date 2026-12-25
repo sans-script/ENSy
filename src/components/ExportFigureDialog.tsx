@@ -588,7 +588,9 @@ export const ExportFigureDialog: React.FC<Props> = ({ exporter, space, colorLaye
       <div
         role="dialog"
         aria-label="Export figure"
-        className="w-[1180px] max-w-[97vw] h-[92vh] flex flex-col bg-white border border-[#111111] rounded-[4px] shadow-[3px_3px_0px_rgba(0,0,0,1)] p-4 font-sans text-[#111111]"
+        // 16:9, as large as the window allows
+        style={{ width: 'min(1360px, 96vw, calc(92vh * 16 / 9))', aspectRatio: '16 / 9' }}
+        className="flex flex-col bg-white border border-[#111111] rounded-[4px] shadow-[3px_3px_0px_rgba(0,0,0,1)] p-4 font-sans text-[#111111]"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex justify-between items-center border-b border-[#111111] pb-1.5 mb-3 shrink-0">
