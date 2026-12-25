@@ -309,7 +309,7 @@ function applyStyle(L: Layout, style: Style): Layout {
       bare: true,
       fit: true,
       words: 24,
-      dot: 1.5,
+      dot: 2,
       detail: Math.max(1, Math.round((W / 800) * 2) / 2),
       title: { ...L.title, show: true, size: 30 * u, bold: true, italic: false, color: '#121212', align: 'left', x: 36 * u, y: 42 * u },
       subtitle: { ...L.subtitle, show: true, size: 18 * u, bold: false, italic: false, color: '#545454', align: 'left', x: 36 * u, y: 74 * u },
@@ -454,7 +454,7 @@ export const ExportFigureDialog: React.FC<Props> = ({ exporter, space, colorLaye
     bare: true,
     fit: true,
     words: 24,
-    dot: 1.5,
+    dot: 2,
     title: { show: true, text: defaultTitle, size: 30, bold: true, italic: false, color: '#121212', align: 'left', x: 0, y: 0 },
     subtitle: { show: true, text: `Input embeddings, N = ${n} word types`, size: 18, bold: false, italic: false, color: '#545454', align: 'left', x: 0, y: 0 },
     caption: {
