@@ -195,49 +195,90 @@ function place(L: Layout): Layout {
   };
 }
 
-const FIELD = 'border border-[#111111] rounded-[3px] bg-white text-[12px] px-2 h-[26px] min-w-0';
-const NUM = `${FIELD} w-[64px] font-times-numbers`;
-const LABEL = 'text-[11px] font-bold';
-const SECTION = 'flex flex-col gap-1.5 border-t border-dashed border-[#cccccc] pt-2';
-const CHIP = 'h-[26px] px-2 flex items-center justify-center optical-center border border-[#111111] rounded-[3px] text-[12px]';
-const chip = (active: boolean) => `${CHIP} ${active ? 'bg-black text-white' : 'bg-white hover:bg-[#f2f2f2]'}`;
+// One grid for every control: a fixed label column and a control column, the same
+// height for every field and button, equal-width segments in every button group.
+const H = 'h-[28px]';
+const FIELD = `${H} w-full min-w-0 border border-[#111111] rounded-[3px] bg-white text-[12px] px-2`;
+const NUMF = `${FIELD} font-times-numbers text-right`;
+const SEG_BTN = `${H} min-w-0 flex items-center justify-center optical-center border border-[#111111] rounded-[3px] text-[12px] px-1`;
+const segCls = (active: boolean) => `${SEG_BTN} ${active ? 'bg-black text-white' : 'bg-white hover:bg-[#f2f2f2]'}`;
+const SWATCH = `${H} w-full p-0 border border-[#111111] rounded-[3px] bg-white cursor-pointer`;
 
-function Num({ value, onChange, min = 0, max = 10000, step = 1, label, className }: { value: number; onChange: (v: number) => void; min?: number; max?: number; step?: number; label: string; className?: string }) {
+function Num({ value, onChange, min = 0, max = 10000, step = 1, label }: { value: number; onChange: (v: number) => void; min?: number; max?: number; step?: number; label: string }) {
   return (
-    <input type="number" className={className ?? NUM} value={value} min={min} max={max} step={step} aria-label={label} title={label}
+    <input type="number" className={NUMF} value={value} min={min} max={max} step={step} aria-label={label} title={label}
       onChange={(e) => { const v = parseFloat(e.target.value); if (Number.isFinite(v)) onChange(Math.min(max, Math.max(min, v))); }} />
+  );
+}
+
+/** A row of the controls grid: label on the left, control on the right. */
+function Row({ label, title, children }: { label: string; title?: string; children: React.ReactNode }) {
+  return (
+    <>
+      <span className="text-[11px] text-[#333] self-center" title={title}>{label}</span>
+      <div className="min-w-0">{children}</div>
+    </>
+  );
+}
+
+/** Equal-width button group. */
+function Seg<T extends string | number>({ options, value, onChange, render }: {
+  options: readonly T[]; value: T | null; onChange: (v: T) => void; render?: (v: T) => React.ReactNode;
+}) {
+  return (
+    <div className="grid gap-1" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
+      {options.map((o) => (
+        <button key={String(o)} type="button" className={segCls(value === o)} aria-pressed={value === o} onClick={() => onChange(o)}>
+          <span className="cap-box">{render ? render(o) : String(o)}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Two equal fields with a small caption each (x and y, width and height, ...). */
+function Pair({ children }: { children: React.ReactNode }) {
+  return <div className="grid grid-cols-2 gap-1">{children}</div>;
+}
+
+/** Section of the controls: a ruled heading (with an optional switch) and its grid. */
+function Section({ title, on, onToggle, children }: { title: string; on?: boolean; onToggle?: (v: boolean) => void; children?: React.ReactNode }) {
+  return (
+    <section className="flex flex-col gap-2">
+      <label className="flex items-center gap-2 border-b border-[#111111] pb-1">
+        {onToggle && <input type="checkbox" checked={!!on} onChange={(e) => onToggle(e.target.checked)} />}
+        <span className="font-bold uppercase tracking-[0.5px] text-[11px]">{title}</span>
+      </label>
+      {(on ?? true) && children && <div className="grid grid-cols-[84px_minmax(0,1fr)] gap-x-2 gap-y-1.5">{children}</div>}
+    </section>
   );
 }
 
 function TextControls({ t, onChange, name }: { t: TextEl; onChange: (p: Partial<TextEl>) => void; name: string }) {
   return (
-    <div className={SECTION}>
-      <label className="flex items-center gap-2">
-        <input type="checkbox" checked={t.show} onChange={(e) => onChange({ show: e.target.checked })} />
-        <span className={LABEL}>{name}</span>
-      </label>
-      {t.show && (
-        <>
-          <textarea className={`${FIELD} h-[44px] py-1 resize-y`} value={t.text} onChange={(e) => onChange({ text: e.target.value })} aria-label={`${name} text`} />
-          <div className="flex items-center gap-1 flex-wrap">
-            <Num value={t.size} min={6} max={200} onChange={(v) => onChange({ size: v })} label={`${name} font size (px)`} />
-            <span className="text-[11px] text-[#555]">px</span>
-            <button type="button" className={chip(t.bold)} onClick={() => onChange({ bold: !t.bold })} aria-pressed={t.bold} title="Bold"><span className="cap-box font-bold">B</span></button>
-            <button type="button" className={chip(t.italic)} onClick={() => onChange({ italic: !t.italic })} aria-pressed={t.italic} title="Italic"><span className="cap-box italic">I</span></button>
-            {(['left', 'center', 'right'] as Align[]).map((a) => (
-              <button key={a} type="button" className={chip(t.align === a)} onClick={() => onChange({ align: a })} title={`Align ${a}`}>
-                <span className="cap-box">{a[0].toUpperCase() + a.slice(1)}</span>
-              </button>
-            ))}
-            <input type="color" value={t.color} onChange={(e) => onChange({ color: e.target.value })} aria-label={`${name} colour`} className="w-[26px] h-[26px] p-0 border border-[#111111] rounded-[3px]" />
-          </div>
-          <div className="flex items-center gap-1 text-[11px] text-[#555]">
-            <span>x</span><Num value={Math.round(t.x)} onChange={(v) => onChange({ x: v })} label={`${name} x`} min={-5000} />
-            <span>y</span><Num value={Math.round(t.y)} onChange={(v) => onChange({ y: v })} label={`${name} y`} min={-5000} />
-          </div>
-        </>
-      )}
-    </div>
+    <Section title={name} on={t.show} onToggle={(v) => onChange({ show: v })}>
+      <Row label="Text">
+        <textarea className={`${FIELD} h-[48px] py-1 resize-y block`} value={t.text} onChange={(e) => onChange({ text: e.target.value })} aria-label={`${name} text`} />
+      </Row>
+      <Row label="Size, style">
+        <div className="grid grid-cols-4 gap-1">
+          <Num value={t.size} min={6} max={200} onChange={(v) => onChange({ size: v })} label={`${name} font size (px)`} />
+          <button type="button" className={segCls(t.bold)} onClick={() => onChange({ bold: !t.bold })} aria-pressed={t.bold} title="Bold"><span className="cap-box font-bold">B</span></button>
+          <button type="button" className={segCls(t.italic)} onClick={() => onChange({ italic: !t.italic })} aria-pressed={t.italic} title="Italic"><span className="cap-box italic">I</span></button>
+          <input type="color" value={t.color} onChange={(e) => onChange({ color: e.target.value })} aria-label={`${name} colour`} title="Colour" className={SWATCH} />
+        </div>
+      </Row>
+      <Row label="Alignment">
+        <Seg<Align> options={['left', 'center', 'right']} value={t.align} onChange={(a) => onChange({ align: a })}
+          render={(a) => a[0].toUpperCase() + a.slice(1)} />
+      </Row>
+      <Row label="Position x, y" title="Anchor of the text in figure pixels; or drag it in the preview">
+        <Pair>
+          <Num value={Math.round(t.x)} onChange={(v) => onChange({ x: v })} label={`${name} x (px)`} min={-5000} />
+          <Num value={Math.round(t.y)} onChange={(v) => onChange({ y: v })} label={`${name} y (px)`} min={-5000} />
+        </Pair>
+      </Row>
+    </Section>
   );
 }
 
@@ -434,127 +475,114 @@ export const ExportFigureDialog: React.FC<Props> = ({ exporter, space, colorLaye
             </div>
           </div>
 
-          <div className="w-[330px] shrink-0 flex flex-col gap-2 overflow-y-auto pr-1 text-[12px]">
-            <div className="flex flex-col gap-1.5">
-              <span className={LABEL}>Size</span>
-              <select className={FIELD} value={preset} aria-label="Size preset"
-                onChange={(e) => { const s = SIZES.find(([l]) => l === e.target.value); if (s) resize(s[1], s[2]); }}>
-                {SIZES.map(([l]) => <option key={l} value={l}>{l}</option>)}
-                <option value="custom">Custom</option>
-              </select>
-              <div className="flex items-center gap-1">
-                <Num value={L.width} min={200} max={8000} onChange={(v) => resize(v, L.height)} label="Width (px)" />
-                <span>×</span>
-                <Num value={L.height} min={200} max={8000} onChange={(v) => resize(L.width, v)} label="Height (px)" />
-                <span className="text-[11px] text-[#555]">px</span>
-              </div>
-              <div className="flex items-center gap-1 flex-wrap">
-                <span className="text-[11px] w-[86px]" title="How finely the scene is drawn: higher gives smaller words and dots relative to the figure">Scene detail</span>
-                {[1, 1.5, 2, 3, 4].map((v) => (
-                  <button key={v} type="button" className={chip(L.detail === v)} onClick={() => setL((p) => ({ ...p, detail: v }))}><span className="cap-box">{v}×</span></button>
+          <div className="w-[344px] shrink-0 flex flex-col min-h-0 text-[12px]">
+            <div className="flex-1 min-h-0 overflow-y-auto pr-2 flex flex-col gap-4">
+              <Section title="Figure">
+                <Row label="Size">
+                  <select className={FIELD} value={preset} aria-label="Size preset"
+                    onChange={(e) => { const sz = SIZES.find(([l]) => l === e.target.value); if (sz) resize(sz[1], sz[2]); }}>
+                    {SIZES.map(([l]) => <option key={l} value={l}>{l}</option>)}
+                    <option value="custom">Custom</option>
+                  </select>
+                </Row>
+                <Row label="Width, height" title="Pixels">
+                  <Pair>
+                    <Num value={L.width} min={200} max={8000} onChange={(v) => resize(v, L.height)} label="Width (px)" />
+                    <Num value={L.height} min={200} max={8000} onChange={(v) => resize(L.width, v)} label="Height (px)" />
+                  </Pair>
+                </Row>
+                <Row label="Margins" title="Top, right, bottom, left (px)">
+                  <div className="grid grid-cols-4 gap-1">
+                    {(['top', 'right', 'bottom', 'left'] as const).map((k) => (
+                      <Num key={k} value={L.margin[k]} min={0} max={2000} onChange={(v) => setMargin(k, v)} label={`Margin ${k} (px)`} />
+                    ))}
+                  </div>
+                </Row>
+                <Row label="Scene detail" title="How finely the scene is drawn: higher gives smaller words and dots relative to the figure">
+                  <Seg<number> options={[1, 1.5, 2, 3, 4]} value={L.detail} onChange={(v) => setL((p) => ({ ...p, detail: v }))} render={(v) => `${v}×`} />
+                </Row>
+                <Row label="Background">
+                  <div className="grid grid-cols-3 gap-1">
+                    <button type="button" className={segCls(L.background === '#ffffff')} onClick={() => setL((p) => ({ ...p, background: '#ffffff' }))}><span className="cap-box">White</span></button>
+                    <button type="button" className={segCls(L.background === 'transparent')} disabled={!transparentOk}
+                      title={transparentOk ? 'Transparent (PNG, WebP)' : 'Only PNG and WebP can be transparent'}
+                      onClick={() => setL((p) => ({ ...p, background: 'transparent' }))}><span className="cap-box">None</span></button>
+                    <input type="color" aria-label="Background colour" title="Background colour" className={SWATCH}
+                      value={L.background === 'transparent' ? '#ffffff' : L.background} onChange={(e) => setL((p) => ({ ...p, background: e.target.value }))} />
+                  </div>
+                </Row>
+                <Row label="Font">
+                  <select className={FIELD} value={L.font} onChange={(e) => setL((p) => ({ ...p, font: e.target.value }))} aria-label="Font">
+                    {Object.keys(FONTS).map((f) => <option key={f} value={f}>{f}</option>)}
+                  </select>
+                </Row>
+                <Row label="Positions">
+                  <button type="button" className={`${segCls(false)} w-full`} onClick={() => setL((p) => place(p))}><span className="cap-box">Reset</span></button>
+                </Row>
+              </Section>
+
+              <TextControls name="Title" t={L.title} onChange={setText('title')} />
+              <TextControls name="Caption" t={L.caption} onChange={setText('caption')} />
+
+              <Section title="Legend" on={L.legend.show} onToggle={(v) => setLegend({ show: v })}>
+                <Row label="Title">
+                  <input className={FIELD} value={L.legend.title} onChange={(e) => setLegend({ title: e.target.value })} placeholder="(none)" aria-label="Legend title" />
+                </Row>
+                {L.legend.entries.map((e, i) => (
+                  <Row key={i} label={i === 0 ? 'Entries' : ''}>
+                    <div className="grid grid-cols-[18px_12px_minmax(0,1fr)] items-center gap-1.5">
+                      <input type="checkbox" checked={e.show} onChange={(ev) => setEntry(i, { show: ev.target.checked })} aria-label={`Show ${e.label}`} />
+                      <span className="w-3 h-3 rounded-full" style={{ background: e.color }} />
+                      <input className={FIELD} value={e.label} onChange={(ev) => setEntry(i, { label: ev.target.value })} aria-label="Legend entry" />
+                    </div>
+                  </Row>
                 ))}
-              </div>
-              <div className="grid grid-cols-[86px_1fr] items-center gap-y-1">
-                <span className="text-[11px]" title="Top, right, bottom, left (px)">Margins</span>
-                <div className="grid grid-cols-4 gap-1 min-w-0">
-                  {(['top', 'right', 'bottom', 'left'] as const).map((k) => (
-                    <Num key={k} value={L.margin[k]} min={0} max={2000} onChange={(v) => setMargin(k, v)} label={`Margin ${k} (px)`}
-                      className={`${FIELD} w-full font-times-numbers !px-1`} />
-                  ))}
-                </div>
-                <span className="text-[11px]">Background</span>
-                <div className="flex gap-1 items-center">
-                  <button type="button" className={chip(L.background === '#ffffff')} onClick={() => setL((p) => ({ ...p, background: '#ffffff' }))}><span className="cap-box">White</span></button>
-                  <button type="button" className={chip(L.background === 'transparent')} disabled={!transparentOk}
-                    title={transparentOk ? 'Transparent (PNG, WebP)' : 'Only PNG and WebP can be transparent'}
-                    onClick={() => setL((p) => ({ ...p, background: 'transparent' }))}><span className="cap-box">None</span></button>
-                  <input type="color" aria-label="Background colour" className="w-[26px] h-[26px] p-0 border border-[#111111] rounded-[3px]"
-                    value={L.background === 'transparent' ? '#ffffff' : L.background} onChange={(e) => setL((p) => ({ ...p, background: e.target.value }))} />
-                </div>
-                <span className="text-[11px]">Font</span>
-                <select className={FIELD} value={L.font} onChange={(e) => setL((p) => ({ ...p, font: e.target.value }))} aria-label="Font">
-                  {Object.keys(FONTS).map((f) => <option key={f} value={f}>{f}</option>)}
-                </select>
-              </div>
-              <button type="button" className={`${CHIP} bg-white hover:bg-[#f2f2f2]`} onClick={() => setL((p) => place(p))}>
-                <span className="cap-box">Reset positions</span>
+                <Row label="Size, box">
+                  <Pair>
+                    <Num value={L.legend.size} min={6} max={200} onChange={(v) => setLegend({ size: v })} label="Legend font size (px)" />
+                    <button type="button" className={segCls(L.legend.border)} aria-pressed={L.legend.border} onClick={() => setLegend({ border: !L.legend.border })}>
+                      <span className="cap-box">Box</span>
+                    </button>
+                  </Pair>
+                </Row>
+                <Row label="Position x, y" title="Top-left corner in figure pixels; or drag it in the preview">
+                  <Pair>
+                    <Num value={Math.round(L.legend.x)} min={-5000} onChange={(v) => setLegend({ x: v })} label="Legend x (px)" />
+                    <Num value={Math.round(L.legend.y)} min={-5000} onChange={(v) => setLegend({ y: v })} label="Legend y (px)" />
+                  </Pair>
+                </Row>
+              </Section>
+
+              <Section title="File">
+                <Row label="Format">
+                  <Seg<Format> options={['png', 'jpeg', 'webp', 'pdf', 'gif']} value={format} onChange={setFormat} render={(f) => f.toUpperCase()} />
+                </Row>
+                {format === 'gif' && (
+                  <>
+                    <Row label="Frames" title="One full turn about the vertical axis through the origin">
+                      <Seg<number> options={[24, 48, 72]} value={gifFrames} onChange={setGifFrames} />
+                    </Row>
+                    <Row label="Seconds">
+                      <Seg<number> options={[4, 6, 10]} value={gifSeconds} onChange={setGifSeconds} />
+                    </Row>
+                    <Row label="Width" title="The figure is scaled down to this width (px)">
+                      <Num value={gifWidth} min={200} max={2000} onChange={setGifWidth} label="GIF width (px)" />
+                    </Row>
+                  </>
+                )}
+                <Row label="Name">
+                  <input className={FIELD} value={name} onChange={(e) => setName(e.target.value)} aria-label="File name" />
+                </Row>
+              </Section>
+            </div>
+
+            <div className="shrink-0 pt-3 mt-1 border-t border-[#111111] flex flex-col gap-1.5 pr-2">
+              {error && <div className="text-red-700 text-[11px]">{error}</div>}
+              <button type="button" onClick={run} disabled={!exporter || !!busy}
+                className="h-[34px] w-full flex items-center justify-center optical-center border border-[#111111] rounded-[3px] bg-black text-white font-bold uppercase tracking-wider text-[11px] disabled:opacity-50">
+                <span className="cap-box">{busy ?? `Export ${format.toUpperCase()}`}</span>
               </button>
             </div>
-
-            <TextControls name="Title" t={L.title} onChange={setText('title')} />
-            <TextControls name="Caption" t={L.caption} onChange={setText('caption')} />
-
-            <div className={SECTION}>
-              <label className="flex items-center gap-2">
-                <input type="checkbox" checked={L.legend.show} onChange={(e) => setLegend({ show: e.target.checked })} />
-                <span className={LABEL}>Legend</span>
-              </label>
-              {L.legend.show && (
-                <>
-                  <input className={FIELD} value={L.legend.title} onChange={(e) => setLegend({ title: e.target.value })} placeholder="Legend title (none)" aria-label="Legend title" />
-                  {L.legend.entries.map((e, i) => (
-                    <div key={i} className="flex items-center gap-1.5">
-                      <input type="checkbox" checked={e.show} onChange={(ev) => setEntry(i, { show: ev.target.checked })} aria-label={`Show ${e.label}`} />
-                      <span className="w-3 h-3 rounded-full shrink-0" style={{ background: e.color }} />
-                      <input className={`${FIELD} flex-1`} value={e.label} onChange={(ev) => setEntry(i, { label: ev.target.value })} aria-label="Legend entry" />
-                    </div>
-                  ))}
-                  <div className="flex items-center gap-1 flex-wrap">
-                    <Num value={L.legend.size} min={6} max={200} onChange={(v) => setLegend({ size: v })} label="Legend font size (px)" />
-                    <span className="text-[11px] text-[#555]">px</span>
-                    <label className="flex items-center gap-1 ml-2 text-[11px]">
-                      <input type="checkbox" checked={L.legend.border} onChange={(e) => setLegend({ border: e.target.checked })} /> Box
-                    </label>
-                    <span className="text-[11px] text-[#555] ml-2">x</span><Num value={Math.round(L.legend.x)} min={-5000} onChange={(v) => setLegend({ x: v })} label="Legend x" />
-                    <span className="text-[11px] text-[#555]">y</span><Num value={Math.round(L.legend.y)} min={-5000} onChange={(v) => setLegend({ y: v })} label="Legend y" />
-                  </div>
-                </>
-              )}
-            </div>
-
-            <div className={SECTION}>
-              <span className={LABEL}>Format</span>
-              <div className="flex flex-wrap gap-1">
-                {(['png', 'jpeg', 'webp', 'pdf', 'gif'] as Format[]).map((f) => (
-                  <button key={f} type="button" className={chip(format === f)} onClick={() => setFormat(f)}>
-                    <span className="cap-box">{f.toUpperCase()}</span>
-                  </button>
-                ))}
-              </div>
-              {format === 'gif' && (
-                <>
-                  <span className="text-[11px] text-[#555]">One full turn about the vertical axis through the origin.</span>
-                  <div className="flex items-center gap-1">
-                    <span className="w-[70px] text-[11px]">Frames</span>
-                    {[24, 48, 72].map((v) => (
-                      <button key={v} type="button" className={chip(gifFrames === v)} onClick={() => setGifFrames(v)}><span className="cap-box">{v}</span></button>
-                    ))}
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <span className="w-[70px] text-[11px]">Seconds</span>
-                    {[4, 6, 10].map((v) => (
-                      <button key={v} type="button" className={chip(gifSeconds === v)} onClick={() => setGifSeconds(v)}><span className="cap-box">{v}</span></button>
-                    ))}
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <span className="w-[70px] text-[11px]">Width</span>
-                    <Num value={gifWidth} min={200} max={2000} onChange={setGifWidth} label="GIF width (px)" />
-                    <span className="text-[11px] text-[#555]">px (the figure is scaled down to it)</span>
-                  </div>
-                </>
-              )}
-            </div>
-
-            <label className="flex flex-col gap-1 border-t border-dashed border-[#cccccc] pt-2">
-              <span className={LABEL}>File name</span>
-              <input className={FIELD} value={name} onChange={(e) => setName(e.target.value)} />
-            </label>
-
-            {error && <div className="text-red-700 text-[11px]">{error}</div>}
-            <button type="button" onClick={run} disabled={!exporter || !!busy}
-              className="h-[32px] shrink-0 flex items-center justify-center optical-center border border-[#111111] rounded-[3px] bg-black text-white font-bold uppercase tracking-wider text-[11px] disabled:opacity-50">
-              <span className="cap-box">{busy ?? `Export ${format.toUpperCase()}`}</span>
-            </button>
           </div>
         </div>
       </div>
