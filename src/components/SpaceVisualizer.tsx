@@ -380,6 +380,19 @@ export const SpaceVisualizer: React.FC<SpaceVisualizerProps> = ({
       // leave flight; orbit about the cloud's centre
       if (document.pointerLockElement === containerRef.current) document.exitPointerLock();
       orbitTargetRef.current.set(0, 0, 0);
+      // turn smoothly to face the origin, from where the camera is
+      const persp = perspCameraRef.current;
+      if (persp) {
+        const probe = persp.clone();
+        if (probe.position.lengthSq() < 1) probe.position.set(0, 0, 30);
+        probe.rotation.order = "YXZ";
+        probe.lookAt(0, 0, 0);
+        targetLerpStateRef.current = {
+          active: true,
+          position: probe.position.clone(),
+          rotation: new THREE.Euler().setFromQuaternion(probe.quaternion, "YXZ"),
+        };
+      }
     }
     orbitDragRef.current = null;
   }, [orbitMode]);
@@ -1018,20 +1031,12 @@ export const SpaceVisualizer: React.FC<SpaceVisualizerProps> = ({
     }
   };
 
-  // Orbit mode (TF Projector mouse model): left-drag rotates about the target,
-  // right-drag pans the camera and the target together.
+  // Orbit mode: dragging (either button) turns the camera about the origin; the
+  // wheel moves it toward or away from the origin.
+  // Orbit is always about the origin (the centre of the placed cloud), like
+  // turning a 3-D model in a viewer.
   const alignOrbitTargetPrivate = () => {
-    // keep the target on the line of sight (at its current depth), so the first
-    // drag after flying or a preset does not snap the view
-    const camera = activeCameraRef.current;
-    if (!camera) return;
-    const target = orbitTargetRef.current;
-    const dir = new THREE.Vector3();
-    camera.getWorldDirection(dir);
-    const toTarget = target.clone().sub(camera.position);
-    if (toTarget.lengthSq() > 1e-6 && toTarget.angleTo(dir) < 0.01) return;
-    const depth = Math.max(toTarget.dot(dir), 2);
-    target.copy(camera.position).addScaledVector(dir, depth);
+    orbitTargetRef.current.set(0, 0, 0);
   };
 
   alignOrbitTargetRef.current = alignOrbitTargetPrivate;
@@ -1054,7 +1059,7 @@ export const SpaceVisualizer: React.FC<SpaceVisualizerProps> = ({
     drag.x = e.clientX;
     drag.y = e.clientY;
     const target = orbitTargetRef.current;
-    if (drag.button === 0) {
+    {
       const ROT = 0.006; // radians per pixel
       const offset = camera.position.clone().sub(target);
       const sph = new THREE.Spherical().setFromVector3(offset);
@@ -1063,25 +1068,13 @@ export const SpaceVisualizer: React.FC<SpaceVisualizerProps> = ({
       camera.position.copy(target).add(new THREE.Vector3().setFromSpherical(sph));
       camera.rotation.order = "YXZ";
       camera.lookAt(target);
-    } else {
-      // pan: one pixel moves the view by the size of one pixel at the target's depth
-      const h = containerRef.current?.clientHeight || 1;
-      const dist = camera.position.distanceTo(target);
-      const perPx = camera instanceof THREE.PerspectiveCamera
-        ? (2 * dist * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2)) / h
-        : camera instanceof THREE.OrthographicCamera ? (camera.top - camera.bottom) / camera.zoom / h : 0.05;
-      const right = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion);
-      const up = new THREE.Vector3(0, 1, 0).applyQuaternion(camera.quaternion);
-      const move = right.multiplyScalar(-dx * perPx).add(up.multiplyScalar(dy * perPx));
-      camera.position.add(move);
-      target.add(move);
     }
   };
 
   const handleOrbitPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
     const drag = orbitDragRef.current;
     if (!drag) return;
-    if (drag.moved) suppressClickRef.current = drag.button === 0;
+    if (drag.moved) suppressClickRef.current = true;
     orbitDragRef.current = null;
     if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
   };
@@ -3014,7 +3007,7 @@ export const SpaceVisualizer: React.FC<SpaceVisualizerProps> = ({
         <div data-hud="lock-hint" className="absolute top-[20px] left-1/2 -translate-x-1/2 bg-white/98 border border-[#111111] px-5 py-[10px] z-50 shadow-[3px_3px_0px_rgba(0,0,0,1)] font-sans pointer-events-none transition-all duration-200 rounded-[4px] flex items-center justify-center">
           {orbitMode ? (
             <span className="inline-flex items-center whitespace-nowrap font-sans text-[12px] text-[#111111] font-medium tracking-wide leading-none">
-              Drag to rotate &nbsp;|&nbsp; Right-drag to pan &nbsp;|&nbsp; Wheel to zoom &nbsp;|&nbsp; Press
+              Drag to turn about the origin &nbsp;|&nbsp; Wheel to zoom &nbsp;|&nbsp; Press
               <span className="key mx-1 align-middle">O</span>
               to fly
             </span>

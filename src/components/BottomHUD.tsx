@@ -92,13 +92,13 @@ export const BottomHUD: React.FC<BottomHUDProps> = ({ orbitMode, onOrbitModeChan
 
         <div className="border-l border-dashed border-[#cccccc] self-stretch my-0.5" />
 
-        {/* Orbit: drag to rotate, right-drag to pan, wheel to zoom */}
+        {/* Orbit: drag to turn about the origin, wheel to zoom */}
         <div className="flex flex-col items-start gap-1.5">
-          <span className={GROUP} title="Drag to rotate about the centre, right-drag to pan, wheel to zoom">
+          <span className={GROUP} title="Drag to turn the projection about the origin, wheel to zoom">
             Orbit
           </span>
           <button type="button" onClick={() => onOrbitModeChange(!orbitMode)} aria-pressed={orbitMode}
-            title="Rotate the projection with the mouse, as in the TF Projector (O)"
+            title="Turn the projection about the origin with the mouse, like a 3-D model (O)"
             className={`key ${pressedKeys.has('KeyO') || orbitMode ? 'active' : ''}`}>
             O
           </button>
