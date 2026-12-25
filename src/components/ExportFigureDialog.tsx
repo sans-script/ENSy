@@ -199,7 +199,7 @@ function place(L: Layout): Layout {
 // height for every field and button, equal-width segments in every button group.
 const H = 'h-[28px]';
 const FIELD = `${H} w-full min-w-0 border border-[#111111] rounded-[3px] bg-white text-[12px] px-2`;
-const NUMF = `${FIELD} font-times-numbers text-right`;
+const NUMF = `${FIELD} font-times-numbers text-center`;
 const SEG_BTN = `${H} min-w-0 flex items-center justify-center optical-center border border-[#111111] rounded-[3px] text-[12px] px-1`;
 const segCls = (active: boolean) => `${SEG_BTN} ${active ? 'bg-black text-white' : 'bg-white hover:bg-[#f2f2f2]'}`;
 const SWATCH = `${H} w-full p-0 border border-[#111111] rounded-[3px] bg-white cursor-pointer`;
@@ -212,10 +212,10 @@ function Num({ value, onChange, min = 0, max = 10000, step = 1, label }: { value
 }
 
 /** A row of the controls grid: label on the left, control on the right. */
-function Row({ label, title, children }: { label: string; title?: string; children: React.ReactNode }) {
+function Row({ label, title, children }: { label: React.ReactNode; title?: string; children: React.ReactNode }) {
   return (
     <>
-      <span className="text-[11px] text-[#333] self-center" title={title}>{label}</span>
+      <span className="text-[11px] text-[#333] self-center min-w-0" title={title}>{label}</span>
       <div className="min-w-0">{children}</div>
     </>
   );
@@ -529,12 +529,13 @@ export const ExportFigureDialog: React.FC<Props> = ({ exporter, space, colorLaye
                   <input className={FIELD} value={L.legend.title} onChange={(e) => setLegend({ title: e.target.value })} placeholder="(none)" aria-label="Legend title" />
                 </Row>
                 {L.legend.entries.map((e, i) => (
-                  <Row key={i} label={i === 0 ? 'Entries' : ''}>
-                    <div className="grid grid-cols-[18px_12px_minmax(0,1fr)] items-center gap-1.5">
+                  <Row key={i} title="Show this entry" label={
+                    <span className="flex items-center gap-2">
                       <input type="checkbox" checked={e.show} onChange={(ev) => setEntry(i, { show: ev.target.checked })} aria-label={`Show ${e.label}`} />
-                      <span className="w-3 h-3 rounded-full" style={{ background: e.color }} />
-                      <input className={FIELD} value={e.label} onChange={(ev) => setEntry(i, { label: ev.target.value })} aria-label="Legend entry" />
-                    </div>
+                      <span className="w-3 h-3 rounded-full shrink-0" style={{ background: e.color }} />
+                    </span>
+                  }>
+                    <input className={FIELD} value={e.label} onChange={(ev) => setEntry(i, { label: ev.target.value })} aria-label="Legend entry" />
                   </Row>
                 ))}
                 <Row label="Size, box">
