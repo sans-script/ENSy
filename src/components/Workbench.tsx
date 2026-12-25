@@ -237,10 +237,11 @@ function ChromeTabs({ tabs, activeTab, onSelectTab, onCloseTab, onNewTab, onTabD
             )}
             {icon && <IconProjection size={14} className="shrink-0 text-[#111]" />}
             <span
-              className="flex-1 min-w-0 overflow-hidden whitespace-nowrap optical-center"
+              className="flex-1 min-w-0 overflow-x-clip whitespace-nowrap optical-center py-[5px] -my-[5px]"
               style={{ maskImage: 'linear-gradient(to right, black 80%, transparent)', WebkitMaskImage: 'linear-gradient(to right, black 80%, transparent)' }}
             >
-              {/* trimmed to cap height, so the label is centred like the icon beside it */}
+              {/* trimmed to cap height, so the label is centred like the icon beside it; the
+                  5 px padding keeps ascenders and descenders inside the fade mask's box */}
               <span className="cap-box" style={{ textOverflow: 'clip' }}>{t.label}</span>
             </span>
             {onCloseTab && tabs.length > 1 && (
