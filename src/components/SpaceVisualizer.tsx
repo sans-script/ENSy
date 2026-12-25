@@ -222,6 +222,10 @@ export interface FigureExporter {
 export interface CaptureOptions {
   /** Only the dots and the words: no grid planes, axes, axis labels or grid numbers. */
   bare?: boolean;
+  /** Frame the whole cloud: same viewing direction, camera moved to fit every dot. */
+  fit?: boolean;
+  /** At most this many words (nearest first); undefined: as many as fit. */
+  words?: number;
 }
 export type ScreenAxes = { x: [number, number]; y: [number, number]; z: [number, number] };
 
@@ -276,6 +280,9 @@ export const SpaceVisualizer: React.FC<SpaceVisualizerProps> = ({
   const capturingRef = useRef(false);
   // CSS size the view is laid out at while an export renders it at another size
   const viewSizeOverrideRef = useRef<{ w: number; h: number } | null>(null);
+  // at most this many words while an export renders (null: as many as fit)
+  const wordLimitRef = useRef<number | null>(null);
+  const lastAxesRef = useRef<ScreenAxes | null>(null);
 
   // Refs for ThreeJS objects
   const sceneRef = useRef<THREE.Scene | null>(null);
@@ -1127,12 +1134,30 @@ export const SpaceVisualizer: React.FC<SpaceVisualizerProps> = ({
     // the cameras take the figure's aspect for this frame only
     const persp = perspCameraRef.current, ortho = orthoCameraRef.current;
     const saved = { aspect: persp?.aspect ?? 1, l: ortho?.left ?? 0, r: ortho?.right ?? 0 };
+    const savedOrtho = { t: ortho?.top ?? 0, b: ortho?.bottom ?? 0 };
+    const pos0 = camera.position.clone(), q0 = camera.quaternion.clone();
     if (persp) { persp.aspect = w / h; persp.updateProjectionMatrix(); }
+    if (opts?.fit) {
+      // radius holding 99 % of the dots about the origin, then back off along the view
+      const radii = tokenPointsRef.current.filter((p) => p.visible).map((p) => p.position.length()).sort((a, b) => a - b);
+      const R = Math.max(1, radii[Math.min(radii.length - 1, Math.floor(0.99 * radii.length))] ?? 13) * 1.08;
+      const dir = new THREE.Vector3();
+      camera.getWorldDirection(dir);
+      const vfov = THREE.MathUtils.degToRad(persp?.fov ?? 30);
+      const hfov = 2 * Math.atan(Math.tan(vfov / 2) * (w / h));
+      const dist = R / Math.sin(Math.min(vfov, hfov) / 2);
+      camera.position.copy(dir).multiplyScalar(-dist);
+      camera.rotation.order = "YXZ";
+      camera.lookAt(0, 0, 0);
+      if (ortho) { ortho.top = R * Math.max(1, (h / w)); ortho.bottom = -ortho.top; }
+    }
     if (ortho) {
       const halfW = ((ortho.top - ortho.bottom) / 2) * (w / h);
       ortho.left = -halfW; ortho.right = halfW; ortho.updateProjectionMatrix();
     }
+    wordLimitRef.current = opts?.words ?? null;
     camera.updateMatrixWorld();
+    lastAxesRef.current = screenAxesPrivate(); // the triad of the view actually rendered
     updateOverlayLabels();
     updateFogPrivate(scene, camera);
     // bare: hide everything but the token cloud for this render
@@ -1181,8 +1206,12 @@ export const SpaceVisualizer: React.FC<SpaceVisualizerProps> = ({
 
     dprOverrideRef.current = null;
     viewSizeOverrideRef.current = null;
+    wordLimitRef.current = null;
+    camera.position.copy(pos0);
+    camera.quaternion.copy(q0);
+    camera.updateMatrixWorld();
     if (persp) { persp.aspect = saved.aspect; persp.updateProjectionMatrix(); }
-    if (ortho) { ortho.left = saved.l; ortho.right = saved.r; ortho.updateProjectionMatrix(); }
+    if (ortho) { ortho.left = saved.l; ortho.right = saved.r; ortho.top = savedOrtho.t; ortho.bottom = savedOrtho.b; ortho.updateProjectionMatrix(); }
     renderer.setPixelRatio(prevRatio);
     renderer.setSize(cw, ch, false);
     updateOverlayLabels();
@@ -1212,7 +1241,8 @@ export const SpaceVisualizer: React.FC<SpaceVisualizerProps> = ({
         const other = camera === persp ? ortho : persp;
         other.position.copy(camera.position);
         other.quaternion.copy(camera.quaternion);
-        await onFrame(captureFigurePrivate(scale, cssW, cssH, opts), i, screenAxesPrivate());
+        const frame = captureFigurePrivate(scale, cssW, cssH, opts);
+        await onFrame(frame, i, lastAxesRef.current ?? screenAxesPrivate());
       }
     } finally {
       camera.position.copy(pos0);
@@ -1229,7 +1259,7 @@ export const SpaceVisualizer: React.FC<SpaceVisualizerProps> = ({
   });
   exporterRef.current.capture = captureFigurePrivate;
   exporterRef.current.captureTurn = captureTurnPrivate;
-  exporterRef.current.axes = screenAxesPrivate;
+  exporterRef.current.axes = () => lastAxesRef.current ?? screenAxesPrivate();
   useEffect(() => {
     // stable object whose methods always call the latest closures
     const api: FigureExporter = {
@@ -2741,7 +2771,7 @@ export const SpaceVisualizer: React.FC<SpaceVisualizerProps> = ({
         : LABEL_SIZE * p.scale;
     const boxes: { id: number; x0: number; y0: number; x1: number; y1: number }[] = [];
     for (const p of tokens) {
-      if (placed.size >= MAX_TOKEN_LABELS) break;
+      if (placed.size >= (wordLimitRef.current ?? MAX_TOKEN_LABELS)) break;
       const aimed = p.dom.classList.contains("highlighted-acad");
       const size = sizeOf(p);
       const w = unitWidth(p.dom.textContent!, aimed) * size;

@@ -37,6 +37,10 @@ interface Layout {
   detail: number; // device px per CSS px when the scene is rendered: larger = smaller words and dots
   /** Only the dots and words in the plot (no grid planes, axes or their labels). */
   bare: boolean;
+  /** Frame the whole cloud (same viewing direction) instead of the view on screen. */
+  fit: boolean;
+  /** Words drawn in the plot, nearest first; 'all' = as many as fit. */
+  words: number | 'all';
   title: TextEl; subtitle: TextEl; caption: TextEl; legend: LegendEl; metrics: MetricsEl; triad: TriadEl;
 }
 type Box = { x0: number; y0: number; x1: number; y1: number };
@@ -301,13 +305,15 @@ function applyStyle(L: Layout, style: Style): Layout {
       margin: { top: 0, right: 0, bottom: 0, left: 0 },
       background: '#fcfcfc',
       bare: true,
+      fit: true,
+      words: 24,
       detail: Math.max(1, Math.round((W / 800) * 2) / 2),
       title: { ...L.title, show: true, size: 30 * u, bold: true, italic: false, color: '#121212', align: 'left', x: 36 * u, y: 42 * u },
       subtitle: { ...L.subtitle, show: true, size: 18 * u, bold: false, italic: false, color: '#545454', align: 'left', x: 36 * u, y: 74 * u },
       metrics: { show: true, size: 17 * u, x: W - 370 * u, y: 26 * u },
       triad: { show: true, size: 14 * u, x: 70 * u, y: Hh - 70 * u },
       legend: { ...L.legend, show: true, title: '', horizontal: true, border: false, size: 18 * u, x: 130 * u, y: Hh - 43 * u },
-      caption: { ...L.caption, show: true, size: 14 * u, bold: false, italic: false, color: '#737373', align: 'right', x: W - 30 * u, y: Hh - 36 * u },
+      caption: { ...L.caption, show: true, size: 14 * u, bold: false, italic: false, color: '#737373', align: 'right', x: W - 30 * u, y: Hh - 50 * u },
     };
   }
   const u = W / 1600;
@@ -317,6 +323,8 @@ function applyStyle(L: Layout, style: Style): Layout {
     margin: m,
     background: '#ffffff',
     bare: false,
+    fit: false,
+    words: 'all',
     detail: Math.max(1, Math.round((W / 800) * 2) / 2),
     title: { ...L.title, show: true, size: 36 * u, bold: true, italic: false, color: '#111111', align: 'center', x: W / 2, y: m.top / 2 },
     subtitle: { ...L.subtitle, show: false },
@@ -440,11 +448,13 @@ export const ExportFigureDialog: React.FC<Props> = ({ exporter, space, colorLaye
     font: 'Times New Roman',
     detail: 3,
     bare: true,
+    fit: true,
+    words: 24,
     title: { show: true, text: defaultTitle, size: 30, bold: true, italic: false, color: '#121212', align: 'left', x: 0, y: 0 },
     subtitle: { show: true, text: `Input embeddings, N = ${n} word types`, size: 18, bold: false, italic: false, color: '#545454', align: 'left', x: 0, y: 0 },
     caption: {
       show: true, size: 14, bold: false, italic: false, color: '#737373', align: 'right', x: 0, y: 0,
-      text: `One view of a 3D layout; values computed in 3D on the layout shown, K = ${metricK}. ↑ higher is better, ↓ lower is better.`,
+      text: `One view of a 3D layout; values computed in 3D on the layout shown (K = ${metricK}).\n↑ higher is better, ↓ lower is better.`,
     },
     legend: { show: true, title: colorLayer === 'heat' ? `B_NX,i (K = ${metricK})` : '', size: 18, border: false, horizontal: true, x: 0, y: 0, entries },
     metrics: { show: true, size: 17, x: 0, y: 0 },
@@ -467,11 +477,11 @@ export const ExportFigureDialog: React.FC<Props> = ({ exporter, space, colorLaye
   useEffect(() => {
     if (!exporter) return;
     const id = window.setTimeout(() => {
-      setScene(exporter.capture(L.detail, pw / L.detail, ph / L.detail, { bare: L.bare }));
+      setScene(exporter.capture(L.detail, pw / L.detail, ph / L.detail, { bare: L.bare, fit: L.fit, words: L.words === 'all' ? undefined : L.words }));
       setAxes(exporter.axes());
     }, 120);
     return () => window.clearTimeout(id);
-  }, [exporter, pw, ph, L.detail, L.bare]);
+  }, [exporter, pw, ph, L.detail, L.bare, L.fit, L.words]);
 
   // preview
   const previewRef = useRef<HTMLCanvasElement>(null);
@@ -570,13 +580,13 @@ export const ExportFigureDialog: React.FC<Props> = ({ exporter, space, colorLaye
           const palette = quantize(data, 256);
           gif.writeFrame(applyPalette(data, palette), fig.width, fig.height, { palette, delay });
           await new Promise((r) => setTimeout(r, 0)); // let the progress text paint
-        }, pw / Lx.detail, ph / Lx.detail, { bare: Lx.bare });
+        }, pw / Lx.detail, ph / Lx.detail, { bare: Lx.bare, fit: Lx.fit, words: Lx.words === 'all' ? undefined : Lx.words });
         gif.finish();
         download(new Blob([gif.bytes()], { type: 'image/gif' }), `${file}.gif`);
       } else {
         setBusy('Rendering...');
         await new Promise((r) => setTimeout(r, 0));
-        const fig = compose(exporter.capture(Lx.detail, pw / Lx.detail, ph / Lx.detail, { bare: Lx.bare }), Lx, 1, rows, exporter.axes()).canvas;
+        const fig = compose(exporter.capture(Lx.detail, pw / Lx.detail, ph / Lx.detail, { bare: Lx.bare, fit: Lx.fit, words: Lx.words === 'all' ? undefined : Lx.words }), Lx, 1, rows, exporter.axes()).canvas;
         const blob = format === 'pdf' ? pdfFromCanvas(fig) : await toBlob(fig, `image/${format}`, format === 'png' ? undefined : 0.95);
         download(blob, `${file}.${format === 'jpeg' ? 'jpg' : format}`);
       }
@@ -663,6 +673,14 @@ export const ExportFigureDialog: React.FC<Props> = ({ exporter, space, colorLaye
                   <Seg<string> options={['words', 'grid']} value={L.bare ? 'words' : 'grid'}
                     onChange={(v) => setL((p) => ({ ...p, bare: v === 'words' }))}
                     render={(v) => (v === 'words' ? 'Dots and words' : 'With grid, axes')} />
+                </Row>
+                <Row label="View" title="The view on screen, or the whole cloud seen from the same direction">
+                  <Seg<string> options={['whole', 'screen']} value={L.fit ? 'whole' : 'screen'}
+                    onChange={(v) => setL((p) => ({ ...p, fit: v === 'whole' }))} render={(v) => (v === 'whole' ? 'Whole cloud' : 'As on screen')} />
+                </Row>
+                <Row label="Words" title="Words written in the plot, nearest first">
+                  <Seg<number | 'all'> options={[0, 12, 24, 48, 'all']} value={L.words}
+                    onChange={(v) => setL((p) => ({ ...p, words: v }))} render={(v) => (v === 'all' ? 'All' : String(v))} />
                 </Row>
                 <Row label="Font">
                   <select className={FIELD} value={L.font} onChange={(e) => setL((p) => ({ ...p, font: e.target.value }))} aria-label="Font">
