@@ -202,9 +202,9 @@ const SECTION = 'flex flex-col gap-1.5 border-t border-dashed border-[#cccccc] p
 const CHIP = 'h-[26px] px-2 flex items-center justify-center optical-center border border-[#111111] rounded-[3px] text-[12px]';
 const chip = (active: boolean) => `${CHIP} ${active ? 'bg-black text-white' : 'bg-white hover:bg-[#f2f2f2]'}`;
 
-function Num({ value, onChange, min = 0, max = 10000, step = 1, label }: { value: number; onChange: (v: number) => void; min?: number; max?: number; step?: number; label: string }) {
+function Num({ value, onChange, min = 0, max = 10000, step = 1, label, className }: { value: number; onChange: (v: number) => void; min?: number; max?: number; step?: number; label: string; className?: string }) {
   return (
-    <input type="number" className={NUM} value={value} min={min} max={max} step={step} aria-label={label} title={label}
+    <input type="number" className={className ?? NUM} value={value} min={min} max={max} step={step} aria-label={label} title={label}
       onChange={(e) => { const v = parseFloat(e.target.value); if (Number.isFinite(v)) onChange(Math.min(max, Math.max(min, v))); }} />
   );
 }
@@ -455,10 +455,11 @@ export const ExportFigureDialog: React.FC<Props> = ({ exporter, space, colorLaye
                 ))}
               </div>
               <div className="grid grid-cols-[86px_1fr] items-center gap-y-1">
-                <span className="text-[11px]">Margins</span>
-                <div className="flex gap-1">
+                <span className="text-[11px]" title="Top, right, bottom, left (px)">Margins</span>
+                <div className="grid grid-cols-4 gap-1 min-w-0">
                   {(['top', 'right', 'bottom', 'left'] as const).map((k) => (
-                    <Num key={k} value={L.margin[k]} min={0} max={2000} onChange={(v) => setMargin(k, v)} label={`Margin ${k} (px)`} />
+                    <Num key={k} value={L.margin[k]} min={0} max={2000} onChange={(v) => setMargin(k, v)} label={`Margin ${k} (px)`}
+                      className={`${FIELD} w-full font-times-numbers !px-1`} />
                   ))}
                 </div>
                 <span className="text-[11px]">Background</span>
