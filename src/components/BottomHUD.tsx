@@ -95,7 +95,7 @@ export const BottomHUD: React.FC<BottomHUDProps> = ({ orbitMode, onOrbitModeChan
         {/* Orbit: drag to rotate, right-drag to pan, wheel to zoom */}
         <div className="flex flex-col items-start gap-1.5">
           <span className={GROUP} title="Drag to rotate about the centre, right-drag to pan, wheel to zoom">
-            Orbit {orbitMode ? 'on' : 'off'}
+            Orbit
           </span>
           <button type="button" onClick={() => onOrbitModeChange(!orbitMode)} aria-pressed={orbitMode}
             title="Rotate the projection with the mouse, as in the TF Projector (O)"

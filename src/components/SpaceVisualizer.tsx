@@ -251,6 +251,7 @@ export const SpaceVisualizer: React.FC<SpaceVisualizerProps> = ({
   const orbitDragRef = useRef<{ button: number; x: number; y: number; moved: boolean } | null>(null);
   // set when a drag ends, so the click that follows it does not pin a word
   const suppressClickRef = useRef(false);
+  const alignOrbitTargetRef = useRef<() => void>(() => {});
 
   // Refs for ThreeJS objects
   const sceneRef = useRef<THREE.Scene | null>(null);
@@ -582,6 +583,7 @@ export const SpaceVisualizer: React.FC<SpaceVisualizerProps> = ({
         camera.updateProjectionMatrix();
       } else if (orbitModeRef.current) {
         // dolly toward / away from the orbit centre, proportionally to the distance
+        alignOrbitTargetRef.current();
         const target = orbitTargetRef.current;
         const offset = camera.position.clone().sub(target);
         const factor = Math.exp(THREE.MathUtils.clamp(e.deltaY, -200, 200) * 0.0015);
@@ -1018,8 +1020,24 @@ export const SpaceVisualizer: React.FC<SpaceVisualizerProps> = ({
 
   // Orbit mode (TF Projector mouse model): left-drag rotates about the target,
   // right-drag pans the camera and the target together.
+  const alignOrbitTargetPrivate = () => {
+    // keep the target on the line of sight (at its current depth), so the first
+    // drag after flying or a preset does not snap the view
+    const camera = activeCameraRef.current;
+    if (!camera) return;
+    const target = orbitTargetRef.current;
+    const dir = new THREE.Vector3();
+    camera.getWorldDirection(dir);
+    const toTarget = target.clone().sub(camera.position);
+    if (toTarget.lengthSq() > 1e-6 && toTarget.angleTo(dir) < 0.01) return;
+    const depth = Math.max(toTarget.dot(dir), 2);
+    target.copy(camera.position).addScaledVector(dir, depth);
+  };
+
+  alignOrbitTargetRef.current = alignOrbitTargetPrivate;
   const handleOrbitPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!orbitModeRef.current || (e.button !== 0 && e.button !== 2)) return;
+    alignOrbitTargetPrivate();
     orbitDragRef.current = { button: e.button, x: e.clientX, y: e.clientY, moved: false };
     e.currentTarget.setPointerCapture(e.pointerId);
     targetLerpStateRef.current = null;
