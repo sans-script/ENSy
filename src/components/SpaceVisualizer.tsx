@@ -205,6 +205,17 @@ interface SpaceVisualizerProps {
   /** Orbit mode: left-drag rotates the camera about the projection's centre,
    *  right-drag pans, the wheel zooms (the TF Projector's mouse model). */
   orbitMode?: boolean;
+  /** Receives the figure exporter once the scene exists (null when it is torn down). */
+  onExporterReady?: (api: FigureExporter | null) => void;
+}
+
+/** Renders the view for export: the WebGL scene, the words and the axis labels, without
+ *  the HUD, at `scale` times the CSS size of the viewport. */
+export interface FigureExporter {
+  capture(scale: number): HTMLCanvasElement;
+  /** `frames` captures of one full turn about the vertical axis through the origin;
+   *  the camera is put back afterwards. `onFrame` may await (to report progress). */
+  captureTurn(frames: number, scale: number, onFrame: (c: HTMLCanvasElement, i: number) => void | Promise<void>): Promise<void>;
 }
 
 export const SpaceVisualizer: React.FC<SpaceVisualizerProps> = ({
@@ -232,6 +243,7 @@ export const SpaceVisualizer: React.FC<SpaceVisualizerProps> = ({
   initialCameraState,
   data,
   orbitMode = false,
+  onExporterReady,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const labelsContainerRef = useRef<HTMLDivElement>(null);
@@ -252,6 +264,9 @@ export const SpaceVisualizer: React.FC<SpaceVisualizerProps> = ({
   // set when a drag ends, so the click that follows it does not pin a word
   const suppressClickRef = useRef(false);
   const alignOrbitTargetRef = useRef<() => void>(() => {});
+  // export: pixel ratio forced while capturing, and a flag that pauses the render loop
+  const dprOverrideRef = useRef<number | null>(null);
+  const capturingRef = useRef(false);
 
   // Refs for ThreeJS objects
   const sceneRef = useRef<THREE.Scene | null>(null);
@@ -751,6 +766,7 @@ export const SpaceVisualizer: React.FC<SpaceVisualizerProps> = ({
     // Main render loop
     const animate = () => {
       animationFrameId = requestAnimationFrame(animate);
+      if (capturingRef.current) return; // an export is drawing the frames itself
 
       const now = performance.now();
       const dt = (now - lastTimeRef.current) / 1000;
@@ -1078,6 +1094,110 @@ export const SpaceVisualizer: React.FC<SpaceVisualizerProps> = ({
     orbitDragRef.current = null;
     if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
   };
+
+  // ---- Figure export ------------------------------------------------------------
+  const captureFigurePrivate = (scale: number): HTMLCanvasElement => {
+    const renderer = rendererRef.current, scene = sceneRef.current, camera = activeCameraRef.current;
+    const container = containerRef.current;
+    const out = document.createElement("canvas");
+    if (!renderer || !scene || !camera || !container) return out;
+    const w = container.clientWidth, h = container.clientHeight;
+    const prevRatio = renderer.getPixelRatio();
+    dprOverrideRef.current = scale;
+    renderer.setPixelRatio(scale);
+    renderer.setSize(w, h, false);
+    camera.updateMatrixWorld();
+    updateOverlayLabels();
+    updateFogPrivate(scene, camera);
+    renderer.render(scene, camera);
+
+    out.width = Math.round(w * scale);
+    out.height = Math.round(h * scale);
+    const ctx = out.getContext("2d")!;
+    ctx.fillStyle = "#fcfcfc";
+    ctx.fillRect(0, 0, out.width, out.height);
+    ctx.drawImage(renderer.domElement, 0, 0, out.width, out.height);
+    if (tokenCanvasRef.current) ctx.drawImage(tokenCanvasRef.current, 0, 0, out.width, out.height);
+
+    // axis labels and grid numbers are DOM text: draw each visible one where it is
+    const box = container.getBoundingClientRect();
+    const textEls = [
+      ...(labelsContainerRef.current ? Array.from(labelsContainerRef.current.children) : []),
+      ...(gridNumbersContainerRef.current ? Array.from(gridNumbersContainerRef.current.children) : []),
+    ] as HTMLElement[];
+    ctx.save();
+    ctx.scale(scale, scale);
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    for (const el of textEls) {
+      const text = el.textContent?.trim();
+      if (!text) continue;
+      const cs = getComputedStyle(el);
+      const op = parseFloat(cs.opacity);
+      if (cs.display === "none" || cs.visibility === "hidden" || !(op > 0.02)) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width === 0 || r.right < box.left || r.left > box.right || r.bottom < box.top || r.top > box.bottom) continue;
+      const zoom = el.offsetHeight > 0 ? r.height / el.offsetHeight : 1;
+      ctx.globalAlpha = op;
+      ctx.fillStyle = cs.color;
+      ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${parseFloat(cs.fontSize) * zoom}px ${cs.fontFamily}`;
+      ctx.fillText(text, r.left - box.left + r.width / 2, r.top - box.top + r.height / 2);
+    }
+    ctx.restore();
+
+    dprOverrideRef.current = null;
+    renderer.setPixelRatio(prevRatio);
+    renderer.setSize(w, h, false);
+    updateOverlayLabels();
+    renderer.render(scene, camera);
+    return out;
+  };
+
+  const captureTurnPrivate = async (
+    frames: number, scale: number, onFrame: (c: HTMLCanvasElement, i: number) => void | Promise<void>,
+  ) => {
+    const camera = activeCameraRef.current;
+    const persp = perspCameraRef.current, ortho = orthoCameraRef.current;
+    if (!camera || !persp || !ortho) return;
+    targetLerpStateRef.current = null;
+    const pos0 = camera.position.clone();
+    const q0 = camera.quaternion.clone();
+    const up = new THREE.Vector3(0, 1, 0);
+    capturingRef.current = true;
+    try {
+      for (let i = 0; i < frames; i++) {
+        const a = (2 * Math.PI * i) / frames;
+        const qa = new THREE.Quaternion().setFromAxisAngle(up, a);
+        camera.position.copy(pos0).applyQuaternion(qa);
+        camera.quaternion.copy(qa).multiply(q0);
+        // the inactive camera follows, as in the render loop
+        const other = camera === persp ? ortho : persp;
+        other.position.copy(camera.position);
+        other.quaternion.copy(camera.quaternion);
+        await onFrame(captureFigurePrivate(scale), i);
+      }
+    } finally {
+      camera.position.copy(pos0);
+      camera.quaternion.copy(q0);
+      const other = camera === persp ? ortho : persp;
+      other.position.copy(pos0);
+      other.quaternion.copy(q0);
+      capturingRef.current = false;
+    }
+  };
+
+  const exporterRef = useRef<FigureExporter>({ capture: () => document.createElement("canvas"), captureTurn: async () => {} });
+  exporterRef.current.capture = captureFigurePrivate;
+  exporterRef.current.captureTurn = captureTurnPrivate;
+  useEffect(() => {
+    // stable object whose methods always call the latest closures
+    const api: FigureExporter = {
+      capture: (sc) => exporterRef.current.capture(sc),
+      captureTurn: (n, sc, f) => exporterRef.current.captureTurn(n, sc, f),
+    };
+    onExporterReady?.(api);
+    return () => onExporterReady?.(null);
+  }, []);
 
   // Flying vector kinematics translation
   const applyFlightPrivate = (dt: number) => {
@@ -2616,7 +2736,7 @@ export const SpaceVisualizer: React.FC<SpaceVisualizerProps> = ({
     // Token words: one canvas pass, far words first so nearer ones (and the aimed
     // word, drawn last) sit on top. Each word gets a white stroke, then its fill.
     if (canvas && ctx) {
-      const dpr = window.devicePixelRatio || 1;
+      const dpr = dprOverrideRef.current ?? (window.devicePixelRatio || 1);
       const cw = Math.round(width * dpr), ch = Math.round(height * dpr);
       if (canvas.width !== cw || canvas.height !== ch) {
         canvas.width = cw;

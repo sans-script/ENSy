@@ -1,5 +1,5 @@
 import { ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { IconClose, IconControls, IconFullScreen, IconImport, IconMetrics, IconNeighbours, IconPlus, IconProjection, IconRestore, IconSearch } from './icons';
+import { IconClose, IconControls, IconFigure, IconFullScreen, IconImport, IconMetrics, IconNeighbours, IconPlus, IconProjection, IconRestore, IconSearch } from './icons';
 
 /** Layout in the manner of a code editor, after docs/design/panel-layout-sketch.png:
  *  separate framed boxes (activity bar with side bar, editor with tabs, bottom
@@ -295,6 +295,7 @@ export interface WorkbenchProps {
   onSelectTab: (id: string) => void;
   onCloseTab: (id: string) => void;
   onImportClick: () => void;
+  onExportClick: () => void;
   onNewTab: () => void;
 }
 
@@ -370,6 +371,7 @@ export function Workbench(p: WorkbenchProps) {
             <IconButton title="Neighbours inspector" active={vis.right} onClick={() => show('right')}><IconNeighbours size={18} /></IconButton>
             <IconButton title="Metrics panel" active={vis.bottom} onClick={() => show('bottom')}><IconMetrics size={18} /></IconButton>
             <IconButton title="Import from the Embedding Projector" onClick={p.onImportClick}><IconImport size={18} /></IconButton>
+            <IconButton title="Export figure (PNG, JPEG, WebP, PDF, GIF)" onClick={p.onExportClick}><IconFigure size={18} /></IconButton>
           </nav>
           {vis.left && (
             <div className="h-full flex-1 min-w-0 flex border-l border-[#111111]" data-region="sidebar-left">

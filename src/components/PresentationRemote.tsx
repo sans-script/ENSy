@@ -71,7 +71,7 @@ interface PresentationRemoteProps {
  * few seconds at each stop; it loops until stopped.
  *
  * The stops are the views saved with "+ Save current view" (aim at a word, save,
- * repeat), in the order of the list; with no saved view, ENSy picks eight words
+ * repeat), in the order of the list; with fewer than two saved views, ENSy picks eight words
  * spread over the whole cloud (farthest-point sampling of the 3-D layout).
  *
  * Every control works from the keyboard and the mouse; a gamepad is an optional
@@ -111,7 +111,8 @@ export const PresentationRemote: React.FC<PresentationRemoteProps> = ({
       const t = s.tokenId ?? s.label;
       return nodes.some((n) => n.id === t || n.token_id === t || n.label === t);
     });
-    return present.length > 0 ? present : autoTour(nodes, AUTO_STOPS, metricK);
+    // a tour needs at least two stops; with fewer saved views it is automatic
+    return present.length >= 2 ? present : autoTour(nodes, AUTO_STOPS, metricK);
   }, [steps, semanticSpace, metricK]);
   const automatic = tour.length > 0 && tour[0].id.startsWith('auto-');
 
@@ -346,8 +347,8 @@ export const PresentationRemote: React.FC<PresentationRemoteProps> = ({
               <span className="cap-box">{activeNode ? `+ Save current view: ${activeNode.label}` : '+ Save current view'}</span>
             </button>
             <div className="max-h-48 overflow-y-auto">
-              {steps.length === 0 && (
-                <div className="text-gray-400 italic py-1">No saved views: the tour is automatic.</div>
+              {steps.length < 2 && (
+                <div className="text-gray-400 italic py-1">Fewer than two saved views: the tour is automatic.</div>
               )}
               {steps.map((s, i) => (
                 <div key={s.id} className="flex items-center gap-1 py-0.5">

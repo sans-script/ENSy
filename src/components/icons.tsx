@@ -111,6 +111,15 @@ export const IconOrbit = (p: IconProps) => (
   </Icon>
 );
 
+/** A framed picture: mountains and a sun (export a figure). */
+export const IconFigure = (p: IconProps) => (
+  <Icon {...p}>
+    <rect x="2" y="3" width="12" height="10" rx="0.5" />
+    <path d="M2.5 12l3.5-4 3 3 2-2 2.5 3" />
+    <circle cx="10.5" cy="6" r="1" />
+  </Icon>
+);
+
 /** Magnifier (command box). */
 export const IconSearch = (p: IconProps) => (
   <Icon {...p}>

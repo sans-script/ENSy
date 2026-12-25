@@ -5,6 +5,8 @@ import { PerfSample, SpaceVisualizer } from './components/SpaceVisualizer';
 import { BottomHUD } from './components/BottomHUD';
 import { MetricsPanel } from './components/MetricsPanel';
 import { PresentationRemote } from './components/PresentationRemote';
+import { ExportFigureDialog } from './components/ExportFigureDialog';
+import type { FigureExporter } from './components/SpaceVisualizer';
 import { Algorithm, ColorLayer, ExternalDataset, ModelKey, SemanticNode, SemanticSpace } from './types';
 import { ImportDialog } from './components/ImportDialog';
 import { Workbench } from './components/Workbench';
@@ -145,6 +147,8 @@ export default function App() {
   // datasets imported from the TF Embedding Projector (kept by the server until it restarts)
   const [externals, setExternals] = useState<ExternalDataset[]>([]);
   const [importOpen, setImportOpen] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
+  const [exporter, setExporter] = useState<FigureExporter | null>(null);
 
   useEffect(() => {
     fetch('/api/external')
@@ -463,6 +467,7 @@ export default function App() {
     <Workbench
       commandParts={commandParts}
       onImportClick={() => setImportOpen(true)}
+      onExportClick={() => setExportOpen(true)}
       onNewTab={() => {
         // open the first projection of the current model that has no tab yet
         const order: Algorithm[] = ['umap', 'tsne', 'tsne_p30', 'pca', 'isomap', 'pca_nc'];
@@ -568,6 +573,7 @@ export default function App() {
             mouseSensitivity={mouseSensitivity}
             gamepadFreeFlyEnabled={!presentationMode}
             orbitMode={orbitMode}
+            onExporterReady={setExporter}
             initialCameraState={initialCameraState}
             data={semanticSpace}
           />
@@ -618,6 +624,11 @@ export default function App() {
       ]}
     />
     {importOpen && <ImportDialog onClose={() => setImportOpen(false)} onImported={handleImported} />}
+    {exportOpen && (
+      <ExportFigureDialog exporter={exporter} space={semanticSpace} colorLayer={colorLayer} metricK={metricK}
+        defaultTitle={tabLabel(modelKey, projectionType)} fileStem={`ensy_${modelKey}_${projectionType}`}
+        onClose={() => setExportOpen(false)} />
+    )}
     </>
   );
 }
