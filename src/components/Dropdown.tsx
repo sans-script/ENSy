@@ -16,11 +16,13 @@ interface DropdownProps<T extends string | number> {
   ariaLabel: string;
   /** Which trigger edge the open menu lines up with (use 'right' in the right-hand column). */
   align?: 'left' | 'right';
+  /** Smaller trigger (28 px, 12 px type) for dense forms such as the export dialog. */
+  compact?: boolean;
 }
 
 
 /** Select replacement styled like the rest of the dashboard (serif, black rules, hard shadow). */
-export function Dropdown<T extends string | number>({ value, options, onChange, ariaLabel, align = 'left' }: DropdownProps<T>) {
+export function Dropdown<T extends string | number>({ value, options, onChange, ariaLabel, align = 'left', compact = false }: DropdownProps<T>) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -66,14 +68,14 @@ export function Dropdown<T extends string | number>({ value, options, onChange, 
         aria-controls={listId}
         title={selected?.text}
         onClick={() => setOpen((o) => !o)}
-        className={`relative w-full h-[34px] flex items-center bg-white border border-[#111111] font-serif text-[14px] font-semibold text-black pl-2 pr-7 optical-center outline-none cursor-pointer rounded-sm transition-colors text-left ${open ? 'bg-[#eaeaea]' : 'hover:bg-slate-50'}`}
+        className={`relative w-full ${compact ? 'h-[28px] text-[12px] font-normal rounded-[3px]' : 'h-[34px] text-[14px] font-semibold rounded-sm'} flex items-center bg-white border border-[#111111] font-serif text-black pl-2 pr-7 optical-center outline-none cursor-pointer transition-colors text-left ${open ? 'bg-[#eaeaea]' : 'hover:bg-slate-50'}`}
       >
         {/* cap-box (index.css) trims the label to cap height and baseline, so it is centred exactly */}
         <span className="flex items-center min-w-0 leading-none [&_mjx-container]:!my-0 [&_mjx-container]:align-middle [&_mjx-container]:pointer-events-none [&_mjx-container]:outline-none">
           <span className="cap-box min-w-0">{selected?.label}</span>
         </span>
         <span className="pointer-events-none absolute inset-y-0 right-2 flex items-center text-[#111111]">
-          <IconChevronDown size={15} />
+          <IconChevronDown size={compact ? 13 : 15} />
         </span>
       </button>
 
@@ -96,7 +98,7 @@ export function Dropdown<T extends string | number>({ value, options, onChange, 
                 onMouseEnter={() => setActive(i)}
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => choose(o.value)}
-                className={`flex items-center gap-1.5 px-2 py-1.5 cursor-pointer font-serif text-[13.5px] text-black
+                className={`flex items-center gap-1.5 px-2 ${compact ? 'py-1 text-[12px]' : 'py-1.5 text-[13.5px]'} cursor-pointer font-serif text-black
                   ${i === active ? 'bg-[#eaeaea]' : ''} ${isSelected ? 'font-bold' : 'font-normal'}`}
               >
                 <span className={`w-1.5 h-1.5 shrink-0 rounded-full ${isSelected ? 'bg-[#111111]' : 'bg-transparent'}`} />

@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { GIFEncoder, applyPalette, quantize } from 'gifenc';
 import { IconClose } from './icons';
+import { Dropdown } from './Dropdown';
 import type { FigureExporter, ScreenAxes } from './SpaceVisualizer';
 import { HEAT_STEPS } from './SpaceVisualizer';
 import { ColorLayer, SemanticSpace } from '../types';
@@ -28,7 +29,6 @@ interface TriadEl { show: boolean; size: number; x: number; y: number }
 /** A typeset label: runs of upright, italic and italic-subscript text. */
 type Run = [string, 'n' | 'i' | 'sub'];
 type MetricRow = [Run[], string];
-type Style = 'readme' | 'classic';
 interface Layout {
   width: number; height: number;
   margin: { top: number; right: number; bottom: number; left: number };
@@ -292,17 +292,15 @@ function download(blob: Blob, name: string) {
   setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
 
-/** Positions, sizes and page settings of a style for a figure of the layout's size;
- *  the texts and legend entries are kept. 'readme' follows the figures of the README
- *  (docs/make_projection_gif.py): full-bleed plot on #fcfcfc, bold title and grey
- *  subtitle top left, measures card top right, axis triad bottom left, a one-line
- *  legend at the bottom and the note bottom right. 'classic' puts a centred title
- *  above the plot and the caption below it, with a boxed legend. */
-function applyStyle(L: Layout, style: Style): Layout {
+/** Positions, sizes and page settings of the README layout for a figure of the
+ *  layout's size; the texts and legend entries are kept. It follows the figures of
+ *  the README (docs/make_projection_gif.py): full-bleed plot on #fcfcfc, bold title
+ *  and grey subtitle top left, measures card top right, axis triad bottom left, a
+ *  one-line legend at the bottom and the note bottom right. */
+function applyStyle(L: Layout): Layout {
   const W = L.width, Hh = L.height;
-  if (style === 'readme') {
-    const u = W / 1200;
-    return {
+  const u = W / 1200;
+  return {
       ...L,
       margin: { top: 0, right: 0, bottom: 0, left: 0 },
       background: '#fcfcfc',
@@ -315,27 +313,8 @@ function applyStyle(L: Layout, style: Style): Layout {
       subtitle: { ...L.subtitle, show: true, size: 18 * u, bold: false, italic: false, color: '#545454', align: 'left', x: 36 * u, y: 74 * u },
       metrics: { show: true, size: 17 * u, x: W - 370 * u, y: 26 * u },
       triad: { show: true, size: 14 * u, x: 70 * u, y: Hh - 70 * u },
-      legend: { ...L.legend, show: true, title: '', horizontal: true, border: false, size: 18 * u, x: 130 * u, y: Hh - 43 * u },
+      legend: { ...L.legend, show: true, horizontal: true, border: false, size: 18 * u, x: 130 * u, y: Hh - 43 * u },
       caption: { ...L.caption, show: true, size: 14 * u, bold: false, italic: false, color: '#737373', align: 'right', x: W - 30 * u, y: Hh - 50 * u },
-    };
-  }
-  const u = W / 1600;
-  const m = { top: 80 * u, right: 24 * u, bottom: 70 * u, left: 24 * u };
-  return {
-    ...L,
-    margin: m,
-    background: '#ffffff',
-    bare: false,
-    fit: false,
-    words: 'all',
-    dot: 1,
-    detail: Math.max(1, Math.round((W / 800) * 2) / 2),
-    title: { ...L.title, show: true, size: 36 * u, bold: true, italic: false, color: '#111111', align: 'center', x: W / 2, y: m.top / 2 },
-    subtitle: { ...L.subtitle, show: false },
-    metrics: { ...L.metrics, show: false, size: 17 * u, x: W - m.right - 380 * u, y: m.top + 20 * u },
-    triad: { ...L.triad, show: false, size: 14 * u, x: m.left + 60 * u, y: Hh - m.bottom - 60 * u },
-    legend: { ...L.legend, show: true, horizontal: false, border: true, size: 22 * u, x: W - m.right - 20 * u - 22 * u * 12, y: m.top + 20 * u },
-    caption: { ...L.caption, show: true, size: 22 * u, bold: false, italic: false, color: '#111111', align: 'left', x: m.left + 8 * u, y: Hh - m.bottom / 2 },
   };
 }
 
@@ -444,7 +423,6 @@ export const ExportFigureDialog: React.FC<Props> = ({ exporter, space, colorLaye
   ), [colorLayer, space]);
   const n = space?.meta?.total_tokens ?? space?.nodes.length ?? 0;
 
-  const [style, setStyle] = useState<Style>('readme');
   const [L, setL] = useState<Layout>(() => applyStyle({
     width: 2400, height: 1350,
     margin: { top: 0, right: 0, bottom: 0, left: 0 },
@@ -464,7 +442,7 @@ export const ExportFigureDialog: React.FC<Props> = ({ exporter, space, colorLaye
     legend: { show: true, title: colorLayer === 'heat' ? `B_NX,i (K = ${metricK})` : '', size: 18, border: false, horizontal: true, x: 0, y: 0, entries },
     metrics: { show: true, size: 17, x: 0, y: 0 },
     triad: { show: true, size: 14, x: 0, y: 0 },
-  }, 'readme'));
+  }));
   const [format, setFormat] = useState<Format>('png');
   const [gifFrames, setGifFrames] = useState(48);
   const [gifSeconds, setGifSeconds] = useState(6);
@@ -636,17 +614,11 @@ export const ExportFigureDialog: React.FC<Props> = ({ exporter, space, colorLaye
           <div className="w-[344px] shrink-0 flex flex-col min-h-0 text-[12px]">
             <div className="flex-1 min-h-0 overflow-y-auto pr-2 flex flex-col gap-4">
               <Section title="Figure">
-                <Row label="Style" title="README: the layout of the figures in the README. Classic: title above, caption below">
-                  <Seg<Style> options={['readme', 'classic']} value={style}
-                    onChange={(v) => { setStyle(v); setL((p) => applyStyle(p, v)); }}
-                    render={(v) => (v === 'readme' ? 'README' : 'Classic')} />
-                </Row>
                 <Row label="Size">
-                  <select className={FIELD} value={preset} aria-label="Size preset"
-                    onChange={(e) => { const sz = SIZES.find(([l]) => l === e.target.value); if (sz) resize(sz[1], sz[2]); }}>
-                    {SIZES.map(([l]) => <option key={l} value={l}>{l}</option>)}
-                    <option value="custom">Custom</option>
-                  </select>
+                  <Dropdown<string> compact ariaLabel="Size preset" value={preset}
+                    onChange={(v) => { const sz = SIZES.find(([l]) => l === v); if (sz) resize(sz[1], sz[2]); }}
+                    options={[...SIZES.map(([l]) => ({ value: l, label: l, text: l })),
+                      ...(preset === 'custom' ? [{ value: 'custom', label: `Custom (${L.width} × ${L.height})`, text: 'Custom size' }] : [])]} />
                 </Row>
                 <Row label="Width, height" title="Pixels">
                   <Pair>
@@ -691,12 +663,11 @@ export const ExportFigureDialog: React.FC<Props> = ({ exporter, space, colorLaye
                   <Seg<number> options={[0.5, 1, 1.5, 2, 3]} value={L.dot} onChange={(v) => setL((p) => ({ ...p, dot: v }))} render={(v) => `${v}×`} />
                 </Row>
                 <Row label="Font">
-                  <select className={FIELD} value={L.font} onChange={(e) => setL((p) => ({ ...p, font: e.target.value }))} aria-label="Font">
-                    {Object.keys(FONTS).map((f) => <option key={f} value={f}>{f}</option>)}
-                  </select>
+                  <Dropdown<string> compact ariaLabel="Font" value={L.font} onChange={(v) => setL((p) => ({ ...p, font: v }))}
+                    options={Object.keys(FONTS).map((f) => ({ value: f, label: f, text: f }))} />
                 </Row>
                 <Row label="Positions">
-                  <button type="button" className={`${segCls(false)} w-full`} onClick={() => setL((p) => applyStyle(p, style))}><span className="cap-box">Reset</span></button>
+                  <button type="button" className={`${segCls(false)} w-full`} onClick={() => setL((p) => applyStyle(p))}><span className="cap-box">Reset</span></button>
                 </Row>
               </Section>
 
