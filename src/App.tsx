@@ -608,7 +608,7 @@ export default function App() {
       bottomTabs={[
         {
           id: 'metrics',
-          label: 'Co-ranking metrics',
+          label: 'Co-ranking Metrics',
           content: (
         <MetricsPanel
           docked
