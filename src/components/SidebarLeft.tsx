@@ -1,3 +1,4 @@
+import { ErrorNotice, LoadError } from './ErrorNotice';
 import React from 'react';
 import { IconControls } from './icons';
 import { Algorithm, ColorLayer, ExternalDataset, ModelKey } from '../types';
@@ -50,6 +51,8 @@ interface SidebarLeftProps {
   showBottomHud: boolean;
   onShowBottomHudChange: (val: boolean) => void;
   status?: "STABLE" | "COMPUTING" | "LOADING" | "OFFLINE";
+  /** Why no projection is loaded, if one failed to load. */
+  loadError?: LoadError | null;
 }
 
 export const SidebarLeft: React.FC<SidebarLeftProps> = ({
@@ -94,6 +97,7 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({
   showBottomHud,
   onShowBottomHudChange,
   status,
+  loadError,
 }) => {
   return (
     <aside className="w-full h-full bg-[#fcfcfc] flex flex-col p-[18px] overflow-y-auto shrink-0 select-none font-sans text-[#111111]">
@@ -105,24 +109,15 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({
           </span>
           
           <div className="flex flex-col gap-2.5">
-            {/* <div className="text-[13px] flex justify-between items-center text-[#111111]">
-              <span className="font-serif">Status</span>
-              <span className={`font-times-numbers text-[13.5px] font-semibold ${
-                status === "LOADING" ? "text-[#FFA500] animate-pulse" :
-                status === "COMPUTING" ? "text-[#0000FF] animate-pulse" :
-                status === "OFFLINE" ? "text-[#F00000]" : "text-emerald-700 font-bold"
-              }`}>
-                {status || "STABLE"}
-              </span>
-            </div> */}
+            {loadError && status === "OFFLINE" && <ErrorNotice error={loadError} compact />}
             
             <div className="text-[13px] flex flex-col gap-1">
               <div className="flex items-center gap-1.5 font-serif">
                 <Tex tex="\mathcal{M}" />
                 <span className="text-[#111111]">(Model Architecture)</span>
               </div>
-              <span className="font-times-numbers text-[14px] font-semibold text-black break-all">
-                {modelName}
+              <span className={`font-times-numbers text-[14px] font-semibold break-all ${modelName === 'n/a' ? 'text-[#999999]' : 'text-black'}`}>
+                {modelName === 'n/a' ? '—' : modelName}
               </span>
             </div>
 
@@ -131,7 +126,7 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({
                 <Tex tex="\mathbb{R}^n" />
                 <span className="text-[#111111]">(Dimensions)</span>
               </div>
-              <span className="font-times-numbers text-[14px] font-semibold text-black">{embeddingDim}</span>
+              <span className={`font-times-numbers text-[14px] font-semibold ${embeddingDim ? 'text-black' : 'text-[#999999]'}`}>{embeddingDim || '—'}</span>
             </div>
 
             <div className="text-[13px] flex justify-between items-center">
@@ -139,7 +134,7 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({
                 <Tex tex="\mathcal{V}_c" />
                 <span className="text-[#111111]">(Lexical items N)</span>
               </div>
-              <span className="font-times-numbers text-[14px] font-semibold text-black">{totalTokens}</span>
+              <span className={`font-times-numbers text-[14px] font-semibold ${totalTokens ? 'text-black' : 'text-[#999999]'}`}>{totalTokens || '—'}</span>
             </div>
 
             <div className="text-[13px] flex justify-between items-center">

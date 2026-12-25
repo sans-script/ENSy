@@ -5,6 +5,7 @@ import { PerfSample, SpaceVisualizer } from './components/SpaceVisualizer';
 import { BottomHUD } from './components/BottomHUD';
 import { MetricsPanel } from './components/MetricsPanel';
 import { ExportFigureDialog } from './components/ExportFigureDialog';
+import { ErrorNotice, LoadError, classifyLoadError } from './components/ErrorNotice';
 import type { FigureExporter } from './components/SpaceVisualizer';
 import { Algorithm, ColorLayer, ExternalDataset, ModelKey, SemanticNode, SemanticSpace } from './types';
 import { ImportDialog } from './components/ImportDialog';
@@ -108,7 +109,10 @@ export default function App() {
   }, []);
   const [probeEnabled, setProbeEnabled] = useState(false);
   const [perf, setPerf] = useState<PerfSample | null>(null);
-  const [loadError, setLoadError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<LoadError | null>(null);
+  // bumped to fetch the projection again (Retry, or the server coming back)
+  const [reloadKey, setReloadKey] = useState(0);
+  const [retryIn, setRetryIn] = useState<number | null>(null);
   const [currentFilter, setCurrentFilter] = useState<'all' | 'positive' | 'negative'>('all');
   const [cameraMode, setCameraMode] = useState<'perspective' | 'parallel' | 'twopoint'>('perspective');
   const [fov, setFov] = useState(30);
@@ -172,11 +176,13 @@ export default function App() {
     let active = true;
     const fetchProjection = async () => {
       setStatus('LOADING');
+      let httpStatus: number | undefined;
       try {
         const res = await fetch(`/api/projection/${modelKey}/${projectionType}`);
         if (!res.ok) {
+          httpStatus = res.status;
           const body = await res.json().catch(() => ({}));
-          throw new Error(body.detail ?? res.statusText);
+          throw new Error(typeof body.detail === 'string' ? body.detail : res.statusText);
         }
         const json = await res.json();
         if (active) {
@@ -190,7 +196,7 @@ export default function App() {
         if (active) {
           setStatus('OFFLINE');
           setSemanticSpace(null);
-          setLoadError(err instanceof Error ? err.message : String(err));
+          setLoadError(classifyLoadError(err, httpStatus));
         }
       }
     };
@@ -199,7 +205,26 @@ export default function App() {
     return () => {
       active = false;
     };
-  }, [projectionType, modelKey]);
+  }, [projectionType, modelKey, reloadKey]);
+
+  // While the server is unreachable, ask it every few seconds whether it is back,
+  // and load the projection again as soon as it answers.
+  useEffect(() => {
+    if (loadError?.kind !== 'offline') { setRetryIn(null); return; }
+    const PERIOD = 3;
+    let left = PERIOD;
+    setRetryIn(left);
+    const id = window.setInterval(async () => {
+      left -= 1;
+      if (left > 0) { setRetryIn(left); return; }
+      left = PERIOD;
+      setRetryIn(0);
+      const ok = await fetch('/api/health').then((r) => r.ok).catch(() => false);
+      if (ok) setReloadKey((k) => k + 1);
+      else setRetryIn(PERIOD);
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [loadError]);
 
   // Automation/deep-link camera focus (?focus=&k=&animate=&zoom=): once a dataset
   // containing the requested token has loaded, aim the camera at its local
@@ -489,6 +514,7 @@ export default function App() {
       left={
       <SidebarLeft
           modelName={semanticSpace?.meta?.model ?? 'n/a'}
+          loadError={loadError}
           modelKey={modelKey}
           onModelKeyChange={changeModel}
           externals={externals}
@@ -573,6 +599,22 @@ export default function App() {
 
 
 
+
+        {loadError && status === 'OFFLINE' && (
+          <div data-hud="load-error" className="absolute inset-0 z-30 flex items-center justify-center p-6 bg-[#fcfcfc]/80">
+            <ErrorNotice error={loadError}>
+              <div className="flex items-center gap-3 mt-1.5">
+                <button type="button" onClick={() => setReloadKey((k) => k + 1)}
+                  className="h-[28px] px-3 flex items-center justify-center optical-center border border-[#b91c1c] rounded-[3px] bg-white text-[#b91c1c] text-[12px] font-bold hover:bg-[#b91c1c] hover:text-white">
+                  <span className="cap-box">Retry now</span>
+                </button>
+                {loadError.kind === 'offline' && retryIn !== null && (
+                  <span className="text-[11px] text-[#7f1d1d]">{retryIn > 0 ? `Checking again in ${retryIn} s` : 'Checking...'}</span>
+                )}
+              </div>
+            </ErrorNotice>
+          </div>
+        )}
 
         {status === 'LOADING' && (
           // the cloud on screen still belongs to the previous tab until the new projection arrives

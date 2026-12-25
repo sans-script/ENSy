@@ -1,3 +1,4 @@
+import { ErrorNotice, LoadError } from './ErrorNotice';
 import React, { useEffect, useState } from 'react';
 import { ColorLayer, SemanticMeta } from '../types';
 import { Tex } from './Tex';
@@ -10,7 +11,7 @@ interface MetricsPanelProps {
   metricK: number;
   colorLayer: ColorLayer;
   probeEnabled: boolean;
-  error: string | null;
+  error: LoadError | null;
   loading: boolean;
 }
 
@@ -61,13 +62,7 @@ export const MetricsPanel: React.FC<MetricsPanelProps> = ({ meta, metricK, color
       </div>
     );
   }
-  if (error) {
-    return (
-      <div className={`${CARD} max-w-[360px] px-4 py-2.5 text-[12px] text-[#7f1d1d]`}>
-        <b>No data.</b> {error}
-      </div>
-    );
-  }
+  if (error) return <ErrorNotice error={error} compact />;
   if (!meta?.metrics) return null;
 
   // The reported K values, plus the slider's K when it is not one of them
